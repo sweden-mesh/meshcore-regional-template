@@ -4,6 +4,11 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.85.0 — 2026-11-30
+
+- News: a post on Beacon 2.3 (repeater polling, sensors, alerts; 2.3.0 to 2.3.4), and "Beacon" as a group on the
+  news page. `scripts/news-check.mjs` also asks Beacon's server releases.
+
 ## v0.84.1 — 2026-11-26
 
 - News: the lou-20 post opens with what remote control is and what lou-20 adds to it, three steps to start,

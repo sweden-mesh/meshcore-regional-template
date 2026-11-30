@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // What is newer than the last "Nytt i MeshCore" post, per source (CONTENT-SV-31), so a sprint can see
-// what to write. Reads `release: {product, version}` from content/nytt/*.md and asks, politely, four
+// what to write. Reads `release: {product, version}` from content/nytt/*.md and asks, politely, five
 // places: MeshCore's GitHub releases, agessaman's rolling MQTT Observer release (the version is the
 // "MQTT Observer vX" line in its body, not the date: rebuilt assets alone are not news), EasySkyMesh's
-// releases (tags PowerSavingNN[.N]) and the MeshMapper wiki's sitemap (app and server release notes).
-// Four requests a run, at most once a day (a stamp in ~/.cache; --force skips it). Prints, never writes
+// releases (tags PowerSavingNN[.N]), Beacon's server releases (tags vX.Y.Z) and the MeshMapper wiki's sitemap
+// (app and server release notes).
+// Five requests a run, at most once a day (a stamp in ~/.cache; --force skips it). Prints, never writes
 // content. A MeshMapper server patch (v1.5.x) is listed but meant for at most one post a month.
 //   node scripts/news-check.mjs [--force]        GITHUB_TOKEN is used when set
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
@@ -57,6 +58,8 @@ if (!process.argv.includes("--force") && existsSync(stamp) && Date.now() - Numbe
     ["observer", async () => /MQTT Observer v(\d+\.\d+\.\d+)/.exec((await get("https://api.github.com/repos/agessaman/MeshCore/releases/tags/observer-mqtt-latest")).body || "")?.[1] || ""],
     ["easyskymesh", async () => newest((await get("https://api.github.com/repos/IoTThinks/EasySkyMesh/releases?per_page=10"))
       .map((r) => /^PowerSaving(\d+(?:\.\d+)?)$/.exec(r.tag_name)?.[1]).filter(Boolean))],
+    ["beacon", async () => newest((await get("https://api.github.com/repos/MeshCore-Beacon/beacon-server/releases?per_page=10"))
+      .map((r) => /^v(\d+\.\d+\.\d+)$/.exec(r.tag_name)?.[1]).filter(Boolean))],
     ["meshmapper", async () => {
       const xml = await get("https://wiki.meshmapper.net/sitemap.xml", false);
       const all = (kind) => [...xml.matchAll(new RegExp(`/release-notes/${kind}/v(\\d+\\.\\d+\\.\\d+)/`, "g"))].map((m) => m[1]);
