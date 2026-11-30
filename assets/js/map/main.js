@@ -8,7 +8,7 @@ import { nodesToGeoJSON, addNodeLayers, publicNodes, mergeNodeUpdate, setMiniZoo
 import { attachPopups } from "./popup.js";
 import { LiveFeed } from "../beacon/live.js";
 import { FlowLayer, chainFromObservation, HOP_MS } from "./flow.js";
-import { visibleOnly, observerPoint, neighbourPoints, hiddenBy } from "./visible.js";
+import { visibleOnly, observerPoint, neighbourPoints, hiddenBy, shownEnds, outsideOf } from "./visible.js";
 import { packetRoutes, routesToGeoJSON, RecentPackets, recentListHtml, routesListHtml, addPathLayer, packetObservations, involved, channelName, applyPick } from "./packetpath.js";
 import { allLinks, addLinkLayer, linkCountLoader, linksFile, linkEnds, linkedCount } from "./neighbours.js";
 import { fullscreenButton } from "./fullscreen.js";
@@ -264,7 +264,9 @@ async function start() {
     if (!url.view && url.want && want?.on) widenToFit(map, shown(), { animate: false });
   };
   if (map.isStyleLoaded()) ready(); else map.once("load", ready);
-  state.hidden = hiddenBy(state, (n) => !state.se && el.isOutside?.(n)); // read at each event: isOutside comes later on county pages
+  // Read at each event: isOutside comes later on county pages, and until it has, nothing outside
+  // the county's own nodes draws (B-390).
+  state.hidden = hiddenBy(state, outsideOf(state, !!ds.lanScb, () => el.isOutside));
   if (live) startLive(map, ds, client, state, draw);
   return { map, client, state };
 }
@@ -461,7 +463,7 @@ function startLive(map, ds, client, state, draw) {
           seen.add(p.id);
           // Every drawn link of the node flashes in its own colour (B-350); with the links off, the
           // neighbours from the node list, in white.
-          const ends = linkEnds(state.linkData, p.id);
+          const ends = shownEnds(state.nodes, linkEnds(state.linkData, p.id), state.hidden);
           flows.transmit(p, ends.length ? ends : neighbourPoints(state.nodes, p.id, state.hidden), i * HOP_MS);
         });
       }
