@@ -5,13 +5,13 @@ description: "Du behöver ingen egen broker: den gemensamma fungerar för alla r
 weight: 108
 group: regioner
 date: 2026-11-16
-lastmod: 2026-11-25
+lastmod: 2026-11-30
 ---
 
 **Du behöver ingen egen: den gemensamma brokern fungerar.** Brokern
 `{{< param "backend.host" >}}` tar emot repeatrar från alla regioner. Den skickar vidare
 signerade kommandon till repeatrar med fjärrstyrning och tar emot paketen de hör. Repeaterguiderna
-under [Steg för steg](../../wizard/) och [Specialfirmware lou](../firmware-lou/) ställer in den
+under [Wizard](../../wizard/) och [Specialfirmware lou](../firmware-lou/) ställer in den
 åt dig, och de flesta regioner kommer aldrig att behöva något annat.
 
 En broker är den MQTT-server som repeatrarna håller en anslutning till. Den läser inga kommandon

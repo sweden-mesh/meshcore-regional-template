@@ -305,7 +305,7 @@ other = "Connect again and see which repeaters it has heard with the command"
 [wzg_test_3]
 other = "Look for it on the map:"
 [wizards]
-other = "Guided setup"
+other = "Wizards"
 [wz_quick_title]
 other = "Quick repeater setup"
 [wz_quick_desc]
@@ -931,6 +931,8 @@ other = "Where the region would like new repeaters"
 other = "The stars on the map mark the places, with a ring of about 1 km around each. Choose a name to show the place on the map."
 [guide_group_more]
 other = "More guides"
+[tools_other]
+other = "Other tools, outside this site"
 [audience_label]
 other = "Where do you start?"
 [audience_new]

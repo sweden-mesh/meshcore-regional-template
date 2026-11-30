@@ -6,13 +6,13 @@ url: /en/guides/own-broker/
 weight: 108
 group: regioner
 date: 2026-11-16
-lastmod: 2026-11-25
+lastmod: 2026-11-30
 ---
 
 **You don't need your own: the shared broker works.** The broker
 `{{< param "backend.host" >}}` accepts repeaters from every region. It passes signed
 commands on to repeaters with remote control and receives the packets they hear. The repeater guides
-under [Step by step](../../wizard/) and [lou special firmware](../firmware-lou/) set it up
+under [Wizards](../../wizard/) and [lou special firmware](../firmware-lou/) set it up
 for you, and most regions will never need anything else.
 
 A broker is the MQTT server that the repeaters keep a connection to. It reads no commands

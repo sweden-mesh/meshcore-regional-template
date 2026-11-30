@@ -6,7 +6,7 @@ description: "Så fungerar en solcellsdriven MeshCore-repeater i Sverige: varfö
 weight: 40
 group: sol
 date: 2026-11-14
-lastmod: 2026-11-18
+lastmod: 2026-11-30
 ---
 
 {{< solar-cta >}}
@@ -56,7 +56,7 @@ Punkterna nedan gäller referensfallet Jönköping (57,8° N). Längre norrut ä
 
 Underskottet på vintern är därför inbyggt: i simuleringen byggs det upp varje vinter från ungefär
 mitten av november till slutet av januari. Hur djupt det blir varierar mycket mellan vintrarna; metodbeskrivningen, som
-nås från [kalkylatorn](/wizard/solcell/), räknar igenom ett exempel.
+nås från [kalkylatorn](/verktyg/solcell/), räknar igenom ett exempel.
 
 ## Hjälper det att panelerna är kalla?
 
@@ -141,12 +141,12 @@ Väljer du en annan panel:
 ## Hur stort batteri
 
 Vill du räkna på en annan panel eller ett annat antal celler? Använd
-[solcellskalkylatorn](/wizard/solcell/): välj trädlinje, kort och firmware, och dra i reglagen.
+[solcellskalkylatorn](/verktyg/solcell/): välj trädlinje, kort och firmware, och dra i reglagen.
 
 Allt här gäller litiumjon, 18650-celler eller LiPo. LiFePO4 håller fler cykler och blysyra kan
 laddas i minusgrader, men LiFePO4 ligger under den spänning nRF52-korten startar på och behöver en
 annan laddare, och blysyra behöver ungefär två och en halv gånger så mycket batteri och väger
-mångdubbelt mer. Varför står i [metodbeskrivningen](/wizard/solcell/metod/#litiumjon).
+mångdubbelt mer. Varför står i [metodbeskrivningen](/verktyg/solcell/metod/#litiumjon).
 
 ### Efter batteriets kapacitet
 
@@ -304,12 +304,12 @@ med officiell firmware:
 | Norr om 60° N | 5 dagar | 8 dagar |
 
 Norr om ungefär 63° N kan en lodrät panel vara begravd i 2–3 veckor mitt i vintern; det är inte
-med i siffrorna. [Solcellskalkylatorn](/wizard/solcell/) lägger till snödagarna åt dig.
+med i siffrorna. [Solcellskalkylatorn](/verktyg/solcell/) lägger till snödagarna åt dig.
 
 ## Så togs siffrorna fram
 
 Hela metoden, med antaganden, data och kontroller, finns i
-[Solcellskalkylatorns metod](/wizard/solcell/metod/). Kort:
+[Solcellskalkylatorns metod](/verktyg/solcell/metod/). Kort:
 
 En simulering timme för timme över de 18 vintrarna 2005–2023, med PVGIS satellitdata för
 instrålning och temperatur för regionens plats ({{% solar "point" %}}). Trädlinjen stänger ute den direkta solen och
@@ -326,7 +326,7 @@ att trädlinjen, eller horisonten, är det som betyder mest.
 
 En oberoende ombyggnad av den nuvarande modellen, skriven enbart utifrån metodbeskrivningen, gav
 exakt samma värden som kalkylatorns data. Hela metoden och kontrollerna står i
-metodbeskrivningen, som nås från [kalkylatorn](/wizard/solcell/).
+metodbeskrivningen, som nås från [kalkylatorn](/verktyg/solcell/).
 
 > [!NOTE]- Formeln för batteristorleken
 > batteri (mAh) = (underskott / (0,92 × 0,85 × 0,90) / (1 − 0,03 × dagar/30) + snödagar) × 1,50

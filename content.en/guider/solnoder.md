@@ -7,7 +7,7 @@ url: /en/guides/solar-nodes/
 weight: 40
 group: sol
 date: 2026-11-14
-lastmod: 2026-11-18
+lastmod: 2026-11-30
 ---
 
 {{< solar-cta >}}
@@ -58,7 +58,7 @@ The points below are for the reference case Jönköping (57.8° N). Farther nort
 
 The winter deficit is therefore built in: in the simulation it builds up every winter from about
 mid-November to the end of January. How deep it gets varies a lot from winter to winter; the method description, which
-you reach from [the calculator](/wizard/solcell/), works through an example.
+you reach from [the calculator](/verktyg/solcell/), works through an example.
 
 ## Does it help that the panels are cold? {#hjälper-det-att-panelerna-är-kalla}
 
@@ -147,12 +147,12 @@ If you choose a different panel:
 ## How big a battery {#hur-stort-batteri}
 
 Want to work out a different panel or a different number of cells? Use
-[the solar calculator](/wizard/solcell/): choose tree line, board and firmware, and drag the sliders.
+[the solar calculator](/verktyg/solcell/): choose tree line, board and firmware, and drag the sliders.
 
 Everything here applies to lithium-ion, 18650 cells or LiPo. LiFePO4 lasts more cycles and lead-acid
 can be charged below freezing, but LiFePO4 sits below the voltage the nRF52 boards start at and needs
 a different charger, and lead-acid needs about two and a half times as much battery and weighs many
-times more. The reasons are in [the method description](/wizard/solcell/metod/#litiumjon).
+times more. The reasons are in [the method description](/verktyg/solcell/metod/#litiumjon).
 
 ### By battery capacity {#efter-batteriets-kapacitet}
 
@@ -310,12 +310,12 @@ with official firmware:
 | North of 60° N | 5 days | 8 days |
 
 North of about 63° N, a vertical panel can be buried for 2–3 weeks in midwinter; that is not
-included in the figures. [The solar calculator](/wizard/solcell/) adds the snow days for you.
+included in the figures. [The solar calculator](/verktyg/solcell/) adds the snow days for you.
 
 ## How the figures were produced {#så-togs-siffrorna-fram}
 
 The full method, with assumptions, data and checks, is in
-[the solar calculator's method](/wizard/solcell/metod/). In short:
+[the solar calculator's method](/verktyg/solcell/metod/). In short:
 
 An hour-by-hour simulation over the 18 winters 2005–2023, with PVGIS satellite data for
 irradiation and temperature at the region's location ({{% solar "point" %}}). The tree line blocks the direct sun and
@@ -332,7 +332,7 @@ that the tree line, or the horizon, is what matters most.
 
 An independent rebuild of the current model, written only from the method description, gave
 exactly the same values as the calculator's data. The full method and the checks are in the
-method description, which you reach from [the calculator](/wizard/solcell/).
+method description, which you reach from [the calculator](/verktyg/solcell/).
 
 > [!NOTE]- The battery size formula
 > battery (mAh) = (deficit / (0.92 × 0.85 × 0.90) / (1 − 0.03 × days/30) + snow days) × 1.50

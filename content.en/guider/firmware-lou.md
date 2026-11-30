@@ -66,7 +66,7 @@ Set the first key from the USB console, or as a logged-in admin from the app. Re
 `rekey`, signed by the current key. Clearing it needs USB.
 
 The lines below apply to lou-20. On lou-18 and older they are called `set mqtt.cmd.pubkey` and
-`set mqtt.cmd on`. The repeater guides under [Step by step](../../wizard/) can send them for you.
+`set mqtt.cmd on`. The repeater guides under [Wizards](../../wizard/) can send them for you.
 
 {{< region-control >}}
 

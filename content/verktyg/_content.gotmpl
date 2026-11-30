@@ -1,0 +1,27 @@
+{{- /*
+  The tool pages are made by the template, as the wizard pages are (content/wizard/_content.gotmpl):
+  a region site gets them from its params. B-380: the solar calculator moved here from /wizard/;
+  its old addresses redirect (an alias is written without the language: Hugo adds /en/). English
+  takes its own word in the address (/en/tools/solar/).
+*/ -}}
+{{- $dates := (hugo.Data.lastmod | default dict).verktyg | default dict -}}
+{{- $en := eq site.Language.Lang "en" -}}
+{{- $pages := slice
+  (dict "path" "solcell" "weight" 10 "title" (T "sol_title") "description" (T "sol_desc") "intro" (T "sol_intro") "shortcode" "wizard-solar"
+    "url" (cond $en "/en/tools/solar/" "") "aliases" (slice "/wizard/solcell/"))
+-}}
+{{- range $pages -}}
+  {{- $page := dict
+    "path" .path
+    "title" .title
+    "params" (dict "description" .description "lead" false)
+    "description" .description
+    "weight" .weight
+    "aliases" .aliases
+    "content" (dict "mediaType" "text/markdown" "value" (printf "%s\n\n{{< %s >}}\n" .intro .shortcode))
+  -}}
+  {{- with .url }}{{ $page = merge $page (dict "url" .) }}{{ end -}}
+  {{- /* The day the tool last changed, from scripts/lastmod.mjs (SEO-T1). */ -}}
+  {{- with index $dates .path }}{{ $page = merge $page (dict "dates" (dict "lastmod" (time.AsTime .))) }}{{ end -}}
+  {{- $.AddPage $page -}}
+{{- end -}}

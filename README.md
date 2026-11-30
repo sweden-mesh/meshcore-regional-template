@@ -115,7 +115,7 @@ the section hubs) stay indexed:
   [cascade.params]
     noindex = true
   [cascade.target]
-    path = "{/guider/**,/felsokning/**,/fragor/**,/wizard/**,/solcell-metod}"
+    path = "{/guider/**,/felsokning/**,/fragor/**,/wizard/**,/verktyg/**,/solcell-metod}"
 ```
 
 No `[cascade.sitemap]` is needed: the template's `layouts/sitemap.xml` leaves out every page with

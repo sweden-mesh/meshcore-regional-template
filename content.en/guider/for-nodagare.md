@@ -50,8 +50,9 @@ you want, guided if you want to know why.
 
 ## Solar sizing {#räkna-på-solcell}
 
-The [solar calculator](/wizard/solcell/) works out how big a panel and how big a battery a repeater
-needs to get through the winter where you live. Use it before you buy.
+The [solar calculator](/verktyg/solcell/) works out how big a panel and how big a battery a repeater
+needs to get through the winter where you live. Use it before you buy. It and links to more tools
+are under [Tools](/verktyg/).
 
 ## Test a site {#testa-en-plats}
 

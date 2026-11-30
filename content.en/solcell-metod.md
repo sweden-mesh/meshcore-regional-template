@@ -2,7 +2,8 @@
 title: "The solar calculator: method and verification"
 seoTitle: "The solar calculator's method"
 description: "How the solar calculator works out the battery a solar-powered MeshCore repeater needs: model, assumptions, data, checks and known weaknesses."
-url: "/en/wizard/solcell/method/"
+url: "/en/tools/solar/method/"
+aliases: ["/wizard/solcell/method/"]   # Hugo adds /en
 lead: false
 build:
   list: never
@@ -10,7 +11,7 @@ date: 2026-11-14
 lastmod: 2026-11-17
 ---
 
-This page describes the method behind [the solar calculator](/wizard/solcell/). It is written for
+This page describes the method behind [the solar calculator](/verktyg/solcell/). It is written for
 anyone who wants to review or recalculate the figures. The sections are numbered B.1–B.16; the
 reference script refers to them.
 

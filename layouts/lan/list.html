@@ -37,7 +37,8 @@
   {{- /* Every page's old addresses (aliases) answer 301, instead of Hugo's meta-refresh page (SEO-SV-13). */ -}}
   {{- /* An address with åäö is written as the browser sends it, percent-encoded (B-360). */ -}}
   {{- $pct := dict "å" "%C3%A5" "ä" "%C3%A4" "ö" "%C3%B6" "Å" "%C3%85" "Ä" "%C3%84" "Ö" "%C3%96" "é" "%C3%A9" -}}
-    {{- range $s := hugo.Sites }}{{ range $s.Pages }}{{ $to := .RelPermalink }}{{ range .Aliases }}{{ $a := strings.TrimSuffix "/" . }}{{ range $k, $v := $pct }}{{ $a = replace $a $k $v }}{{ end }}{{ $lines = $lines | append (printf "%s %s 301" $a $to) (printf "%s/ %s 301" $a $to) }}{{ end }}{{ end }}{{ end -}}
+    {{- /* The solar method page is in no list (build.list: never), so it is added by path (B-380). */ -}}
+    {{- range $s := hugo.Sites }}{{ $ps := $s.Pages }}{{ with $s.GetPage "/solcell-metod" }}{{ $ps = $ps | append . }}{{ end }}{{ range $ps }}{{ $to := .RelPermalink }}{{ range .Aliases }}{{ $a := strings.TrimSuffix "/" . }}{{ range $k, $v := $pct }}{{ $a = replace $a $k $v }}{{ end }}{{ $lines = $lines | append (printf "%s %s 301" $a $to) (printf "%s/ %s 301" $a $to) }}{{ end }}{{ end }}{{ end -}}
   {{- /* Other addresses that answer 301, from params.redirects: [["/from/", "/to/"], …] (B-360). */ -}}
   {{- range site.Params.redirects }}{{ $from := strings.TrimSuffix "/" (index . 0) }}{{ $to := index . 1 }}{{ range $k, $v := $pct }}{{ $from = replace $from $k $v }}{{ $to = replace $to $k $v }}{{ end }}{{ $lines = $lines | append (printf "%s %s 301" $from $to) (printf "%s/ %s 301" $from $to) }}{{ end -}}
   {{- /* /lan/pages.json: SCB code → county page, or the county's own site as an absolute address

@@ -4,7 +4,7 @@ url: /en/faq/lou/install/
 category: louinstall
 weight: 310
 date: 2026-11-21
-lastmod: 2026-11-21
+lastmod: 2026-11-30
 ---
 
 1. Open [the firmware picker]({{< param "firmware.picker" >}}) and choose the type of node, the
@@ -13,4 +13,4 @@ lastmod: 2026-11-21
    plain `.bin` file keeps the settings; the `-merged.bin` file erases everything.
 3. Turn on what you want from the console, for example `set autoreply on`.
 
-The repeater guides under [Step by step](../../wizard/) do the steps for you.
+The repeater guides under [Wizards](../../wizard/) do the steps for you.

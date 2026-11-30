@@ -29,5 +29,16 @@
       {{ end }}
     </ol>
     {{- end }}
+    {{- /* B-380: `links` in the front matter (a list of {title, url or param, description}) are tools
+           outside the site, listed after the section's own pages and marked as leaving it. `param`
+           names a site param holding the address (firmware.picker), so a region's own wins. */}}
+    {{- with .Params.links }}
+    <h2 class="guide-group">{{ T "tools_other" }}</h2>
+    <ul class="guide-grid">
+      {{- range $l := . }}{{ $u := $l.url }}{{ with $l.param }}{{ $u = $.Param . }}{{ end }}{{ with $u }}
+        <li><a class="ext" href="{{ . }}" target="_blank" rel="noopener"><span class="guide-head"><strong>{{ $l.title }}</strong></span>{{ with $l.description }}<span class="muted">{{ . }}</span>{{ end }}</a></li>
+      {{- end }}{{ end }}
+    </ul>
+    {{- end }}
   </article>
 {{ end }}

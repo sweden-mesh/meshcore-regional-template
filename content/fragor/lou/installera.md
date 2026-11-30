@@ -3,7 +3,7 @@ title: "Hur installerar jag lou?"
 category: louinstall
 weight: 310
 date: 2026-11-21
-lastmod: 2026-11-21
+lastmod: 2026-11-30
 ---
 
 1. Öppna [firmwareväljaren]({{< param "firmware.picker" >}}) och välj typ av nod, funktioner och
@@ -12,4 +12,4 @@ lastmod: 2026-11-21
    vanliga `.bin`-filen behåller inställningarna; filen `-merged.bin` raderar allt.
 3. Slå på det du vill ha från konsolen, till exempel `set autoreply on`.
 
-Repeaterguiderna under [Steg för steg](../../wizard/) gör stegen åt dig.
+Repeaterguiderna under [Wizard](../../wizard/) gör stegen åt dig.

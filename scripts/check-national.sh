@@ -98,6 +98,11 @@ check guider/regioner/index.html '<style>html\[data-lan="06"\] .lan-own\[data-ow
 if [ -e "$P/jönköping/index.html" ]; then echo "FAIL own site: the county's address got a page (B-327: it redirects)"; fail=1; else echo "ok   own site: no page at the county's address"; fi
 check _redirects '^/j%C3%B6nk%C3%B6ping/ https://example.org/egen-sida/ 302$' "redirects: an own-site county's address answers 302 to its site"
 check _redirects '^/guider/fragor-och-ord/ /fragor/ 301$' "redirects: a page's alias answers 301 (SEO-SV-13)"
+check _redirects '^/wizard/solcell /verktyg/solcell/ 301$' "redirects: the solar calculator's old address answers 301 (B-380)"
+check _redirects '^/wizard/solcell/metod /verktyg/solcell/metod/ 301$' "redirects: and its method page"
+check _redirects '^/en/wizard/solcell /en/tools/solar/ 301$' "redirects: the English calculator's old address too"
+check _redirects '^/en/wizard/solcell/method /en/tools/solar/method/ 301$' "redirects: and the English method page"
+check en/tools/solar/index.html 'js/lan/wizard-county' "tools: the English solar calculator at /en/tools/solar/"
 check _redirects '^/jonkoping/\* https://example.org/egen-sida/ 302$' "redirects: and the address without åäö, and below it"
 if grep -q "j%C3%B6nk" "$P/sitemap.xml"; then echo "FAIL own site: in the sitemap"; fail=1; else echo "ok   own site: not in the sitemap"; fi
 check _redirects '^/skane/ /sk%C3%A5ne/ 301$' "redirects: the address without åäö answers 301"
@@ -132,7 +137,7 @@ check bli-nodvard/index.html '<span data-r-groups=inline><a href=https://example
 check guider/regioner/index.html '<p class=lan-proposal data-r-proposal hidden>Regionen <code><span data-r=scope data-pagefind-ignore>' "proposal: the page has the hidden proposal line"
 if grep -q 'data-r-proposal' "$P/guider/flasha-firmware/index.html"; then echo "FAIL proposal: a general guide carries the proposal line (B-342)"; fail=1; else echo "ok   proposal: not on a general guide"; fi
 check guider/solnoder/index.html 'Jönköping som referens' "solar: the tables are labelled as the Jönköping reference"
-check guider/solnoder/index.html 'href=/wizard/solcell/>Solcells' "solar: and point to the calculator"
+check guider/solnoder/index.html 'href=/verktyg/solcell/>Solcells' "solar: and point to the calculator"
 # The header's county button (M5): a link to /lan/ without JavaScript, labelled with the county.
 if sed -n '/<header/,/<\/header>/p' "$P/index.html" | grep -q '<a class=lan-toggle href=/lan/ data-lan-open aria-label="Region: Välj region"'; then echo "ok   header: the county button links /lan/"; else echo "FAIL header: no county button"; fail=1; fi
 check kalmar/index.html '<span data-r=label>Kalmar</span>' "header: a county page's button names the county"
@@ -163,7 +168,7 @@ check wizard/repeater-snabb/index.html '<script type=application/json id=lan-sha
 if tr -d '\n' < "$P/wizard/repeater-snabb/index.html" | grep -q 'js/lan/wizard-county[^>]*></script>.*js/wizard/quick'; then echo "ok   wizards: the national script runs before the wizard's"; else echo "FAIL wizards: the national script is not before the wizard's"; fail=1; fi
 check wizard/repeater-snabb/index.html '<div class=wz-neighbours hidden data-areas=\[\]' "wizards: the neighbour box waits, empty and hidden"
 check wizard/repeater-guidad/index.html 'js/lan/wizard-county' "wizards: the guided wizard too"
-check wizard/solcell/index.html 'js/lan/wizard-county' "wizards: the solar calculator starts on the county"
+check verktyg/solcell/index.html 'js/lan/wizard-county' "wizards: the solar calculator starts on the county"
 check wizard/companion/index.html '<code class=scope><span data-r=scope data-pagefind-ignore>se-&lt;län></span></code>' "wizards: the companion steps name the county's scope"
 # Descriptions and structured data (G22): every national page has its own description.
 check kalmar/index.html '<meta name=description content="MeshCore i Kalmar län: länets region se08' "seo: a county page's own description"

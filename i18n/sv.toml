@@ -302,7 +302,7 @@ other = "Anslut igen och se vilka repeatrar den hört med kommandot"
 [wzg_test_3]
 other = "Leta efter den på kartan:"
 [wizards]
-other = "Steg för steg"
+other = "Wizard"
 [wz_quick_title]
 other = "Snabbkonfiguration av repeater"
 [wz_quick_desc]
@@ -928,6 +928,8 @@ other = "Här vill regionen gärna ha nya repeatrar"
 other = "Stjärnorna på kartan visar platserna, med en ring på cirka 1 km runt. Välj ett namn för att visa platsen på kartan."
 [guide_group_more]
 other = "Fler guider"
+[tools_other]
+other = "Andra verktyg, utanför sidan"
 [audience_label]
 other = "Var börjar du?"
 [audience_new]

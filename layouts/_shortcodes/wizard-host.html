@@ -5,7 +5,7 @@
 {{- $km := site.Params.host.edge_km | default 2 -}}
 {{- $wanted := (partialCached "wanted.html" . "wanted").list -}}
 {{- $guide := "" }}{{ with site.GetPage "/guider/repeater" }}{{ $guide = .RelPermalink }}{{ end -}}
-{{- $solar := "" }}{{ with site.GetPage "/wizard/solcell" }}{{ $solar = .RelPermalink }}{{ end -}}
+{{- $solar := "" }}{{ with site.GetPage "/verktyg/solcell" }}{{ $solar = .RelPermalink }}{{ end -}}
 {{- $q := dict
   "height" (slice (slice "high" (T "hp_h_high")) (slice "mid" (T "hp_h_mid")) (slice "low" (T "hp_h_low")))
   "view" (slice (slice "open" (T "hp_v_open")) (slice "partial" (T "hp_v_partial")) (slice "blocked" (T "hp_v_blocked")))

@@ -14,7 +14,7 @@
   {{- if site.Params.national -}}
 > [!NOTE] Jönköping som referens
 > Tabellerna på sidan är räknade för en punkt i {{ $d.place }} ({{ lang.FormatNumberCustom 1 $d.lat $fmt "|" }}° N), som ett
-> exempel. Längre norrut behövs mer batteri, längre söderut mindre. [Solcellskalkylatorn](/wizard/solcell/)
+> exempel. Längre norrut behövs mer batteri, längre söderut mindre. [Solcellskalkylatorn](/verktyg/solcell/)
 > räknar med siffrorna för ditt eget län.
   {{- else if $own -}}
 *Siffrorna på sidan är räknade för en punkt i {{ $d.place }} ({{ lang.FormatNumberCustom 1 $d.lat $fmt "|" }}° N){{ with $d.source }}{{ if ne . "PVGIS-SARAH3" }}, med en annan datakälla än övriga län ({{ . }}){{ end }}{{ end }}. Kust och inland, skog och fjäll kan skilja mycket inom samma län.*

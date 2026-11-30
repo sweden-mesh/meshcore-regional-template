@@ -64,7 +64,7 @@ Den första nyckeln sätter du från USB-konsolen, eller som inloggad administra
 byts med `rekey`, signerat med den nuvarande nyckeln. Att ta bort den kräver USB.
 
 Raderna nedan gäller lou-20. I lou-18 och äldre heter de `set mqtt.cmd.pubkey` och `set mqtt.cmd on`.
-Repeaterguiderna under [Steg för steg](../../wizard/) kan skicka dem åt dig.
+Repeaterguiderna under [Wizard](../../wizard/) kan skicka dem åt dig.
 
 {{< region-control >}}
 

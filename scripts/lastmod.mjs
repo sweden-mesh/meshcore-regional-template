@@ -65,12 +65,15 @@ function main(root) {
     const after = setFrontMatter(setFrontMatter(before, "date", first, true), "lastmod", last);
     if (after !== before) { writeFileSync(p, after); changed++; }
   }
-  // The wizards: "path" "x" ... "shortcode" "y" in the content adapter.
-  const adapter = readFileSync(join(root, "content/wizard/_content.gotmpl"), "utf8");
-  const lines = ["# Written by scripts/lastmod.mjs at each release: the day each wizard page last changed (SEO-T1).", "[wizard]"];
-  for (const [, path, sc] of adapter.matchAll(/"path" "([^"]+)".*?"shortcode" "([^"]+)"/g)) {
-    const dates = [`layouts/_shortcodes/${sc}.html`, "assets/js/wizard"].map((f) => lastDate(root, f)).sort();
-    lines.push(`${path} = "${dates.pop()}"`);
+  // The wizards and the tools (B-380): "path" "x" ... "shortcode" "y" in each content adapter.
+  const lines = ["# Written by scripts/lastmod.mjs at each release: the day each wizard and tool page last changed (SEO-T1)."];
+  for (const section of ["wizard", "verktyg"]) {
+    const adapter = readFileSync(join(root, `content/${section}/_content.gotmpl`), "utf8");
+    lines.push(`[${section}]`);
+    for (const [, path, sc] of adapter.matchAll(/"path" "([^"]+)".*?"shortcode" "([^"]+)"/g)) {
+      const dates = [`layouts/_shortcodes/${sc}.html`, "assets/js/wizard"].map((f) => lastDate(root, f)).sort();
+      lines.push(`${path} = "${dates.pop()}"`);
+    }
   }
   writeFileSync(join(root, "data/lastmod.toml"), lines.join("\n") + "\n");
   console.log(`lastmod: ${changed} of ${files.length} content files updated; data/lastmod.toml written`);

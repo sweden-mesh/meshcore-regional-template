@@ -14,7 +14,7 @@
   {{- if site.Params.national -}}
 > [!NOTE] Jönköping as the reference
 > The tables on this page are worked out for a point in {{ $d.place }} ({{ lang.FormatNumberCustom 1 $d.lat $fmt "|" }}° N), as an
-> example. Farther north you need more battery, farther south less. The [solar calculator](/wizard/solcell/)
+> example. Farther north you need more battery, farther south less. The [solar calculator](/verktyg/solcell/)
 > uses the figures for your own county.
   {{- else if $own -}}
 *The figures on this page are worked out for a point in {{ $d.place }} ({{ lang.FormatNumberCustom 1 $d.lat $fmt "|" }}° N){{ with $d.source }}{{ if ne . "PVGIS-SARAH3" }}, with a different data source than the other counties ({{ . }}){{ end }}{{ end }}. Coast and inland, forest and mountains can differ a lot within the same county.*
