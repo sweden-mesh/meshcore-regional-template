@@ -91,8 +91,8 @@
       <ul class="link-list">{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul>
       {{- /* Every tool for node owners on one page (UX-SV-7). */ -}}
       {{ with site.GetPage "/guider/for-nodagare" }}<p class="firmware-link"><a href="{{ .RelPermalink }}">{{ .Title }}</a></p>{{ end }}
-      {{- /* The tools (B-380): the solar calculator left this list for its own section. */ -}}
-      {{ with site.GetPage "/verktyg" }}<p class="firmware-link"><a href="{{ .RelPermalink }}">{{ .Title }}</a></p>{{ end }}
+      {{- /* The tools (B-380): the solar calculator left this list for its own section, and is linked by name. */ -}}
+      {{ with site.GetPage "/verktyg" }}{{ range .Pages.ByWeight }}<p class="firmware-link"><a href="{{ .RelPermalink }}">{{ .Title }}</a></p>{{ end }}{{ end }}
       {{- /* With the site flasher on (B-298) the firmware link stays on the site. */ -}}
       {{ with and site.Params.firmware.flash (site.GetPage "/flasha") }}<p class="firmware-link"><a href="{{ .RelPermalink }}">{{ T "firmware_link" }}</a></p>
       {{- /* Otherwise the guide, which starts with the standard firmware (B-336g): the lou picker has

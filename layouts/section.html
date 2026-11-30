@@ -36,7 +36,7 @@
     <h2 class="guide-group">{{ T "tools_other" }}</h2>
     <ul class="guide-grid">
       {{- range $l := . }}{{ $u := $l.url }}{{ with $l.param }}{{ $u = $.Param . }}{{ end }}{{ with $u }}
-        <li><a class="ext" href="{{ . }}" target="_blank" rel="noopener"><span class="guide-head"><strong>{{ $l.title }}</strong></span>{{ with $l.description }}<span class="muted">{{ . }}</span>{{ end }}</a></li>
+        <li><a href="{{ . }}" target="_blank" rel="noopener"><span class="guide-head"><strong>{{ $l.title }} <span aria-hidden="true">↗</span></strong></span>{{ with $l.description }}<span class="muted">{{ . }}</span>{{ end }}</a></li>
       {{- end }}{{ end }}
     </ul>
     {{- end }}
