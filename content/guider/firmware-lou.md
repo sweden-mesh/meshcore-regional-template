@@ -5,7 +5,7 @@ description: "Vad sweden-mesh:s lou-firmware är, vilka varianter som finns (aut
 weight: 45
 group: repeater
 date: 2026-11-12
-lastmod: 2026-11-25
+lastmod: 2026-11-30
 ---
 
 Utöver MeshCore-projektets egen firmware finns lou: repeaterfirmware som byggs av
@@ -92,6 +92,38 @@ kan därför bli utan svar. Vänta några minuter och skicka det igen.
 
 Kort utan wifi uppdateras med USB eller Bluetooth, inte över meshen.
 
+## Reläet
+
+Ett relä är en av dina Observer-repeatrar med fjärrstyrning (`rc` eller `arrc`). Den tar emot ett
+kommando från dig över internet och sänder det över radio till en annan av dina repeatrar, som inte
+har wifi eller vars wifi ligger nere. Svaret skickar reläet tillbaka till dig. Kommandot och svaret
+är krypterade mellan dig och den repeater kommandot gäller, så reläet kan inte läsa dem. Reläet
+kör aldrig själv något av det den för vidare.
+
+I lou-20 är reläet på från början, men bara för ägaren: det för vidare kommandon som är gjorda med
+samma kommandonyckel som reläets egen. Stäng av och slå på det så här:
+
+```text {title="Reläet av eller på"}
+set relay off
+set relay own
+get relay
+```
+
+`get relay` visar läget, hur många kommandon reläet har fört vidare och hur mycket sändningstid som
+är kvar. Inställningen går också att ändra med fjärrstyrning.
+
+Varje kommando som reläet sänder kostar sändningstid, och skickas det som flood får alla repeatrar
+som hör det sända det vidare. Därför har reläet en fast budget som inte går att ändra:
+
+- **Sändningstid:** 5 % av en kvart (45 sekunder, ungefär 26 kommandon), sedan 1 % av nästa kvart
+  (9 sekunder), sedan 5 % igen.
+- **Flood:** ett i minuten under de första 15 minuterna, sedan ett var femte minut, högst 100 om
+  dagen, och högst två i timmen som går utanför reläets hemregion.
+- **Ett i taget:** reläet väntar upp till två minuter på svaret. Ett kommando som kommer under
+  tiden får svaret att reläet är upptaget.
+
+Når kommandot fram direkt till en repeater som reläet hör, utan flood, kostar det bara en sändning.
+
 ## Nytt i lou-20
 
 lou-20 gör fjärrstyrningen enklare och mer privat:
@@ -107,7 +139,7 @@ lou-20 gör fjärrstyrningen enklare och mer privat:
 - **Fjärrstyrning på kort utan wifi.** Vanliga repeaterkort tar signerade kommandon över meshen, se
   [Fjärrstyrning utan wifi](#fjärrstyrning-utan-wifi).
 - **Reläet.** En Observer-repeater med fjärrstyrning för ägarens kommandon vidare över radio till
-  ägarens andra repeatrar och skickar tillbaka svaren utan att läsa dem.
+  ägarens andra repeatrar och skickar tillbaka svaren utan att läsa dem, se [Reläet](#reläet).
 - **Auto-svar också i `#test-se`.** Repeatern svarar på `test` i hela landets testkanal. Svaren
   kostar sändningstid i hela landet: skicka ett `test`, vänta två minuter och upprepa det inte.
 - **Nya kommandonamn.** `set cmd on` i stället för `set mqtt.cmd on`, och `set cmd.pubkey` i stället

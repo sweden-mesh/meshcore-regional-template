@@ -7,7 +7,7 @@ url: /en/faq/lou/
 lead: false
 outputs: ["html"]
 date: 2026-11-21
-lastmod: 2026-11-25
+lastmod: 2026-11-30
 ---
 
 lou is repeater firmware for the Swedish meshes: ordinary MeshCore with auto-reply, remote control

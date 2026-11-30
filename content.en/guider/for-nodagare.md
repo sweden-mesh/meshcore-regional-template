@@ -6,7 +6,7 @@ url: /en/guides/for-node-owners/
 weight: 90
 group: repeater
 date: 2026-11-18
-lastmod: 2026-11-18
+lastmod: 2026-11-30
 ---
 If you have a repeater or an observer, these are the tools that help you. Under each heading is
 what the tool does and when it is useful.
@@ -39,7 +39,8 @@ firmware](../firmware-lou/), which works together with standard MeshCore.
 
 Change settings on the repeater without going there. It requires lou firmware with remote control;
 the [guided setup](/wizard/repeater-guidad/) turns it on, and [lou special
-firmware](../firmware-lou/) explains how it works.
+firmware](../firmware-lou/) explains how it works. A repeater without Wi-Fi can be controlled
+through one of your Observer repeaters, a [relay](../firmware-lou/#reläet).
 
 ## Set up a repeater {#ställ-in-en-repeater}
 

@@ -6,7 +6,7 @@ url: /en/guides/firmware-lou/
 weight: 45
 group: repeater
 date: 2026-11-12
-lastmod: 2026-11-25
+lastmod: 2026-11-30
 ---
 
 Besides the MeshCore project's own firmware there is lou: repeater firmware built by [sweden-mesh](https://github.com/sweden-mesh/MeshCore-lou) for the
@@ -94,6 +94,38 @@ a command may get no answer. Wait a few minutes and send it again.
 
 Boards without Wi-Fi are updated by USB or Bluetooth, not over the mesh.
 
+## The relay {#reläet}
+
+A relay is one of your Observer repeaters with remote control (`rc` or `arrc`). It takes a command
+from you over the internet and sends it over radio to another of your repeaters, one without Wi-Fi
+or whose Wi-Fi is down. It sends the answer back to you. The command and the answer are encrypted
+between you and the repeater the command is for, so the relay cannot read them. The relay never
+runs anything it passes on.
+
+In lou-20 the relay is on from the start, but for its owner only: it passes on commands made with
+the same command key as its own. Turn it off and on like this:
+
+```text {title="The relay off or on"}
+set relay off
+set relay own
+get relay
+```
+
+`get relay` shows the setting, how many commands the relay has passed on and how much airtime is
+left. The setting can also be changed by remote control.
+
+Every command the relay sends costs airtime, and when it goes out as a flood every repeater that
+hears it sends it on. So the relay has a fixed budget that cannot be changed:
+
+- **Airtime:** 5 % of a quarter of an hour (45 seconds, about 26 commands), then 1 % of the next
+  quarter (9 seconds), then 5 % again.
+- **Floods:** one a minute in the first 15 minutes, then one every five minutes, at most 100 a day,
+  and at most two an hour that leave the relay's home region.
+- **One at a time:** the relay waits up to two minutes for the answer. A command that arrives
+  meanwhile is answered that the relay is busy.
+
+A command sent direct to a repeater the relay hears, without a flood, costs one transmission only.
+
 ## New in lou-20 {#nytt-i-lou-20}
 
 lou-20 makes remote control simpler and more private:
@@ -109,7 +141,7 @@ lou-20 makes remote control simpler and more private:
 - **Remote control on boards without Wi-Fi.** Ordinary repeater boards take signed commands over
   the mesh, see [Remote control without Wi-Fi](#fjärrstyrning-utan-wifi).
 - **The relay.** An Observer repeater with remote control passes its owner's commands on over radio
-  to the owner's other repeaters and returns their answers unread.
+  to the owner's other repeaters and returns their answers unread, see [The relay](#reläet).
 - **Auto-reply in `#test-se` too.** The repeater answers `test` in the test channel for the whole
   country. Replies there cost the whole country airtime: send one `test`, wait two minutes, do not
   repeat it.

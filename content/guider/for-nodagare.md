@@ -5,7 +5,7 @@ description: "Kartan, MeshMapper, livetrafiken, firmware, fjärrstyrning, solcel
 weight: 90
 group: repeater
 date: 2026-11-18
-lastmod: 2026-11-18
+lastmod: 2026-11-30
 ---
 Har du en repeater eller en observatör är det här verktygen som hjälper dig. Under varje rubrik står
 vad verktyget gör och när du har nytta av det.
@@ -39,7 +39,8 @@ lou](../firmware-lou/), som fungerar ihop med vanlig MeshCore.
 
 Ändra inställningar på repeatern utan att åka dit. Det kräver lou-firmware med fjärrstyrning;
 [guidad installation](/wizard/repeater-guidad/) slår på den, och [Specialfirmware
-lou](../firmware-lou/) förklarar hur den fungerar.
+lou](../firmware-lou/) förklarar hur den fungerar. En repeater utan wifi kan styras genom en av dina
+Observer-repeatrar, ett [relä](../firmware-lou/#reläet).
 
 ## Ställ in en repeater
 
