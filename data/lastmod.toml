@@ -1,7 +1,8 @@
-# Written by scripts/lastmod.mjs at each release: the day each wizard page last changed (SEO-T1).
+# Written by scripts/lastmod.mjs at each release: the day each wizard and tool page last changed (SEO-T1).
 [wizard]
-repeater-snabb = "2026-11-19"
-repeater-guidad = "2026-11-19"
-companion = "2026-11-19"
-solcell = "2026-11-19"
-nodvard = "2026-11-19"
+repeater-snabb = "2026-11-25"
+repeater-guidad = "2026-11-25"
+companion = "2026-11-25"
+nodvard = "2026-11-30"
+[verktyg]
+solcell = "2026-11-25"

@@ -6,7 +6,7 @@ description: "Vad lou-firmwaren gör och vad som skiljer den från vanlig MeshCo
 lead: false
 outputs: ["html"]
 date: 2026-11-21
-lastmod: 2026-11-30
+lastmod: 2026-11-25
 ---
 
 lou är repeaterfirmware för de svenska näten: vanlig MeshCore med auto-svar, fjärrstyrning och

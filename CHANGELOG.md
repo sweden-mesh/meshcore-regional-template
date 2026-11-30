@@ -4,6 +4,20 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.86.0 — 2026-11-30
+
+- Map: live traffic is drawn only on nodes the map shows, at the map's own position for each node; a hop the map
+  has no position for, or that is hidden, draws nothing. On a county page nothing outside the county is drawn
+  until the county's outline has loaded. A link flash goes only to shown neighbours.
+- Sections: the wizards' section is called "Wizard" (English "Wizards"); the address stays `/wizard/`.
+- A Tools section, `/verktyg/` (English `/en/tools/`), for tools used again and again: the solar calculator and
+  its method page moved there (`/verktyg/solcell/`, `/en/tools/solar/`); the old addresses answer 301. A
+  section's front matter may list `links` to tools outside the site (title, `url` or a site `param`,
+  description), shown after its pages. A site with its own menu adds `/verktyg` to it. New strings `tools_other`;
+  `wizards` reworded.
+- lou: the relay in the firmware guide (how to switch it, the default, its fixed budget and airtime), a relay
+  question in the lou FAQ; the readable-commands answer describes lou-18 in the past tense.
+
 ## v0.85.0 — 2026-11-30
 
 - News: a post on Beacon 2.3 (repeater polling, sensors, alerts; 2.3.0 to 2.3.4), and "Beacon" as a group on the
