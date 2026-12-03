@@ -4,6 +4,11 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.87.0 — 2026-12-03
+
+- News: a post on MeshCore 1.19 (the read-only password for repeaters, the GPS commands, the acknowledgement and
+  admin fixes, `room.post`, two new boards).
+
 ## v0.86.1 — 2026-12-03
 
 - County borders: Habo and Mullsjö are in Jönköpings län (since 1998) and Heby is in Uppsala län (since 2007).

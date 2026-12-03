@@ -2,7 +2,7 @@
 title: "Nytt i MeshCore"
 description: "Nya versioner av MeshCore, MeshMapper, MQTT Observer, EasySkyMesh och Beacon på svenska: vad som ändras för dig i Sverige, med länk till originalet."
 date: 2026-11-18
-lastmod: 2026-11-30
+lastmod: 2026-12-03
 outputs: ["html"]
 numbered: false   # news, not steps: no 01, 02 (anti-AI review 22)
 groups:   # one H2 per source (layouts/section.html); each post names its `group` (CONTENT-SV-31)

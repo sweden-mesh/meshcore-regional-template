@@ -3,7 +3,7 @@ title: "What's new in MeshCore"
 description: "New versions of MeshCore, MeshMapper, MQTT Observer, EasySkyMesh and Beacon: what changes for you in Sweden, with a link to the original notes."
 url: /en/news/
 date: 2026-11-18
-lastmod: 2026-11-30
+lastmod: 2026-12-03
 outputs: ["html"]
 numbered: false   # news, not steps: no 01, 02 (anti-AI review 22)
 groups:
