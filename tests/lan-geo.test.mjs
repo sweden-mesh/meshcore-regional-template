@@ -16,6 +16,12 @@ const POINTS = {
 test("a point in each of the 21 counties is found in that county", () => {
   for (const [scb, [lng, lat]] of Object.entries(POINTS)) assert.equal(countyAt(geo, lng, lat), scb, scb);
 });
+test("municipalities that changed county are in today's county (Habo and Mullsjö 1998, Heby 2007)", () => {
+  const places = { "Mullsjö": [13.878, 57.917, "06"], "Habo": [14.085, 57.909, "06"], "Sandhem": [13.77, 57.99, "06"],
+    "Brandstorp": [14.17, 58.08, "06"], "Heby": [16.86, 59.94, "03"], "Östervåla": [17.18, 60.18, "03"],
+    "Tidaholm": [13.96, 58.18, "14"], "Hjo": [14.28, 58.3, "14"], "Sala": [16.6, 59.92, "19"] };
+  for (const [name, [lng, lat, scb]] of Object.entries(places)) assert.equal(countyAt(geo, lng, lat), scb, name);
+});
 test("at sea or abroad: no county", () => {
   assert.equal(countyAt(geo, 19.5, 56.0), null); // the Baltic
   assert.equal(countyAt(geo, 10.75, 59.91), null); // Oslo

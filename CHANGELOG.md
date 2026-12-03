@@ -4,6 +4,12 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.86.1 — 2026-12-03
+
+- County borders: Habo and Mullsjö are in Jönköpings län (since 1998) and Heby is in Uppsala län (since 2007).
+  The borders came from Natural Earth, which draws them as they were before. `scripts/se-lan-fix.py` puts in
+  today's border from OpenStreetMap (`scripts/se-lan-osm/`); a test pins nine places on both sides.
+
 ## v0.86.0 — 2026-11-30
 
 - Map: live traffic is drawn only on nodes the map shows, at the map's own position for each node; a hop the map

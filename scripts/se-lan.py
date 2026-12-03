@@ -4,6 +4,7 @@
 Source: Natural Earth 10m admin-1 v5.1.2 (public domain),
 https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson
 Run:    python3 scripts/se-lan.py ne_10m_admin_1_states_provinces.geojson assets/se-lan.geojson
+        python3 scripts/se-lan-fix.py assets/se-lan.geojson   (three municipalities that changed county since)
 Only outer rings are kept: the wizards measure the distance to a county's border.
 """
 import json,sys
