@@ -6,7 +6,7 @@ lead: false
 numbered: false
 outputs: ["html"]   # no RSS feed (SEO-T22)
 date: 2026-11-30
-lastmod: 2026-11-30
+lastmod: 2026-12-20
 links:
   - title: "mccontrol"
     url: "https://mccontrol.meshcoresverige.se/"
@@ -20,4 +20,5 @@ links:
 ---
 
 Verktyg som du kommer tillbaka till. Det som tar dig igenom en inställning från början till slut
-finns under [Wizard](/wizard/).
+finns under [Wizard](/wizard/). Vill du hjälpa till att fylla MeshMapper-kartan, läs
+[Wardriving](/guider/wardriving/).

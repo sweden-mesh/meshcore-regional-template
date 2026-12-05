@@ -21,4 +21,5 @@ links:
 ---
 
 Tools you come back to. What takes you through a setting from start to finish is under
-[Wizards](/wizard/).
+[Wizards](/wizard/). To help fill the MeshMapper map, read
+[Wardriving](/en/guides/wardriving/).
