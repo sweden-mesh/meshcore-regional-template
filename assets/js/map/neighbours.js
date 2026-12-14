@@ -6,7 +6,7 @@
 // map, fetched after the map is drawn (linkCountLoader) and kept for the session. Until a link's count arrives, or when its requests fail, it stays
 // neutral grey. With a node selected, its links keep their colours and every other link turns
 // a faint grey.
-import { validPosition } from "./nodes.js";
+import { kmBetween, validPosition } from "./nodes.js";
 import { palette } from "./palette.js";
 
 const FADE_DAYS = 28;
@@ -85,7 +85,9 @@ export function linkEnds(fc, id) {
 // One line per unordered pair whose both ends have a position: the pairs in the node list's
 // neighborIds and in the fetched counts. With `foreign` off ("Utanför regionen" hidden) a link
 // with an end outside the region is left out too, since that end is not on the map.
-export function allLinks(nodes, counts = new Map(), { selected = null, focus = false, foreign = true, muted = false, p = palette(), now = Date.now() } = {}) {
+// Links longer than `maxKm` are not drawn (params.map.maxLinkKm; 0 = no limit): a misplaced
+// node or a packet heard from an aircraft draws a line across the country.
+export function allLinks(nodes, counts = new Map(), { selected = null, focus = false, foreign = true, muted = false, p = palette(), now = Date.now(), maxKm = 0 } = {}) {
   const byId = new Map((nodes || []).filter((n) => validPosition(n) && (foreign || !n.possiblyForeign)).map((n) => [n.id, n]));
   const pairs = new Map();
   for (const n of byId.values()) for (const other of n.neighborIds || []) {
@@ -99,6 +101,7 @@ export function allLinks(nodes, counts = new Map(), { selected = null, focus = f
   const features = [];
   for (const [k, [a, b]] of pairs) {
     const c = counts.get(k), m = byId.get(a), n = byId.get(b);
+    if (maxKm > 0 && kmBetween(m, n) > maxKm) continue;
     const age = c?.lastSeen ? Math.min(1, Math.max(0, (now - c.lastSeen) / (FADE_DAYS * 86400e3))) : 0;
     const props = { a, b, count: c?.count || 0, age, role: linkRole(a, b, selected) };
     features.push({ type: "Feature", properties: { ...props, ...linkStyle(props, { p, focus, muted }) },

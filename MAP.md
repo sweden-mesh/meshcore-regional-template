@@ -23,9 +23,9 @@ server's public API. No build step beyond Hugo's `js.Build`; no Beacon code is i
 | `map/main.js` | Wires everything; holds the state (toggles, selected node, mini-mode zoom) |
 | `map/basemap.js` | Loads MapLibre and the OpenFreeMap style (light or dark) |
 | `map/camera.js` | Start view and framing the region (pure, tested) |
-| `map/nodes.js` | Repeaters as pills with name and a dot at the exact position; companions hidden unless `params.map.companions`; mini mode (circles only) below the zoom where the region fills the map's width, recomputed on resize |
+| `map/nodes.js` | Repeaters as pills with name and a dot at the exact position; companions hidden unless `params.map.companions`; mini mode (circles only) below the zoom where the region fills the map's width, recomputed on resize; a node whose nearest link is over 1000 km is misplaced and loses its position |
 | `map/region.js` | The IATA border (`/iatas/{iata}/border`) and the "outside the region" toggle (`possiblyForeign`) |
-| `map/neighbours.js` | Neighbour links: all known edges, or the selected node's edges coloured by how often they were seen |
+| `map/neighbours.js` | Neighbour links: all known edges up to `params.map.maxLinkKm` (default 150 km), or the selected node's edges coloured by how often they were seen |
 | `map/flow.js` | Live packets drawn along their path; only high-confidence hops with a position, runs of resolved hops when the chain is incomplete; traffic-focus flashes and bubbles |
 | `map/packetpath.js` | The route one packet took to every observer that heard it (`/packets/{hash}`) |
 | `map/popup.js` | Node details (`/nodes/{id}`); names are untrusted and escaped |

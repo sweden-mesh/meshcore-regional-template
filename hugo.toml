@@ -140,6 +140,7 @@
   style_light = "https://tiles.openfreemap.org/styles/liberty"
   style_dark = "https://tiles.openfreemap.org/styles/dark"
   companions = false         # true = also show companion nodes (handsets); their positions can be homes
+  maxLinkKm = 150            # links longer than this (km) are not drawn: misplaced nodes, aircraft (0 = no limit)
   # seIatas = ["BLE", "GOT"]   # the whole country's map areas: the map's "SE" toggle (B-370) shows them; unset = no toggle.
                              # National mode needs none: a county page uses params.region.iatas.
 

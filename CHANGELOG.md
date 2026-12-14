@@ -4,6 +4,14 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.88.0 — 2026-12-14
+
+- Map: links longer than `params.map.maxLinkKm` (default 150 km) are not drawn. Misplaced nodes and packets heard
+  from aircraft drew lines across the country; on the national map this leaves out 313 of 5239 links.
+- Map: a node whose nearest link is over 1000 km has a wrong position and is drawn nowhere (still counted).
+  On 2026-12-14 that was "Santa's village" at 83.6° N with 24 links into Skåne, and a node with latitude
+  and longitude swapped (operator 2026-12-14).
+
 ## v0.87.1 — 2026-12-14
 
 - Solar guide, board pictures: the Heltec V3 is drawn white, as it is sold, and the Heltec T096 without a

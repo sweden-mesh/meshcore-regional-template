@@ -79,7 +79,7 @@ async function start() {
   // is what the map reads now.
   const ownIatas = JSON.parse(ds.iatas || "[]");
   const seIatas = seIatasOf(ds, ownIatas);
-  const opts = { companions: ds.companions === "true" };
+  const opts = { companions: ds.companions === "true", maxLinkKm: Number(ds.maxLinkKm) || 0 };
   // The national overview (more than one region's border) is drawn soft zoomed out (B-347).
   // Its strength follows the basemap: somewhat stronger on the light one (B-352).
   const soft = () => state.borders.length > 1 && !state.selected && (effectiveTheme() === "dark" ? "dark" : "light");
@@ -111,7 +111,7 @@ async function start() {
     : state.nodes);
   // Muted while Live-trafik runs, so the flashes stand out (B-350); kept for the flashes' colours.
   const drawLinks = () => addLinkLayer(map, state.linkData = state.showLinks
-    ? allLinks(linkNodes(), linkCounts.counts(), { selected: state.selected, focus: state.focus, foreign: state.showForeign, muted: state.live && live }) : empty);
+    ? allLinks(linkNodes(), linkCounts.counts(), { selected: state.selected, focus: state.focus, foreign: state.showForeign, muted: state.live && live, maxKm: opts.maxLinkKm }) : empty);
   el.redrawLinks = () => { drawLinks(); sweepLinks(); }; // lan/map-county.js, once its test is in place
   let linkTimer = 0;
   // One link loader per set of map areas (the county's, and the country's once "SE" is on).
@@ -438,7 +438,7 @@ function startLive(map, ds, client, state, draw) {
   map.on("style.load", () => flows.install());
   function handle(name, data) {
       if (name === "nodeUpdate") {
-        state.nodes = publicNodes(mergeNodeUpdate(state.nodes, data), { companions: ds.companions === "true" });
+        state.nodes = publicNodes(mergeNodeUpdate(state.nodes, data), opts);
         if (!redraw) redraw = setTimeout(() => { redraw = 0; draw(); }, 2000); // batch bursts of adverts
         return;
       }
@@ -479,7 +479,7 @@ function startLive(map, ds, client, state, draw) {
       try {
         const nodes = await client.getAll("/nodes", { iatas: list, neighbors: true, limit: 2000 }, { priority: "low" });
         if (list !== state.iatas) return; // "SE" switched meanwhile
-        state.nodes = publicNodes(withSeeded(nodes, state.se ? [] : state.seeded, state.borders), { companions: ds.companions === "true" }); draw();
+        state.nodes = publicNodes(withSeeded(nodes, state.se ? [] : state.seeded, state.borders), opts); draw();
       } catch { /* next gap */ }
     },
   });

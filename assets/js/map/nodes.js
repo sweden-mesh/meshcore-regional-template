@@ -34,10 +34,38 @@ export function validPosition(n) {
   return lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
 }
 
+// Great-circle distance in km between two nodes.
+export function kmBetween(a, b) {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+// A node whose nearest link is longer than this has a wrong position, not a long link: no LoRa
+// ground link on record is that long. Not tuned to a mesh: on the national map of 2026-12-14 the
+// two nodes past it were "Santa's village" (83.6° N, nearest link 3077 km) and a node with
+// latitude and longitude swapped (6106 km); the next was a real node with one false link at 976 km.
+export const MISPLACED_KM = 1000;
+
+// Misplaced nodes lose their position, so they are drawn nowhere while still counted. A node
+// with no placed neighbour is not judged.
+export function clearMisplaced(nodes, maxKm = MISPLACED_KM) {
+  const byId = new Map(nodes.filter(validPosition).map((n) => [n.id, n]));
+  const near = new Set(), linked = new Set();
+  for (const n of byId.values()) for (const id of n.neighborIds || []) {
+    const o = byId.get(id);
+    if (!o || o === n) continue;
+    linked.add(n.id); linked.add(o.id);
+    if (kmBetween(n, o) <= maxKm) { near.add(n.id); near.add(o.id); }
+  }
+  return nodes.map((n) => (linked.has(n.id) && !near.has(n.id) ? { ...n, lat: null, lng: null } : n));
+}
+
 // Companions (nodeType 1) are people's handsets; their advertised position can
 // be a home. They are left out unless the site opts in (params.map.companions).
+// Misplaced nodes lose their position (clearMisplaced).
 export function publicNodes(nodes, { companions = false } = {}) {
-  return (nodes || []).filter((n) => companions || n.nodeType !== 1);
+  return clearMisplaced((nodes || []).filter((n) => companions || n.nodeType !== 1));
 }
 
 // The label every map in the MeshCore world uses: the key's first 3 bytes.

@@ -34,6 +34,7 @@
        data-center="{{ $r.center | jsonify }}"
        data-zoom="{{ $r.zoom }}"
        data-companions="{{ $m.companions | default false }}"
+       data-max-link-km="{{ $m.maxLinkKm | default 150 }}"
        {{- /* "SE" (B-370): the map areas of the whole country, for a county's map: on the national site a
               county page's, the site's own list; on a regional site params.map.seIatas, if set. */}}
        {{- $se := $m.seIatas | default slice }}{{ if site.Params.national }}{{ $se = slice }}{{ if partial "lan-page.html" . }}{{ $se = site.Params.region.iatas }}{{ end }}{{ end }}
