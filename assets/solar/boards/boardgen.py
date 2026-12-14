@@ -19,6 +19,7 @@ P = {
  'p': '#7a2fb5', 'P': '#9b55d6', 'x': '#561f82',      # purple pcb (RAK base)
  'W': '#eef0f2', 'l': '#a3a9b1', 'L': '#5f666f',      # white label on the XIAO shield, its print
  'i': '#3f86d8',                                      # small blue button
+ 'f': '#e9e7e1', 'F': '#f7f6f2', 'j': '#b9b6ad',      # white pcb (Heltec V3)
 }
 class C:
     def __init__(s): s.g=[[None]*W for _ in range(H)]
@@ -86,11 +87,12 @@ class C:
         im.resize((W*scale,H*scale),Image.NEAREST).save(path)
 
 def heltec(v4=False,fem=True):
-    """Heltec WiFi LoRa 32 V3/V4 as photographed: a long black board, 18 header pins per side, USB-C
+    """Heltec WiFi LoRa 32 V3/V4 as photographed: a long board (V3 white, V4 black), 18 header pins per side, USB-C
     at one end between the PRG and RST buttons, the OLED over most of the middle, and at the far end
     the antenna plug, a small LED and two round mounting holes. V4 carries a white "V4" mark."""
     c=C()
-    c.board(4,8,56,24,'b','B','d')
+    if v4: c.board(4,8,56,24,'b','B','d')
+    else: c.board(4,8,56,24,'f','F','j')           # V3: white board (operator 2026-12-14)
     c.pins(7,9,18,step=3); c.pins(7,30,18,step=3)    # 2 x 18 header pins
     c.usbc(4,17,vertical=True)                      # USB-C at the left end
     c.button(9,11); c.button(9,26)                  # PRG / RST beside it
@@ -103,14 +105,14 @@ def heltec(v4=False,fem=True):
         c.rect(46,24,5,3,'e'); c.rect(47,25,1,1,'b'); c.rect(49,25,1,1,'b')   # white "V4" mark
         if not fem: c.px(50,22,'n')                 # V4.3: FEM switched off (green dot)
     else:
-        c.rect(46,24,4,3,'e'); c.rect(47,25,2,1,'b')  # battery connector (SH1.25)
+        c.rect(46,24,4,3,'j'); c.rect(47,25,2,1,'e')  # battery connector (SH1.25), outlined on the white board
     return c
 
 def t096():
+    """Heltec Mesh Node T096: no screen (operator 2026-12-14)."""
     c=C()
     c.board(6,8,50,24,'b','B','d')
     c.usbc(6,18,vertical=True)
-    c.oled(16,11,18,13)                          # 0.96" TFT-ish (smaller)
     c.shield(37,11,10,10)                         # nRF52840 module
     c.shield(37,23,9,6)                           # SX1262 + FEM
     c.ipex(50,11)
