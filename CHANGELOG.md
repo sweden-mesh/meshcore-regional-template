@@ -4,6 +4,11 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.89.0 — 2026-12-14
+
+- Footer: an optional list of the people behind the site under its name, "Med bidrag från" / "With contributions
+  from" (`params.credits`: name, url optional). Nothing changes where it is not set.
+
 ## v0.88.0 — 2026-12-14
 
 - Map: links longer than `params.map.maxLinkKm` (default 150 km) are not drawn. Misplaced nodes and packets heard

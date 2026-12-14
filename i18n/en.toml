@@ -94,6 +94,8 @@ other = "Main menu"
 other = "Menu"
 [footer_contact]
 other = "Contact"
+[footer_credits]
+other = "With contributions from"
 [footer_about]
 other = "About this site"
 [footer_beacon]

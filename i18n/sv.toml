@@ -91,6 +91,8 @@ other = "Huvudmeny"
 other = "Meny"
 [footer_contact]
 other = "Kontakt"
+[footer_credits]
+other = "Med bidrag från"
 [footer_about]
 other = "Om sidan"
 [footer_beacon]
