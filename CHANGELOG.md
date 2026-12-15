@@ -4,6 +4,14 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.90.0 — 2026-12-15
+
+- Header icons move a little, only while the page's motion is on (not with reduced motion or after the stop
+  button), every movement eased in and out (B-392, B-393; operator 2026-12-15): the colour-blind button's eye
+  blinks or glances aside once every 2-5 minutes, and blinks and looks around every 3-6 s while hovered or
+  focused; on hover the moon waxes to full and wanes back, the wave travels left to right, and the menu's
+  middle line tilts. The menu button's ☰ character is now three drawn lines.
+
 ## v0.89.0 — 2026-12-14
 
 - Footer: an optional list of the people behind the site under its name, "Med bidrag från" / "With contributions

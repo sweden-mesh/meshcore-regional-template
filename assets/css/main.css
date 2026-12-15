@@ -811,6 +811,33 @@ h1, h2, h3, .brand span, .guide-grid strong, .pager a { overflow-wrap: anywhere;
 @media (min-width: 27.01em) { .motion-foot { display: none; } }
 .motion-toggle .pause, .motion-toggle[aria-pressed="true"] .wave { display: none; }
 .motion-toggle[aria-pressed="true"] .pause { display: inline; }
+/* Header icons in motion (B-392, B-393; operator 2026-12-15; js/icon-motion.js). Only while the page's
+   motion is on (html[data-motion="on"]: the system's reduced-motion setting and the stop button), and
+   every movement eases in and out and ends where it started. The eye blinks (the lid closes over it)
+   or looks aside (the iris moves inside the eye's outline); the moon's shadow slides, so the moon
+   waxes to full and wanes back to its crescent; the wave travels one period left to right; the
+   menu's middle line tilts. */
+.cvd-toggle .eye-lid { transform-box: view-box; transform-origin: 12px 12px; }
+:root[data-motion="on"] .cvd-toggle svg[data-act="blink"] .eye-lid { animation: eye-blink 300ms ease-in-out; }
+:root[data-motion="on"] .cvd-toggle svg[data-act="look-left"] .eye-iris { animation: eye-look-left 1.4s ease-in-out; }
+:root[data-motion="on"] .cvd-toggle svg[data-act="look-right"] .eye-iris { animation: eye-look-right 1.4s ease-in-out; }
+:root[data-motion="on"] .cvd-toggle svg[data-act="look-around"] .eye-iris { animation: eye-look-around 2.4s ease-in-out; }
+@keyframes eye-blink { 0% { transform: scaleY(1); } 45%, 55% { transform: scaleY(.08); } 100% { transform: scaleY(1); } }
+@keyframes eye-look-left { 0%, 100% { transform: none; } 30%, 70% { transform: translateX(-2.6px); } }
+@keyframes eye-look-right { 0%, 100% { transform: none; } 30%, 70% { transform: translateX(2.6px); } }
+@keyframes eye-look-around {
+  0%, 100% { transform: none; } 20%, 35% { transform: translate(-2.6px, -.6px); } 65%, 80% { transform: translate(2.6px, .4px); }
+}
+:root[data-motion="on"] .theme-toggle.is-moving .moon-shadow { animation: moon-phases 4.8s ease-in-out infinite; }
+@keyframes moon-phases {
+  0%, 100% { transform: none; } 40% { transform: translate(8px, -8px); } 75% { transform: translate(-1.2px, 1.2px); }
+}
+.motion-toggle .wave-run, :root[data-motion="on"] .motion-toggle.is-moving:not([aria-pressed="true"]) .wave { display: none; }
+:root[data-motion="on"] .motion-toggle.is-moving:not([aria-pressed="true"]) .wave-run { display: inline; animation: wave-run 1.6s ease-in-out infinite; }
+@keyframes wave-run { from { transform: none; } to { transform: translateX(9.5px); } }
+.nav-toggle .menu-mid { transform-box: view-box; transform-origin: 12px 12px; }
+:root[data-motion="on"] .nav-toggle .menu-mid { transition: transform .35s ease-in-out; }
+:root[data-motion="on"] .nav-toggle:is(:hover, :focus-visible) .menu-mid { transform: rotate(-9deg); }
 /* Right after the theme button, closer than the header's gap; at the right end where the console
    style hides the theme button. */
 .site-header .cvd-toggle { margin-left: auto; }
