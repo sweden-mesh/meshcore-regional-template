@@ -72,9 +72,20 @@ const search = document.querySelector(".search-open");
 const glass = search?.querySelector("svg");
 const ring = glass?.querySelector("circle");
 if (search && glass && ring) {
-  const measure = () => {
-    if (getComputedStyle(glass).transform !== "none") return;   // mid-zoom: keep the last measure
-    const b = search.getBoundingClientRect(), g = glass.getBoundingClientRect();
+  // `fresh`: about to zoom (hover, focus, a random peek): read the icon with its zoom taken off for
+  // the moment, since the header may have changed since the last measure. Otherwise (scroll, resize)
+  // only at rest, so a zoom under way is not restarted.
+  const measure = (fresh) => {
+    let g;
+    if (fresh === true) {
+      glass.style.transition = "none"; glass.style.transform = "none";
+      g = glass.getBoundingClientRect();
+      glass.style.transform = ""; void glass.getBoundingClientRect(); glass.style.transition = "";
+    } else {
+      if (getComputedStyle(glass).transform !== "none") return;
+      g = glass.getBoundingClientRect();
+    }
+    const b = search.getBoundingClientRect();
     if (!b.height || !g.width) return;
     const unit = g.width / 24, r = ring.r.baseVal.value + 0.9;   // the circle and half its stroke
     const cx = ring.cx.baseVal.value * unit, cy = ring.cy.baseVal.value * unit;
@@ -84,15 +95,15 @@ if (search && glass && ring) {
     glass.style.setProperty("--zx", `${b.left + side / 2 - (g.left + cx)}px`);
     glass.style.setProperty("--zy", `${b.top + b.height / 2 - (g.top + cy)}px`);
   };
-  search.addEventListener("pointerenter", measure);
-  search.addEventListener("focusin", measure);
+  search.addEventListener("pointerenter", () => measure(true));
+  search.addEventListener("focusin", () => measure(true));
   addEventListener("resize", measure);
   let queued = false;   // the header slims down on scroll: measure again, once a frame at most
   addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; measure(); }); } }, { passive: true });
   measure();
   idleEvery(() => {
     if (search.matches(":hover, :focus-within") || !search.offsetParent) return;
-    measure();
+    measure(true);
     search.classList.add("is-peeking");
     setTimeout(() => search.classList.remove("is-peeking"), 1500);
   });
