@@ -830,11 +830,38 @@ h1, h2, h3, .brand span, .guide-grid strong, .pager a { overflow-wrap: anywhere;
 }
 :root[data-motion="on"] .theme-toggle.is-moving .moon-shadow { animation: moon-phases 4.8s ease-in-out infinite; }
 @keyframes moon-phases {
-  0%, 100% { transform: none; } 40% { transform: translate(8px, -8px); } 75% { transform: translate(-1.2px, 1.2px); }
+  /* Eases out of the crescent, then runs straight through to full and away again, so the moon shows
+     full for 50-100 ms (operator 2026-12-15), and eases back into the crescent. */
+  0%, 100% { transform: none; } 0% { animation-timing-function: ease-in; }
+  36% { transform: translate(6px, -6px); animation-timing-function: linear; }
+  39.4% { transform: translate(7.75px, -7.75px); animation-timing-function: linear; }
+  40% { transform: translate(7.75px, -7.75px); animation-timing-function: linear; }
+  43.4% { transform: translate(6px, -6px); animation-timing-function: ease-out; }
+  75% { transform: translate(-1.2px, 1.2px); animation-timing-function: ease-in-out; }
 }
 .motion-toggle .wave-run, :root[data-motion="on"] .motion-toggle.is-moving:not([aria-pressed="true"]) .wave { display: none; }
 :root[data-motion="on"] .motion-toggle.is-moving:not([aria-pressed="true"]) .wave-run { display: inline; animation: wave-run 1.6s ease-in-out infinite; }
 @keyframes wave-run { from { transform: none; } to { transform: translateX(9.5px); } }
+/* The sun (light mode): each ray is a long line showing only its first 2.2 units; a round sends them
+   out of view (1 s), waits (0.5 s), grows new ones from the disc (1 s) and waits again (0.5 s). */
+.theme-toggle .sun .ray { stroke-dasharray: 2.2 40; }
+:root[data-motion="on"] .theme-toggle.is-moving .sun .ray { animation: sun-rays 3s ease-in-out infinite; }
+@keyframes sun-rays {
+  0% { stroke-dasharray: 2.2 40; stroke-dashoffset: 0; opacity: 1; }
+  33.33%, 50% { stroke-dasharray: 2.2 40; stroke-dashoffset: -12.5; opacity: 1; }
+  50.01% { stroke-dasharray: 0 40; stroke-dashoffset: 0; opacity: 0; }
+  83.33%, 100% { stroke-dasharray: 2.2 40; stroke-dashoffset: 0; opacity: 1; }
+}
+/* The search button's magnifier zooms in until its circle is 80 % of the button's height
+   (js/icon-motion.js sets --zx, --zy, --zs, --zo); the handle is cut at the button's edge. */
+.search-open { overflow: hidden; }
+.search-open svg { transform-origin: var(--zo, 50% 50%); }
+:root[data-motion="on"] .search-open :is(svg, .search-open-label) { transition: transform .5s ease-in-out, translate .5s ease-in-out; }
+/* In the wide search box the label steps aside for the larger circle. */
+:root[data-motion="on"] .search-open:is(:hover, :focus-visible, .is-peeking) .search-open-label { translate: .6rem 0; }
+:root[data-motion="on"] .search-open:is(:hover, :focus-visible, .is-peeking) svg {
+  transform: translate(var(--zx, 0), var(--zy, 0)) scale(var(--zs, 1));
+}
 .nav-toggle .menu-mid { transform-box: view-box; transform-origin: 12px 12px; }
 :root[data-motion="on"] .nav-toggle .menu-mid { transition: transform .35s ease-in-out; }
 :root[data-motion="on"] .nav-toggle:is(:hover, :focus-visible) .menu-mid { transform: rotate(-9deg); }
