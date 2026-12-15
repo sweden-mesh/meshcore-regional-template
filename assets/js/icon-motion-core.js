@@ -3,8 +3,9 @@
 
 // The eye on the colour-blind button, left alone: one movement at a random moment every 2-5 minutes.
 export const IDLE_MS = Object.freeze([120000, 300000]);
-// While a visitor holds the pointer on it (or it has keyboard focus): one every 3-6 seconds.
-export const HOVER_MS = Object.freeze([3000, 6000]);
+// While a visitor holds the pointer on it (or it has keyboard focus): the next one 500 ms after the
+// last ends (operator 2026-12-15).
+export const HOVER_PAUSE_MS = 500;
 // What the eye does. Left alone it blinks or glances to one side; hovered it also looks around.
 export const IDLE_ACTIONS = Object.freeze(["blink", "look-left", "look-right"]);
 export const HOVER_ACTIONS = Object.freeze(["blink", "look-left", "look-right", "look-around"]);

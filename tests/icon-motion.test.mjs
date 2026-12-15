@@ -1,12 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HOVER_ACTIONS, HOVER_MS, IDLE_ACTIONS, IDLE_MS, mayMove, nextDelay, pickAction } from '../assets/js/icon-motion-core.js';
+import { HOVER_ACTIONS, HOVER_PAUSE_MS, IDLE_ACTIONS, IDLE_MS, mayMove, nextDelay, pickAction } from '../assets/js/icon-motion-core.js';
 
 test('the eye left alone moves once every 2 to 5 minutes; hovered every 3 to 6 seconds', () => {
   assert.equal(nextDelay(IDLE_MS, 0), 120000);
   assert.ok(nextDelay(IDLE_MS, 0.999999) < 300000 && nextDelay(IDLE_MS, 0.999999) >= 299999);
-  assert.equal(nextDelay(HOVER_MS, 0), 3000);
-  assert.ok(nextDelay(HOVER_MS, 0.999999) < 6000);
+  assert.equal(HOVER_PAUSE_MS, 500);
   for (const r of [0.1, 0.5, 0.9]) {
     const d = nextDelay(IDLE_MS, r);
     assert.ok(d >= 120000 && d < 300000, String(d));

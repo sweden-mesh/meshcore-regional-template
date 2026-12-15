@@ -856,14 +856,16 @@ h1, h2, h3, .brand span, .guide-grid strong, .pager a { overflow-wrap: anywhere;
    (js/icon-motion.js sets --zx, --zy, --zs, --zo); the handle is cut at the button's edge. */
 .search-open { overflow: hidden; }
 .search-open svg { transform-origin: var(--zo, 50% 50%); }
-:root[data-motion="on"] .search-open :is(svg, .search-open-label) { transition: transform .5s ease-in-out, translate .5s ease-in-out; }
+:root[data-motion="on"] .search-open :is(svg, .search-open-label) { transition: transform .25s ease-in-out, translate .25s ease-in-out; }
+:root[data-motion="on"] .search-open:is(:hover, :focus-visible, .is-peeking) :is(svg, .search-open-label) { transition-duration: .5s; }
 /* In the wide search box the label steps aside for the larger circle. */
 :root[data-motion="on"] .search-open:is(:hover, :focus-visible, .is-peeking) .search-open-label { translate: .6rem 0; }
 :root[data-motion="on"] .search-open:is(:hover, :focus-visible, .is-peeking) svg {
   transform: translate(var(--zx, 0), var(--zy, 0)) scale(var(--zs, 1));
 }
 .nav-toggle .menu-mid { transform-box: view-box; transform-origin: 12px 12px; }
-:root[data-motion="on"] .nav-toggle .menu-mid { transition: transform .35s ease-in-out; }
+:root[data-motion="on"] .nav-toggle .menu-mid { transition: transform .175s ease-in-out; }
+:root[data-motion="on"] .nav-toggle:is(:hover, :focus-visible) .menu-mid { transition-duration: .35s; }
 :root[data-motion="on"] .nav-toggle:is(:hover, :focus-visible) .menu-mid { transform: rotate(-9deg); }
 /* Right after the theme button, closer than the header's gap; at the right end where the console
    style hides the theme button. */

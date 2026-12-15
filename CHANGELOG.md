@@ -4,6 +4,18 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.91.2 — 2026-12-15
+
+- Header icons, three bugs (operator 2026-12-15):
+  - the magnifier jumped to its zoom instead of easing in: measuring its resting place cleared the zoom with
+    transitions off and put it back before turning them on. It is now measured by undoing the current transform
+    arithmetically, so the zoom is never touched;
+  - an icon kept moving after the pointer left once it had been clicked: mouse focus counted as holding it. Only
+    keyboard focus (:focus-visible) does now;
+  - the eye now moves again 500 ms after each movement while hovered (was 3-6 s).
+- Let go, every icon goes back to rest at twice the speed, by the shorter way (back, or on to the end of the round);
+  the magnifier and the menu line return in half their time.
+
 ## v0.91.1 — 2026-12-15
 
 - The magnifier's zoom is measured afresh on every hover, so it fits a header that changed after the page
