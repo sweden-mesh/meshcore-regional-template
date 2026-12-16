@@ -5,17 +5,24 @@ description: "Vad sweden-mesh:s lou-firmware är, vilka varianter som finns (aut
 weight: 45
 group: repeater
 date: 2026-11-12
-lastmod: 2026-11-30
+lastmod: 2026-12-17
 ---
 
-Utöver MeshCore-projektets egen firmware finns lou: repeaterfirmware som byggs av
+Utöver MeshCore-projektets egen firmware finns lou: firmware för repeatrar och companions som byggs av
 [sweden-mesh](https://github.com/sweden-mesh/MeshCore-lou) för de svenska näten. Den bygger på
 MeshCore och lägger till funktioner som hjälper nätet att mäta sig självt. Allt annat fungerar som
 i vanlig MeshCore, och noder med och utan lou pratar med varandra som vanligt.
 
-Den senaste släppta versionen är `v1.18.0-lou-20`, byggd på MeshCore 1.18.0.
+Den senaste släppta versionen är `v1.19.0-lou-22`, byggd på MeshCore 1.19.0.
 
 ## Varianterna
+
+Från lou-22 finns allt i en fil per kort, `asarrc`. Varje del är avstängd tills en inställning slår
+på den. De fyra STM32WLE5-korten får `asar` och `asrc` i stället, eftersom allt inte får plats.
+
+Auto-scope (`as`)
+: Repeatern talar om för companions i närheten vilken region de ska använda. Du ställer in den en
+  gång med `region client-default <namn>`. Se [Regioner](../regioner/).
 
 Auto-svar (`ar`)
 : Repeatern svarar på `test` i länets testkanal med en signalrapport: vem som hörde, hur starkt
@@ -33,14 +40,11 @@ Fjärrstyrning (`rc`)
   kontrollerar signaturen innan den gör något. Vissa kommandon, till exempel nycklar och radering,
   går aldrig att skicka på distans.
 
-| Variant | Innehåll |
+| Fil | Innehåll |
 |---|---|
-| Vanlig repeater + auto-svar | MeshCore 1.18.0 med auto-svar, för nästan alla repeaterkort |
-| Vanlig repeater + fjärrstyrning | fjärrstyrning över meshen, för kort utan wifi |
-| Vanlig repeater + båda | auto-svar och fjärrstyrning över meshen |
-| Observer + auto-svar | auto-svar, rapporter till kartan, OTA |
-| Observer + fjärrstyrning | fjärrstyrning, rapporter till kartan, OTA |
-| Observer + båda | auto-svar och fjärrstyrning, rapporter till kartan, OTA |
+| Vanlig repeater (`asarrc`) | MeshCore 1.19.0 med auto-scope, auto-svar och fjärrstyrning över meshen, för nästan alla repeaterkort |
+| Observer-repeater (`asarrc`) | samma, plus rapporter till kartan och OTA |
+| Companion | lou för companions (från lou-22), se nedan |
 
 Vill du se hur fjärrstyrningen ser ut innan du flashar något? [Prova mccontrol med påhittade
 noder](https://mccontrol.meshcoresverige.se/?demo=1). Du behöver ingen nyckel, och inget skickas.
@@ -63,7 +67,7 @@ Auto-svaret använder nodens region, så ställ in den först (se [Regioner](../
 Den första nyckeln sätter du från USB-konsolen, eller som inloggad administratör från appen. Nyckeln
 byts med `rekey`, signerat med den nuvarande nyckeln. Att ta bort den kräver USB.
 
-Raderna nedan gäller lou-20. I lou-18 och äldre heter de `set mqtt.cmd.pubkey` och `set mqtt.cmd on`.
+Raderna nedan gäller lou-20 och senare. I lou-18 och äldre heter de `set mqtt.cmd.pubkey` och `set mqtt.cmd on`.
 Repeaterguiderna under [Wizard](../../wizard/) kan skicka dem åt dig.
 
 {{< region-control >}}
@@ -145,8 +149,21 @@ lou-20 gör fjärrstyrningen enklare och mer privat:
 - **Nya kommandonamn.** `set cmd on` i stället för `set mqtt.cmd on`, och `set cmd.pubkey` i stället
   för `set mqtt.cmd.pubkey`. De gamla namnen finns inte kvar. Dina inställningar följer med.
 
-lou-21 kommer tidigast en månad efter lou-20. Den tar bort det äldre sättet att styra repeatrar, så
-att bara det nya finns kvar. Uppdatera till lou-20 först.
+lou-21 tog bort det äldre sättet att styra repeatrar, så att bara det nya finns kvar.
+
+## Nytt i lou-22
+
+lou-22 kom den 16 december 2026 och bygger på MeshCore 1.19.0.
+
+- **Auto-scope.** Repeatern talar om vilken region companions ska använda, och en companion med lou
+  lär sig den, också på resande fot.
+- **En fil per kort, `asarrc`.** De gamla filerna `ar`, `rc` och `arrc` leder till den.
+- **lou för companions.** Bluetooth och USB i samma fil, och alla appar fungerar. Den sparar
+  väntande meddelanden, stänger av sig vid låg batterispänning och kan skicka ett larm i `#sos`.
+  Tre kort får ingen lou-companion, eftersom den inte får plats: LilyGo T-Lora V2.1-1.6, Station G2
+  och Station G3.
+
+En repeater med `ota.auto on` tar lou-22 själv. En companion flashas med kabel.
 
 ## Bra att veta
 

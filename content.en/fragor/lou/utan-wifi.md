@@ -4,7 +4,7 @@ url: /en/faq/lou/without-wifi/
 category: loufjarr
 weight: 250
 date: 2026-11-21
-lastmod: 2026-11-25
+lastmod: 2026-12-17
 ---
 
 Yes, from lou-20. On lou-18 and older the repeater needs Wi-Fi and a connection to the server.
@@ -14,8 +14,8 @@ through one of the owner's Observer repeaters with remote control and the same c
 
 - **Wi-Fi down.** A repeater that has lost its Wi-Fi takes commands over radio, and there it can
   be given a new Wi-Fi name and password without a visit.
-- **Boards without Wi-Fi.** The variants `rc` and `arrc` are also built for boards such as nRF52,
-  and are then controlled over radio only.
+- **Boards without Wi-Fi.** The file `asarrc` (and `asrc` on the smallest boards) is also built for boards such as nRF52,
+  and is then controlled over radio only.
 
 The checks are the same as over the internet. Over radio the answers have an airtime budget of
 their own. When it is used up the repeater does not answer at all. Wait a few minutes and send

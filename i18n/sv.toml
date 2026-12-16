@@ -1229,11 +1229,11 @@ other = "Varje län har en MeshCore-sida: sin egen där det finns en, annars lä
 [lan_se_test_purpose]
 other = "Testkanal för hela landet, med regionen (scope) `se`."
 [lan_se_test_note]
-other = "Repeatrar med lou-20 svarar på `test` här. Skicka ett `test`, vänta två minuter och upprepa det inte. Svaren kostar sändningstid i hela landet, så testa helst i ditt läns `#test-<region>` om länet har repeatrar med auto-svar."
+other = "Repeatrar med lou-20 eller senare svarar på `test` här. Skicka ett `test`, vänta två minuter och upprepa det inte. Svaren kostar sändningstid i hela landet, så testa helst i ditt läns `#test-<region>` om länet har repeatrar med auto-svar."
 [lan_se_channels]
 other = "Chattkanalerna skiljer sig mellan länen. [Välj ditt län]({{ .URL }}) så visas länets kanaler och testkanal här."
 [lan_se_net_text]
-other = "I hela landet används regionen (scope) `se`, och varje län har dessutom sin egen region. Testkanalen för hela landet är `#test-se`; repeatrar med lou-20 svarar på `test` där. Skicka ett `test`, vänta två minuter och upprepa det inte. Kartan nedan visar repeatrarna och observatörerna som hörs i hela landet. [Välj ditt län]({{ .URL }}) för länets region och kanaler."
+other = "I hela landet används regionen (scope) `se`, och varje län har dessutom sin egen region. Testkanalen för hela landet är `#test-se`; repeatrar med lou-20 eller senare svarar på `test` där. Skicka ett `test`, vänta två minuter och upprepa det inte. Kartan nedan visar repeatrarna och observatörerna som hörs i hela landet. [Välj ditt län]({{ .URL }}) för länets region och kanaler."
 [lan_se_local_intro]
 other = "Sidorna här gäller hela landet: hur regionerna hänger ihop, vilka kanaler som finns och hur du skickar ditt första meddelande."
 [lan_se_national_tag]

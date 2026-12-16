@@ -6,17 +6,24 @@ url: /en/guides/firmware-lou/
 weight: 45
 group: repeater
 date: 2026-11-12
-lastmod: 2026-11-30
+lastmod: 2026-12-17
 ---
 
-Besides the MeshCore project's own firmware there is lou: repeater firmware built by [sweden-mesh](https://github.com/sweden-mesh/MeshCore-lou) for the
+Besides the MeshCore project's own firmware there is lou: firmware for repeaters and companions built by [sweden-mesh](https://github.com/sweden-mesh/MeshCore-lou) for the
 Swedish meshes. It is based on MeshCore and adds features that help the mesh measure itself.
 Everything else works as in ordinary MeshCore, and nodes with and without lou talk to each other as
 usual.
 
-The latest released version is `v1.18.0-lou-20`, built on MeshCore 1.18.0.
+The latest released version is `v1.19.0-lou-22`, built on MeshCore 1.19.0.
 
 ## The variants {#varianterna}
+
+From lou-22 everything is in one file per board, `asarrc`. Each part is off until a setting switches
+it on. The four STM32WLE5 boards get `asar` and `asrc` instead, as not everything fits.
+
+Auto-scope (`as`)
+: The repeater tells companions nearby which region to use. Set it once with
+  `region client-default <name>`. See [Regions](../regioner/).
 
 Auto-reply (`ar`)
 : The repeater answers `test` in the county's test channel with a signal report: who heard it, how
@@ -35,14 +42,11 @@ Remote control (`rc`)
   checks the signature before it does anything. Some commands, such as keys and erasing, can never
   be sent remotely.
 
-| Variant | Contents |
+| File | Contents |
 |---|---|
-| Plain repeater + auto-reply | MeshCore 1.18.0 with auto-reply, for almost all repeater boards |
-| Plain repeater + remote control | remote control over the mesh, for boards without Wi-Fi |
-| Plain repeater + both | auto-reply and remote control over the mesh |
-| Observer + auto-reply | auto-reply, reports to the map, OTA |
-| Observer + remote control | remote control, reports to the map, OTA |
-| Observer + both | auto-reply and remote control, reports to the map, OTA |
+| Plain repeater (`asarrc`) | MeshCore 1.19.0 with auto-scope, auto-reply and remote control over the mesh, for almost all repeater boards |
+| Observer repeater (`asarrc`) | the same, plus reports to the map and OTA |
+| Companion | lou for companions (from lou-22), see below |
 
 Want to see what remote control looks like before you flash anything? [Try mccontrol with invented
 nodes](https://mccontrol.meshcoresverige.se/?demo=1). You need no key, and nothing is sent.
@@ -65,7 +69,7 @@ Auto-reply uses the node's region, so set that first (see [Regions](../regioner/
 Set the first key from the USB console, or as a logged-in admin from the app. Replace it with
 `rekey`, signed by the current key. Clearing it needs USB.
 
-The lines below apply to lou-20. On lou-18 and older they are called `set mqtt.cmd.pubkey` and
+The lines below apply to lou-20 and later. On lou-18 and older they are called `set mqtt.cmd.pubkey` and
 `set mqtt.cmd on`. The repeater guides under [Wizards](../../wizard/) can send them for you.
 
 {{< region-control >}}
@@ -148,8 +152,21 @@ lou-20 makes remote control simpler and more private:
 - **New command names.** `set cmd on` instead of `set mqtt.cmd on`, and `set cmd.pubkey` instead of
   `set mqtt.cmd.pubkey`. The old names are gone. Your settings carry over.
 
-lou-21 comes at the earliest one month after lou-20. It removes the older way of controlling
-repeaters, so that only the new one remains. Update to lou-20 first.
+lou-21 removed the older way of controlling repeaters, so that only the new one remains.
+
+## New in lou-22 {#nytt-i-lou-22}
+
+lou-22 came out on 16 December 2026 and is built on MeshCore 1.19.0.
+
+- **Auto-scope.** The repeater tells companions which region to use, and a lou companion learns it,
+  also on the move.
+- **One file per board, `asarrc`.** The old `ar`, `rc` and `arrc` files lead to it.
+- **lou for companions.** Bluetooth and USB in one file, and every app works with it. It keeps
+  waiting messages, powers off at a low battery voltage and can send an alarm on `#sos`. Three
+  boards get no lou companion because it does not fit: LilyGo T-Lora V2.1-1.6, Station G2 and
+  Station G3.
+
+A repeater with `ota.auto on` takes lou-22 by itself. A companion is flashed by cable.
 
 ## Good to know {#bra-att-veta}
 

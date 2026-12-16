@@ -1232,11 +1232,11 @@ other = "Every county has a MeshCore page: its own site where there is one, othe
 [lan_se_test_purpose]
 other = "Test channel for the whole country, with the region (scope) `se`."
 [lan_se_test_note]
-other = "Repeaters on lou-20 answer `test` here. Send one, wait two minutes, do not repeat it. The replies cost the whole country airtime, so prefer your county's `#test-<region>` if the county has repeaters with auto-reply."
+other = "Repeaters on lou-20 or later answer `test` here. Send one, wait two minutes, do not repeat it. The replies cost the whole country airtime, so prefer your county's `#test-<region>` if the county has repeaters with auto-reply."
 [lan_se_channels]
 other = "The chat channels differ between counties. [Choose your county]({{ .URL }}) to see its channels and test channel here."
 [lan_se_net_text]
-other = "The whole country uses the region (scope) `se`, and every county also has a region of its own. The test channel for the whole country is `#test-se`; repeaters on lou-20 answer `test` there. Send one, wait two minutes, do not repeat it. The map below shows the repeaters and observers heard across the country. [Choose your county]({{ .URL }}) for its region and channels."
+other = "The whole country uses the region (scope) `se`, and every county also has a region of its own. The test channel for the whole country is `#test-se`; repeaters on lou-20 or later answer `test` there. Send one, wait two minutes, do not repeat it. The map below shows the repeaters and observers heard across the country. [Choose your county]({{ .URL }}) for its region and channels."
 [lan_se_local_intro]
 other = "These pages apply to the whole country: how the regions fit together, which channels there are and how to send your first message."
 [lan_se_national_tag]
