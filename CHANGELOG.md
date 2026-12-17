@@ -4,6 +4,14 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.91.3 — 2026-12-17
+
+- lou-22 (v1.19.0-lou-22 on MeshCore 1.19.0), after the final bench on 2026-12-17:
+  - the lou guide and the lou questions describe it: one file per board (asarrc; asar/asrc on the four
+    STM32WLE5 boards), auto-scope, and lou for companions on 90 boards;
+  - "lou-20" in the #test-se notes reads "lou-20 or later";
+  - news post lou-22 (sv, en).
+
 ## v0.91.2 — 2026-12-15
 
 - Header icons, three bugs (operator 2026-12-15):
