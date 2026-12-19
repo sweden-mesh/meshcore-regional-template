@@ -11,7 +11,7 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten and shortened; flashing moved to a guide of its own; the region's settings from the page parameters; privacy advice on position added."
 date: 2026-11-12
-lastmod: 2026-11-22
+lastmod: 2026-12-19
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -22,9 +22,13 @@ MeshCore? Read [What is MeshCore?](../vad-ar-meshcore/) first, and look up terms
 
 ## 1. Flash companion firmware {#1-flasha-companion-firmware}
 
-Companion firmware is in the MeshCore project's [web flasher]({{< param "firmware.flasher" >}}),
-not in the firmware picker. If you will use your phone, choose **Bluetooth Companion**; if the
-radio will be plugged into a computer, choose **USB Companion**. Step by step: [Flash firmware](../flasha-firmware/#companion).
+Companion firmware is in the MeshCore project's [web flasher]({{< param "firmware.flasher" >}}).
+If you will use your phone, choose **Bluetooth Companion**; if the radio will be plugged into a
+computer, choose **USB Companion**. Step by step: [Flash firmware](../flasha-firmware/#companion).
+
+From lou-22 there is also a lou companion in the [firmware picker]({{< param "firmware.picker" >}}):
+Bluetooth and USB in one file, and it learns the region from the repeaters around it. See
+[Special firmware lou](../firmware-lou/#nytt-i-lou-22).
 No radio yet? See [Get hardware](../skaffa-hardvara/).
 
 ## 2. Connect the app {#2-anslut-appen}
@@ -42,6 +46,16 @@ The MeshCore app is available for:
    is often `123456`.
 
 The app shows contacts, channels and messages. The radio handles the transmitting.
+
+> [!NOTE]- Stafett, a simpler app for Android
+> [Stafett](https://github.com/sweden-mesh/stafett) is a chat app for people who have just got a
+> MeshCore radio: channels and direct messages, nothing else. It sets the radio's preset and region
+> from the country the phone is in, `se` in Sweden. With **Decide for me** it follows the region that
+> lou-22 repeaters announce, also with stock MeshCore 1.19 on the radio. If the radio runs lou-22 you
+> can choose **Let the radio decide** instead, and the radio picks by itself. Stafett works with any
+> MeshCore companion, is free and open source (MIT), needs no account and sends nothing anywhere.
+> For now it is a beta on [GitHub](https://github.com/sweden-mesh/stafett/releases), not on Google
+> Play. It comes from sweden-mesh, not from the MeshCore project.
 
 > [!NOTE]- Does the app cost anything?
 > No, not for sending and receiving. The app is free to download and use. In the mobile app, the

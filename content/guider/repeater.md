@@ -10,7 +10,7 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven och förkortad; radio och region från sidans inställningar; grundvärdena och tabellen över sändfördröjningar återgivna med källa; test och checklista omskrivna."
 date: 2026-11-12
-lastmod: 2026-11-22
+lastmod: 2026-12-19
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -110,6 +110,10 @@ region home {{< region "scope" >}}
 region default se
 region save
 ```
+
+Har repeatern [lou-22](../firmware-lou/) (`asarrc`), lägg också till `region client-default se`,
+så talar den om regionen för companions i närheten. Se [Repeatern talar om
+regionen](../regioner/#repeatern-talar-om-regionen-lou-22).
 
 ### Duty cycle
 

@@ -2,7 +2,7 @@
 title: "MeshCore 1.19"
 description: "MeshCore 1.19 (3 december 2026) på svenska: ett läslösenord för repeatrar, nya GPS-kommandon, rättningar för kvittenser och administratörer, och två nya kort."
 date: 2026-12-03
-lastmod: 2026-12-03
+lastmod: 2026-12-19
 group: meshcore
 release: {product: meshcore, version: "1.19.0"}
 checkedFirmware: "1.19"
@@ -48,7 +48,7 @@ ESP32-S3 med Wio-radio (USB-porten), Heltec T096 och ThinkNode M1 och M6.
 
 ## lou
 
-lou-20, och lou-21 som testas nu, bygger på MeshCore 1.18. Se [lou-20](../lou-20/).
+lou-22, som kom den 16 december 2026, bygger på MeshCore 1.19.0. Se [lou-22](../lou-22/).
 
 ## Källor
 

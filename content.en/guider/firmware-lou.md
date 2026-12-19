@@ -6,7 +6,7 @@ url: /en/guides/firmware-lou/
 weight: 45
 group: repeater
 date: 2026-11-12
-lastmod: 2026-12-17
+lastmod: 2026-12-19
 ---
 
 Besides the MeshCore project's own firmware there is lou: firmware for repeaters and companions built by [sweden-mesh](https://github.com/sweden-mesh/MeshCore-lou) for the
@@ -19,11 +19,13 @@ The latest released version is `v1.19.0-lou-22`, built on MeshCore 1.19.0.
 ## The variants {#varianterna}
 
 From lou-22 everything is in one file per board, `asarrc`. Each part is off until a setting switches
-it on. The four STM32WLE5 boards get `asar` and `asrc` instead, as not everything fits.
+it on. Three of the STM32WLE5 boards (Wio-E5, RAK3172 and Tiny Relay) get `asar` and `asrc`
+instead, as not everything fits. Wio-E5 mini gets `asar` only.
 
 Auto-scope (`as`)
 : The repeater tells companions nearby which region to use. Set it once with
-  `region client-default <name>`. See [Regions](../regioner/).
+  `region client-default se`: the country's region, not the county's. See
+  [The repeater tells the region](../regioner/#repeatern-talar-om-regionen-lou-22).
 
 Auto-reply (`ar`)
 : The repeater answers `test` in the county's test channel with a signal report: who heard it, how
@@ -76,12 +78,13 @@ The lines below apply to lou-20 and later. On lou-18 and older they are called `
 
 ## Remote control without Wi-Fi {#fjärrstyrning-utan-wifi}
 
-From lou-20 the `rc` and `arrc` files for ordinary repeater boards (nRF52, RP2040, STM32, and ESP32
-without Observer) take signed commands over the mesh.
+The `asarrc` file for ordinary repeater boards (nRF52, RP2040, STM32, and ESP32 without Observer)
+takes signed commands over the mesh, and on the STM32WLE5 boards `asrc` does. In lou-20 and lou-21
+the files were called `rc` and `arrc`.
 
-Something has to pass the commands on over radio. It can be one of your own Observer repeaters with
-remote control and the same command key, within radio reach in the same mesh. It passes your
-commands on and is called the relay. It can also be your own companion radio.
+Something has to pass the commands on over radio. It can be an Observer repeater with remote control
+within radio reach in the same mesh. It passes your commands on and is called the relay. It can be
+one of your own or someone else's, see [The relay](#reläet). It can also be your own companion radio.
 
 ```text {title="Turn on remote control over the mesh"}
 set cmd.pubkey <your public key>
@@ -90,8 +93,11 @@ set cmd on
 
 `get cmd` then answers `mesh only`.
 
-In [mccontrol](https://mccontrol.meshcoresverige.se) such a node does not appear by itself. Add it
-with its public key.
+From lou-21 the node announces itself. With a command key, `set cmd on` and a home or default
+region, it sends a signed announcement 5 to 60 seconds after it starts, then every 12 or 23 hours.
+Observer repeaters that hear it hand it to the command server, and
+[mccontrol](https://mccontrol.meshcoresverige.se) finds your nodes there when you unlock your key.
+**Refresh all** in the node list reads it at once, instead of at the next hourly scan.
 
 The relay passes on one command at a time, and the node answers on an airtime budget of its own. So
 a command may get no answer. Wait a few minutes and send it again.
@@ -100,20 +106,28 @@ Boards without Wi-Fi are updated by USB or Bluetooth, not over the mesh.
 
 ## The relay {#reläet}
 
-A relay is one of your Observer repeaters with remote control (`rc` or `arrc`). It takes a command
-from you over the internet and sends it over radio to another of your repeaters, one without Wi-Fi
+A relay is an Observer repeater with remote control (`asarrc`, in lou-20 and lou-21 `rc` or
+`arrc`). It takes a command over the internet and sends it over radio to a repeater without Wi-Fi
 or whose Wi-Fi is down. It sends the answer back to you. The command and the answer are encrypted
 between you and the repeater the command is for, so the relay cannot read them. The relay never
 runs anything it passes on.
 
-In lou-20 the relay is on from the start, but for its owner only: it passes on commands made with
-the same command key as its own. Turn it off and on like this:
+From lou-21 the relay passes on commands for anyone from the start (`any`): its owner's, and other
+owners' within a cap. The owner keeps half of the day's floods. Each other owner gets at most 10
+floods a day (`set relay.guest <count>`, 0 to 100), and each target at most 10 a day from other
+owners. A node set to `own` in lou-20 changes to `any` at its first start. If you want the relay to
+pass on only your own commands, type `set relay own` again:
 
-```text {title="The relay off or on"}
-set relay off
+```text {title="The relay for anyone, for its owner only, or off"}
+set relay any
 set relay own
+set relay off
 get relay
 ```
+
+So someone else's Observer can carry your commands to your node without Wi-Fi, and yours can carry
+theirs. The relay still cannot read them. mccontrol uses a separate guest key when a command goes
+through someone else's relay, so the relay cannot link it to you.
 
 `get relay` shows the setting, how many commands the relay has passed on and how much airtime is
 left. The setting can also be changed by remote control.
@@ -152,7 +166,9 @@ lou-20 makes remote control simpler and more private:
 - **New command names.** `set cmd on` instead of `set mqtt.cmd on`, and `set cmd.pubkey` instead of
   `set mqtt.cmd.pubkey`. The old names are gone. Your settings carry over.
 
-lou-21 removed the older way of controlling repeaters, so that only the new one remains.
+lou-21 removed the older way of controlling repeaters, so that only the new one remains. It also
+made the relay pass on other owners' commands (see [The relay](#reläet)) and a node without Wi-Fi
+announce itself (see [Remote control without Wi-Fi](#fjärrstyrning-utan-wifi)).
 
 ## New in lou-22 {#nytt-i-lou-22}
 
@@ -160,7 +176,8 @@ lou-22 came out on 16 December 2026 and is built on MeshCore 1.19.0.
 
 - **Auto-scope.** The repeater tells companions which region to use, and a lou companion learns it,
   also on the move.
-- **One file per board, `asarrc`.** The old `ar`, `rc` and `arrc` files lead to it.
+- **One file per board, `asarrc`.** The old `ar`, `rc` and `arrc` files lead to it. Wio-E5,
+  RAK3172 and Tiny Relay get `asar` and `asrc`, Wio-E5 mini `asar` only.
 - **lou for companions.** Bluetooth and USB in one file, and every app works with it. It keeps
   waiting messages, powers off at a low battery voltage and can send an alarm on `#sos`. Three
   boards get no lou companion because it does not fit: LilyGo T-Lora V2.1-1.6, Station G2 and

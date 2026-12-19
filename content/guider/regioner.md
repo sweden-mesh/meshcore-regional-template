@@ -9,7 +9,7 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven efter den svenska tvånivåmodellen (se + länets namn, inga kommunkoder); regionsvärden från sidans inställningar; verktyget ersatt av färdiga kommandon."
 date: 2026-11-12
-lastmod: 2026-11-18
+lastmod: 2026-12-19
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -104,6 +104,40 @@ Standardregionen är det scope repeaterns egna adverts skickas med: med `se` nå
 > En repeater som också når grannlänets repeatrar kan ha grannlänets region i listan, så att
 > trafik mellan länen kommer fram. Lägg bara till regioner för län du faktiskt når. Även en
 > sådan kantrepeater tillåter trafik utan regionetikett (`region allowf *`).
+
+## Repeatern talar om regionen (lou-22)
+
+En repeater med [lou-22](../firmware-lou/) kan tala om för companions i närheten vilken region de
+ska använda som standard. Det kallas auto-scope och finns i filen `asarrc`. Det gör ingenting förrän
+du ställer in en region:
+
+```text {title="Tala om regionen för companions"}
+region put se
+region save
+region client-default se
+```
+
+Använd `se`, inte länets region. Ett svar på ett direktmeddelande går med mottagarens
+standardregion, så med länets region skulle svaren stanna vid länsgränsen. Länet är kvar som
+repeaterns hemregion. Regionen måste finnas i repeaterns lista och tillåta flood.
+`region client-default` visar inställningen, och `region client-default <null>` tar bort den.
+
+Repeatern svarar companions som frågar, och skickar en kort signal var 10:e minut, men bara när
+den för vidare trafik. Har den redan hört två signaler för samma region under perioden hoppar den
+över sin tur, så ett område får ungefär två signaler per period hur många repeatrar det än har.
+Med standardvärdet tar det ungefär 0,13 % av kanalens tid. `region beacon <minuter>` ändrar
+intervallet: 5 till 1440, eller 0 för att stänga av signalen.
+
+`region client-default <check>` frågar grannarna en gång, högst en gång varannan minut. Efteråt
+visar `region client-default` de grannar som talar om en annan region. Så hittar du en granne med
+ett annat värde innan companions dras åt två håll.
+
+Repeatern lägger två byte om regionen i sin advert, så ett långt nodnamn kan kortas av.
+`region client-default` varnar när det händer.
+
+En companion med lou-22 lär sig standardregionen från repeatrarna runt omkring, om du inte själv
+har valt en i appen. Andra companions fungerar som förut. Appen
+[Stafett](../companion/#2-anslut-appen) följer regionen också med vanlig MeshCore 1.19 på radion.
 
 ## Vilken region ska ett meddelande ha?
 

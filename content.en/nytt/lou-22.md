@@ -4,7 +4,7 @@ description: "lou-22 (16 December 2026): MeshCore 1.19, repeaters that tell comp
 url: /en/news/lou-22/
 group: lou
 date: 2026-12-17
-lastmod: 2026-12-17
+lastmod: 2026-12-19
 checkedOn: 2026-12-17
 ---
 
@@ -14,20 +14,22 @@ on MeshCore 1.19 and brings three new things.
 
 ## The repeater tells companions which region to use
 
-Set the region once on the repeater with `region client-default <name>`. The repeater then answers
+Set the region once on the repeater with `region client-default se`. Use the country's `se`, not
+the county's region: with the county's region, replies to direct messages stop at the county border.
+The county stays as the repeater's `region home`. The repeater then answers
 companions that ask, and sends a short beacon every 10 minutes (`region beacon <minutes>`, 5 to
 1440, 0 = off). When it already hears two beacons for the same region in an interval it skips its
 turn, so a dense area carries no more traffic. A repeater with no setting sends nothing new.
 
 A companion on lou-22 learns the region from the repeaters around it, also on the move. It is on
 from the start unless you chose a default region in the app yourself. More on regions:
-[Regions](../../guider/regioner/).
+[The repeater tells the region](../../guider/regioner/#repeatern-talar-om-regionen-lou-22).
 
 ## One file per board
 
 Auto-scope, auto-reply and remote control are now in one file, `asarrc`. Each part is off until a
-setting switches it on. The four STM32WLE5 boards get `asar` and `asrc` instead, as not everything
-fits.
+setting switches it on. Wio-E5, RAK3172 and Tiny Relay get `asar` and `asrc` instead, and Wio-E5
+mini `asar` only, as not everything fits.
 
 ## A lou companion
 

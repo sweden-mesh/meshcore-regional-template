@@ -5,7 +5,7 @@ description: "Vad sweden-mesh:s lou-firmware är, vilka varianter som finns (aut
 weight: 45
 group: repeater
 date: 2026-11-12
-lastmod: 2026-12-17
+lastmod: 2026-12-19
 ---
 
 Utöver MeshCore-projektets egen firmware finns lou: firmware för repeatrar och companions som byggs av
@@ -18,11 +18,13 @@ Den senaste släppta versionen är `v1.19.0-lou-22`, byggd på MeshCore 1.19.0.
 ## Varianterna
 
 Från lou-22 finns allt i en fil per kort, `asarrc`. Varje del är avstängd tills en inställning slår
-på den. De fyra STM32WLE5-korten får `asar` och `asrc` i stället, eftersom allt inte får plats.
+på den. Tre av STM32WLE5-korten (Wio-E5, RAK3172 och Tiny Relay) får `asar` och `asrc` i stället,
+eftersom allt inte får plats. Wio-E5 mini får bara `asar`.
 
 Auto-scope (`as`)
 : Repeatern talar om för companions i närheten vilken region de ska använda. Du ställer in den en
-  gång med `region client-default <namn>`. Se [Regioner](../regioner/).
+  gång med `region client-default se`: hela landets region, inte länets. Se
+  [Repeatern talar om regionen](../regioner/#repeatern-talar-om-regionen-lou-22).
 
 Auto-svar (`ar`)
 : Repeatern svarar på `test` i länets testkanal med en signalrapport: vem som hörde, hur starkt
@@ -74,12 +76,13 @@ Repeaterguiderna under [Wizard](../../wizard/) kan skicka dem åt dig.
 
 ## Fjärrstyrning utan wifi
 
-Från lou-20 tar filerna `rc` och `arrc` för vanliga repeaterkort (nRF52, RP2040, STM32 och ESP32
-utan Observer) emot signerade kommandon över meshen.
+Filen `asarrc` för vanliga repeaterkort (nRF52, RP2040, STM32 och ESP32 utan Observer) tar emot
+signerade kommandon över meshen, och på STM32WLE5-korten gör `asrc` det. I lou-20 och lou-21 hette
+filerna `rc` och `arrc`.
 
-Något måste föra kommandona vidare över radio. Det kan vara en av dina egna Observer-repeatrar med
-fjärrstyrning och samma kommandonyckel, inom radioräckhåll i samma mesh. Den för dina kommandon
-vidare och kallas relä. Det kan också vara din egen companion.
+Något måste föra kommandona vidare över radio. Det kan vara en Observer-repeater med fjärrstyrning
+inom radioräckhåll i samma mesh. Den för dina kommandon vidare och kallas relä. Det kan vara en av
+dina egna eller någon annans, se [Reläet](#reläet). Det kan också vara din egen companion.
 
 ```text {title="Slå på fjärrstyrning över meshen"}
 set cmd.pubkey <din publika nyckel>
@@ -88,8 +91,11 @@ set cmd on
 
 `get cmd` svarar sedan `mesh only`.
 
-I [mccontrol](https://mccontrol.meshcoresverige.se) dyker en sådan nod inte upp av sig själv. Lägg
-till den med dess publika nyckel.
+Från lou-21 hör noden av sig själv. Har den en kommandonyckel, `set cmd on` och en hemregion eller
+standardregion, skickar den ett signerat meddelande 5 till 60 sekunder efter start och sedan var 12:e
+eller 23:e timme. Observer-repeatrar som hör det lämnar det till kommandoservern, och
+[mccontrol](https://mccontrol.meshcoresverige.se) hittar dina noder där när du låser upp nyckeln.
+**Uppdatera alla** i nodlistan läser det direkt, i stället för vid nästa genomsökning varje timme.
 
 Reläet för vidare ett kommando i taget, och noden svarar inom en egen sändningsbudget. Ett kommando
 kan därför bli utan svar. Vänta några minuter och skicka det igen.
@@ -98,20 +104,28 @@ Kort utan wifi uppdateras med USB eller Bluetooth, inte över meshen.
 
 ## Reläet
 
-Ett relä är en av dina Observer-repeatrar med fjärrstyrning (`rc` eller `arrc`). Den tar emot ett
-kommando från dig över internet och sänder det över radio till en annan av dina repeatrar, som inte
+Ett relä är en Observer-repeater med fjärrstyrning (`asarrc`, i lou-20 och lou-21 `rc` eller
+`arrc`). Den tar emot ett kommando över internet och sänder det över radio till en repeater som inte
 har wifi eller vars wifi ligger nere. Svaret skickar reläet tillbaka till dig. Kommandot och svaret
 är krypterade mellan dig och den repeater kommandot gäller, så reläet kan inte läsa dem. Reläet
 kör aldrig själv något av det den för vidare.
 
-I lou-20 är reläet på från början, men bara för ägaren: det för vidare kommandon som är gjorda med
-samma kommandonyckel som reläets egen. Stäng av och slå på det så här:
+Från lou-21 för reläet från början vidare kommandon för alla (`any`): ägarens egna, och andra
+ägares inom ett tak. Ägaren behåller hälften av dagens floods. Varje annan ägare får högst 10 floods
+om dagen (`set relay.guest <antal>`, 0 till 100), och varje mål högst 10 om dagen från andra ägare.
+En nod som var inställd på `own` i lou-20 går över till `any` vid första starten. Vill du att reläet
+bara ska föra vidare dina egna kommandon, skriv `set relay own` igen:
 
-```text {title="Reläet av eller på"}
-set relay off
+```text {title="Reläet för alla, bara för ägaren, eller av"}
+set relay any
 set relay own
+set relay off
 get relay
 ```
+
+Så kan någon annans Observer föra dina kommandon till din nod utan wifi, och din Observer andras.
+Reläet kan ändå inte läsa dem. mccontrol använder en separat gästnyckel när kommandot går via någon
+annans relä, så reläet kan inte koppla det till dig.
 
 `get relay` visar läget, hur många kommandon reläet har fört vidare och hur mycket sändningstid som
 är kvar. Inställningen går också att ändra med fjärrstyrning.
@@ -149,7 +163,9 @@ lou-20 gör fjärrstyrningen enklare och mer privat:
 - **Nya kommandonamn.** `set cmd on` i stället för `set mqtt.cmd on`, och `set cmd.pubkey` i stället
   för `set mqtt.cmd.pubkey`. De gamla namnen finns inte kvar. Dina inställningar följer med.
 
-lou-21 tog bort det äldre sättet att styra repeatrar, så att bara det nya finns kvar.
+lou-21 tog bort det äldre sättet att styra repeatrar, så att bara det nya finns kvar. Det gjorde
+också att reläet för vidare andra ägares kommandon (se [Reläet](#reläet)) och att en nod utan wifi
+hör av sig själv (se [Fjärrstyrning utan wifi](#fjärrstyrning-utan-wifi)).
 
 ## Nytt i lou-22
 
@@ -157,7 +173,8 @@ lou-22 kom den 16 december 2026 och bygger på MeshCore 1.19.0.
 
 - **Auto-scope.** Repeatern talar om vilken region companions ska använda, och en companion med lou
   lär sig den, också på resande fot.
-- **En fil per kort, `asarrc`.** De gamla filerna `ar`, `rc` och `arrc` leder till den.
+- **En fil per kort, `asarrc`.** De gamla filerna `ar`, `rc` och `arrc` leder till den. Wio-E5,
+  RAK3172 och Tiny Relay får `asar` och `asrc`, Wio-E5 mini bara `asar`.
 - **lou för companions.** Bluetooth och USB i samma fil, och alla appar fungerar. Den sparar
   väntande meddelanden, stänger av sig vid låg batterispänning och kan skicka ett larm i `#sos`.
   Tre kort får ingen lou-companion, eftersom den inte får plats: LilyGo T-Lora V2.1-1.6, Station G2

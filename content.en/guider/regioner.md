@@ -10,7 +10,7 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten for the Swedish two-level model (se + the county's name, no municipal codes); region values from the site's settings; the tool replaced by ready-made commands."
 date: 2026-11-12
-lastmod: 2026-11-18
+lastmod: 2026-12-19
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -105,6 +105,40 @@ The default region is the scope the repeater's own adverts are sent with: with `
 > A repeater that also reaches the neighboring county's repeaters can have the neighboring county's region in its list, so that
 > traffic between the counties gets through. Only add regions for counties you actually reach. Even such
 > an edge repeater allows traffic without a region label (`region allowf *`).
+
+## The repeater tells the region (lou-22) {#repeatern-talar-om-regionen-lou-22}
+
+A repeater with [lou-22](../firmware-lou/) can tell the companions near it which region to use by
+default. This is called auto-scope and is in the `asarrc` file. It does nothing until you set a
+region:
+
+```text {title="Tell companions the region"}
+region put se
+region save
+region client-default se
+```
+
+Use `se`, not the county's region. A reply to a direct message travels in the recipient's default
+region, so with the county's region the replies would stop at the county border. The county stays
+as the repeater's home region. The region must be on the repeater's list and allow flood.
+`region client-default` shows the setting, and `region client-default <null>` clears it.
+
+The repeater answers companions that ask, and sends a short beacon every 10 minutes, but only while
+it forwards traffic. When it has already heard two beacons for the same region in the interval it
+skips its turn, so an area carries about two beacons per interval however many repeaters it has.
+At the default this takes about 0.13 % of the channel's time. `region beacon <minutes>` changes the
+interval: 5 to 1440, or 0 to turn the beacon off.
+
+`region client-default <check>` asks the neighbours once, at most once every two minutes.
+Afterwards `region client-default` shows the neighbours that announce a different region. That is
+how you find a neighbour with a different value before companions are pulled two ways.
+
+The repeater puts two bytes about the region in its advert, so a long node name can be cut.
+`region client-default` warns when that happens.
+
+A lou-22 companion learns its default region from the repeaters around it, unless you chose one in
+the app yourself. Other companions work as before. The [Stafett](../companion/#2-anslut-appen) app
+follows the region also with stock MeshCore 1.19 on the radio.
 
 ## Which region should a message have? {#vilken-region-ska-ett-meddelande-ha}
 

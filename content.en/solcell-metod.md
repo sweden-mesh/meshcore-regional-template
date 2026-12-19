@@ -1082,7 +1082,7 @@ sizing and sets no constant in the current model. All links were tested on 14 No
 
 **Snow, frost and icing**
 
-- [model] Granlund, Narvesjö, Petersson (RISE), "The Influence of Module Tilt on Snow Shadowing of Frameless Bifacial Modules", 36th EU PVSEC 2019, pp. 1650–1654. DOI 10.4229/EUPVSEC20192019-5CV.4.36. Full text: <https://www.diva-portal.org/smash/get/diva2:1384575/FULLTEXT01.pdf>. The main basis for the snow allowance.
+- [model] Granlund, Narvesjö, Petersson (RISE), "The Influence of Module Tilt on Snow Shadowing of Frameless Bifacial Modules", 36th EU PVSEC 2019, pp. 1650–1654. DOI 10.4229/EUPVSEC20192019-5CV.4.36. Full text: <https://ri.diva-portal.org/smash/get/diva2:1384575/FULLTEXT01.pdf>. The main basis for the snow allowance.
 - [model] Icing map of Sweden (Byrkjedal, Kjeller Vindteknikk): <https://www.slideshare.net/slideshow/kvt-mapping-oficing/16696876>. The exposed allowance, roughly double the sheltered one.
 - [check] Granlund, "Snow impacts", EU PVSEC 2024, IEA-PVPS: <https://iea-pvps.org/wp-content/uploads/2024/08/02_AGranlund_Snow-Impacts_PVSEC2024.pdf>. The basis for "vertical if nobody brushes".
 - [check] Øgaard et al., "Analyzing and modeling snow loss and snow loss accumulation in ground-mounted photovoltaic systems", EPJ Photovoltaics 17, 9, 2026. DOI 10.1051/epjpv/2026004 (blocked).

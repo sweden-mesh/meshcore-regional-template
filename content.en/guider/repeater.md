@@ -11,7 +11,7 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten and shortened; radio and region from the site's settings; the base values and the table of transmit delays reproduced with source; test and checklist rewritten."
 date: 2026-11-12
-lastmod: 2026-11-22
+lastmod: 2026-12-19
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -111,6 +111,10 @@ region home {{< region "scope" >}}
 region default se
 region save
 ```
+
+If the repeater runs [lou-22](../firmware-lou/) (`asarrc`), also add `region client-default se`, so
+that it tells companions nearby the region. See [The repeater tells the
+region](../regioner/#repeatern-talar-om-regionen-lou-22).
 
 ### Duty cycle {#duty-cycle}
 

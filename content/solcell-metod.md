@@ -1063,7 +1063,7 @@ den troligen.
 
 **Snö, frost och isbildning**
 
-- [modell] Granlund, Narvesjö, Petersson (RISE), "The Influence of Module Tilt on Snow Shadowing of Frameless Bifacial Modules", 36th EU PVSEC 2019, s. 1650–1654. DOI 10.4229/EUPVSEC20192019-5CV.4.36. Fulltext: <https://www.diva-portal.org/smash/get/diva2:1384575/FULLTEXT01.pdf>. Huvudgrunden för snötillägget.
+- [modell] Granlund, Narvesjö, Petersson (RISE), "The Influence of Module Tilt on Snow Shadowing of Frameless Bifacial Modules", 36th EU PVSEC 2019, s. 1650–1654. DOI 10.4229/EUPVSEC20192019-5CV.4.36. Fulltext: <https://ri.diva-portal.org/smash/get/diva2:1384575/FULLTEXT01.pdf>. Huvudgrunden för snötillägget.
 - [modell] Isbildningskarta över Sverige (Byrkjedal, Kjeller Vindteknikk): <https://www.slideshare.net/slideshow/kvt-mapping-oficing/16696876>. Det utsatta tillägget, ungefär dubbla det skyddade.
 - [kontroll] Granlund, "Snow impacts", EU PVSEC 2024, IEA-PVPS: <https://iea-pvps.org/wp-content/uploads/2024/08/02_AGranlund_Snow-Impacts_PVSEC2024.pdf>. Grunden för "lodrät om ingen borstar".
 - [kontroll] Øgaard m.fl., "Analyzing and modeling snow loss and snow loss accumulation in ground-mounted photovoltaic systems", EPJ Photovoltaics 17, 9, 2026. DOI 10.1051/epjpv/2026004 (spärrad).

@@ -3,7 +3,7 @@ title: "lou-22"
 description: "lou-22 (16 december 2026) på svenska: MeshCore 1.19, repeatrar som talar om vilken region companions ska använda, en fil per kort och en lou-companion."
 group: lou
 date: 2026-12-17
-lastmod: 2026-12-17
+lastmod: 2026-12-19
 checkedOn: 2026-12-17
 ---
 
@@ -13,20 +13,22 @@ lou-22 bygger på MeshCore 1.19 och har tre nyheter.
 
 ## Repeatern talar om vilken region som gäller
 
-Ställ in regionen en gång på repeatern med `region client-default <namn>`. Repeatern svarar då
+Ställ in regionen en gång på repeatern med `region client-default se`. Använd hela landets `se`,
+inte länets region: med länets region stannar svaren på direktmeddelanden vid länsgränsen. Länet
+är kvar som repeaterns `region home`. Repeatern svarar då
 companions som frågar, och skickar en kort signal var 10:e minut (`region beacon <minuter>`,
 5 till 1440, 0 = av). Hör den redan två signaler för samma region under en period hoppar den över
 sin tur, så ett tätt område får inte mer trafik. En repeater utan inställning skickar inget nytt.
 
 En companion med lou-22 lär sig regionen från repeatrarna runt omkring, också när du är på resande
 fot. Det är på från början, om du inte själv har valt en standardregion i appen. Mer om regioner:
-[Regioner](../../guider/regioner/).
+[Repeatern talar om regionen](../../guider/regioner/#repeatern-talar-om-regionen-lou-22).
 
 ## En fil per kort
 
 Auto-scope, auto-svar och fjärrstyrning finns nu i en och samma fil, `asarrc`. Varje del är av tills
-en inställning slår på den. De fyra STM32WLE5-korten får `asar` och `asrc` i stället, eftersom allt
-inte får plats.
+en inställning slår på den. Wio-E5, RAK3172 och Tiny Relay får `asar` och `asrc` i stället, och
+Wio-E5 mini bara `asar`, eftersom allt inte får plats.
 
 ## En companion med lou
 

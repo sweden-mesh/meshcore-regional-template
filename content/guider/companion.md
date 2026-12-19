@@ -10,7 +10,7 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven och förkortad; flashningen i en egen guide; regionens inställningar från sidans parametrar; integritetsråd om position tillagt."
 date: 2026-11-12
-lastmod: 2026-11-22
+lastmod: 2026-12-19
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -21,9 +21,13 @@ tar emot över LoRa. Den för inte vidare andras trafik; det gör repeatrarna. N
 
 ## 1. Flasha companion-firmware
 
-Companion-firmware finns i MeshCore-projektets [webbflasher]({{< param "firmware.flasher" >}}),
-inte i firmwareväljaren. Ska du använda telefonen, välj **Bluetooth Companion**; ska radion sitta
-i datorn, välj **USB Companion**. Steg för steg: [Flasha firmware](../flasha-firmware/#companion).
+Companion-firmware finns i MeshCore-projektets [webbflasher]({{< param "firmware.flasher" >}}).
+Ska du använda telefonen, välj **Bluetooth Companion**; ska radion sitta i datorn, välj **USB
+Companion**. Steg för steg: [Flasha firmware](../flasha-firmware/#companion).
+
+Från lou-22 finns också en companion med lou i [firmwareväljaren]({{< param "firmware.picker" >}}):
+Bluetooth och USB i samma fil, och den lär sig regionen från repeatrarna runt omkring. Se
+[Specialfirmware lou](../firmware-lou/#nytt-i-lou-22).
 Har du ingen radio än: [Skaffa hårdvara](../skaffa-hardvara/).
 
 ## 2. Anslut appen
@@ -41,6 +45,17 @@ MeshCore-appen finns för:
    `123456`.
 
 Appen visar kontakter, kanaler och meddelanden. Radion sköter sändningen.
+
+> [!NOTE]- Stafett, en enklare app för Android
+> [Stafett](https://github.com/sweden-mesh/stafett) är en chattapp för dig som just har fått en
+> MeshCore-radio: kanaler och direktmeddelanden, inget annat. Den ställer in radions förinställning
+> och region efter landet telefonen är i, i Sverige `se`. Med **Decide for me** följer den regionen
+> som repeatrar med lou-22 talar om, också med vanlig MeshCore 1.19 på radion. Har radion lou-22
+> kan du i stället välja **Let the radio decide**, så väljer radion själv. Stafett fungerar med alla
+> MeshCore-companions, är gratis och öppen källkod (MIT), kräver inget konto och skickar inget
+> någonstans. Appen är på engelska och finns än så länge som beta på
+> [GitHub](https://github.com/sweden-mesh/stafett/releases), inte på Google Play. Den kommer från
+> sweden-mesh, inte från MeshCore-projektet.
 
 > [!NOTE]- Kostar appen något?
 > Nej, inte för att skicka och ta emot. Appen är gratis att ladda ned och använda. I mobilappen kan
