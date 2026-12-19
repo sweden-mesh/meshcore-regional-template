@@ -4,6 +4,21 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.91.4 — 2026-12-19
+
+- Fixes from the site review of 2026-12-19 (sv, en):
+  - the relay: from lou-21 it relays for anyone (`any`) within caps, `set relay own` keeps it owner-only,
+    and someone else's Observer can carry an owner's commands under a guest key;
+  - a mesh-only node announces itself from lou-21 and mccontrol finds it (Refresh all); the files are
+    `asarrc`/`asrc` in lou-22;
+  - `region client-default se`: the country's region, not the county's;
+  - Wio-E5 mini gets `asar` only (Wio-E5, RAK3172 and Tiny Relay get `asar` and `asrc`);
+  - the companion guide offers the lou companion in the firmware picker, and Stafett;
+  - the MeshCore 1.19 post points to lou-22;
+  - new section in Regions: the repeater tells the region (lou-22); a lou line in the repeater guide;
+  - the remote-control question mentions mccontrol's debug report;
+  - the solar method's DiVA full-text link moved to ri.diva-portal.org (the www link was 404).
+
 ## v0.91.3 — 2026-12-17
 
 - lou-22 (v1.19.0-lou-22 on MeshCore 1.19.0), after the final bench on 2026-12-17:
