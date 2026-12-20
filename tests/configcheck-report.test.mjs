@@ -1,0 +1,91 @@
+// The config check's report and Mend plan (CFG-4..6): rows, verdicts, what is ticked, the lines Mend sends
+// and the never-list, against the LOUTEST and stock fixtures and the shared vectors' rule set.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { parseRules } from "../assets/js/configcheck/judge.js";
+import { COMMANDS, reading, toSettings, parseVer, commandsFor } from "../assets/js/configcheck/reader.js";
+import { buildRows, mendPlan, writable, never, summary, parseNeighbours, GROUPS } from "../assets/js/configcheck/report.js";
+
+const C = JSON.parse(readFileSync(new URL("./data/configcheck-consoles.json", import.meta.url), "utf8"));
+const V = JSON.parse(readFileSync(new URL("./data/node-rules-vectors.json", import.meta.url), "utf8"));
+const rules = parseRules(V.rules);
+
+function readOf(answers) {
+  const ver = parseVer(answers.ver);
+  const readings = {};
+  for (const c of commandsFor(ver)) readings[c.key] = reading(c, Object.hasOwn(answers, c.cmd) ? answers[c.cmd] : `??: ${c.cmd}`);
+  return { ver, readings, settings: toSettings(readings) };
+}
+const by = (rows) => Object.fromEntries(rows.map((r) => [r.key, r]));
+
+test("LOUTEST follows the guidelines: nothing ticked, nothing to send, regions first", () => {
+  const rows = buildRows(rules, readOf(C.loutest));
+  assert.deepEqual(summary(rows), { faults: 0, advice: 0 });
+  assert.equal(rows[0].key, "home");
+  assert.deepEqual([...new Set(rows.map((r) => r.group))], GROUPS);
+  const r = by(rows);
+  assert.equal(r.rxgain.verdict, "absent");
+  assert.equal(r.af.verdict, "info");
+  assert.equal(r.relay.verdict, "info");
+  assert.deepEqual(r.cmd.found, { on: true, key: true });
+  assert.deepEqual(mendPlan(rows).commands, []);
+});
+
+test("a stock repeater: faults ticked, advice not, the county-bound rows wait for a county", () => {
+  const rows = buildRows(rules, readOf(C.stock));
+  const r = by(rows);
+  assert.equal(r.home.verdict, "fault");
+  assert.equal(r.home.ticked, false, "no county yet: nothing to mend it with");
+  assert.equal(r.name.verdict, "county");
+  assert.equal(r.radio.verdict, "fault"); assert.equal(r.radio.ticked, true); assert.equal(r.radio.restart, true);
+  assert.equal(r.pathHash.verdict, "fault"); assert.equal(r.pathHash.ticked, true);
+  assert.equal(r.floodMax.verdict, "absent");
+  assert.equal(r.floodAdvert.verdict, "advice"); assert.equal(r.floodAdvert.ticked, false);
+  assert.equal(r.tx.verdict, "advice", "a Heltec V4.3 at 22"); assert.equal(r.tx.choice, 16);
+  assert.equal(r.default.verdict, "advice");
+  assert.equal(r.cmd, undefined, "no rc on a stock build");
+  const plan = mendPlan(rows);
+  assert.deepEqual(plan.commands, ["set radio 869.618,62.5,8,8", "set path.hash.mode 2"]);
+  assert.deepEqual(plan.warn, ["radio"]); assert.equal(plan.restart, true);
+});
+
+test("with the county picked, the home region and the rest follow it; region lines come first with one save", () => {
+  const rows = buildRows(rules, readOf(C.stock), rules.counties["06"]);
+  const r = by(rows);
+  assert.equal(r.home.ticked, true);
+  assert.equal(r.regions.verdict, "advice");
+  assert.equal(r.name.verdict, "advice"); assert.equal(r.name.suggestion, "SE-JKP-Torpa repeater");
+  const plan = mendPlan(rows, { regions: { ticked: true }, default: { ticked: true, choice: "se-jkp" }, floodAdvert: { ticked: true }, radio: { ticked: false }, name: { ticked: true, choice: " SE-JKP-Torpa " } });
+  assert.deepEqual(plan.commands, ["region def eu|* europe|eu se se-jkp", "region home se-jkp", "region default se-jkp", "region save",
+    "set flood.advert.interval 47", "set path.hash.mode 2", "set name SE-JKP-Torpa"]);
+  assert.deepEqual(plan.warn, []);
+});
+
+test("an Observer with another county's map code gets the county's, with the warning", () => {
+  const rows = buildRows(rules, readOf({ ...C.loutest, "get mqtt.iata": "> GOT" }));
+  assert.equal(by(rows).iata.verdict, "fault");
+  assert.deepEqual(mendPlan(rows), { commands: ["set mqtt.iata JKG"], refused: [], warn: ["iata"], restart: false });
+});
+
+test("remote control on with no key: advice with nothing to send", () => {
+  const rows = buildRows(rules, readOf({ ...C.loutest, "get cmd.pubkey": "> (not set)" }));
+  const r = by(rows);
+  assert.equal(r.cmd.verdict, "advice");
+  assert.deepEqual(mendPlan(rows, { cmd: { ticked: true } }).commands, []);
+});
+
+test("the never-list holds whatever a row asks for", () => {
+  for (const l of ["set prv.key ab", "password x", "set guest.password x", "set lat 57.1", "set lon 14", "set wifi.ssid x", "set mqtt1.preset x",
+    "set cmd.pubkey " + "a".repeat(64), "set cmd on", "erase", "advert", "reboot", "set role x", `set name ${"x".repeat(32)}`, "set af 2"]) assert.equal(writable(l), false, l);
+  for (const l of ["set radio 869.618,62.5,8,8", "set tx 16", "set path.hash.mode 2", "region allowf *", "region def eu|* europe|eu se se-jkp", "region home se-jkp",
+    "region default se", "region save", "set flood.max.unscoped 16", "set flood.advert.interval 47", "set mqtt.iata JKG", "set name SE-JKP-Torpa", "set relay own"]) assert.equal(writable(l), true, l);
+  for (const l of ["set prv.key ab", "password x", "set lat 57.1", "set wifi.pwd x", "set mqtt2.server x", "set cmd.pubkey ab", "set cmd on", "erase", "advert", "reboot", "set role x"]) assert.equal(never(l), true, `never-list alone: ${l}`);
+  const rows = [{ key: "x", ticked: true, fix: () => ["set wifi.ssid home", "set tx 10"] }];
+  assert.deepEqual(mendPlan(rows), { commands: ["set tx 10"], refused: ["set wifi.ssid home"], warn: [], restart: false });
+});
+
+test("neighbours", () => {
+  assert.deepEqual(parseNeighbours("  -> AABBCCDD:120:24\nee00ff11:3600:-10\r\n"), [{ id: "AABBCCDD", secsAgo: 120, snr: 6 }, { id: "EE00FF11", secsAgo: 3600, snr: -2.5 }]);
+  assert.deepEqual(parseNeighbours("  -> -none-\n"), []);
+});

@@ -1,0 +1,147 @@
+// The config check's report and Mend plan (CFG-4, CFG-5, CFG-6). Pure: the page (ui.js) draws what this
+// returns. Rows come in the report's order: regions first, then radio, airtime, the firmware's options,
+// the name. A fault is ticked for Mend from the start, advice is not. Mend sends only the ticked rows'
+// lines, and only lines on the writable list: never the key, a password, the position, Wi-Fi, a broker
+// slot, the role, erase or cmd.pubkey. Region lines come from the wizards' generator (regionDef), so the
+// two tools cannot disagree.
+import { check, countyFor, boardLimit } from "./judge.js";
+import { regionDef, LIMITS } from "../wizard/commands.js";
+
+const bytes = (s) => new TextEncoder().encode(s).length;
+
+const NEVER = /prv\.key|password|^set (lat|lon)\b|wifi|^set mqtt\d|^set role|^set cmd|cmd\.pubkey|erase|^advert|^reboot/i;
+const WRITABLE = [
+  /^set radio [\d.]+,[\d.]+,\d+,\d+$/, /^set tx \d{1,2}$/, /^set path\.hash\.mode [0-3]$/,
+  /^region (allowf \*|def [a-z0-9|* -]+|home [a-z0-9-]+|default [a-z0-9-]+|save)$/,
+  /^set flood\.max\.unscoped \d+$/, /^set flood\.advert\.interval \d+$/, /^set mqtt\.iata [A-Z0-9]{2,7}$/,
+  /^set name [^\r\n]+$/, /^set relay (off|own|any)$/,
+];
+// Two gates, each enough alone: the never-list, and the writable list.
+export const never = (line) => NEVER.test(line);
+export function writable(line) {
+  if (never(line) || !WRITABLE.some((r) => r.test(line))) return false;
+  return !line.startsWith("set name ") || bytes(line.slice(9).trim()) <= LIMITS.nameBytes;
+}
+
+export const GROUPS = ["regions", "radio", "airtime", "options", "name"];
+
+// The rows. read: readNode()'s result; county: the one picked on the page when the home region gives
+// none (the county-bound rows are then judged as if the home region were its region).
+export function buildRows(rules, read, picked = null) {
+  const { readings: r, settings: s } = read;
+  const own = countyFor(rules, s.homeRegion);
+  const county = own || picked;
+  const real = check(rules, s, { radioFix: true });
+  const asIf = county && !own ? check(rules, { ...s, homeRegion: county.scope }, { radioFix: true }) : real;
+  const f = (setting, list = asIf) => list.find((x) => x.setting === setting);
+  const rows = [];
+  const row = (key, group, o) => {
+    const rd = r[o.reading ?? key];
+    if (!rd) return; // not read on this build
+    const base = { key, group, found: null, expected: "", verdict: "info", fix: () => [], ticked: false, restart: false, warn: null, choices: null, choice: null, note: null, extra: [] };
+    if (rd.state !== "ok") { rows.push({ ...base, verdict: rd.state }); return; }
+    const x = { ...base, ...o.make(rd.value) };
+    if (x.finding !== undefined) {
+      const fd = x.finding;
+      x.verdict = fd ? (fd.weight ?? "ok") : "county";
+      x.ticked = fd?.weight === "fault" && (x.fixable ?? fd.fix.length > 0);
+      x.restart = fd?.restart || false;
+      x.extra = fd?.extra || [];
+      delete x.finding;
+    }
+    delete x.fixable;
+    rows.push(x);
+  };
+  const scopeFix = (lines) => (county ? lines : []);
+
+  row("home", "regions", { make: (v) => ({ found: v.region, expected: county?.scope ?? "", finding: f("home_region", real), fixable: Boolean(county),
+    fix: () => scopeFix([regionDef(county?.scope), `region home ${county?.scope}`, "region save"]) }) });
+  row("regions", "regions", { make: (v) => {
+    const allowed = v.filter((l) => l.flood).map((l) => l.name);
+    const fd = f("regions");
+    return { found: allowed, expected: fd?.expected ?? "", finding: county ? fd : null,
+      fix: () => (fd?.fix.length ? [...(allowed.includes("*") ? [] : ["region allowf *"]), regionDef(county.scope), "region save"] : []) };
+  } });
+  row("default", "regions", { make: (v) => {
+    const choices = [...new Set([rules.defaultRegion, county?.scope].filter(Boolean))];
+    return { found: v.region, expected: rules.defaultRegion, finding: f("default_region"), choices, choice: choices[0],
+      fix: (c) => [`region default ${c}`, "region save"] };
+  } });
+
+  row("radio", "radio", { make: (v) => ({ found: v, expected: rules.radio, finding: f("radio"), warn: "radio", fix: () => f("radio")?.fix ?? [] }) });
+  row("tx", "radio", { make: (v) => {
+    const fd = f("tx_power");
+    const limit = boardLimit(rules, s.board);
+    const top = Number(fd?.expected) || rules.txPowerMax || 22;
+    const choices = Array.from({ length: top }, (_, i) => top - i);
+    return { found: v, expected: fd?.expected ?? "", finding: fd, choices, choice: top, fix: (c) => [`set tx ${c}`],
+      note: limit == null && Object.keys(rules.amplifiedBoards).length ? "amplified" : null };
+  } });
+  row("rxgain", "radio", { make: (v) => ({ found: v }) });
+
+  row("af", "airtime", { make: (v) => ({ found: v }) });
+  row("floodMax", "airtime", { make: (v) => ({ found: v, expected: rules.floodMaxUnscoped, finding: f("flood_max_unscoped"), fix: () => f("flood_max_unscoped").fix }) });
+  row("floodAdvert", "airtime", { make: (v) => ({ found: v, expected: rules.floodAdvertInterval ?? "", finding: rules.floodAdvertInterval == null ? undefined : f("flood_advert_interval"),
+    fix: () => f("flood_advert_interval")?.fix ?? [] }) });
+  row("advert", "airtime", { make: (v) => ({ found: v }) });
+  row("pathHash", "airtime", { make: (v) => {
+    const choices = [...new Set([rules.pathHashMode, 2, 1])];
+    return { found: v, expected: rules.pathHashMode, finding: f("path_hash_mode"), choices, choice: rules.pathHashMode, fix: (c) => [`set path.hash.mode ${c}`] };
+  } });
+
+  row("beacon", "options", { make: (v) => ({ found: v }) });
+  row("cmd", "options", { make: (v) => ({ found: { on: v === "on", key: s.remoteControl?.key ?? null }, finding: s.remoteControl ? f("remote_control") : undefined, fixable: false }) });
+  row("relay", "options", { make: (v) => ({ found: v, choices: ["own", "any", "off"], choice: ["own", "any", "off"].includes(v) ? v : "own", fix: (c) => [`set relay ${c}`] }) });
+  row("iata", "options", { make: (v) => ({ found: v, expected: county?.iata ?? "", finding: county ? f("observer_iata") : null, fixable: Boolean(county), warn: "iata",
+    fix: () => (county ? [`set mqtt.iata ${county.iata}`] : []) }) });
+
+  row("name", "name", { make: (v) => {
+    const fd = f("name");
+    return { found: v, expected: fd?.expected ?? "", finding: county ? fd : null, choice: v, suggestion: fd ? fd.fix[0].slice("set name ".length) : null, fix: (c) => [`set name ${String(c).trim()}`] };
+  } });
+  return rows;
+}
+
+export function summary(rows) {
+  return { faults: rows.filter((r) => r.verdict === "fault").length, advice: rows.filter((r) => r.verdict === "advice").length };
+}
+
+// The lines Mend sends, in order: the ticked rows' lines, each once, the region lines together with one
+// `region save` after them. Lines off the writable list are dropped and reported.
+export function mendPlan(rows, state = {}) {
+  const lines = [], refused = [], warn = new Set();
+  let restart = false;
+  for (const row of rows) {
+    const st = state[row.key] || {};
+    const ticked = st.ticked ?? row.ticked;
+    if (!ticked) continue;
+    const out = row.fix(st.choice ?? row.choice);
+    if (!out.length) continue;
+    if (row.warn) warn.add(row.warn);
+    if (row.restart) restart = true;
+    for (const l of out) {
+      if (!writable(l)) { refused.push(l); continue; }
+      if (!lines.includes(l)) lines.push(l);
+    }
+  }
+  const region = lines.filter((l) => l.startsWith("region ") && l !== "region save");
+  const rest = lines.filter((l) => !l.startsWith("region "));
+  const commands = region.length || lines.includes("region save") ? [...region, "region save", ...rest] : rest;
+  return { commands, refused, warn: [...warn], restart };
+}
+
+// `neighbors`: "AABBCCDD:120:24" a line (4 key bytes, seconds since heard, SNR times 4), or "-none-".
+export function parseNeighbours(text) {
+  const out = [];
+  for (const raw of String(text ?? "").replace(/^\s*-> ?/m, "").split(/\r?\n/)) {
+    const m = raw.trim().replace(/^->\s*/, "").match(/^([0-9A-F]{8}):(\d+):(-?\d+)$/i);
+    if (m) out.push({ id: m[1].toUpperCase(), secsAgo: Number(m[2]), snr: Number(m[3]) / 4 });
+  }
+  return out;
+}
+
+// Before and after Mend, for the rows Mend changed.
+export function compare(before, after, keys) {
+  const at = (rows, k) => rows.find((r) => r.key === k);
+  return keys.map((k) => ({ key: k, before: at(before, k), after: at(after, k) }));
+}
