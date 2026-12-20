@@ -65,6 +65,8 @@ test("not in this firmware, and the shape each reply must have", () => {
   assert.equal(reading(c("relay"), C.loutest["get relay"]).value, "any");
   assert.equal(reading(c("cmd"), C.loutest["get cmd"]).value, "on");
   assert.equal(reading(c("home"), "Err - unknown region").state, "unreadable");
+  assert.equal(reading(c("pubkey"), C.loutest["get public.key"]).value, "f415473dd701a5b949a039991c672fcf119c564799f0ade1e1b73150696f66a7");
+  assert.equal(reading(c("pubkey"), "> f415473d").state, "unreadable", "a whole key or nothing");
 });
 
 test("the flavours choose the groups", () => {

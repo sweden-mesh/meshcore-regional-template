@@ -1471,7 +1471,7 @@ other = "Repeatern ska vara på och kopplad med USB. Stäng andra program som an
 [cc_connect]
 other = "Anslut och läs"
 [cc_privacy]
-other = "Sidan skickar ingenting om repeatern till någon server. Riktlinjerna hämtas från den här webbplatsen."
+other = "Sidan skickar ingenting om repeatern till någon server, utom den publika nyckeln till webbplatsens Beacon efter läsningen. Riktlinjerna hämtas från den här webbplatsen."
 [cc_noserial]
 other = "Den här webbläsaren kan inte prata med USB-enheter. Använd Chrome eller Edge på en dator."
 [cc_norules]
@@ -1584,6 +1584,38 @@ other = "{n} s"
 other = "{n} min"
 [cc_hours]
 other = "{n} h"
+[cc_heard_head]
+other = "Så hörs repeatern"
+[cc_heard_help]
+other = "Uppgifterna kommer från webbplatsens Beacon, som samlar det observatörerna hör. Sidan skickar bara repeaterns publika nyckel dit, och den nyckeln sänder repeatern redan i varje advert."
+[cc_heardasking]
+other = "Frågar Beacon."
+[cc_heardnone]
+other = "Beacon har inte hört repeatern."
+[cc_heardfailed]
+other = "Beacon svarade inte ({error}). Försök igen om en stund."
+[cc_heardnokey]
+other = "Repeatern gav ingen publik nyckel, så Beacon kan inte tillfrågas."
+[cc_heardneighbours]
+other = "Grannar som Beacon känner till"
+[cc_heardneighbour]
+other = "{name}: SNR {snr}, {count} gånger, senast {date}"
+[cc_heardnoneighbours]
+other = "Beacon känner inte till några grannar."
+[cc_heardadvert]
+other = "Senaste advert, {date}, hördes av"
+[cc_heardnoadvert]
+other = "Beacon har ingen advert från repeatern."
+[cc_hearddirect]
+other = "{name}: direkt, SNR {snr}, {time}"
+[cc_heardvia]
+other = "{name}: via {n} hopp, SNR {snr} på sista hoppet, {time}"
+[cc_heardnosnr]
+other = "okänd"
+[cc_heardnoobservers]
+other = "Ingen observatör har rapporterat den."
+[cc_heard_again]
+other = "Fråga Beacon igen"
 [cc_step_report]
 other = "Rapport"
 [cc_county]

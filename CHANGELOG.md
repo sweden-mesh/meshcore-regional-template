@@ -4,6 +4,17 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.93.0 — 2026-12-20
+
+- Config check: after the read, a section "How the repeater is heard" asks the site's Beacon
+  (`params.beacon.url`, public `/api/v1`) with the repeater's public key only (`get public.key`, now read): the
+  neighbours Beacon knows (SNR, count, last seen) and who heard the newest advert (directly or via hops, SNR,
+  time), the node's own observer left out; "Beacon has not heard the repeater" when it has not. A button asks
+  again (after the advert in step 4). The privacy line says the public key goes to Beacon. The section is not
+  drawn when `params.beacon.url` is empty. National sites with a connect-src CSP must allow the Beacon host.
+- `assets/js/configcheck/beacon.js` with unit tests on responses captured from beacon.meshcoresverige.se; the
+  browser check answers the Beacon requests from those fixtures and checks that only the key went out.
+
 ## v0.92.1 — 2026-12-20
 
 - Config check: while the browser's port box is open the page says to pick the repeater's port (and, if no box

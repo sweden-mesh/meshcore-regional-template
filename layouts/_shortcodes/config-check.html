@@ -1,13 +1,16 @@
 {{- /* {{< config-check >}}: the config check (B-381, plan planning/meshcore-jkp.se/config-check-plan-20261220.md).
   A repeater on USB is read over Web Serial and held against the national guidelines, /data/node-rules.json
-  (the national site's scripts/node-rules.mjs); Mend writes the ticked settings back. National sites only:
+  (the national site's scripts/node-rules.mjs); Mend writes the ticked settings back; after the read, the site's Beacon (params.beacon.url) is asked how the
+  repeater is heard, with its public key only (CFG-9). National sites only:
   the rule set is theirs. The logic is in assets/js/configcheck/; the strings are the cc_ keys. */ -}}
 {{- $geo := (resources.Get "se-lan.geojson" | fingerprint).RelPermalink -}}
 {{- $keys := slice "noSerial" "noRules" "noAnswer" "pickPort" "noPort" "reading" "readDone" "rulesDate" "none" "off" "on" "hops" "bytes" "atMost"
   "rcKey" "rcNoKey" "rcNoKeyNote" "kindLou" "kindStock" "kindUnknown" "firmware" "kind" "board" "role" "roleNote" "mend" "change"
   "valueFor" "useSuggestion" "extra" "amplified" "needCounty" "homeNote" "colSetting" "colFound" "colExpected" "colVerdict"
   "summary" "allRight" "nothingTicked" "countyPicked" "countyNone" "sending" "failed" "checking" "mended" "restarting" "lost"
-  "back" "advertSent" "advertFailed" "neighbour" "noNeighbours" "secs" "mins" "hours" -}}
+  "back" "advertSent" "advertFailed" "neighbour" "noNeighbours" "secs" "mins" "hours"
+  "heardAsking" "heardNone" "heardFailed" "heardNoKey" "heardNeighbours" "heardNeighbour" "heardNoNeighbours" "heardAdvert" "heardNoAdvert"
+  "heardDirect" "heardVia" "heardNoSnr" "heardNoObservers" -}}
 {{- $t := dict -}}
 {{- range $keys }}{{ $t = merge $t (dict . (T (printf "cc_%s" (lower .)))) }}{{ end -}}
 {{- $sub := dict -}}
@@ -20,7 +23,7 @@
   {{- $m := dict }}{{ range $list }}{{ $m = merge $m (dict . (T (printf "cc_%s_%s" $group (lower .)))) }}{{ end -}}
   {{- $sub = merge $sub (dict $group $m) -}}
 {{- end -}}
-<div class="wizard config-check" id="config-check" data-rules="/data/node-rules.json" data-geo="{{ $geo }}">
+<div class="wizard config-check" id="config-check" data-rules="/data/node-rules.json" data-geo="{{ $geo }}" data-beacon="{{ site.Params.beacon.url }}">
   <fieldset class="wz-step">
     <legend><span class="wz-num">1</span> {{ T "cc_step_connect" }}</legend>
     <p class="muted">{{ T "cc_connect_help" }}</p>
@@ -44,6 +47,15 @@
     <p class="wz-status cc-summary" id="cc-summary" aria-live="polite"></p>
     <p class="muted" id="cc-rules-date"></p>
     <div id="cc-rows"></div>
+    {{- with site.Params.beacon.url }}
+    <section class="cc-heard" id="cc-heard" hidden>
+      <h3>{{ T "cc_heard_head" }}</h3>
+      <p class="muted">{{ T "cc_heard_help" }}</p>
+      <p class="wz-status" id="cc-heard-status" aria-live="polite"></p>
+      <div id="cc-heard-body"></div>
+      <p class="wz-actions"><button type="button" class="button button-secondary" id="cc-heard-again" hidden>{{ T "cc_heard_again" }}</button></p>
+    </section>
+    {{- end }}
   </fieldset>
 
   <fieldset class="wz-step" id="cc-mend-step" hidden>

@@ -3,7 +3,8 @@
 // behind navigator.serial: read, report, pick the county, Mend, read back, restart, one confirmed advert,
 // the neighbours. The rule set is the shared vectors' (tests/data/node-rules-vectors.json). Checks that
 // Mend sent only writable lines, that the advert went out once and only after the confirmation, that the
-// page asked no other origin for anything, and that the page threw nothing. Screenshots at 1440 and 390 px.
+// page asked no other origin than the site's Beacon, and that only with the public key (CFG-9; answered from
+// tests/data/configcheck-beacon-*.json), and that the page threw nothing. Screenshots at 1440 and 390 px.
 // Needs Puppeteer and Chrome: PUPPETEER=<path to puppeteer> CHROME=/usr/bin/google-chrome
 //   node scripts/check-configcheck-browser.mjs [--shots DIR]   (after exampleNational is built)
 import { createServer } from "node:http";
@@ -13,6 +14,12 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../exampleNational/public/", import.meta.url));
 const RULES = JSON.stringify(JSON.parse(readFileSync(new URL("../tests/data/node-rules-vectors.json", import.meta.url), "utf8")).rules);
+const BEACON = "https://beacon.meshcoresverige.se/api/v1";
+const KEY = "f415473dd701a5b949a039991c672fcf119c564799f0ade1e1b73150696f66a7";
+const ID = "253241d6-5e4a-45bd-851c-904636e7a337";
+const fixture = (f) => readFileSync(new URL(`../tests/data/configcheck-beacon-${f}.json`, import.meta.url), "utf8");
+const BEACON_ANSWERS = { [`/nodes?pubkey=${KEY}`]: fixture("lookup"), [`/nodes/${ID}/neighbors`]: fixture("neighbors"),
+  [`/nodes/${ID}/observations?limit=200`]: fixture("observations"), "/packets/f8179e7706ca2ae5": fixture("packet") };
 const shots = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
 if (shots) mkdirSync(shots, { recursive: true });
 const mod = await import(process.env.PUPPETEER || "puppeteer");
@@ -49,7 +56,7 @@ function fakeSerial() {
   function answer(cmd) {
     log.push(cmd);
     const gets = { ver: "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-915d25df (Build: 20 Dec 2026)", board: "Heltec V4.3 TFT", "get role": "> repeater",
-      "get name": `> ${dev.name}`, "get radio": `> ${dev.radio}`, "get tx": `> ${dev.tx}`, "get af": "> 1.0", "get flood.max.unscoped": `> ${dev.floodMax}`,
+      "get name": `> ${dev.name}`, "get public.key": "> F415473DD701A5B949A039991C672FCF119C564799F0ADE1E1B73150696F66A7", "get radio": `> ${dev.radio}`, "get tx": `> ${dev.tx}`, "get af": "> 1.0", "get flood.max.unscoped": `> ${dev.floodMax}`,
       "get flood.advert.interval": `> ${dev.floodAdvert}`, "get advert.interval": "> 0", "get path.hash.mode": `> ${dev.pathHash}`,
       "region beacon": " beacon every 0 min (0: off)", "get cmd": "> on, counter 0, no slot", "get cmd.pubkey": "> (not set)",
       "get relay": `> ${dev.relay}, forwarded 0`, "get mqtt.iata": `> ${dev.iata}`, "region home": ` home is ${dev.home || "*"}`,
@@ -105,12 +112,21 @@ const ok = (cond, what) => { console.log(`${cond ? "ok  " : "FAIL"} ${what}`); i
 async function run(path, width, full) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: 900 });
-  const errors = [], foreign = [];
+  const errors = [], foreign = [], beacon = [];
+  await page.setRequestInterception(true);
+  page.on("request", (r) => {
+    if (!r.url().startsWith(BEACON)) { r.continue(); return; }
+    const path = r.url().slice(BEACON.length);
+    beacon.push(path);
+    const body = BEACON_ANSWERS[path];
+    r.respond(body ? { status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body }
+      : { status: 404, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: '{"error":{"code":"not_found"}}' });
+  });
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });
   // /p/s.js is the analytics proxy, a Pages Function in production and not in the static build.
   page.on("response", (r) => { if (r.status() >= 400 && !r.url().endsWith("/p/s.js")) errors.push(`${r.status()} ${r.url()}`); });
-  page.on("request", (r) => { if (!r.url().startsWith(base) && !r.url().startsWith("data:")) foreign.push(r.url()); });
+  page.on("request", (r) => { if (!r.url().startsWith(base) && !r.url().startsWith("data:") && !r.url().startsWith(BEACON)) foreign.push(r.url()); });
   await page.evaluateOnNewDocument(fakeSerial);
   await page.goto(base + path, { waitUntil: "networkidle0" });
   const shot = async (name) => { if (shots) await page.screenshot({ path: join(shots, `cc-${width}-${name}.png`), fullPage: true }); };
@@ -123,6 +139,11 @@ async function run(path, width, full) {
   ok(await page.$eval("#cc-rows", (e) => e.querySelectorAll(".cc-row").length >= 14), `${width}: the report has a row a setting`);
   ok(await page.$eval('.cc-row[data-verdict="absent"]', (e) => !!e), `${width}: a setting not in this firmware is shown as such`);
   ok(!(await page.$eval("#cc-county", (e) => e.hidden)), `${width}: no home region, so the county is asked for`);
+  await page.waitForFunction(() => document.querySelectorAll("#cc-heard-body li").length === 7, { timeout: 10000 });
+  const heard = await page.$eval("#cc-heard-body", (e) => e.textContent);
+  ok(/Norrängen-7016/.test(heard) && /LouHome-AA04/.test(heard) && /12,75 dB|12\.75 dB/.test(heard) && !/LOUTEST:/.test(heard), `${width}: Beacon's neighbours and the advert's hearings, its own observer left out`);
+  ok(beacon.length === 4 && beacon.every((p) => Object.hasOwn(BEACON_ANSWERS, p)), `${width}: Beacon asked four times, with the public key only: ${beacon.join(" ")}`);
+  await page.$eval("#cc-heard", (e) => e.scrollIntoView());
   await shot("1-report");
   await page.select("#cc-county-select", "06");
   await page.waitForFunction(() => document.getElementById("cc-commands").textContent.includes("region home se-jkp"));
@@ -156,6 +177,7 @@ async function run(path, width, full) {
   const never = /prv\.key|password|^set (lat|lon)|wifi|mqtt\d|cmd\.pubkey|^set cmd|erase|^set role/;
   ok(!log.some((c) => !c.startsWith("get ") && never.test(c)), `${width}: nothing from the never-list was sent`);
   ok(!foreign.length, `${width}: no other origin asked: ${foreign.join(" ")}`);
+  ok(!beacon.some((p) => /name|Torpa|869|GOT/i.test(decodeURIComponent(p))), `${width}: nothing else about the node went to Beacon`);
   ok(!errors.length, `${width}: no errors: ${errors.join(" | ")}`);
   await page.close();
 }

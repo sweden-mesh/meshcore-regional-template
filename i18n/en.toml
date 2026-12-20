@@ -1473,7 +1473,7 @@ other = "The repeater must be on and connected with USB. Close other programs th
 [cc_connect]
 other = "Connect and read"
 [cc_privacy]
-other = "The page sends nothing about the repeater to any server. The guidelines come from this site."
+other = "The page sends nothing about the repeater to any server, except its public key to the site's Beacon after the read. The guidelines come from this site."
 [cc_noserial]
 other = "This browser cannot talk to USB devices. Use Chrome or Edge on a computer."
 [cc_norules]
@@ -1586,6 +1586,38 @@ other = "{n} s"
 other = "{n} min"
 [cc_hours]
 other = "{n} h"
+[cc_heard_head]
+other = "How the repeater is heard"
+[cc_heard_help]
+other = "This comes from the site's Beacon, which collects what the observers hear. The page sends it only the repeater's public key, which the repeater already sends in every advert."
+[cc_heardasking]
+other = "Asking Beacon."
+[cc_heardnone]
+other = "Beacon has not heard the repeater."
+[cc_heardfailed]
+other = "Beacon did not answer ({error}). Try again in a while."
+[cc_heardnokey]
+other = "The repeater gave no public key, so Beacon cannot be asked."
+[cc_heardneighbours]
+other = "Neighbours Beacon knows of"
+[cc_heardneighbour]
+other = "{name}: SNR {snr}, {count} times, last {date}"
+[cc_heardnoneighbours]
+other = "Beacon knows of no neighbours."
+[cc_heardadvert]
+other = "Latest advert, {date}, heard by"
+[cc_heardnoadvert]
+other = "Beacon has no advert from the repeater."
+[cc_hearddirect]
+other = "{name}: directly, SNR {snr}, {time}"
+[cc_heardvia]
+other = "{name}: via {n} hops, SNR {snr} on the last hop, {time}"
+[cc_heardnosnr]
+other = "unknown"
+[cc_heardnoobservers]
+other = "No observer has reported it."
+[cc_heard_again]
+other = "Ask Beacon again"
 [cc_step_report]
 other = "Report"
 [cc_county]

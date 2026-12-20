@@ -53,6 +53,7 @@ export const COMMANDS = [
   { key: "board", cmd: "board", group: "identity" },
   { key: "role", cmd: "get role", group: "identity" },
   { key: "name", cmd: "get name", group: "identity" },
+  { key: "pubkey", cmd: "get public.key", group: "identity" },
   { key: "regions", cmd: "region", group: "regions", text: true },
   { key: "home", cmd: "region home", group: "regions" },
   { key: "default", cmd: "region default", group: "regions" },
@@ -96,6 +97,8 @@ export function reading(c, reply) {
     case "cmdKey": return reply.startsWith(">") ? { state: "ok", reply: "", value: { set: !/\(not set\)/.test(reply) && strip(reply) !== "" } } : { state: "unreadable", reply: "" };
     case "relay": { const v = strip(reply).split(",")[0].trim(); return ok(reply.startsWith(">") && v ? v : null); }
     case "beacon": { const m = reply.match(/beacon every (\d+)/); return ok(m ? Number(m[1]) : null); }
+    // The public key (CFG-9): asked of the site's Beacon after the read, never shown or sent elsewhere.
+    case "pubkey": { const v = strip(reply).toLowerCase(); return ok(reply.startsWith(">") && /^[0-9a-f]{64}$/.test(v) ? v : null); }
     case "iata": return ok(reply.startsWith(">") ? strip(reply).toUpperCase() || null : null);
     default: return ok(reply.startsWith(">") ? strip(reply) || null : null);
   }

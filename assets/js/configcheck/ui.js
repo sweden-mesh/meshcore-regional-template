@@ -1,13 +1,16 @@
 // The config check page (B-381, CFG-4..6): connect over Web Serial, read, report, Mend, restart, one
-// confirmed advert, the neighbours. The logic is in reader.js, judge.js and report.js; this file only
-// draws and wires. Nothing about the node leaves the browser: the only fetches are the site's own rule
-// set and county shapes (and the map's tiles, when the map is opened).
+// confirmed advert, the neighbours. The logic is in reader.js, judge.js, report.js and beacon.js; this file
+// only draws and wires. The only thing about the node that leaves the browser is its public key, sent to the
+// site's Beacon after the read (CFG-9); the other fetches are the site's own rule set and county shapes (and
+// the map's tiles, when the map is opened).
 import { SerialLink } from "../wizard/serial.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules } from "./judge.js";
 import { readNode, COMMANDS } from "./reader.js";
 import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS } from "./report.js";
+import { howHeard } from "./beacon.js";
+import { createClient } from "../beacon/rest.js";
 
 const root = document.getElementById("config-check");
 if (root) init(root);
@@ -245,12 +248,53 @@ function init(root) {
       $("cc-mend-status").textContent = "";
       status.textContent = fill(t.readDone, { n: Object.values(state.read.readings).filter((x) => x.state === "ok").length });
       $("cc-report-step").scrollIntoView({ block: "start" });
+      heard();
     } catch (err) {
       status.textContent = err.message === "no-web-serial" ? t.noSerial
         : err.name === "NotFoundError" ? t.noPort : String(err.message || err);
       status.classList.add("cc-bad");
     }
   });
+
+  // How the repeater is heard (CFG-9): asked of the site's Beacon after a read, with the public key only.
+  const when = new Intl.DateTimeFormat(document.documentElement.lang || "sv", { dateStyle: "medium", timeStyle: "short" });
+  const date = (ms) => when.format(new Date(ms));
+  const snr = (v) => (v == null ? t.heardNoSnr : `${num(v)} dB`);
+  async function heard() {
+    const box = $("cc-heard");
+    if (!box || !root.dataset.beacon) return;
+    box.hidden = false;
+    const status = $("cc-heard-status"), body = $("cc-heard-body"), again = $("cc-heard-again");
+    body.replaceChildren();
+    status.classList.remove("cc-bad");
+    const key = state.read?.readings.pubkey?.state === "ok" ? state.read.readings.pubkey.value : null;
+    if (!key) { status.textContent = t.heardNoKey; again.hidden = true; return; }
+    status.textContent = t.heardAsking;
+    again.disabled = true;
+    try {
+      const r = await howHeard(createClient(root.dataset.beacon, { retries: 1 }), key);
+      status.textContent = r.found ? "" : t.heardNone;
+      if (r.found) {
+        body.append(el("h4", { text: t.heardNeighbours }));
+        body.append(r.neighbours.length
+          ? el("ul", { class: "cc-heard-list" }, ...r.neighbours.map((n) => el("li", { text: fill(t.heardNeighbour, { name: n.name, snr: snr(n.snr), count: n.count, date: date(n.lastSeen) }) })))
+          : el("p", { class: "muted", text: t.heardNoNeighbours }));
+        if (!r.advert) body.append(el("p", { class: "muted", text: t.heardNoAdvert }));
+        else {
+          body.append(el("h4", { text: fill(t.heardAdvert, { date: date(r.advert.heardAt) }) }));
+          body.append(r.advert.hearings.length
+            ? el("ul", { class: "cc-heard-list" }, ...r.advert.hearings.map((h) => el("li", { text: fill(h.hops ? t.heardVia : t.heardDirect, { name: h.observer, n: h.hops, snr: snr(h.snr), time: date(h.heardAt) }) })))
+            : el("p", { class: "muted", text: t.heardNoObservers }));
+        }
+      }
+    } catch (err) {
+      status.textContent = fill(t.heardFailed, { error: err.message || String(err) });
+      status.classList.add("cc-bad");
+    }
+    again.hidden = false;
+    again.disabled = false;
+  }
+  $("cc-heard-again")?.addEventListener("click", heard);
 
   // Mend.
   $("cc-send").addEventListener("click", async () => {
