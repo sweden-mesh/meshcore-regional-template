@@ -4,6 +4,18 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.92.0 — 2026-12-21
+
+- New tool on national sites: the config check (sv `/verktyg/konfigkoll/`, en `/en/tools/config-check/`). A
+  repeater on USB is read over Web Serial in Chrome or Edge and held against the national guidelines
+  (`/data/node-rules.json`, which the national site publishes) and its county; a report with faults ticked
+  and advice not; Mend sends the ticked settings, stops at the first failure and reads them back; then a
+  restart, one flood advert after a confirmation, and the neighbours. Nothing about the node leaves the
+  browser. Regional sites get no page; they change only in main.css (the page's styles).
+- `SerialLink.sendText()` for console commands that print without a reply line (bare `region`, `neighbors`).
+- `assets/js/configcheck/`: judge (shared vectors with meshcoresverige), reader, report; a browser check
+  with a fake repeater in CI.
+
 ## v0.91.5 — 2026-12-20
 
 - New guide: Wardriving (sv, en), with MeshCore and the MeshMapper app: what you need, how to start, the
