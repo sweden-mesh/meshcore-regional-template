@@ -14,6 +14,14 @@ export function extractReply(text, quiet) {
   return quiet && text.includes("\n") ? "" : undefined;
 }
 
+// Everything a command printed after its echo once the console went quiet, for the commands that
+// print straight to the console rather than as a reply: bare `region` prints the region tree, a line
+// a region (RegionMap::printChildRegions), and no "  -> " line.
+export function extractText(text, quiet) {
+  if (!quiet || !text.includes("\n")) return undefined;
+  return text.slice(text.indexOf("\n") + 1).replace(/\r/g, "");
+}
+
 export function isError(reply) {
   return /^(err|error|unknown|invalid)/i.test(reply || "");
 }
@@ -44,7 +52,11 @@ export class SerialLink {
     })();
   }
 
-  async send(command) {
+  async send(command) { return this._send(command, extractReply); }
+
+  async sendText(command) { return this._send(command, extractText); }
+
+  async _send(command, extract) {
     if (this.busy) throw new Error("busy");
     this.busy = true;
     try {
@@ -55,7 +67,7 @@ export class SerialLink {
       for (;;) {
         if (this.buf.length !== lastLen) { lastLen = this.buf.length; quietSince = Date.now(); }
         const quiet = Date.now() - quietSince >= this.quietMs;
-        const reply = extractReply(this.buf, quiet);
+        const reply = extract(this.buf, quiet);
         if (reply !== undefined) return reply;
         if (Date.now() - start > this.timeoutMs) throw new Error("timeout");
         await this.sleep(50);

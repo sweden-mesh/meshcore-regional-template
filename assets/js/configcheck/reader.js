@@ -1,0 +1,139 @@
+// The config check's reader (CFG-3): one console command at a time over the wizards' SerialLink, nothing
+// sent on the air. Firmware differences are found, not assumed: a reply such as "??: ota.branch",
+// "unknown config", "Unknown command" or "Error: unsupported" means the build lacks the setting, which is
+// then shown as not in this firmware and never written. Which groups are read follows the `ver` string:
+// lou builds end in -lou-NN[rcN]-<flavours>-<hash>, and their as, ar and rc switch groups on; any other
+// string reads the core groups only.
+import { parseRadio } from "../wizard/readback.js";
+
+export const strip = (r) => String(r ?? "").replace(/^>\s?/, "").trim();
+
+export function notInFirmware(reply) {
+  return /^(\?\?|unknown config|unknown command|err(or)?\s*[-:]\s*(\?\?|unsupported))/i.test(String(reply ?? "").trim());
+}
+
+// "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-915d25df (Build: 20 Dec 2026)"
+export function parseVer(reply) {
+  const text = String(reply ?? "").trim();
+  const build = text.match(/\(Build:\s*([^)]*)\)/)?.[1]?.trim() || "";
+  const id = text.replace(/\s*\(Build:[^)]*\)\s*$/, "").trim();
+  const version = id.match(/v\d+\.\d+(?:\.\d+)?/)?.[0] || "";
+  const lou = id.match(/-lou-(\d+)(rc\d*)?((?:-[a-z]+)*?)(?:-([0-9a-f]{6,}))?$/);
+  if (!lou) return { text, id, build, version, kind: version ? "stock" : "unknown", flavours: [], observer: /observer/i.test(id) };
+  const words = lou[3].split("-").filter(Boolean);
+  const flavours = [];
+  for (const w of words) if (/^(as|ar|rc)+$/.test(w)) for (const code of w.match(/as|ar|rc/g)) if (!flavours.includes(code)) flavours.push(code);
+  return { text, id, build, version, kind: "lou", lou: Number(lou[1]), rc: lou[2] || "", flavours, observer: words.includes("observer") };
+}
+
+// One line of the bare `region` tree: "* F", " se F", "  se-jkp^ F" (a child one space under its parent,
+// ^ after the home region, F when it lets floods through). The same rule as Stafett's regionLines().
+export function parseRegionTree(text) {
+  const out = [];
+  for (const raw of String(text ?? "").split("\n")) {
+    const m = raw.replace(/\s+$/, "").match(/^(\s*)([^\s^]+)(\^?)( F)?$/);
+    if (!m || !(m[2] === "*" || /^[\p{L}0-9$#][\p{L}0-9$#-]*$/u.test(m[2])) || m[2].length > 30) continue;
+    out.push({ name: m[2], depth: m[1].length, home: m[3] === "^", flood: Boolean(m[4]) });
+  }
+  return out;
+}
+
+// " home is se-jkp", " default scope is se": the last word, "*" and "<null>" being none.
+export function regionIn(reply) {
+  const last = String(reply ?? "").trim().split(" ").pop();
+  return last === "*" || last === "<null>" || !last ? null : last;
+}
+
+const int = (r) => { const v = strip(r); return /^-?\d+$/.test(v) ? Number(v) : null; };
+
+// The commands, in the report's order: identity, regions first among the settings, radio, airtime, the
+// flavours. `text` marks a command that prints its answer straight to the console.
+export const COMMANDS = [
+  { key: "ver", cmd: "ver", group: "identity" },
+  { key: "board", cmd: "board", group: "identity" },
+  { key: "role", cmd: "get role", group: "identity" },
+  { key: "name", cmd: "get name", group: "identity" },
+  { key: "regions", cmd: "region", group: "regions", text: true },
+  { key: "home", cmd: "region home", group: "regions" },
+  { key: "default", cmd: "region default", group: "regions" },
+  { key: "radio", cmd: "get radio", group: "radio" },
+  { key: "tx", cmd: "get tx", group: "radio" },
+  { key: "rxgain", cmd: "get radio.rxgain", group: "radio" },
+  { key: "af", cmd: "get af", group: "airtime" },
+  { key: "floodMax", cmd: "get flood.max.unscoped", group: "airtime" },
+  { key: "floodAdvert", cmd: "get flood.advert.interval", group: "airtime" },
+  { key: "advert", cmd: "get advert.interval", group: "airtime" },
+  { key: "pathHash", cmd: "get path.hash.mode", group: "airtime" },
+  { key: "beacon", cmd: "region beacon", group: "as", flavour: "as" },
+  { key: "cmd", cmd: "get cmd", group: "rc", flavour: "rc" },
+  { key: "cmdKey", cmd: "get cmd.pubkey", group: "rc", flavour: "rc" },
+  { key: "relay", cmd: "get relay", group: "rc", flavour: "rc" },
+  { key: "iata", cmd: "get mqtt.iata", group: "ar", flavour: "ar" },
+];
+
+// Which commands this build gets: the core ones always, a flavour's when `ver` names it. The Observer's
+// map code also on an Observer build without auto-reply.
+export function commandsFor(ver) {
+  return COMMANDS.filter((c) => !c.flavour || ver.flavours.includes(c.flavour) || (c.key === "iata" && ver.observer));
+}
+
+// What a reply holds: ok with a value, absent (not in this firmware), or unreadable (no answer, an error,
+// or an answer of the wrong shape).
+export function reading(c, reply) {
+  if (reply == null) return { state: "unreadable", reply: "" };
+  if (notInFirmware(reply)) return { state: "absent", reply };
+  const ok = (value) => (value == null ? { state: "unreadable", reply } : { state: "ok", reply, value });
+  switch (c.key) {
+    case "ver": return ok(reply.trim() ? parseVer(reply) : null);
+    case "board": return ok(reply.trim() || null);
+    case "regions": { const lines = parseRegionTree(reply); return ok(lines.length ? lines : null); }
+    case "home": return ok(/ home is /.test(` ${reply}`) ? { region: regionIn(reply) } : null);
+    case "default": return ok(/ scope is /.test(` ${reply}`) ? { region: regionIn(reply) } : null);
+    case "radio": return ok(reply.startsWith(">") ? parseRadio(reply) : null);
+    case "tx": case "floodMax": case "floodAdvert": case "advert": case "pathHash": return ok(reply.startsWith(">") ? int(reply) : null);
+    case "cmd": { const v = strip(reply).split(",")[0].trim(); return ok(reply.startsWith(">") && /^(on|off)$/.test(v) ? v : null); }
+    // Only whether a key is set: the key itself is dropped here, never shown or kept.
+    case "cmdKey": return reply.startsWith(">") ? { state: "ok", reply: "", value: { set: !/\(not set\)/.test(reply) && strip(reply) !== "" } } : { state: "unreadable", reply: "" };
+    case "relay": { const v = strip(reply).split(",")[0].trim(); return ok(reply.startsWith(">") && v ? v : null); }
+    case "beacon": { const m = reply.match(/beacon every (\d+)/); return ok(m ? Number(m[1]) : null); }
+    case "iata": return ok(reply.startsWith(">") ? strip(reply).toUpperCase() || null : null);
+    default: return ok(reply.startsWith(">") ? strip(reply) || null : null);
+  }
+}
+
+// The readings as the judge's settings (judge.js): what was not read stays absent.
+export function toSettings(r) {
+  const s = {};
+  const v = (k) => (r[k]?.state === "ok" ? r[k].value : undefined);
+  if (v("home") !== undefined) s.homeRegion = v("home").region;
+  if (v("default") !== undefined) s.defaultRegion = v("default").region;
+  const allowed = v("regions")?.filter((l) => l.flood).map((l) => l.name);
+  if (allowed?.length) s.allowedRegions = allowed;
+  if (v("name") !== undefined) s.name = v("name");
+  if (v("iata") !== undefined) s.observerIata = v("iata");
+  if (v("radio") !== undefined) s.radio = v("radio");
+  if (v("pathHash") !== undefined) s.pathHashMode = v("pathHash");
+  if (v("floodMax") !== undefined) s.floodMaxUnscoped = v("floodMax");
+  if (v("tx") !== undefined) s.txPower = v("tx");
+  if (v("board") !== undefined) s.board = v("board");
+  if (v("floodAdvert") !== undefined) s.floodAdvertInterval = v("floodAdvert");
+  if (v("cmd") !== undefined && v("cmdKey") !== undefined) s.remoteControl = { on: v("cmd") === "on", key: v("cmdKey").set };
+  return s;
+}
+
+// Read the node: `ver` first (it decides the rest), then one command at a time. onProgress gets each
+// reading as it comes.
+export async function readNode(link, onProgress = () => {}) {
+  const ask = async (c) => { try { return await (c.text ? link.sendText(c.cmd) : link.send(c.cmd)); } catch { return null; } };
+  const readings = {};
+  const verCmd = COMMANDS[0];
+  readings.ver = reading(verCmd, await ask(verCmd));
+  const ver = readings.ver.state === "ok" ? readings.ver.value : parseVer("");
+  onProgress({ key: "ver", ...readings.ver });
+  const list = commandsFor(ver).slice(1);
+  for (const c of list) {
+    readings[c.key] = reading(c, await ask(c));
+    onProgress({ key: c.key, ...readings[c.key] });
+  }
+  return { ver, readings, settings: toSettings(readings) };
+}

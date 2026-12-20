@@ -1,0 +1,107 @@
+// The config check's reader (CFG-3): the command table, flavours from `ver`, "??:" as not in this firmware,
+// the parsers, and a whole read against console answers (tests/data/configcheck-consoles.json).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { parseVer, parseRegionTree, regionIn, notInFirmware, reading, toSettings, commandsFor, readNode, COMMANDS } from "../assets/js/configcheck/reader.js";
+import { SerialLink, extractText } from "../assets/js/wizard/serial.js";
+
+const C = JSON.parse(readFileSync(new URL("./data/configcheck-consoles.json", import.meta.url), "utf8"));
+
+// A console like examples/simple_repeater/main.cpp: echo, then "  -> reply"; bare `region` prints the tree
+// itself. An unknown command gets the core's "??:" for a get.
+function fakePort(answers, sent = []) {
+  let ctrl;
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const readable = new ReadableStream({ start(c) { ctrl = c; } });
+  const writable = new WritableStream({
+    write(chunk) {
+      const cmd = dec.decode(chunk).replace(/\r$/, "");
+      sent.push(cmd);
+      const a = Object.hasOwn(answers, cmd) ? answers[cmd] : cmd.startsWith("get ") ? `??: ${cmd.slice(4)}` : "Unknown command";
+      setTimeout(() => {
+        ctrl.enqueue(enc.encode(cmd + "\n"));
+        if (cmd === "region") setTimeout(() => ctrl.enqueue(enc.encode(a.replace(/\n/g, "\r\n"))), 5);
+        else if (a) setTimeout(() => ctrl.enqueue(enc.encode("  -> " + a + "\r\n")), 5);
+      }, 2);
+    },
+  });
+  return { open: async () => {}, close: async () => {}, readable, writable };
+}
+const fast = { quietMs: 40, timeoutMs: 500, sleep: (ms) => new Promise((r) => setTimeout(r, Math.min(ms, 5))) };
+
+test("ver: lou flavours, the release candidate, stock and unknown", () => {
+  const v = parseVer(C.loutest.ver);
+  assert.equal(v.kind, "lou"); assert.equal(v.lou, 23); assert.equal(v.rc, "rc2");
+  assert.deepEqual(v.flavours, ["as", "ar", "rc"]); assert.equal(v.observer, true);
+  assert.equal(v.version, "v1.19.0"); assert.equal(v.build, "20 Dec 2026");
+  assert.deepEqual(parseVer("nrf52-v1.19.0-lou-22-asrc-1a2b3c4d (Build: 1 Dec 2026)").flavours, ["as", "rc"]);
+  assert.deepEqual(parseVer("esp32-v1.19.0-lou-21-ar-observer-abcdef12").flavours, ["ar"]);
+  assert.equal(parseVer(C.stock.ver).kind, "stock");
+  assert.equal(parseVer("hello").kind, "unknown");
+  assert.deepEqual(parseVer("hello").flavours, []);
+});
+
+test("the region tree, home and default", () => {
+  assert.deepEqual(parseRegionTree(C.loutest.region), [
+    { name: "*", depth: 0, home: false, flood: true }, { name: "eu", depth: 1, home: false, flood: true },
+    { name: "se", depth: 2, home: false, flood: true }, { name: "se-jkp", depth: 3, home: true, flood: true },
+    { name: "europe", depth: 1, home: false, flood: true }]);
+  assert.deepEqual(parseRegionTree("* F\n offgrid\nnot a region line\n"), [{ name: "*", depth: 0, home: false, flood: true }, { name: "offgrid", depth: 1, home: false, flood: false }]);
+  assert.equal(regionIn(" home is se-jkp"), "se-jkp");
+  assert.equal(regionIn(" home is *"), null);
+  assert.equal(regionIn(" default scope is <null>"), null);
+});
+
+test("not in this firmware, and the shape each reply must have", () => {
+  for (const r of ["??: ota.branch", "unknown config: x", "Unknown command", "Error: unsupported", "Err - ??"]) assert.equal(notInFirmware(r), true, r);
+  for (const r of ["> 47", "OK", "Err - unknown region", " home is se"]) assert.equal(notInFirmware(r), false, r);
+  const c = (k) => COMMANDS.find((x) => x.key === k);
+  assert.deepEqual(reading(c("tx"), "??: tx"), { state: "absent", reply: "??: tx" });
+  assert.equal(reading(c("tx"), "> lots").state, "unreadable");
+  assert.equal(reading(c("tx"), null).state, "unreadable");
+  assert.deepEqual(reading(c("cmdKey"), C.loutest["get cmd.pubkey"]).value, { set: true }, "only whether a key is set");
+  assert.deepEqual(reading(c("cmdKey"), "> (not set)").value, { set: false });
+  assert.equal(reading(c("relay"), C.loutest["get relay"]).value, "any");
+  assert.equal(reading(c("cmd"), C.loutest["get cmd"]).value, "on");
+  assert.equal(reading(c("home"), "Err - unknown region").state, "unreadable");
+});
+
+test("the flavours choose the groups", () => {
+  const keys = (ver) => commandsFor(parseVer(ver)).map((c) => c.key);
+  assert.ok(["beacon", "cmd", "cmdKey", "relay", "iata"].every((k) => keys(C.loutest.ver).includes(k)));
+  assert.ok(["beacon", "cmd", "cmdKey", "relay", "iata"].every((k) => !keys(C.stock.ver).includes(k)));
+  assert.deepEqual(keys("x-v1.19.0-lou-22-asrc-1a2b3c4d").filter((k) => ["beacon", "cmd", "iata"].includes(k)), ["beacon", "cmd"]);
+});
+
+test("extractText: what followed the echo, once quiet", () => {
+  assert.equal(extractText("region\r\n* F\r\n se F\r\n", true), "* F\n se F\n");
+  assert.equal(extractText("region\r\n* F", false), undefined);
+});
+
+test("a whole read of LOUTEST: every setting, nothing written, the key not kept", async () => {
+  const sent = [];
+  const link = new SerialLink(fakePort(C.loutest, sent), fast);
+  await link.open();
+  const r = await readNode(link);
+  assert.ok(sent.every((c) => c === "ver" || c === "board" || c.startsWith("get ") || c.startsWith("region")), "reads only");
+  assert.ok(!sent.some((c) => /^(set|region (put|save|def |home |default |beacon ))/.test(c)));
+  assert.equal(r.readings.rxgain.state, "absent");
+  assert.ok(!JSON.stringify(r).includes("0f1e2d3c"), "the key is dropped");
+  assert.deepEqual(r.settings, {
+    homeRegion: "se-jkp", defaultRegion: "se", allowedRegions: ["*", "eu", "se", "se-jkp", "europe"], name: "SE-JKP-LOUTEST", observerIata: "JKG",
+    radio: { freq: 869.618, bw: 62.5, sf: 8, cr: 8 }, pathHashMode: 2, floodMaxUnscoped: 16, txPower: 22, board: "Heltec V3", floodAdvertInterval: 47,
+    remoteControl: { on: true, key: true } });
+});
+
+test("a stock repeater: core groups only, the missing setting absent, none as null", async () => {
+  const sent = [];
+  const link = new SerialLink(fakePort(C.stock, sent), fast);
+  await link.open();
+  const r = await readNode(link);
+  assert.ok(!sent.includes("get mqtt.iata") && !sent.includes("get cmd"));
+  assert.equal(r.readings.floodMax.state, "absent");
+  assert.deepEqual(r.settings, { homeRegion: null, defaultRegion: null, allowedRegions: ["*"], name: "Torpa repeater",
+    radio: { freq: 869.525, bw: 250, sf: 11, cr: 5 }, pathHashMode: 0, txPower: 22, board: "Heltec V4.3 TFT", floodAdvertInterval: 12 });
+  assert.equal(toSettings({}).homeRegion, undefined);
+});
