@@ -1480,6 +1480,10 @@ other = "This browser cannot talk to USB devices. Use Chrome or Edge on a comput
 other = "The guidelines could not be fetched. Reload the page and try again."
 [cc_noanswer]
 other = "The repeater did not answer. Check the cable and that no other program has the port open."
+[cc_pickport]
+other = "Pick the repeater's port in the box the browser opens. If no box appears, this browser cannot pick USB ports; use Chrome or Edge."
+[cc_noport]
+other = "No port chosen. Press the button again and pick the repeater's port."
 [cc_reading]
 other = "Reading: {cmd}"
 [cc_readdone]

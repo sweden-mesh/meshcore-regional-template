@@ -3,7 +3,7 @@
   (the national site's scripts/node-rules.mjs); Mend writes the ticked settings back. National sites only:
   the rule set is theirs. The logic is in assets/js/configcheck/; the strings are the cc_ keys. */ -}}
 {{- $geo := (resources.Get "se-lan.geojson" | fingerprint).RelPermalink -}}
-{{- $keys := slice "noSerial" "noRules" "noAnswer" "reading" "readDone" "rulesDate" "none" "off" "on" "hops" "bytes" "atMost"
+{{- $keys := slice "noSerial" "noRules" "noAnswer" "pickPort" "noPort" "reading" "readDone" "rulesDate" "none" "off" "on" "hops" "bytes" "atMost"
   "rcKey" "rcNoKey" "rcNoKeyNote" "kindLou" "kindStock" "kindUnknown" "firmware" "kind" "board" "role" "roleNote" "mend" "change"
   "valueFor" "useSuggestion" "extra" "amplified" "needCounty" "homeNote" "colSetting" "colFound" "colExpected" "colVerdict"
   "summary" "allRight" "nothingTicked" "countyPicked" "countyNone" "sending" "failed" "checking" "mended" "restarting" "lost"

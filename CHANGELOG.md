@@ -4,6 +4,12 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.92.1 — 2026-12-20
+
+- Config check: while the browser's port box is open the page says to pick the repeater's port (and, if no box
+appears, that the browser cannot pick USB ports); a cancelled pick says "No port chosen" in the page's language
+instead of the browser's English text or nothing. The browser check covers the cancel.
+
 ## v0.92.0 — 2026-12-21
 
 - New tool on national sites: the config check (sv `/verktyg/konfigkoll/`, en `/en/tools/config-check/`). A

@@ -1478,6 +1478,10 @@ other = "Den här webbläsaren kan inte prata med USB-enheter. Använd Chrome el
 other = "Riktlinjerna gick inte att hämta. Ladda om sidan och försök igen."
 [cc_noanswer]
 other = "Repeatern svarade inte. Kontrollera kabeln och att inget annat program har porten öppen."
+[cc_pickport]
+other = "Välj repeaterns port i rutan som webbläsaren öppnar. Syns ingen ruta kan webbläsaren inte välja USB-portar; använd Chrome eller Edge."
+[cc_noport]
+other = "Ingen port vald. Tryck på knappen igen och välj repeaterns port."
 [cc_reading]
 other = "Läser: {cmd}"
 [cc_readdone]

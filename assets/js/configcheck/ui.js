@@ -227,7 +227,9 @@ function init(root) {
         if (!state.rules) throw new Error(t.noRules);
       }
       if (state.link) await state.link.close();
+      if (navigator.serial) status.textContent = t.pickPort;
       state.link = await SerialLink.request();
+      status.textContent = "";
       await state.link.open();
       state.read = await read();
       if (state.read.readings.ver.state !== "ok" && !Object.values(state.read.readings).some((x) => x.state === "ok")) throw new Error(t.noAnswer);
@@ -244,7 +246,8 @@ function init(root) {
       status.textContent = fill(t.readDone, { n: Object.values(state.read.readings).filter((x) => x.state === "ok").length });
       $("cc-report-step").scrollIntoView({ block: "start" });
     } catch (err) {
-      status.textContent = err.message === "no-web-serial" ? t.noSerial : String(err.message || err);
+      status.textContent = err.message === "no-web-serial" ? t.noSerial
+        : err.name === "NotFoundError" ? t.noPort : String(err.message || err);
       status.classList.add("cc-bad");
     }
   });

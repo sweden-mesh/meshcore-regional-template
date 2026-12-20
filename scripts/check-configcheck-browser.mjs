@@ -95,7 +95,7 @@ function fakeSerial() {
     },
     async close() {},
   };
-  Object.defineProperty(navigator, "serial", { value: { requestPort: async () => port, getPorts: async () => [port] } });
+  Object.defineProperty(navigator, "serial", { value: { requestPort: async () => { if (window.__ccCancel) { window.__ccCancel = false; throw new DOMException("No port selected by the user.", "NotFoundError"); } return port; }, getPorts: async () => [port] } });
 }
 
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox", "--disable-dev-shm-usage"] });
@@ -114,6 +114,10 @@ async function run(path, width, full) {
   await page.evaluateOnNewDocument(fakeSerial);
   await page.goto(base + path, { waitUntil: "networkidle0" });
   const shot = async (name) => { if (shots) await page.screenshot({ path: join(shots, `cc-${width}-${name}.png`), fullPage: true }); };
+  await page.evaluate(() => { window.__ccCancel = true; });
+  await page.click("#cc-connect");
+  await page.waitForFunction(() => document.getElementById("cc-status").classList.contains("cc-bad"), { timeout: 10000 });
+  ok(/Ingen port vald|No port chosen/.test(await page.$eval("#cc-status", (e) => e.textContent)), `${width}: a cancelled port pick says so in the page's language`);
   await page.click("#cc-connect");
   await page.waitForFunction(() => !document.getElementById("cc-report-step").hidden && document.getElementById("cc-summary").textContent, { timeout: 30000 });
   ok(await page.$eval("#cc-rows", (e) => e.querySelectorAll(".cc-row").length >= 14), `${width}: the report has a row a setting`);
