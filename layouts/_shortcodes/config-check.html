@@ -1,0 +1,94 @@
+{{- /* {{< config-check >}}: the config check (B-381, plan planning/meshcore-jkp.se/config-check-plan-20261220.md).
+  A repeater on USB is read over Web Serial and held against the national guidelines, /data/node-rules.json
+  (the national site's scripts/node-rules.mjs); Mend writes the ticked settings back. National sites only:
+  the rule set is theirs. The logic is in assets/js/configcheck/; the strings are the cc_ keys. */ -}}
+{{- $geo := (resources.Get "se-lan.geojson" | fingerprint).RelPermalink -}}
+{{- $keys := slice "noSerial" "noRules" "noAnswer" "reading" "readDone" "rulesDate" "none" "off" "on" "hops" "bytes" "atMost"
+  "rcKey" "rcNoKey" "rcNoKeyNote" "kindLou" "kindStock" "kindUnknown" "firmware" "kind" "board" "role" "roleNote" "mend" "change"
+  "valueFor" "useSuggestion" "extra" "amplified" "needCounty" "homeNote" "colSetting" "colFound" "colExpected" "colVerdict"
+  "summary" "allRight" "nothingTicked" "countyPicked" "countyNone" "sending" "failed" "checking" "mended" "restarting" "lost"
+  "back" "advertSent" "advertFailed" "neighbour" "noNeighbours" "secs" "mins" "hours" -}}
+{{- $t := dict -}}
+{{- range $keys }}{{ $t = merge $t (dict . (T (printf "cc_%s" (lower .)))) }}{{ end -}}
+{{- $sub := dict -}}
+{{- range $group, $list := dict
+  "verdict" (slice "ok" "fault" "advice" "absent" "unreadable" "info" "county")
+  "group" (slice "regions" "radio" "airtime" "options" "name")
+  "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "beacon" "cmd" "relay" "iata" "name")
+  "warn" (slice "radio" "iata" "restart")
+  "relay" (slice "own" "any" "off") -}}
+  {{- $m := dict }}{{ range $list }}{{ $m = merge $m (dict . (T (printf "cc_%s_%s" $group (lower .)))) }}{{ end -}}
+  {{- $sub = merge $sub (dict $group $m) -}}
+{{- end -}}
+<div class="wizard config-check" id="config-check" data-rules="/data/node-rules.json" data-geo="{{ $geo }}">
+  <fieldset class="wz-step">
+    <legend><span class="wz-num">1</span> {{ T "cc_step_connect" }}</legend>
+    <p class="muted">{{ T "cc_connect_help" }}</p>
+    <p class="wz-actions"><button type="button" class="button" id="cc-connect">{{ T "cc_connect" }}</button></p>
+    <p class="wz-status" id="cc-status" aria-live="polite"></p>
+    <p class="muted">{{ T "cc_privacy" }}</p>
+  </fieldset>
+
+  <fieldset class="wz-step" id="cc-report-step" hidden>
+    <legend><span class="wz-num">2</span> {{ T "cc_step_report" }}</legend>
+    <dl class="settings cc-identity" id="cc-identity"></dl>
+    <p class="cc-bad" id="cc-role" hidden></p>
+    <div class="cc-county" id="cc-county" hidden>
+      <label for="cc-county-select">{{ T "cc_county" }}</label>
+      <select id="cc-county-select"><option value="">{{ T "cc_county_pick" }}</option></select>
+      <p class="muted">{{ T "cc_county_help" }}</p>
+      <p class="wz-actions"><button type="button" class="button button-secondary" id="cc-map-open">{{ T "cc_map_open" }}</button></p>
+      <div id="cc-map" hidden>{{ partial "mappick.html" . }}</div>
+      <p class="wz-status" id="cc-county-status" aria-live="polite"></p>
+    </div>
+    <p class="wz-status cc-summary" id="cc-summary" aria-live="polite"></p>
+    <p class="muted" id="cc-rules-date"></p>
+    <div id="cc-rows"></div>
+  </fieldset>
+
+  <fieldset class="wz-step" id="cc-mend-step" hidden>
+    <legend><span class="wz-num">3</span> {{ T "cc_step_mend" }}</legend>
+    <p class="muted">{{ T "cc_mend_help" }}</p>
+    <p class="cc-label">{{ T "cc_commands" }}</p>
+    <pre class="cc-commands" id="cc-commands"></pre>
+    <ul class="cc-warn" id="cc-warn"></ul>
+    <p class="wz-actions"><button type="button" class="button" id="cc-send" disabled>{{ T "cc_send" }}</button></p>
+    <p class="wz-status" id="cc-mend-status" aria-live="polite"></p>
+    <ol class="wz-log" id="cc-log"></ol>
+    <table class="cc-compare" id="cc-compare" hidden>
+      <caption>{{ T "cc_compare" }}</caption>
+      <thead><tr><th scope="col">{{ T "cc_colsetting" }}</th><th scope="col">{{ T "cc_before" }}</th><th scope="col">{{ T "cc_after" }}</th></tr></thead>
+      <tbody id="cc-compare-body"></tbody>
+    </table>
+  </fieldset>
+
+  <fieldset class="wz-step" id="cc-after-step" hidden>
+    <legend><span class="wz-num">4</span> {{ T "cc_step_after" }}</legend>
+    <p class="muted">{{ T "cc_after_help" }}</p>
+    <p class="muted" id="cc-restart-note" hidden>{{ T "cc_restart_needed" }}</p>
+    <p class="wz-actions"><button type="button" class="button" id="cc-restart">{{ T "cc_restart" }}</button></p>
+    <p class="wz-status" id="cc-after-status" aria-live="polite"></p>
+    <div id="cc-advert-box" hidden>
+      <h3>{{ T "cc_advert_head" }}</h3>
+      <p class="muted">{{ T "cc_advert_help" }}</p>
+      <p class="wz-actions"><button type="button" class="button button-secondary" id="cc-advert">{{ T "cc_advert" }}</button></p>
+      <div class="cc-confirm" id="cc-advert-confirm" hidden>
+        <p>{{ T "cc_advert_confirm" }}</p>
+        <p class="wz-actions"><button type="button" class="button" id="cc-advert-yes">{{ T "cc_advert_yes" }}</button>
+          <button type="button" class="button button-secondary" id="cc-advert-no">{{ T "cc_advert_no" }}</button></p>
+      </div>
+      <p class="wz-status" id="cc-advert-status" aria-live="polite"></p>
+    </div>
+    <div id="cc-neighbours-box" hidden>
+      <h3>{{ T "cc_neighbours_head" }}</h3>
+      <p class="muted">{{ T "cc_neighbours_help" }}</p>
+      <p class="wz-actions"><button type="button" class="button button-secondary" id="cc-neighbours">{{ T "cc_neighbours" }}</button></p>
+      <p class="wz-status" id="cc-neighbours-status" aria-live="polite"></p>
+      <ul class="cc-neighbours" id="cc-neighbours-list"></ul>
+    </div>
+  </fieldset>
+</div>
+<div id="cc-texts" hidden data-texts="{{ merge $t $sub | jsonify }}"></div>
+{{- with resources.Get "js/configcheck/ui.js" | js.Build (dict "minify" true "format" "esm" "target" "es2020") | fingerprint }}
+<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}

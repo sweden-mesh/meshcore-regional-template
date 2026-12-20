@@ -10,6 +10,11 @@
   (dict "path" "solcell" "weight" 10 "title" (T "sol_title") "description" (T "sol_desc") "intro" (T "sol_intro") "shortcode" "wizard-solar"
     "url" (cond $en "/en/tools/solar/" "") "aliases" (slice "/wizard/solcell/"))
 -}}
+{{- /* B-381: the config check, national sites only (the rule set /data/node-rules.json is theirs). */ -}}
+{{- if site.Params.national -}}
+  {{- $pages = $pages | append (dict "path" "konfigkoll" "weight" 20 "title" (T "cc_title") "description" (T "cc_desc") "intro" (T "cc_intro") "shortcode" "config-check"
+    "url" (cond $en "/en/tools/config-check/" "") "aliases" (slice)) -}}
+{{- end -}}
 {{- range $pages -}}
   {{- $page := dict
     "path" .path

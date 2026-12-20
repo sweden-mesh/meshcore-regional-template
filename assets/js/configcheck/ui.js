@@ -1,0 +1,338 @@
+// The config check page (B-381, CFG-4..6): connect over Web Serial, read, report, Mend, restart, one
+// confirmed advert, the neighbours. The logic is in reader.js, judge.js and report.js; this file only
+// draws and wires. Nothing about the node leaves the browser: the only fetches are the site's own rule
+// set and county shapes (and the map's tiles, when the map is opened).
+import { SerialLink } from "../wizard/serial.js";
+import { applyCommands } from "../wizard/apply.js";
+import { decimal } from "../wizard/commands.js";
+import { parseRules } from "./judge.js";
+import { readNode, COMMANDS } from "./reader.js";
+import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS } from "./report.js";
+
+const root = document.getElementById("config-check");
+if (root) init(root);
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  e.append(...kids.filter((x) => x != null));
+  return e;
+}
+const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] ?? ""));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function init(root) {
+  const t = JSON.parse(document.getElementById("cc-texts").dataset.texts);
+  const $ = (id) => document.getElementById(id);
+  const state = { link: null, rules: null, read: null, rows: [], picked: null, choices: {}, before: null };
+  const num = (x) => decimal(x);
+
+  if (!("serial" in navigator)) {
+    $("cc-connect").disabled = true;
+    $("cc-status").textContent = t.noSerial;
+    $("cc-status").classList.add("cc-bad");
+    return;
+  }
+
+  // Values as words.
+  const none = (v) => (v == null || v === "" ? t.none : v);
+  const radioText = (r) => (r ? `${num(r.freq)} MHz · BW ${num(r.bw)} kHz · SF${r.sf} · CR${r.cr}` : "");
+  function foundText(row) {
+    const v = row.found;
+    switch (row.key) {
+      case "home": case "default": return none(v);
+      case "regions": return v.join(" ");
+      case "radio": return radioText(v);
+      case "tx": return `${v} dBm`;
+      case "floodAdvert": return `${v} h`;
+      case "advert": case "beacon": return v === 0 ? t.off : `${v} min`;
+      case "floodMax": return fill(t.hops, { n: v });
+      case "pathHash": return fill(t.bytes, { n: v + 1 });
+      case "cmd": return v.on ? (v.key === false ? t.rcNoKey : v.key ? t.rcKey : t.on) : t.off;
+      default: return none(v);
+    }
+  }
+  function expectedText(row) {
+    const e = row.expected;
+    if (e === "" || e == null) return "";
+    switch (row.key) {
+      case "radio": return `${state.rules.radioName ? state.rules.radioName + ": " : ""}${radioText(e)}`;
+      case "tx": return fill(t.atMost, { n: e });
+      case "floodAdvert": return `${e} h`;
+      case "floodMax": return fill(t.hops, { n: e });
+      case "pathHash": return fill(t.bytes, { n: e + 1 });
+      default: return String(e);
+    }
+  }
+  const choiceText = (row, c) => {
+    if (row.key === "tx") return `${c} dBm`;
+    if (row.key === "pathHash") return fill(t.bytes, { n: c + 1 });
+    if (row.key === "relay") return t.relay[c] || c;
+    return c;
+  };
+
+  // The report.
+  function drawIdentity() {
+    const r = state.read.readings, ver = state.read.ver;
+    const kind = ver.kind === "lou" ? fill(t.kindLou, { n: ver.lou, rc: ver.rc, flavours: ver.flavours.join(" ") || t.none })
+      : ver.kind === "stock" ? fill(t.kindStock, { version: ver.version }) : t.kindUnknown;
+    const items = [[t.firmware, r.ver.state === "ok" ? `${ver.id}${ver.build ? ` (${ver.build})` : ""}` : t.verdict.unreadable], [t.kind, kind]];
+    if (r.board?.state === "ok") items.push([t.board, r.board.value]);
+    if (r.role?.state === "ok") items.push([t.role, r.role.value]);
+    $("cc-identity").replaceChildren(...items.map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v }))));
+    const role = r.role?.state === "ok" ? r.role.value : "";
+    $("cc-role").hidden = !role || /repeater/i.test(role);
+    $("cc-role").textContent = fill(t.roleNote, { role });
+  }
+
+  function drawCounty() {
+    const home = state.rows.find((r) => r.key === "home");
+    const own = home && home.verdict !== "fault" && home.verdict !== "absent" && home.verdict !== "unreadable";
+    const box = $("cc-county");
+    box.hidden = own;
+    if (own) return;
+    const sel = $("cc-county-select");
+    if (sel.options.length <= 1) {
+      const all = Object.entries(state.rules.counties).sort((a, b) => a[1].name.localeCompare(b[1].name, "sv"));
+      for (const [scb, c] of all) sel.append(el("option", { value: scb, text: c.name || c.scope }));
+    }
+  }
+
+  function control(row) {
+    const st = state.choices[row.key] || {};
+    const fixable = (c) => row.fix(c).length > 0;
+    const judged = row.verdict === "fault" || row.verdict === "advice";
+    const canChange = row.choices && (judged || row.verdict === "ok" || row.verdict === "info");
+    if (row.key === "name" && row.verdict !== "absent" && row.verdict !== "unreadable") return nameControl(row);
+    if (!(judged && fixable(row.choice)) && !(canChange && fixable(st.choice ?? row.choice))) return null;
+    const id = `cc-tick-${row.key}`;
+    const box = el("input", { type: "checkbox", id, checked: st.ticked ?? row.ticked, onchange: (e) => set(row.key, { ticked: e.target.checked }) });
+    const wrap = el("div", { class: "cc-control" }, el("label", { class: "wz-check", for: id }, box, el("span", { text: judged ? t.mend : t.change })));
+    if (row.choices) {
+      const sel = el("select", { id: `cc-choice-${row.key}`, "aria-label": fill(t.valueFor, { name: t.label[row.key] }), onchange: (e) => set(row.key, { choice: row.choices[e.target.selectedIndex], ticked: true }) },
+        ...row.choices.map((c) => el("option", { text: choiceText(row, c), selected: c === (st.choice ?? row.choice) })));
+      wrap.append(sel);
+    }
+    return wrap;
+  }
+
+  function nameControl(row) {
+    const st = state.choices.name || {};
+    const id = "cc-name";
+    const input = el("input", { type: "text", id, value: st.choice ?? row.choice ?? "", maxlength: "31", spellcheck: "false", autocomplete: "off",
+      oninput: (e) => set("name", { choice: e.target.value, ticked: e.target.value.trim() !== (row.found || "") }, false) });
+    const box = el("input", { type: "checkbox", id: "cc-tick-name", checked: st.ticked ?? false, onchange: (e) => set("name", { ticked: e.target.checked }) });
+    const wrap = el("div", { class: "cc-control" }, el("label", { for: id, class: "cc-sr", text: t.label.name }), input,
+      el("label", { class: "wz-check", for: "cc-tick-name" }, box, el("span", { text: t.mend })));
+    if (row.suggestion && row.suggestion !== row.found) {
+      wrap.append(el("button", { type: "button", class: "button button-secondary cc-small", text: fill(t.useSuggestion, { name: row.suggestion }),
+        onclick: () => set("name", { choice: row.suggestion, ticked: true }) }));
+    }
+    return wrap;
+  }
+
+  function notes(row) {
+    const out = [];
+    if (row.extra?.length) out.push(fill(t.extra, { list: row.extra.join(" ") }));
+    if (row.note === "amplified") out.push(t.amplified);
+    if (row.key === "cmd" && row.verdict === "advice") out.push(t.rcNoKeyNote);
+    if (row.key === "name" && row.verdict === "county") out.push(t.needCounty);
+    if (row.key === "home" && row.verdict === "fault" && !state.picked) out.push(t.homeNote);
+    return out.map((n) => el("p", { class: "muted cc-note", text: n }));
+  }
+
+  function drawRows() {
+    const groups = GROUPS.map((g) => {
+      const rows = state.rows.filter((r) => r.group === g);
+      if (!rows.length) return null;
+      return el("section", { class: "cc-group" }, el("h3", { text: t.group[g] }),
+        el("div", { class: "cc-head", "aria-hidden": "true" }, ...[t.colSetting, t.colFound, t.colExpected, t.colVerdict, ""].map((h) => el("span", { text: h }))),
+        ...rows.map((row) => el("div", { class: "cc-row", "data-verdict": row.verdict, "data-key": row.key },
+          el("span", { class: "cc-name", text: t.label[row.key] }),
+          el("span", { class: "cc-found" }, ...(row.verdict === "absent" || row.verdict === "unreadable" ? [] : [el("span", { class: "cc-sr", text: `${t.colFound}: ` }), foundText(row)])),
+          el("span", { class: "cc-expected" }, expectedText(row) ? el("span", { class: "cc-sr", text: `${t.colExpected}: ` }) : null, expectedText(row)),
+          el("span", { class: "cc-verdict", text: t.verdict[row.verdict] }),
+          control(row),
+          ...notes(row))));
+    });
+    $("cc-rows").replaceChildren(...groups.filter(Boolean));
+    const s = summary(state.rows);
+    $("cc-summary").textContent = s.faults + s.advice ? fill(t.summary, s) : t.allRight;
+  }
+
+  function drawPlan() {
+    const plan = mendPlan(state.rows, state.choices);
+    $("cc-commands").textContent = plan.commands.length ? plan.commands.join("\n") : t.nothingTicked;
+    $("cc-warn").replaceChildren(...[...plan.warn.map((w) => t.warn[w]), plan.restart ? t.warn.restart : null].filter(Boolean).map((w) => el("li", { text: w })));
+    $("cc-send").disabled = !plan.commands.length || !state.link;
+    return plan;
+  }
+
+  function set(key, patch, redraw = true) {
+    state.choices[key] = { ...state.choices[key], ...patch };
+    if (redraw) { const active = document.activeElement?.id; drawRows(); document.getElementById(active || `cc-tick-${key}`)?.focus(); }
+    else { const box = document.getElementById(`cc-tick-${key}`); if (box && "ticked" in patch) box.checked = patch.ticked; }
+    drawPlan();
+  }
+
+  function rebuild() {
+    state.rows = buildRows(state.rules, state.read, state.picked);
+    drawIdentity(); drawCounty(); drawRows(); drawPlan();
+  }
+
+  // The county, when the home region gives none: a list, and the map.
+  $("cc-county-select").addEventListener("change", (e) => {
+    state.picked = state.rules.counties[e.target.value] || null;
+    state.choices = {};
+    $("cc-county-status").textContent = state.picked ? fill(t.countyPicked, { name: state.picked.name }) : "";
+    rebuild();
+  });
+  $("cc-map-open").addEventListener("click", async () => {
+    $("cc-map").hidden = false;
+    $("cc-map-open").hidden = true;
+    const [{ createPicker }, { countyAt }] = await Promise.all([import("../wizard/mappick.js"), import("../lan/geo.js")]);
+    let geo = null;
+    createPicker($("cc-map").querySelector(".map-pick"), { onChange: async (p) => {
+      geo ||= await fetch(root.dataset.geo).then((r) => r.json()).catch(() => null);
+      const scb = geo && countyAt(geo, p.lon, p.lat);
+      if (!scb || !state.rules.counties[scb]) { $("cc-county-status").textContent = t.countyNone; return; }
+      const sel = $("cc-county-select");
+      sel.value = scb;
+      sel.dispatchEvent(new Event("change"));
+    } }).catch(() => {});
+  });
+
+  // Connect and read.
+  async function read() {
+    $("cc-status").textContent = "";
+    const r = await readNode(state.link, ({ key }) => {
+      const c = COMMANDS.find((x) => x.key === key);
+      $("cc-status").textContent = fill(t.reading, { cmd: c ? c.cmd : key });
+    });
+    return r;
+  }
+
+  $("cc-connect").addEventListener("click", async () => {
+    const status = $("cc-status");
+    status.classList.remove("cc-bad");
+    try {
+      if (!state.rules) {
+        const res = await fetch(root.dataset.rules);
+        state.rules = res.ok ? parseRules(await res.json()) : null;
+        if (!state.rules) throw new Error(t.noRules);
+      }
+      if (state.link) await state.link.close();
+      state.link = await SerialLink.request();
+      await state.link.open();
+      state.read = await read();
+      if (state.read.readings.ver.state !== "ok" && !Object.values(state.read.readings).some((x) => x.state === "ok")) throw new Error(t.noAnswer);
+      state.picked = null; state.choices = {};
+      $("cc-county-select").value = "";
+      $("cc-county-status").textContent = "";
+      $("cc-rules-date").textContent = fill(t.rulesDate, { date: String(state.rules.generated).slice(0, 10) });
+      rebuild();
+      for (const id of ["cc-report-step", "cc-mend-step"]) $(id).hidden = false;
+      $("cc-after-step").hidden = true;
+      $("cc-compare").hidden = true;
+      $("cc-log").replaceChildren();
+      $("cc-mend-status").textContent = "";
+      status.textContent = fill(t.readDone, { n: Object.values(state.read.readings).filter((x) => x.state === "ok").length });
+      $("cc-report-step").scrollIntoView({ block: "start" });
+    } catch (err) {
+      status.textContent = err.message === "no-web-serial" ? t.noSerial : String(err.message || err);
+      status.classList.add("cc-bad");
+    }
+  });
+
+  // Mend.
+  $("cc-send").addEventListener("click", async () => {
+    const plan = drawPlan();
+    if (!plan.commands.length) return;
+    const changed = state.rows.filter((row) => (state.choices[row.key]?.ticked ?? row.ticked) && row.fix(state.choices[row.key]?.choice ?? row.choice).length).map((r) => r.key);
+    $("cc-send").disabled = true;
+    const log = $("cc-log");
+    log.replaceChildren();
+    const r = await applyCommands(state.link, plan.commands, (p) => {
+      if (p.state === "sending") { $("cc-mend-status").textContent = fill(t.sending, { i: p.index + 1, n: p.total, cmd: p.command }); return; }
+      log.append(el("li", { class: p.state, text: `${p.command}${p.reply ? " → " + p.reply : ""}${p.error ? " → " + p.error : ""}` }));
+    });
+    if (!r.ok) {
+      const last = r.results.at(-1);
+      $("cc-mend-status").textContent = fill(t.failed, { cmd: last.command, reply: last.reply || last.error || "" });
+      $("cc-mend-status").classList.add("cc-bad");
+    } else {
+      $("cc-mend-status").classList.remove("cc-bad");
+      $("cc-mend-status").textContent = t.checking;
+    }
+    // Read back what Mend touched, failed or not, and show before and after.
+    const before = state.rows;
+    state.read = await read();
+    state.choices = {};
+    rebuild();
+    $("cc-status").textContent = "";
+    const rows = compare(before, state.rows, changed);
+    $("cc-compare-body").replaceChildren(...rows.map(({ key, before: b, after: a }) => el("tr", {},
+      el("th", { scope: "row", text: t.label[key] }), el("td", { text: b ? foundText(b) : "" }), el("td", { text: a?.verdict === "ok" || a?.verdict === "info" || a?.verdict === "fault" || a?.verdict === "advice" || a?.verdict === "county" ? foundText(a) : t.verdict[a?.verdict] || "" }))));
+    $("cc-compare").hidden = false;
+    if (r.ok) $("cc-mend-status").textContent = t.mended;
+    $("cc-after-step").hidden = false;
+    $("cc-restart-note").hidden = !plan.restart;
+  });
+
+  // After Mend: restart, wait for the console, one confirmed advert, the neighbours.
+  async function reconnect() {
+    const old = state.link;
+    const info = old.port.getInfo?.() || {};
+    await old.close();
+    for (let i = 0; i < 30; i++) {
+      await sleep(1000);
+      const ports = await navigator.serial.getPorts();
+      const same = ports.filter((p) => { const x = p.getInfo?.() || {}; return x.usbVendorId === info.usbVendorId && x.usbProductId === info.usbProductId; });
+      for (const p of same.length ? same : ports) {
+        const link = new SerialLink(p);
+        try {
+          await link.open();
+          if (await link.send("ver")) return link;
+        } catch { /* not back yet */ }
+        await link.close();
+      }
+    }
+    return null;
+  }
+
+  $("cc-restart").addEventListener("click", async () => {
+    $("cc-restart").disabled = true;
+    $("cc-after-status").textContent = t.restarting;
+    state.link.send("reboot").catch(() => {});
+    await sleep(1500);
+    const link = await reconnect();
+    if (!link) { $("cc-after-status").textContent = t.lost; $("cc-restart").disabled = false; return; }
+    state.link = link;
+    $("cc-after-status").textContent = t.back;
+    $("cc-advert-box").hidden = false;
+    $("cc-neighbours-box").hidden = false;
+  });
+
+  $("cc-advert").addEventListener("click", () => { $("cc-advert-confirm").hidden = false; $("cc-advert").hidden = true; $("cc-advert-yes").focus(); });
+  $("cc-advert-no").addEventListener("click", () => { $("cc-advert-confirm").hidden = true; $("cc-advert").hidden = false; });
+  $("cc-advert-yes").addEventListener("click", async () => {
+    $("cc-advert-yes").disabled = true;
+    let reply = "";
+    try { reply = await state.link.send("advert"); } catch (e) { reply = e.message; }
+    $("cc-advert-confirm").hidden = true;
+    $("cc-advert-status").textContent = /^ok/i.test(reply) ? t.advertSent : fill(t.advertFailed, { reply });
+  });
+
+  $("cc-neighbours").addEventListener("click", async () => {
+    let list = [];
+    try { list = parseNeighbours(await state.link.sendText("neighbors")); } catch { /* shown as none */ }
+    $("cc-neighbours-list").replaceChildren(...list.map((n) => el("li", { text: fill(t.neighbour, { id: n.id, ago: ago(n.secsAgo), snr: num(n.snr) }) })));
+    $("cc-neighbours-status").textContent = list.length ? "" : t.noNeighbours;
+  });
+  const ago = (s) => (s < 120 ? fill(t.secs, { n: s }) : s < 7200 ? fill(t.mins, { n: Math.round(s / 60) }) : fill(t.hours, { n: Math.round(s / 3600) }));
+}

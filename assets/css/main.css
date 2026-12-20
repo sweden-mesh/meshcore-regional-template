@@ -653,6 +653,46 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .wz-log { font: .85rem var(--font-mono); padding-left: 1.2rem; }
 .wz-log .error { color: var(--danger); }
 .wz-commands pre { background: var(--surface); padding: .75rem; border-radius: var(--radius-sm); overflow-x: auto; }
+/* The config check (B-381): one row a setting, its verdict as a coloured word; five columns on a
+   wide screen, stacked on a narrow one. */
+.cc-group h3 { margin: 1.25rem 0 .25rem; font-size: 1.05rem; }
+.cc-head, .cc-row { display: grid; grid-template-columns: minmax(9rem, 1.1fr) minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(7rem, .8fr) minmax(9rem, 1fr); gap: .25rem .75rem; align-items: start; }
+.cc-head { font-size: .8rem; color: var(--muted); padding: 0 .6rem; }
+.cc-row { padding: .55rem .6rem; border-top: 1px solid var(--line); font-size: .92rem; }
+.cc-row > .cc-note { grid-column: 1 / -1; margin: 0; font-size: .85rem; }
+.cc-name { font-weight: 600; }
+.cc-found, .cc-expected { overflow-wrap: anywhere; }
+.cc-expected { color: var(--muted); }
+.cc-row[data-verdict="fault"] .cc-verdict { color: var(--danger); font-weight: 600; }
+.cc-row[data-verdict="advice"] .cc-verdict { color: var(--warn); font-weight: 600; }
+.cc-row[data-verdict="absent"] .cc-verdict, .cc-row[data-verdict="info"] .cc-verdict, .cc-row[data-verdict="unreadable"] .cc-verdict, .cc-row[data-verdict="county"] .cc-verdict { color: var(--muted); }
+.cc-control { display: grid; gap: .3rem; justify-items: start; }
+.cc-row[data-key="name"] .cc-control { grid-column: 2 / -1; grid-template-columns: minmax(0, 18rem) auto auto; align-items: center; gap: .5rem .75rem; }
+.cc-control .wz-check { margin: 0; }
+.wizard .cc-control input[type="text"] { min-height: 38px; }
+.cc-control select { width: 100%; }
+.cc-control select, .cc-county select { max-width: 100%; min-height: 38px; padding: .3rem .5rem; border: 1px solid var(--field-border); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
+.cc-small { font-size: .85rem; padding: .3rem .6rem; }
+.cc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cc-commands { background: var(--surface); padding: .75rem; border-radius: var(--radius-sm); overflow-x: auto; font-size: .88rem; }
+.cc-label { font-weight: 600; margin-bottom: .25rem; }
+.cc-warn { color: var(--warn); padding-left: 1.2rem; }
+.cc-bad { color: var(--danger); }
+.cc-confirm { margin: .5rem 0; }
+.cc-confirm > p:first-child { font-weight: 600; }
+.cc-compare { margin-top: .75rem; font-size: .92rem; }
+.cc-compare caption { text-align: left; font-weight: 600; padding-bottom: .25rem; }
+.cc-compare th, .cc-compare td { padding: .25rem .75rem .25rem 0; text-align: left; }
+.cc-neighbours { font: .88rem var(--font-mono); }
+@media (max-width: 760px) {
+  .cc-head { display: none; }
+  .cc-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .cc-name { grid-column: 1; }
+  .cc-verdict { grid-column: 2; grid-row: 1; text-align: right; }
+  .cc-found, .cc-expected, .cc-control, .cc-row[data-key="name"] .cc-control { grid-column: 1 / -1; }
+  .cc-row[data-key="name"] .cc-control { grid-template-columns: minmax(0, 1fr); }
+  .cc-found .cc-sr, .cc-expected .cc-sr { position: static; width: auto; height: auto; clip-path: none; color: var(--muted); }
+}
 /* The guided wizard's steps: always one line. Number and label when all labels fit; otherwise
    (.wz-compact, set by guided.js from the measured widths) only the numbers, evenly spread, with
    the label kept for screen readers. */

@@ -36,6 +36,9 @@ jobs:
       # The header at 768–1600 px and 100/110/125 % zoom (B-338): nothing overlaps, wraps or clips.
       - name: Header at every width
         run: PUPPETEER=puppeteer-core CHROME="$(command -v google-chrome)" node scripts/check-header-browser.mjs
+      # The config check (B-381) with a fake repeater on Web Serial: read, report, Mend, restart, one advert.
+      - name: Config check in a browser
+        run: PUPPETEER=puppeteer-core CHROME="$(command -v google-chrome)" node scripts/check-configcheck-browser.mjs
 
   # National mode (params.national) must leave every regional site's output unchanged: build the
   # example site and meshcore-jkp.se with COMPARE_BASE and with this commit, and compare public/.

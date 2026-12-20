@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+// The config check in a browser (B-381, CFG-7), on the built exampleNational site, with a fake repeater
+// behind navigator.serial: read, report, pick the county, Mend, read back, restart, one confirmed advert,
+// the neighbours. The rule set is the shared vectors' (tests/data/node-rules-vectors.json). Checks that
+// Mend sent only writable lines, that the advert went out once and only after the confirmation, that the
+// page asked no other origin for anything, and that the page threw nothing. Screenshots at 1440 and 390 px.
+// Needs Puppeteer and Chrome: PUPPETEER=<path to puppeteer> CHROME=/usr/bin/google-chrome
+//   node scripts/check-configcheck-browser.mjs [--shots DIR]   (after exampleNational is built)
+import { createServer } from "node:http";
+import { readFileSync, existsSync, statSync, mkdirSync } from "node:fs";
+import { join, extname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("../exampleNational/public/", import.meta.url));
+const RULES = JSON.stringify(JSON.parse(readFileSync(new URL("../tests/data/node-rules-vectors.json", import.meta.url), "utf8")).rules);
+const shots = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
+if (shots) mkdirSync(shots, { recursive: true });
+const mod = await import(process.env.PUPPETEER || "puppeteer");
+const puppeteer = mod.default || mod;
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".geojson": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+
+const server = createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  if (p === "/data/node-rules.json") { res.writeHead(200, { "Content-Type": "application/json" }); res.end(RULES); return; }
+  if (p.endsWith("/")) p += "index.html";
+  const f = join(ROOT, p);
+  if (!f.startsWith(ROOT) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { "Content-Type": TYPES[extname(f)] || "application/octet-stream" });
+  res.end(readFileSync(f));
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const base = `http://127.0.0.1:${server.address().port}`;
+
+// The fake repeater, installed before the page's scripts: a lou-23rc2 asarrc Observer on a Heltec V4.3 that
+// breaks several guidelines. It answers as examples/simple_repeater/main.cpp does (echo, then "  -> reply";
+// bare `region` and `neighbors` print several lines).
+function fakeSerial() {
+  const dev = { name: "Torpa repeater", radio: "869.525,250.0,11,5", tx: 22, pathHash: 0, floodAdvert: 12, floodMax: 8, home: null, def: null,
+    regions: [{ name: "*", parent: null }], iata: "GOT", relay: "own" };
+  const log = [];
+  window.__cc = { dev, log };
+  const tree = () => {
+    const out = [];
+    const walk = (parent, depth) => { for (const r of dev.regions.filter((x) => x.parent === parent)) { out.push(`${" ".repeat(depth)}${r.name}${r.name === dev.home ? "^" : ""} F`); walk(r.name, depth + 1); } };
+    walk(null, 0);
+    return out.join("\n") + "\n";
+  };
+  const put = (name, parent) => { if (!dev.regions.some((r) => r.name === name)) dev.regions.push({ name, parent }); };
+  function answer(cmd) {
+    log.push(cmd);
+    const gets = { ver: "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-915d25df (Build: 20 Dec 2026)", board: "Heltec V4.3 TFT", "get role": "> repeater",
+      "get name": `> ${dev.name}`, "get radio": `> ${dev.radio}`, "get tx": `> ${dev.tx}`, "get af": "> 1.0", "get flood.max.unscoped": `> ${dev.floodMax}`,
+      "get flood.advert.interval": `> ${dev.floodAdvert}`, "get advert.interval": "> 0", "get path.hash.mode": `> ${dev.pathHash}`,
+      "region beacon": " beacon every 0 min (0: off)", "get cmd": "> on, counter 0, no slot", "get cmd.pubkey": "> (not set)",
+      "get relay": `> ${dev.relay}, forwarded 0`, "get mqtt.iata": `> ${dev.iata}`, "region home": ` home is ${dev.home || "*"}`,
+      "region default": ` default scope is ${dev.def || "<null>"}`, advert: "OK - Advert sent", "region save": "OK", "region allowf *": "OK" };
+    if (cmd in gets) return { reply: gets[cmd] };
+    if (cmd === "region") return { text: tree() };
+    if (cmd === "neighbors") return { reply: "AABBCCDD:3600:24\nEE00FF11:20000:-10" };
+    if (cmd === "reboot") return { drop: true };
+    let m;
+    if ((m = cmd.match(/^set (\S+) (.+)$/))) {
+      const k = { name: "name", radio: "radio", tx: "tx", "path.hash.mode": "pathHash", "flood.advert.interval": "floodAdvert", "flood.max.unscoped": "floodMax", "mqtt.iata": "iata", relay: "relay" }[m[1]];
+      if (!k) return { reply: `unknown config: ${m[1]}` };
+      dev[k] = /^\d+$/.test(m[2]) ? Number(m[2]) : m[2];
+      return { reply: m[1] === "radio" ? "OK - reboot to apply" : "OK" };
+    }
+    if ((m = cmd.match(/^region def (.+)$/))) {
+      let parent = null;
+      for (const tok of m[1].split(" ")) { const [name, back] = tok.split("|"); if (name !== "*") put(name, parent === "*" ? null : parent); parent = back ? (back === "*" ? null : back) : name; }
+      return { reply: "OK" };
+    }
+    if ((m = cmd.match(/^region home (\S+)$/))) { dev.home = m[1]; return { reply: ` home is now ${m[1]}` }; }
+    if ((m = cmd.match(/^region default (\S+)$/))) { dev.def = m[1]; put(m[1], null); return { reply: ` default scope is now ${m[1]}` }; }
+    if (cmd.startsWith("get ")) return { reply: `??: ${cmd.slice(4)}` };
+    return { reply: "Unknown command" };
+  }
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const port = {
+    getInfo: () => ({ usbVendorId: 0x303a, usbProductId: 0x1001 }),
+    async open() {
+      let ctrl;
+      this.readable = new ReadableStream({ start(c) { ctrl = c; } });
+      this.writable = new WritableStream({ write(chunk) {
+        const cmd = dec.decode(chunk).replace(/\r$/, "");
+        const a = answer(cmd);
+        setTimeout(() => {
+          try {
+            ctrl.enqueue(enc.encode(cmd + "\r\n"));
+            if (a.text) ctrl.enqueue(enc.encode(a.text.replace(/\n/g, "\r\n")));
+            else if (a.reply) ctrl.enqueue(enc.encode(`  -> ${a.reply.replace(/\n/g, "\r\n")}\r\n`));
+          } catch { /* closed */ }
+        }, 5);
+      } });
+    },
+    async close() {},
+  };
+  Object.defineProperty(navigator, "serial", { value: { requestPort: async () => port, getPorts: async () => [port] } });
+}
+
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+let fail = 0;
+const ok = (cond, what) => { console.log(`${cond ? "ok  " : "FAIL"} ${what}`); if (!cond) fail = 1; };
+
+async function run(path, width, full) {
+  const page = await browser.newPage();
+  await page.setViewport({ width, height: 900 });
+  const errors = [], foreign = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  // /p/s.js is the analytics proxy, a Pages Function in production and not in the static build.
+  page.on("response", (r) => { if (r.status() >= 400 && !r.url().endsWith("/p/s.js")) errors.push(`${r.status()} ${r.url()}`); });
+  page.on("request", (r) => { if (!r.url().startsWith(base) && !r.url().startsWith("data:")) foreign.push(r.url()); });
+  await page.evaluateOnNewDocument(fakeSerial);
+  await page.goto(base + path, { waitUntil: "networkidle0" });
+  const shot = async (name) => { if (shots) await page.screenshot({ path: join(shots, `cc-${width}-${name}.png`), fullPage: true }); };
+  await page.click("#cc-connect");
+  await page.waitForFunction(() => !document.getElementById("cc-report-step").hidden && document.getElementById("cc-summary").textContent, { timeout: 30000 });
+  ok(await page.$eval("#cc-rows", (e) => e.querySelectorAll(".cc-row").length >= 14), `${width}: the report has a row a setting`);
+  ok(await page.$eval('.cc-row[data-verdict="absent"]', (e) => !!e), `${width}: a setting not in this firmware is shown as such`);
+  ok(!(await page.$eval("#cc-county", (e) => e.hidden)), `${width}: no home region, so the county is asked for`);
+  await shot("1-report");
+  await page.select("#cc-county-select", "06");
+  await page.waitForFunction(() => document.getElementById("cc-commands").textContent.includes("region home se-jkp"));
+  const sugg = await page.$(".cc-control .cc-small");
+  if (sugg) await sugg.click();
+  await shot("2-ticked");
+  const planned = await page.$eval("#cc-commands", (e) => e.textContent.split("\n"));
+  ok(planned.includes("set mqtt.iata JKG") && planned.includes("set path.hash.mode 2") && planned.includes("set radio 869.618,62.5,8,8"), `${width}: faults ticked: ${planned.join(" | ")}`);
+  ok(!planned.some((l) => l.startsWith("set flood.advert.interval")), `${width}: advice not ticked`);
+  ok(await page.$eval("#cc-warn", (e) => e.children.length === 3), `${width}: warnings for the radio, the IATA and the restart`);
+  await page.click("#cc-send");
+  await page.waitForFunction(() => !document.getElementById("cc-compare").hidden, { timeout: 30000 });
+  const dev = await page.evaluate(() => window.__cc.dev);
+  ok(dev.pathHash === 2 && dev.iata === "JKG" && dev.home === "se-jkp" && dev.radio === "869.618,62.5,8,8" && dev.name === "SE-JKP-Torpa repeater", `${width}: Mend wrote the ticked settings`);
+  ok(await page.$eval("#cc-compare-body", (e) => e.children.length >= 5), `${width}: before and after shown`);
+  await shot("3-mended");
+  if (full) {
+    await page.click("#cc-restart");
+    await page.waitForFunction(() => !document.getElementById("cc-advert-box").hidden, { timeout: 30000 });
+    ok(!(await page.evaluate(() => window.__cc.log.includes("advert"))), `${width}: no advert before it is confirmed`);
+    await page.click("#cc-advert");
+    await shot("4-confirm");
+    await page.click("#cc-advert-yes");
+    await page.waitForFunction(() => document.getElementById("cc-advert-status").textContent);
+    await page.click("#cc-neighbours");
+    await page.waitForFunction(() => document.getElementById("cc-neighbours-list").children.length === 2, { timeout: 10000 });
+    await shot("5-after");
+  }
+  const log = await page.evaluate(() => window.__cc.log);
+  ok(log.filter((c) => c === "advert").length === (full ? 1 : 0), `${width}: adverts sent: ${log.filter((c) => c === "advert").length}`);
+  const never = /prv\.key|password|^set (lat|lon)|wifi|mqtt\d|cmd\.pubkey|^set cmd|erase|^set role/;
+  ok(!log.some((c) => !c.startsWith("get ") && never.test(c)), `${width}: nothing from the never-list was sent`);
+  ok(!foreign.length, `${width}: no other origin asked: ${foreign.join(" ")}`);
+  ok(!errors.length, `${width}: no errors: ${errors.join(" | ")}`);
+  await page.close();
+}
+
+try {
+  await run("/verktyg/konfigkoll/", 1440, true);
+  await run("/en/tools/config-check/", 390, true);
+} finally {
+  await browser.close();
+  server.close();
+}
+process.exit(fail);

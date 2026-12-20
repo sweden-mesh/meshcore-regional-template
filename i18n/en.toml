@@ -1458,3 +1458,245 @@ other = "{{ .Count }} in the last week"
 other = "en_US"
 [list_and]
 other = "and"
+
+# The config check (B-381, CFG-4..7): layouts/_shortcodes/config-check.html, assets/js/configcheck/ui.js.
+[cc_title]
+other = "Config check"
+[cc_desc]
+other = "Read a repeater over USB and compare its settings with the national guidelines. Mend what differs with one button."
+[cc_intro]
+other = "Connect the repeater to the computer with a USB cable and open this page in Chrome or Edge. The page reads the repeater's settings and compares them with the guidelines in [Repeater](/guider/repeater/) and [Regions](/guider/regioner/), and with the county the repeater belongs to. Nothing goes out on the air while the page reads."
+[cc_step_connect]
+other = "Connect the repeater"
+[cc_connect_help]
+other = "The repeater must be on and connected with USB. Close other programs that use the port, such as a terminal or the flasher."
+[cc_connect]
+other = "Connect and read"
+[cc_privacy]
+other = "The page sends nothing about the repeater to any server. The guidelines come from this site."
+[cc_noserial]
+other = "This browser cannot talk to USB devices. Use Chrome or Edge on a computer."
+[cc_norules]
+other = "The guidelines could not be fetched. Reload the page and try again."
+[cc_noanswer]
+other = "The repeater did not answer. Check the cable and that no other program has the port open."
+[cc_reading]
+other = "Reading: {cmd}"
+[cc_readdone]
+other = "Done. {n} settings read."
+[cc_rulesdate]
+other = "Guidelines as of {date}."
+[cc_none]
+other = "none"
+[cc_off]
+other = "off"
+[cc_on]
+other = "on"
+[cc_hops]
+other = "{n} hops"
+[cc_bytes]
+other = "{n} bytes"
+[cc_atmost]
+other = "at most {n} dBm"
+[cc_rckey]
+other = "on, owner key set"
+[cc_rcnokey]
+other = "on, no owner key"
+[cc_rcnokeynote]
+other = "Remote control is on, but nobody can use it without an owner key. The key is set in the wizard or in mccontrol, not here."
+[cc_kindlou]
+other = "lou-{n}{rc}, options: {flavours}"
+[cc_kindstock]
+other = "MeshCore {version}"
+[cc_kindunknown]
+other = "Unknown firmware. Only the core settings are shown."
+[cc_firmware]
+other = "Firmware"
+[cc_kind]
+other = "Kind"
+[cc_board]
+other = "Board"
+[cc_role]
+other = "Role"
+[cc_rolenote]
+other = "The config check is made for repeaters. This node says it is {role}."
+[cc_mend]
+other = "Mend"
+[cc_change]
+other = "Change"
+[cc_valuefor]
+other = "Value for {name}"
+[cc_usesuggestion]
+other = "Use {name}"
+[cc_extra]
+other = "Beyond the guideline: {list}. There may be a reason, so they are not changed here."
+[cc_amplified]
+other = "A Heltec V4 sends about 6 dB more than the setting says. On it, 16 is the highest value."
+[cc_needcounty]
+other = "Choose the county above, and the name is compared with the county's pattern."
+[cc_homenote]
+other = "The repeater has no home region in a county. Choose the county above, and the page can mend it."
+[cc_colsetting]
+other = "Setting"
+[cc_colfound]
+other = "The repeater has"
+[cc_colexpected]
+other = "The guideline"
+[cc_colverdict]
+other = "Verdict"
+[cc_summary]
+other = "Faults: {faults}. Advice: {advice}."
+[cc_allright]
+other = "Everything follows the guidelines."
+[cc_nothingticked]
+other = "Nothing is ticked."
+[cc_countypicked]
+other = "Comparing with {name}."
+[cc_countynone]
+other = "The place is in no county. Choose the county in the list."
+[cc_sending]
+other = "Sending {i} of {n}: {cmd}"
+[cc_failed]
+other = "Stopped at {cmd}: {reply}. The rest was not sent."
+[cc_checking]
+other = "All sent. Reading again to check."
+[cc_mended]
+other = "Done. The table shows before and after."
+[cc_restarting]
+other = "Restarting. Waiting for the repeater to answer again."
+[cc_lost]
+other = "The repeater did not answer within 30 seconds. Connect again with the button in step 1."
+[cc_back]
+other = "The repeater answers again."
+[cc_advertsent]
+other = "The advert is sent."
+[cc_advertfailed]
+other = "The advert could not be sent: {reply}"
+[cc_neighbour]
+other = "{id}: heard {ago} ago, SNR {snr} dB"
+[cc_noneighbours]
+other = "No neighbours heard yet."
+[cc_secs]
+other = "{n} s"
+[cc_mins]
+other = "{n} min"
+[cc_hours]
+other = "{n} h"
+[cc_step_report]
+other = "Report"
+[cc_county]
+other = "County"
+[cc_county_pick]
+other = "Choose a county"
+[cc_county_help]
+other = "The county decides the home region, the name pattern and the Observer code. Choose it in the list, or point out the place on the map."
+[cc_map_open]
+other = "Show the map"
+[cc_step_mend]
+other = "Mend"
+[cc_mend_help]
+other = "Tick what to mend. Faults are ticked from the start, advice is not. Passwords, key, position, Wi-Fi and broker are never changed here."
+[cc_commands]
+other = "These commands go to the repeater, in this order:"
+[cc_send]
+other = "Send the changes"
+[cc_compare]
+other = "Before and after"
+[cc_before]
+other = "Before"
+[cc_after]
+other = "After"
+[cc_step_after]
+other = "Restart and advertise"
+[cc_after_help]
+other = "Restart the repeater so that every change takes effect. Then you can send one advert, so the neighbours hear the new settings."
+[cc_restart_needed]
+other = "Some of the changes take effect only after a restart."
+[cc_restart]
+other = "Restart the repeater"
+[cc_advert_head]
+other = "One flood advert"
+[cc_advert_help]
+other = "The advert tells the mesh that the repeater exists and what it is called."
+[cc_advert]
+other = "Send an advert"
+[cc_advert_confirm]
+other = "A flood advert goes out on the air and spreads through the whole mesh. Send only one."
+[cc_advert_yes]
+other = "Yes, send one advert"
+[cc_advert_no]
+other = "Cancel"
+[cc_neighbours_head]
+other = "Neighbours"
+[cc_neighbours_help]
+other = "The list shows repeaters this repeater has heard directly. It fills as the neighbours send their own adverts, usually every 6 to 12 hours, so it can be empty for hours. That is not a fault."
+[cc_neighbours]
+other = "Read the neighbours"
+[cc_verdict_ok]
+other = "Right"
+[cc_verdict_fault]
+other = "Fault"
+[cc_verdict_advice]
+other = "Advice"
+[cc_verdict_absent]
+other = "Not in this firmware"
+[cc_verdict_unreadable]
+other = "Could not be read"
+[cc_verdict_info]
+other = "Shown, not judged"
+[cc_verdict_county]
+other = "Choose the county first"
+[cc_group_regions]
+other = "Regions"
+[cc_group_radio]
+other = "Radio"
+[cc_group_airtime]
+other = "Airtime"
+[cc_group_options]
+other = "Firmware options"
+[cc_group_name]
+other = "Name"
+[cc_label_home]
+other = "Home region"
+[cc_label_regions]
+other = "Allowed regions"
+[cc_label_default]
+other = "Default region"
+[cc_label_radio]
+other = "Radio settings"
+[cc_label_tx]
+other = "TX power"
+[cc_label_rxgain]
+other = "RX gain"
+[cc_label_af]
+other = "Airtime factor (af)"
+[cc_label_floodmax]
+other = "Most hops without a region"
+[cc_label_floodadvert]
+other = "Flood advert interval"
+[cc_label_advert]
+other = "Local advert interval"
+[cc_label_pathhash]
+other = "Path hash size"
+[cc_label_beacon]
+other = "Region beacon"
+[cc_label_cmd]
+other = "Remote control"
+[cc_label_relay]
+other = "Relay"
+[cc_label_iata]
+other = "Observer code (IATA)"
+[cc_label_name]
+other = "Name"
+[cc_warn_radio]
+other = "The radio settings change. After the restart the repeater hears only nodes on the new settings."
+[cc_warn_iata]
+other = "The Observer code changes. The repeater then moves to another area on the maps."
+[cc_warn_restart]
+other = "Some changes take effect only after a restart, in step 4."
+[cc_relay_own]
+other = "the owner's commands only (own)"
+[cc_relay_any]
+other = "anyone's, within the caps (any)"
+[cc_relay_off]
+other = "off"

@@ -1456,3 +1456,245 @@ other = "{{ .Count }} den senaste veckan"
 other = "sv_SE"
 [list_and]
 other = "och"
+
+# The config check (B-381, CFG-4..7): layouts/_shortcodes/config-check.html, assets/js/configcheck/ui.js.
+[cc_title]
+other = "Konfigkoll"
+[cc_desc]
+other = "Läs av en repeater över USB och jämför inställningarna med de nationella riktlinjerna. Rätta det som avviker med en knapp."
+[cc_intro]
+other = "Koppla repeatern till datorn med en USB-kabel och öppna sidan i Chrome eller Edge. Sidan läser repeaterns inställningar och jämför dem med riktlinjerna i [Repeater](/guider/repeater/) och [Regioner](/guider/regioner/), och med länet repeatern hör till. Medan sidan läser sänds ingenting ut i luften."
+[cc_step_connect]
+other = "Anslut repeatern"
+[cc_connect_help]
+other = "Repeatern ska vara på och kopplad med USB. Stäng andra program som använder porten, till exempel en terminal eller flashern."
+[cc_connect]
+other = "Anslut och läs"
+[cc_privacy]
+other = "Sidan skickar ingenting om repeatern till någon server. Riktlinjerna hämtas från den här webbplatsen."
+[cc_noserial]
+other = "Den här webbläsaren kan inte prata med USB-enheter. Använd Chrome eller Edge på en dator."
+[cc_norules]
+other = "Riktlinjerna gick inte att hämta. Ladda om sidan och försök igen."
+[cc_noanswer]
+other = "Repeatern svarade inte. Kontrollera kabeln och att inget annat program har porten öppen."
+[cc_reading]
+other = "Läser: {cmd}"
+[cc_readdone]
+other = "Klart. {n} inställningar lästa."
+[cc_rulesdate]
+other = "Riktlinjer från {date}."
+[cc_none]
+other = "ingen"
+[cc_off]
+other = "av"
+[cc_on]
+other = "på"
+[cc_hops]
+other = "{n} hopp"
+[cc_bytes]
+other = "{n} byte"
+[cc_atmost]
+other = "högst {n} dBm"
+[cc_rckey]
+other = "på, ägarnyckel satt"
+[cc_rcnokey]
+other = "på, ingen ägarnyckel"
+[cc_rcnokeynote]
+other = "Fjärrstyrningen är på, men ingen kan använda den utan en ägarnyckel. Nyckeln sätts i wizarden eller i mccontrol, inte här."
+[cc_kindlou]
+other = "lou-{n}{rc}, tillval: {flavours}"
+[cc_kindstock]
+other = "MeshCore {version}"
+[cc_kindunknown]
+other = "Okänd firmware. Bara grundinställningarna visas."
+[cc_firmware]
+other = "Firmware"
+[cc_kind]
+other = "Sort"
+[cc_board]
+other = "Kort"
+[cc_role]
+other = "Roll"
+[cc_rolenote]
+other = "Konfigkollen är gjord för repeatrar. Den här noden säger att den är {role}."
+[cc_mend]
+other = "Rätta"
+[cc_change]
+other = "Ändra"
+[cc_valuefor]
+other = "Värde för {name}"
+[cc_usesuggestion]
+other = "Använd {name}"
+[cc_extra]
+other = "Utöver riktlinjen: {list}. Det kan finnas ett skäl, så de ändras inte här."
+[cc_amplified]
+other = "En Heltec V4 sänder ungefär 6 dB mer än inställningen säger. På den är 16 högsta värdet."
+[cc_needcounty]
+other = "Välj länet ovan, så jämförs namnet med länets mönster."
+[cc_homenote]
+other = "Repeatern har ingen hemregion i ett län. Välj länet ovan, så kan sidan rätta den."
+[cc_colsetting]
+other = "Inställning"
+[cc_colfound]
+other = "Repeatern har"
+[cc_colexpected]
+other = "Riktlinjen"
+[cc_colverdict]
+other = "Bedömning"
+[cc_summary]
+other = "Fel: {faults}. Råd: {advice}."
+[cc_allright]
+other = "Allt följer riktlinjerna."
+[cc_nothingticked]
+other = "Inget är ibockat."
+[cc_countypicked]
+other = "Jämför med {name}."
+[cc_countynone]
+other = "Platsen ligger inte i något län. Välj länet i listan."
+[cc_sending]
+other = "Skickar {i} av {n}: {cmd}"
+[cc_failed]
+other = "Stoppade vid {cmd}: {reply}. Resten skickades inte."
+[cc_checking]
+other = "Allt skickat. Läser av igen för att kontrollera."
+[cc_mended]
+other = "Klart. Tabellen visar före och efter."
+[cc_restarting]
+other = "Startar om. Väntar på att repeatern svarar igen."
+[cc_lost]
+other = "Repeatern svarade inte inom 30 sekunder. Anslut igen med knappen i steg 1."
+[cc_back]
+other = "Repeatern svarar igen."
+[cc_advertsent]
+other = "Adverten är skickad."
+[cc_advertfailed]
+other = "Adverten gick inte att skicka: {reply}"
+[cc_neighbour]
+other = "{id}: hörd för {ago} sedan, SNR {snr} dB"
+[cc_noneighbours]
+other = "Inga grannar hörda än."
+[cc_secs]
+other = "{n} s"
+[cc_mins]
+other = "{n} min"
+[cc_hours]
+other = "{n} h"
+[cc_step_report]
+other = "Rapport"
+[cc_county]
+other = "Län"
+[cc_county_pick]
+other = "Välj län"
+[cc_county_help]
+other = "Länet avgör hemregion, namnmönster och Observer-kod. Välj i listan, eller peka ut platsen på kartan."
+[cc_map_open]
+other = "Visa kartan"
+[cc_step_mend]
+other = "Rätta"
+[cc_mend_help]
+other = "Bocka i det som ska rättas. Fel är ibockade från början, råd är det inte. Lösenord, nyckel, position, wifi och broker ändras aldrig här."
+[cc_commands]
+other = "Det här skickas till repeatern, i den här ordningen:"
+[cc_send]
+other = "Skicka ändringarna"
+[cc_compare]
+other = "Före och efter"
+[cc_before]
+other = "Före"
+[cc_after]
+other = "Efter"
+[cc_step_after]
+other = "Starta om och annonsera"
+[cc_after_help]
+other = "Starta om repeatern så att alla ändringar gäller. Sedan kan du skicka en advert, så att grannarna hör den nya inställningen."
+[cc_restart_needed]
+other = "Några av ändringarna gäller först efter omstart."
+[cc_restart]
+other = "Starta om repeatern"
+[cc_advert_head]
+other = "En flood-advert"
+[cc_advert_help]
+other = "Adverten talar om för meshen att repeatern finns och vad den heter."
+[cc_advert]
+other = "Skicka en advert"
+[cc_advert_confirm]
+other = "En flood-advert sänds ut i luften och sprids genom hela meshen. Skicka bara en."
+[cc_advert_yes]
+other = "Ja, skicka en advert"
+[cc_advert_no]
+other = "Avbryt"
+[cc_neighbours_head]
+other = "Grannar"
+[cc_neighbours_help]
+other = "Listan visar repeatrar som repeatern har hört direkt. Den fylls när grannarna själva skickar en advert, oftast var 6:e till 12:e timme, så den kan vara tom i flera timmar. Det är inte ett fel."
+[cc_neighbours]
+other = "Läs grannarna"
+[cc_verdict_ok]
+other = "Rätt"
+[cc_verdict_fault]
+other = "Fel"
+[cc_verdict_advice]
+other = "Råd"
+[cc_verdict_absent]
+other = "Finns inte i den här firmwaren"
+[cc_verdict_unreadable]
+other = "Kunde inte läsas"
+[cc_verdict_info]
+other = "Visas, bedöms inte"
+[cc_verdict_county]
+other = "Välj län först"
+[cc_group_regions]
+other = "Regioner"
+[cc_group_radio]
+other = "Radio"
+[cc_group_airtime]
+other = "Sändningar"
+[cc_group_options]
+other = "Tillval i firmwaren"
+[cc_group_name]
+other = "Namn"
+[cc_label_home]
+other = "Hemregion"
+[cc_label_regions]
+other = "Tillåtna regioner"
+[cc_label_default]
+other = "Standardregion"
+[cc_label_radio]
+other = "Radioinställning"
+[cc_label_tx]
+other = "Sändeffekt"
+[cc_label_rxgain]
+other = "Mottagarförstärkning"
+[cc_label_af]
+other = "Airtime-faktor (af)"
+[cc_label_floodmax]
+other = "Högsta antal hopp utan region"
+[cc_label_floodadvert]
+other = "Flood-advert, intervall"
+[cc_label_advert]
+other = "Lokal advert, intervall"
+[cc_label_pathhash]
+other = "Storlek på sökvägshash"
+[cc_label_beacon]
+other = "Regionbeacon"
+[cc_label_cmd]
+other = "Fjärrstyrning"
+[cc_label_relay]
+other = "Vidarebefordran (relay)"
+[cc_label_iata]
+other = "Observer-kod (IATA)"
+[cc_label_name]
+other = "Namn"
+[cc_warn_radio]
+other = "Radioinställningen ändras. Efter omstart hör repeatern bara noder på den nya inställningen."
+[cc_warn_iata]
+other = "Observer-koden ändras. Repeatern flyttar då till ett annat område på kartorna."
+[cc_warn_restart]
+other = "Några ändringar gäller först efter omstart, i steg 4."
+[cc_relay_own]
+other = "bara ägarens kommandon (own)"
+[cc_relay_any]
+other = "allas, inom gränserna (any)"
+[cc_relay_off]
+other = "av (off)"
