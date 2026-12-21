@@ -492,7 +492,7 @@ header.site-header .brand-logo { width: var(--logo); height: var(--logo); }
 .nav-narrow [popover] a:hover { background: var(--surface); }
 @media (max-width: 40em) { .site-header .nav-wide { display: none; } .site-header .nav-narrow { display: block; } }
 /* A narrow phone or a zoomed one (B-341): the row tightens before it overflows and pushes ☰ off the
-   screen; then the search button goes (Sök is in the menu), then the county button's label (its
+   screen; then the search button goes (below 359 px; the menu no longer has Sök, UX-SV-22), then the county button's label (its
    aria-label keeps the name). */
 @media (max-width: 24em) { .site-header, .site-header:has(.lan-toggle) { gap: .25rem; } }
 /* 22.4em, not 21em, since the county button reads "Välj region" (B-351): the row needs ~353 px. */
