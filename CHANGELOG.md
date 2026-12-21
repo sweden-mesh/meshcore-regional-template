@@ -4,6 +4,23 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.94.0 — 2026-12-21
+
+Config check (operator's two lists, 2026-12-21):
+- Stops when `ver` gets no answer and lists the likely causes (another program on the port, a charge-only cable, a
+  Bluetooth node).
+- Lists the commands once `ver` has answered and ticks each off with the value read.
+- Reads fewer commands: the home region comes from the region tree, and the owner key and relay are skipped when
+  remote control leaves them nothing to decide (a lou node 21 → 20 commands, a stock node 16 → 15).
+- "Visa rått": the console exchange as sent and received, the owner key hidden, with a copy button.
+- Names no browser; says what to do when no port picker appears.
+- ✅ and ⚠️ in place of "Rätt" and "Råd" (the words kept for screen readers); "Uppdatera" in place of "Ändra".
+- A tip on every verdict with the rule behind it, by hover, keyboard and tap, one text per rule in sv and en.
+- The name has its own block with a full-width input and its byte count.
+- A corner hint with the number of settings to update, scrolling to step 3 (instant with reduced motion).
+- Says when the repeater's county and the site's chosen county differ, and starts the county picker on the site's.
+- CI compares against v0.94.0.
+
 ## v0.93.3 — 2026-12-21
 
 - Config check: the root region `*` is read again. A repeater sends the first line of the `region` tree after
