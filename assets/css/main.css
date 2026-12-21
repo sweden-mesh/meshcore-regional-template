@@ -494,11 +494,17 @@ header.site-header .brand-logo { width: var(--logo); height: var(--logo); }
 /* A narrow phone or a zoomed one (B-341): the row tightens before it overflows and pushes ☰ off the
    screen, then the county button drops its label and keeps its pin (its aria-label keeps the name). Search
    and language live only in the header since UX-SV-21/22, so neither button ever goes: below 26em (416 px)
-   the label is what gives way, so "Välj…" is never shown half cut and search stays down to 320 px. */
+   the label is what gives way, so "Välj…" is never shown half cut and search stays down to 320 px. Below
+   19em (a 320 px phone zoomed to 125 %, ~256 px) the row cannot hold every button, and search is the one
+   that goes, so ☰ stays on the screen. */
 @media (max-width: 26em) {
   .site-header, .site-header:has(.lan-toggle) { gap: .25rem; }
   .site-header .lan-toggle { min-width: 44px; justify-content: center; flex-shrink: 0; }
   .site-header .lan-toggle span { display: none; }
+}
+@media (max-width: 19em) {
+  .site-header .search-open { display: none; }
+  .site-header .brand { margin-right: auto; }
 }
 /* With script (menu.js) the wide menu folds when the row does not fit, measured instead of at a
    fixed width: unfolded, nothing in the row may shrink or wrap, so an overflow is measurable. */
