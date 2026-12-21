@@ -1477,7 +1477,15 @@ other = "Den här webbläsaren kan inte prata med USB-enheter. Använd Chrome el
 [cc_norules]
 other = "Riktlinjerna gick inte att hämta. Ladda om sidan och försök igen."
 [cc_noanswer]
-other = "Repeatern svarade inte. Kontrollera kabeln och att inget annat program har porten öppen."
+other = "Repeatern svarade inte på ver, så inget mer skickades."
+[cc_nover_head]
+other = "Vanliga orsaker:"
+[cc_nover_port]
+other = "Ett annat program har porten öppen, till exempel en terminal, flashern, MeshCore-appen eller mccontrol. Stäng det och försök igen."
+[cc_nover_cable]
+other = "Kabeln kan bara ladda. Prova en annan USB-kabel som klarar data."
+[cc_nover_ble]
+other = "En nod som du når över Bluetooth, som en BLE-companion eller en repeater du sköter från appen, har ingen seriell konsol här."
 [cc_pickport]
 other = "Välj repeaterns port i rutan som webbläsaren öppnar. Syns ingen ruta kan webbläsaren inte välja USB-portar; använd Chrome eller Edge."
 [cc_noport]

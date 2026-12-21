@@ -90,6 +90,7 @@ function fakeSerial() {
       this.readable = new ReadableStream({ start(c) { ctrl = c; } });
       this.writable = new WritableStream({ write(chunk) {
         const cmd = dec.decode(chunk).replace(/\r$/, "");
+        if (window.__ccSilent) { log.push(cmd); return; } // a port held elsewhere, or a charge-only cable: no echo, no answer
         const a = answer(cmd);
         setTimeout(() => {
           try {
@@ -134,8 +135,17 @@ async function run(path, width, full) {
   await page.click("#cc-connect");
   await page.waitForFunction(() => document.getElementById("cc-status").classList.contains("cc-bad"), { timeout: 10000 });
   ok(/Ingen port vald|No port chosen/.test(await page.$eval("#cc-status", (e) => e.textContent)), `${width}: a cancelled port pick says so in the page's language`);
+  // CFG-11: a silent console gets `ver` and nothing more, and the page says why.
+  await page.evaluate(() => { window.__ccSilent = true; });
+  await page.click("#cc-connect");
+  await page.waitForFunction(() => document.getElementById("cc-status").classList.contains("cc-bad"), { timeout: 15000 });
+  ok(JSON.stringify(await page.evaluate(() => window.__cc.log)) === '["ver"]', `${width}: a silent console gets ver and nothing more`);
+  ok(!(await page.$eval("#cc-nover", (e) => e.hidden)) && (await page.$eval("#cc-report-step", (e) => e.hidden)), `${width}: the causes shown, no report`);
+  await shot("0-silent");
+  await page.evaluate(() => { window.__ccSilent = false; window.__cc.log.length = 0; });
   await page.click("#cc-connect");
   await page.waitForFunction(() => !document.getElementById("cc-report-step").hidden && document.getElementById("cc-summary").textContent, { timeout: 30000 });
+  ok(await page.$eval("#cc-nover", (e) => e.hidden), `${width}: the causes hidden once ver answers`);
   ok(await page.$eval("#cc-rows", (e) => e.querySelectorAll(".cc-row").length >= 14), `${width}: the report has a row a setting`);
   ok(await page.$eval('.cc-row[data-verdict="absent"]', (e) => !!e), `${width}: a setting not in this firmware is shown as such`);
   ok(/: \*/.test(await page.$eval('.cc-row[data-key="regions"]', (e) => e.textContent)), `${width}: the root region * is read from the tree's first line`);

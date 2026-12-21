@@ -1479,7 +1479,15 @@ other = "This browser cannot talk to USB devices. Use Chrome or Edge on a comput
 [cc_norules]
 other = "The guidelines could not be fetched. Reload the page and try again."
 [cc_noanswer]
-other = "The repeater did not answer. Check the cable and that no other program has the port open."
+other = "The repeater did not answer ver, so nothing more was sent."
+[cc_nover_head]
+other = "Common causes:"
+[cc_nover_port]
+other = "Another program has the port open, such as a terminal, the flasher, the MeshCore app or mccontrol. Close it and try again."
+[cc_nover_cable]
+other = "The cable may be charge-only. Try another USB cable that carries data."
+[cc_nover_ble]
+other = "A node you reach over Bluetooth, such as a BLE companion or a repeater you manage from the app, has no serial console here."
 [cc_pickport]
 other = "Pick the repeater's port in the box the browser opens. If no box appears, this browser cannot pick USB ports; use Chrome or Edge."
 [cc_noport]

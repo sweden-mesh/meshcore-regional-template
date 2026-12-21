@@ -678,6 +678,9 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-label { font-weight: 600; margin-bottom: .25rem; }
 .cc-warn { color: var(--warn); padding-left: 1.2rem; }
 .cc-bad { color: var(--danger); }
+.cc-nover { font-size: .92rem; }
+.cc-nover p { margin: .25rem 0; }
+.cc-nover ul { margin: 0; padding-left: 1.2rem; }
 .cc-confirm { margin: .5rem 0; }
 .cc-confirm > p:first-child { font-weight: 600; }
 .cc-compare { margin-top: .75rem; font-size: .92rem; }

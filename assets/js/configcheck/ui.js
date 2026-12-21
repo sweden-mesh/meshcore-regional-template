@@ -223,6 +223,7 @@ function init(root) {
   $("cc-connect").addEventListener("click", async () => {
     const status = $("cc-status");
     status.classList.remove("cc-bad");
+    $("cc-nover").hidden = true;
     try {
       if (!state.rules) {
         const res = await fetch(root.dataset.rules);
@@ -235,7 +236,7 @@ function init(root) {
       status.textContent = "";
       await state.link.open();
       state.read = await read();
-      if (state.read.readings.ver.state !== "ok" && !Object.values(state.read.readings).some((x) => x.state === "ok")) throw new Error(t.noAnswer);
+      if (state.read.stopped) { $("cc-nover").hidden = false; throw new Error(t.noAnswer); }
       state.picked = null; state.choices = {};
       $("cc-county-select").value = "";
       $("cc-county-status").textContent = "";

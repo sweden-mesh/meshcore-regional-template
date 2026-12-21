@@ -116,3 +116,13 @@ test("a stock repeater: core groups only, the missing setting absent, none as nu
     radio: { freq: 869.525, bw: 250, sf: 11, cr: 5 }, pathHashMode: 0, txPower: 22, board: "Heltec V4.3 TFT", floodAdvertInterval: 12 });
   assert.equal(toSettings({}).homeRegion, undefined);
 });
+
+test("CFG-11: no answer to ver, nothing more sent, the read says stopped", async () => {
+  const sent = [];
+  const link = new SerialLink(fakePort({ ver: "" }, sent), fast);
+  await link.open();
+  const r = await readNode(link);
+  assert.deepEqual(sent, ["ver"]);
+  assert.equal(r.stopped, true);
+  assert.equal(r.readings.ver.state, "unreadable");
+});
