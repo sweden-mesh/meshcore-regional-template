@@ -4,6 +4,18 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.95.0 — 2026-12-21
+
+Config check (operator, 2026-12-21, CFG-23):
+- Reads only with a county chosen in the header. With "Sverige" or nothing chosen, step 1 says a county is needed
+  (the regions decide, and many counties let wardriving through only inside their own region) and offers "Välj län",
+  which opens the header's county modal; "Anslut och läs" stays off until a county is picked, without a reload.
+- The page's own county picker is gone: the header's county decides every county-bound row.
+- A position section: `get lat`/`get lon` read, the coordinates, the county the point is in, and a small map drawn
+  locally from the site's county shapes (no map tiles, so the position never leaves the browser). ✅ inside the
+  header's county; ⚠️ when unset, in another county or outside Sweden. No Mend for position.
+- CI compares against v0.95.0.
+
 ## v0.94.1 — 2026-12-21
 
 Config check (operator, 2026-12-21):
