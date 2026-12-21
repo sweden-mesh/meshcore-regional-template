@@ -4,6 +4,12 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.93.2 — 2026-12-21
+
+- MeshCore or Meshtastic: a short answer right after the introduction (choose the network where you live; who
+  carries traffic, hops, battery; you can switch later), in sv and en, from facts the page already sources; the
+  Swedish search title says "MeshCore vs Meshtastic" like the English one. CI compares against v0.93.2.
+
 ## v0.93.1 — 2026-12-21
 
 - The repeater guide's search title and description lead with "MeshCore-repeater" / "MeshCore repeater"

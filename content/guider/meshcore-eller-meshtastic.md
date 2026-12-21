@@ -1,11 +1,11 @@
 ---
 title: "MeshCore eller Meshtastic?"
-seoTitle: "MeshCore eller Meshtastic: skillnaden"
+seoTitle: "MeshCore vs Meshtastic: skillnaden"
 description: "MeshCore eller Meshtastic? Samma radior, olika sätt att föra trafiken vidare: hopp, sändningstid, batteri och kryptering jämförda, och var Reticulum passar in."
 weight: 95
 group: start
 date: 2026-11-16
-lastmod: 2026-11-18
+lastmod: 2026-12-21
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -14,6 +14,11 @@ MeshCore och Meshtastic är två fria system för textmeddelanden över LoRa. **
 radior**, men de pratar inte med varandra: en MeshCore-radio hör inte en Meshtastic-radio. Du
 väljer alltså nät, inte hårdvara. Reticulum är ett tredje, annorlunda alternativ. Är du ny, börja
 med [Vad är MeshCore?](../vad-ar-meshcore/).
+
+**Kort svar:** välj det nät som finns där du bor. MeshCore bärs av fasta repeatrar, når upp till
+64 hopp och låter din egen radio spara batteri. I Meshtastic hjälps alla radior åt, som standard 3
+hopp och högst 7, vilket passar en grupp som rör sig tillsammans utan repeatrar. Båda går att byta
+mellan senare: det är samma radio med annan firmware.
 
 ## Den stora skillnaden: vem för trafiken vidare
 
