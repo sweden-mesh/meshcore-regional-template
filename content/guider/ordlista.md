@@ -49,7 +49,7 @@ terms:
   - { id: vag, match: 'vägen|väg', before: 'längs\s+(den\s+)?' }
   - { id: webbflasher, match: 'webbflasher(n|ns)?' }
 ---
-Vanliga frågor finns under [Frågor](../../fragor/). Ord som har en egen guide länkar dit.
+Vanliga frågor finns under [Frågor och svar](../../fragor/). Ord som har en egen guide länkar dit.
 
 ## Advert {#advert}
 

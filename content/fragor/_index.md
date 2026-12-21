@@ -1,6 +1,6 @@
 ---
-title: "Vanliga frågor"
-linkTitle: "Frågor"
+title: "Frågor och svar"
+linkTitle: "Frågor och svar"
 description: "Korta svar om MeshCore och nätet här: vad det kostar, vilken radio du behöver, räckvidd, kryptering, regioner och hur du kan hjälpa till."
 lead: false
 aliases: ["/guider/fragor-och-ord/"]
