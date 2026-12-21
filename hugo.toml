@@ -31,11 +31,6 @@
   [module.mounts.sites.matrix]
     languages = ["en"]
 [[module.mounts]]
-  source = "content/verktyg/_content.gotmpl"
-  target = "content/verktyg/_content.gotmpl"
-  [module.mounts.sites.matrix]
-    languages = ["en"]
-[[module.mounts]]
   source = "layouts"
   target = "layouts"
 [[module.mounts]]

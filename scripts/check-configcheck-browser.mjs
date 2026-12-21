@@ -242,7 +242,7 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
   const siteWant = lan === "14" ? ["Västra Götaland", "se-vgr"] : ["Jönköping", "se-jkp"];
   ok(!pre.picker && new RegExp(siteWant[0]).test(pre.status) && pre.planned.includes(`region home ${siteWant[1]}`) && pre.line, `${width}: the header's county is the county: ${pre.lan} ${pre.status}`);
   // CFG-23: the position in its own block, judged against the header's county, a map drawn from the site's shapes.
-  const isSv = path.startsWith("/verktyg");
+  const isSv = path.startsWith("/wizard");
   const posBox = () => page.$eval(".cc-posbox", (b) => ({ verdict: b.dataset.verdict, reason: b.dataset.reason, sign: b.querySelector(".cc-verdict .cc-sign")?.textContent || "",
     word: b.querySelector(".cc-verdict .cc-sr")?.textContent || "", tip: !!b.querySelector(".cc-verdict .cc-tip + .cc-tiptext[role=tooltip]"),
     paths: b.querySelectorAll("svg path").length, own: b.querySelectorAll("svg path.cc-own").length, dot: !!b.querySelector("svg circle.cc-dot"),
@@ -335,7 +335,7 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
   ok(!planned.some((l) => l.startsWith("set flood.advert.interval")), `${width}: advice not ticked`);
   ok(await page.$eval("#cc-warn", (e) => e.children.length === 3), `${width}: warnings for the radio, the IATA and the restart`);
   const faults = await page.$$eval('.cc-row[data-verdict="fault"] .cc-verdict', (v) => v.map((x) => [(x.querySelector(".cc-tip") || x).textContent, x.querySelector(".cc-sign")]));
-  ok(faults.length > 0 && faults.every(([text, sign]) => !sign && text === (path.startsWith("/verktyg") ? "Fel" : "Fault")), `${width}: a fault stays a word`);
+  ok(faults.length > 0 && faults.every(([text, sign]) => !sign && text === (path.startsWith("/wizard") ? "Fel" : "Fault")), `${width}: a fault stays a word`);
   // An unset repeater given a position by hand (in Göteborg) before Mend: the read-back judges it.
   if (!pos) await page.evaluate(() => { window.__ccPos = { lat: "57.70890", lon: "11.97460" }; });
   await page.click("#cc-send");
@@ -372,7 +372,7 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
   // CFG-18: every judged or shown-only verdict has its rule as a tip, by hover, keyboard and tap.
   const tips = await page.$$eval(".cc-row", (rows) => rows.map((r) => [r.dataset.verdict, !!r.querySelector(".cc-verdict .cc-tip + .cc-tiptext[role=tooltip]")]));
   ok(tips.length && tips.every(([v, has]) => has === ["ok", "fault", "advice", "info", "note"].includes(v)), `${width}: a tip on every verdict that has a rule`);
-  const sv2 = path.startsWith("/verktyg");
+  const sv2 = path.startsWith("/wizard");
   ok((await page.$$(`aria/${sv2 ? "Rätt" : "Right"}[role="button"]`)).length > 0 && (await page.$$(`aria/${sv2 ? "Råd" : "Advice"}[role="button"]`)).length > 0, `${width}: the signs' buttons are named by their words`);
   const tipSel = '.cc-row[data-key="floodMax"] .cc-tip';
   const shown = () => page.$eval(tipSel, (b) => getComputedStyle(b.nextElementSibling).display !== "none");
@@ -434,7 +434,7 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
     const v = r.querySelector(".cc-verdict");
     return { verdict: r.dataset.verdict, sign: v.querySelector('.cc-sign[aria-hidden="true"]')?.textContent || "", word: v.querySelector(".cc-sr")?.textContent || "", text: v.textContent };
   }));
-  const sv = path.startsWith("/verktyg");
+  const sv = path.startsWith("/wizard");
   const want = { ok: ["\u2705", sv ? "Rätt" : "Right"], advice: ["\u26A0\uFE0F", sv ? "Råd" : "Advice"] };
   ok(["ok", "advice"].every((k) => verdicts.some((v) => v.verdict === k)) && verdicts.filter((v) => want[v.verdict]).every((v) => v.sign === want[v.verdict][0] && v.word === want[v.verdict][1]),
     `${width}: right and advice shown as signs, named by their words`);
@@ -475,9 +475,9 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
 }
 
 try {
-  await run("/verktyg/konfigkoll/", 1440, true, false, "se", { lat: "57.78260", lon: "14.16180" });
-  await run("/en/tools/config-check/", 390, true, true, "14");
-  await run("/verktyg/konfigkoll/", 1440, false, false, "se", { lat: "57.78260", lon: "14.16180" }, true);
+  await run("/wizard/konfigkoll/", 1440, true, false, "se", { lat: "57.78260", lon: "14.16180" });
+  await run("/en/wizard/config-check/", 390, true, true, "14");
+  await run("/wizard/konfigkoll/", 1440, false, false, "se", { lat: "57.78260", lon: "14.16180" }, true);
 } finally {
   await browser.close();
   server.close();

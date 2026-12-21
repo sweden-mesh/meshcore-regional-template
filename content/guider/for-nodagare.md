@@ -50,9 +50,9 @@ du vill, guidat om du vill veta varför.
 
 ## Räkna på solcell
 
-[Solcellskalkylatorn](/verktyg/solcell/) räknar ut hur stor panel och hur stort batteri en repeater
+[Solcellskalkylatorn](/wizard/solcell/) räknar ut hur stor panel och hur stort batteri en repeater
 behöver för att klara vintern där du bor. Använd den innan du köper. Den och länkar till fler verktyg
-finns under [Verktyg](/verktyg/).
+finns under [Wizard](/wizard/).
 
 ## Testa en plats
 

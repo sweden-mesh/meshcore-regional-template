@@ -2,8 +2,8 @@
 title: "Solcellskalkylatorn: metod och verifiering"
 seoTitle: "Solcellskalkylatorns metod"
 description: "Så räknar solcellskalkylatorn fram batteribehovet för en solcellsdriven MeshCore-repeater: modell, antaganden, data, kontroller och kända svagheter."
-url: "/verktyg/solcell/metod/"
-aliases: ["/wizard/solcell/metod/"]
+url: "/wizard/solcell/metod/"
+aliases: ["/verktyg/solcell/metod/"]
 lead: false
 build:
   list: never
@@ -11,7 +11,7 @@ date: 2026-11-14
 lastmod: 2026-11-30
 ---
 
-Den här sidan beskriver metoden bakom [solcellskalkylatorn](/verktyg/solcell/). Den är skriven för
+Den här sidan beskriver metoden bakom [solcellskalkylatorn](/wizard/solcell/). Den är skriven för
 den som vill granska eller räkna om siffrorna. Avsnitten är numrerade B.1–B.16; referensskriptet
 hänvisar till dem.
 

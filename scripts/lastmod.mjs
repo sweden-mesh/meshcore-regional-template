@@ -65,9 +65,9 @@ function main(root) {
     const after = setFrontMatter(setFrontMatter(before, "date", first, true), "lastmod", last);
     if (after !== before) { writeFileSync(p, after); changed++; }
   }
-  // The wizards and the tools (B-380): "path" "x" ... "shortcode" "y" in each content adapter.
+  // The wizards and the tools (B-380; one section from UX-SV-18): "path" "x" ... "shortcode" "y" in each content adapter.
   const lines = ["# Written by scripts/lastmod.mjs at each release: the day each wizard and tool page last changed (SEO-T1)."];
-  for (const section of ["wizard", "verktyg"]) {
+  for (const section of ["wizard"]) {
     const adapter = readFileSync(join(root, `content/${section}/_content.gotmpl`), "utf8");
     lines.push(`[${section}]`);
     for (const [, path, sc] of adapter.matchAll(/"path" "([^"]+)".*?"shortcode" "([^"]+)"/g)) {

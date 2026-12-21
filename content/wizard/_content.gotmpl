@@ -2,13 +2,24 @@
   The wizard pages are made by the template, not written as content: a region
   site gets them from its params (region, radio, naming) and nothing else.
   The intro texts are i18n keys, so a region can still reword them.
+  UX-SV-18: the tools (the solar calculator, the config check) joined this section from /verktyg/;
+  their old addresses redirect (an alias is written without the language: Hugo adds /en/). English
+  takes its own word in the address (/en/wizard/solar/).
 */ -}}
+{{- $en := eq site.Language.Lang "en" -}}
 {{- $pages := slice
   (dict "path" "repeater-snabb" "weight" 10 "title" (T "wz_quick_title") "description" (T "wz_quick_desc") "intro" (T "wz_quick_intro") "shortcode" "wizard-quick")
   (dict "path" "repeater-guidad" "weight" 20 "title" (T "wz_guided_title") "description" (T "wz_guided_desc") "intro" (T "wz_guided_intro") "shortcode" "wizard-guided")
   (dict "path" "companion" "weight" 30 "title" (T "wz_comp_title") "description" (T "wz_comp_desc") "intro" (T "wz_comp_intro") "shortcode" "wizard-companion")
   (dict "path" "nodvard" "weight" 50 "title" (T "hp_title") "description" (T "hp_desc") "intro" (T "hp_intro") "shortcode" "wizard-host")
+  (dict "path" "solcell" "weight" 60 "title" (T "sol_title") "description" (T "sol_desc") "intro" (T "sol_intro") "shortcode" "wizard-solar"
+    "url" (cond $en "/en/wizard/solar/" "") "aliases" (cond $en (slice "/tools/solar/" "/wizard/solcell/") (slice "/verktyg/solcell/")))
 -}}
+{{- /* B-381: the config check, national sites only (the rule set /data/node-rules.json is theirs). */ -}}
+{{- if site.Params.national -}}
+  {{- $pages = $pages | append (dict "path" "konfigkoll" "weight" 70 "title" (T "cc_title") "description" (T "cc_desc") "intro" (T "cc_intro") "shortcode" "config-check"
+    "url" (cond $en "/en/wizard/config-check/" "") "aliases" (cond $en (slice "/tools/config-check/") (slice "/verktyg/konfigkoll/"))) -}}
+{{- end -}}
 {{- $dates := (hugo.Data.lastmod | default dict).wizard | default dict -}}
 {{- range $pages -}}
   {{- $page := dict
@@ -17,8 +28,10 @@
     "params" (dict "description" .description "lead" false)
     "description" .description
     "weight" .weight
+    "aliases" (.aliases | default slice)
     "content" (dict "mediaType" "text/markdown" "value" (printf "%s\n\n{{< %s >}}\n" .intro .shortcode))
   -}}
+  {{- with .url }}{{ $page = merge $page (dict "url" .) }}{{ end -}}
   {{- /* The day the wizard last changed, from scripts/lastmod.mjs (SEO-T1). */ -}}
   {{- with index $dates .path }}{{ $page = merge $page (dict "dates" (dict "lastmod" (time.AsTime .))) }}{{ end -}}
   {{- $.AddPage $page -}}
