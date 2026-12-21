@@ -61,3 +61,13 @@ test("CFG-23: the position's texts, sv and en, passed to the page; no em dash", 
     assert.ok(T[lang].cc_group_position, lang);
   }
 });
+
+test("CFG-23: without a county in the header, the page asks for one with the header's own modal", () => {
+  for (const lang of ["sv", "en"]) {
+    assert.match(T[lang].cc_needlan, /wardriving/, lang);
+    assert.ok(T[lang].cc_lan_open, lang);
+    for (const k of ["cc_needcounty", "cc_homenote", "cc_countyfromsite"]) assert.doesNotMatch(T[lang][k], /ovan|above|listan|the list/, `${lang} ${k}: no picker on the page any more`);
+  }
+  assert.match(shortcode, /<button[^>]*id="cc-lan-open"[^>]*data-lan-open/, "the button is wired by the header's modal script");
+  assert.doesNotMatch(shortcode, /cc-county-select|mappick/, "no county picker of the page's own");
+});

@@ -1470,6 +1470,10 @@ other = "Anslut repeatern"
 other = "Repeatern ska vara på och kopplad med USB. Stäng andra program som använder porten, till exempel en terminal eller flashern."
 [cc_connect]
 other = "Anslut och läs"
+[cc_lan_open]
+other = "Välj län"
+[cc_needlan]
+other = "Välj ditt län först. Kontrollen behöver länet för att jämföra repeaterns regioner, och regionerna spelar roll: många län släpper bara igenom wardriving inom sin egen region."
 [cc_privacy]
 other = "Sidan skickar ingenting om repeatern till någon server, utom den publika nyckeln till webbplatsens Beacon efter läsningen. Riktlinjerna hämtas från den här webbplatsen."
 [cc_noserial]
@@ -1543,9 +1547,9 @@ other = "Utöver riktlinjen: {list}. Det kan finnas ett skäl, så de ändras in
 [cc_amplified]
 other = "En Heltec V4 sänder ungefär 6 dB mer än inställningen säger. På den är 16 högsta värdet."
 [cc_needcounty]
-other = "Välj länet ovan, så jämförs namnet med länets mönster."
+other = "Välj länet i sidhuvudet, så jämförs namnet med länets mönster."
 [cc_homenote]
-other = "Repeatern har ingen hemregion i ett län. Välj länet ovan, så kan sidan rätta den."
+other = "Repeatern har ingen hemregion i ett län. Välj länet i sidhuvudet, så kan sidan rätta den."
 [cc_colsetting]
 other = "Inställning"
 [cc_colfound]
@@ -1560,10 +1564,6 @@ other = "Fel: {faults}. Råd: {advice}."
 other = "Allt följer riktlinjerna."
 [cc_nothingticked]
 other = "Inget är ibockat."
-[cc_countypicked]
-other = "Jämför med {name}."
-[cc_countynone]
-other = "Platsen ligger inte i något län. Välj länet i listan."
 [cc_sending]
 other = "Skickar {i} av {n}: {cmd}"
 [cc_failed]
@@ -1635,7 +1635,7 @@ other = "{n} inställningar att uppdatera"
 [cc_sitecounty]
 other = "Repeatern säger {node} ({scope}); sidan är inställd på {site}. Repeaterns hemregion avgör här."
 [cc_countyfromsite]
-other = "Förvalt efter sidans län: {name}. Välj ett annat län om repeatern står någon annanstans."
+other = "Jämförs med länet i sidhuvudet: {name}. Byt län där om repeatern står någon annanstans."
 [cc_progress]
 other = "Kommandon som läses"
 [cc_keyset]
@@ -1660,14 +1660,6 @@ other = "Kopierat."
 other = "Webbläsaren lät inte sidan kopiera. Markera texten och kopiera den själv."
 [cc_step_report]
 other = "Rapport"
-[cc_county]
-other = "Län"
-[cc_county_pick]
-other = "Välj län"
-[cc_county_help]
-other = "Länet avgör hemregion, namnmönster och Observer-kod. Välj i listan, eller peka ut platsen på kartan."
-[cc_map_open]
-other = "Visa kartan"
 [cc_step_mend]
 other = "Rätta"
 [cc_mend_help]

@@ -1,7 +1,9 @@
 // The config check's position (CFG-23): where the repeater says it stands, judged against the county the
-// visitor chose in the header (html[data-lan]; "se" or none = all of Sweden), and a small map drawn from the
+// visitor chose in the header (html[data-lan]), and a small map drawn from the
 // site's own county shapes (se-lan.geojson, [lon, lat] rings). No tiles, nothing fetched from elsewhere.
 // The repeater's home region does not decide here (operator 2026-12-21).
+// The page reads only with a county chosen; "se" or none (anywhere in Sweden is right) is left for a header
+// switched back to Sweden after the read.
 import { countyAt } from "../lan/geo.js";
 
 // The shapes are coarse at the coast: a lighthouse or an island repeater can fall in the sea between them.

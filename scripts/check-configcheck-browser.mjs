@@ -140,6 +140,26 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
   if (lan) await page.evaluateOnNewDocument((v) => { try { localStorage.setItem("lan", v); } catch { /* blocked */ } }, lan);
   await page.goto(base + path, { waitUntil: "networkidle0" });
   const shot = async (name, full = true) => { if (shots) await page.screenshot({ path: join(shots, `cc-${width}-${name}.png`), fullPage: full }); };
+  // CFG-23: no read without a county in the header; the page offers the header's county modal.
+  const gateState = () => page.evaluate(() => ({ lan: document.documentElement.getAttribute("data-lan"), need: !document.getElementById("cc-needlan").hidden,
+    disabled: document.getElementById("cc-connect").disabled, text: document.getElementById("cc-needlan").textContent, same: window.__ccSamePage === true }));
+  const pickCounty = async (v, open = () => page.evaluate(() => window.meshcoreLan.open())) => {
+    await open();
+    const opened = await page.waitForSelector("dialog.lan-modal[open]", { timeout: 5000 }).then(() => true).catch(() => false);
+    if (opened) await page.click(`dialog.lan-modal button[data-lan="${v}"]`);
+    await page.waitForFunction((x) => document.documentElement.getAttribute("data-lan") === x, { timeout: 5000 }, v).catch(() => {});
+    return opened;
+  };
+  await page.evaluate(() => { window.__ccSamePage = true; });
+  let g = await gateState();
+  if (lan === "se") {
+    ok(g.lan === "se" && g.need && g.disabled && /wardriving/.test(g.text), `${width}: header on Sweden: a county is asked for, and the read is off: ${JSON.stringify(g)}`);
+    await page.$eval("#cc-needlan", (e) => e.scrollIntoView({ block: "center" }));
+    await shot("0a-needlan", false);
+    ok(await pickCounty("06", async () => { await page.click("#cc-lan-open"); }), `${width}: the page's button opens the header's county modal`);
+    g = await gateState();
+    ok(g.lan === "06" && !g.need && !g.disabled && g.same, `${width}: a county picked in the modal: the notice goes, the read is on, no reload: ${JSON.stringify(g)}`);
+  } else ok(!g.need && !g.disabled, `${width}: a county in the header: no notice, the read is on`);
   await page.evaluate(() => { window.__ccCancel = true; });
   await page.click("#cc-connect");
   await page.waitForFunction(() => document.getElementById("cc-status").classList.contains("cc-bad"), { timeout: 10000 });
@@ -193,12 +213,11 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
   const dd = await dropdowns();
   ok(dd.length > 0 && dd.every((x) => x.selectedOk && x.currentOff), `${width}: no dropdown starts on, or offers, the value the repeater has: ${JSON.stringify(dd.map((x) => [x.key, x.current]))}`);
   ok(/: \*/.test(await page.$eval('.cc-row[data-key="regions"]', (e) => e.textContent)), `${width}: the root region * is read from the tree's first line`);
-  ok(!(await page.$eval("#cc-county", (e) => e.hidden)), `${width}: no home region, so the county is asked for`);
-  // CFG-21: the picker starts on the site's county when it is one of the rule set's; national "se" picks nothing.
-  const pre = await page.evaluate(() => ({ lan: document.documentElement.getAttribute("data-lan"), sel: document.getElementById("cc-county-select").value, status: document.getElementById("cc-county-status").textContent,
+  // CFG-21, CFG-23: no home region, so the header's county is the county; the page has no picker of its own.
+  const pre = await page.evaluate(() => ({ lan: document.documentElement.getAttribute("data-lan"), picker: !!document.getElementById("cc-county-select"), status: document.getElementById("cc-county-status").textContent,
     planned: document.getElementById("cc-commands").textContent, line: document.getElementById("cc-sitecounty").hidden }));
-  if (lan === "14") ok(pre.lan === "14" && pre.sel === "14" && /Västra Götaland/.test(pre.status) && pre.planned.includes("region home se-vgr") && pre.line, `${width}: the site's county preselected: ${pre.sel} ${pre.status}`);
-  else ok(pre.sel === "" && !pre.status && !pre.planned.includes("region home"), `${width}: site set to ${pre.lan}, nothing preselected`);
+  const siteWant = lan === "14" ? ["Västra Götaland", "se-vgr"] : ["Jönköping", "se-jkp"];
+  ok(!pre.picker && new RegExp(siteWant[0]).test(pre.status) && pre.planned.includes(`region home ${siteWant[1]}`) && pre.line, `${width}: the header's county is the county: ${pre.lan} ${pre.status}`);
   // CFG-23: the position in its own block, judged against the header's county, a map drawn from the site's shapes.
   const isSv = path.startsWith("/verktyg");
   const posBox = () => page.$eval(".cc-posbox", (b) => ({ verdict: b.dataset.verdict, reason: b.dataset.reason, sign: b.querySelector(".cc-verdict .cc-sign")?.textContent || "",
@@ -210,11 +229,11 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
   const signed = (p) => p.sign === SIGN[p.verdict]?.[0] && p.word === SIGN[p.verdict]?.[1] && p.tip;
   let p = await posBox();
   ok(p.last && !p.row, `${width}: the position is its own block, after the name, not a table row`);
-  if (pos) ok(p.verdict === "ok" && p.reason === "inside" && signed(p) && p.paths === 21 && p.own === 0 && p.dot && /57[,.]7826/.test(p.text) && /Jönköping/.test(p.text) && /Sverige|Sweden/.test(p.label),
-    `${width}: header on Sweden, a position in Sweden is right, shown on Sweden's map: ${p.verdict} ${p.reason} ${p.paths} "${p.label}"`);
+  if (pos) ok(p.verdict === "ok" && p.reason === "inside" && signed(p) && p.paths === 21 && p.own === 1 && p.dot && /57[,.]7826/.test(p.text) && /Jönköping/.test(p.text) && /Jönköping/.test(p.label),
+    `${width}: a position in the header's county is right, shown on that county's map: ${p.verdict} ${p.reason} ${p.paths} "${p.label}"`);
   else ok(p.verdict === "advice" && p.reason === "unset" && signed(p) && p.paths === 0 && /set lat/.test(p.note) && /Not set|Inte satt/.test(p.text),
     `${width}: an unset position is advice with what to do, and no map: ${p.verdict} ${p.reason} "${p.note}"`);
-  ok(shapes.length === 1, `${width}: the county shapes fetched once, from the site: ${shapes.length}`);
+  ok(shapes.length >= 1 && shapes.every((u) => u.startsWith(base)) && new Set(shapes).size === 1, `${width}: the county shapes come from the site, one file: ${[...new Set(shapes)].join(" ")}`);
   await page.$eval(".cc-posbox", (e) => e.scrollIntoView({ block: "center" }));
   await shot("2e-position", false);
   await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "light" : "dark" }]);
@@ -226,7 +245,7 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
   ok(beacon.length === 4 && beacon.every((p) => Object.hasOwn(BEACON_ANSWERS, p)), `${width}: Beacon asked four times, with the public key only: ${beacon.join(" ")}`);
   await page.$eval("#cc-heard", (e) => e.scrollIntoView());
   await shot("1-report");
-  await page.select("#cc-county-select", "06");
+  if (lan !== "se") await pickCounty("06");
   await page.waitForFunction(() => document.getElementById("cc-commands").textContent.includes("region home se-jkp"));
   const sugg = await page.$(".cc-control .cc-small");
   if (sugg) await sugg.click();
@@ -271,6 +290,9 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
   await page.click("#cc-send");
   await page.waitForFunction(() => !document.getElementById("cc-compare").hidden, { timeout: 30000 });
   if (!pos) {
+    // Västra Götaland is not in the example site's county list, so it is chosen as the header's list would.
+    await page.evaluate(() => window.meshcoreLan.set("14"));
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-lan") === "14", { timeout: 5000 });
     p = await posBox();
     ok(p.verdict === "ok" && p.reason === "inside" && signed(p) && p.own === 1 && p.dot && /Västra Götaland/.test(p.label), `${width}: read back with a position in the header's county: right, on that county's map: ${p.verdict} "${p.label}"`);
     await page.$eval(".cc-posbox", (e) => e.scrollIntoView({ block: "center" }));
@@ -335,6 +357,8 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
     await page.$eval(".cc-posbox", (e) => e.scrollIntoView({ block: "center" }));
     await shot("2f-position-outside", false);
     await setLan("se");
+    g = await gateState();
+    ok(g.need && g.disabled, `${width}: header back on Sweden: the notice is back and the read is off`);
   }
   // CFG-13: after Mend the tree marks se-jkp, so the read-back takes the home region from it.
   const homeItem = await page.$eval('#cc-progress li[data-key="home"]', (li) => li.textContent);

@@ -1472,6 +1472,10 @@ other = "Connect the repeater"
 other = "The repeater must be on and connected with USB. Close other programs that use the port, such as a terminal or the flasher."
 [cc_connect]
 other = "Connect and read"
+[cc_lan_open]
+other = "Choose county"
+[cc_needlan]
+other = "Choose your county first. The check needs the county to compare the repeater's regions, and the regions matter: many counties only let wardriving through within their own region."
 [cc_privacy]
 other = "The page sends nothing about the repeater to any server, except its public key to the site's Beacon after the read. The guidelines come from this site."
 [cc_noserial]
@@ -1545,9 +1549,9 @@ other = "Beyond the guideline: {list}. There may be a reason, so they are not ch
 [cc_amplified]
 other = "A Heltec V4 sends about 6 dB more than the setting says. On it, 16 is the highest value."
 [cc_needcounty]
-other = "Choose the county above, and the name is compared with the county's pattern."
+other = "Choose the county in the header, and the name is compared with the county's pattern."
 [cc_homenote]
-other = "The repeater has no home region in a county. Choose the county above, and the page can mend it."
+other = "The repeater has no home region in a county. Choose the county in the header, and the page can mend it."
 [cc_colsetting]
 other = "Setting"
 [cc_colfound]
@@ -1562,10 +1566,6 @@ other = "Faults: {faults}. Advice: {advice}."
 other = "Everything follows the guidelines."
 [cc_nothingticked]
 other = "Nothing is ticked."
-[cc_countypicked]
-other = "Comparing with {name}."
-[cc_countynone]
-other = "The place is in no county. Choose the county in the list."
 [cc_sending]
 other = "Sending {i} of {n}: {cmd}"
 [cc_failed]
@@ -1637,7 +1637,7 @@ other = "{n} settings to update"
 [cc_sitecounty]
 other = "The repeater says {node} ({scope}); the site is set to {site}. The repeater's home region decides here."
 [cc_countyfromsite]
-other = "Chosen from the site's county: {name}. Choose another county if the repeater stands elsewhere."
+other = "Compared with the county in the header: {name}. Change it there if the repeater stands somewhere else."
 [cc_progress]
 other = "Commands being read"
 [cc_keyset]
@@ -1662,14 +1662,6 @@ other = "Copied."
 other = "The browser did not let the page copy. Select the text and copy it yourself."
 [cc_step_report]
 other = "Report"
-[cc_county]
-other = "County"
-[cc_county_pick]
-other = "Choose a county"
-[cc_county_help]
-other = "The county decides the home region, the name pattern and the Observer code. Choose it in the list, or point out the place on the map."
-[cc_map_open]
-other = "Show the map"
 [cc_step_mend]
 other = "Mend"
 [cc_mend_help]

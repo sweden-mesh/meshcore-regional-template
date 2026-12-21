@@ -679,6 +679,10 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-name-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .cc-namebox[data-verdict="fault"] .cc-verdict { color: var(--danger); font-weight: 600; }
 .cc-namebox[data-verdict="advice"] .cc-verdict { color: var(--warn); font-weight: 600; }
+/* CFG-23: no county chosen in the header, so no read yet. */
+.cc-needlan { margin: .75rem 0; padding: .6rem .8rem; border: 1px solid var(--warn); background: var(--surface); border-radius: var(--radius-sm); }
+.cc-needlan > p:first-child { margin: 0 0 .5rem; }
+.cc-needlan .wz-actions { margin: 0; }
 /* CFG-23: the position, its facts beside a small map drawn from the county shapes (no tiles). */
 .cc-posbox { border-top: 1px solid var(--line); padding: .6rem .6rem .2rem; display: grid; gap: .5rem 1.5rem; align-items: start; }
 .cc-pos-facts { margin: 0; padding-top: 0; border-top: 0; }
@@ -698,7 +702,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-control .wz-check { margin: 0; }
 .wizard .cc-control input[type="text"] { min-height: 38px; }
 .cc-control select { width: 100%; }
-.cc-control select, .cc-county select { max-width: 100%; min-height: 38px; padding: .3rem .5rem; border: 1px solid var(--field-border); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
+.cc-control select { max-width: 100%; min-height: 38px; padding: .3rem .5rem; border: 1px solid var(--field-border); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
 .cc-small { font-size: .85rem; padding: .3rem .6rem; }
 .cc-sign { font-size: 1.1rem; line-height: 1; }
 .cc-verdict { position: relative; }

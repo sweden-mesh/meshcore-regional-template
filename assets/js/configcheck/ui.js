@@ -1,9 +1,8 @@
 // The config check page (B-381, CFG-4..6): connect over Web Serial, read, report, Mend, restart, one
 // confirmed advert, the neighbours. The logic is in reader.js, judge.js, report.js and beacon.js; this file
 // only draws and wires. The only thing about the node that leaves the browser is its public key, sent to the
-// site's Beacon after the read (CFG-9); the other fetches are the site's own rule set and county shapes (and
-// the map's tiles, when the county picker's map is opened). The position's map (CFG-23) is drawn from the
-// county shapes, with no tiles.
+// site's Beacon after the read (CFG-9); the other fetches are the site's own rule set and county shapes. The
+// position's map (CFG-23) is drawn from the county shapes, with no tiles.
 import { SerialLink } from "../wizard/serial.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
@@ -97,20 +96,6 @@ function init(root) {
     $("cc-role").textContent = fill(t.roleNote, { role });
   }
 
-  function drawCounty() {
-    const home = state.rows.find((r) => r.key === "home");
-    const own = home && home.verdict !== "fault" && home.verdict !== "absent" && home.verdict !== "unreadable";
-    const box = $("cc-county");
-    box.hidden = own;
-    if (own) return;
-    const sel = $("cc-county-select");
-    if (sel.options.length <= 1) {
-      const all = Object.entries(state.rules.counties).sort((a, b) => a[1].name.localeCompare(b[1].name, "sv"));
-      for (const [scb, c] of all) sel.append(el("option", { value: scb, text: c.name || c.scope }));
-    }
-    const picked = state.picked && Object.keys(state.rules.counties).find((k) => state.rules.counties[k] === state.picked);
-    if (picked && sel.value !== picked) sel.value = picked;
-  }
 
   // A dropdown never offers, or starts on, the value the repeater already has: that value is shown
   // disabled, and the row starts on the first other choice.
@@ -301,7 +286,9 @@ function init(root) {
   }
 
   // CFG-21: the county the visitor chose for the site (html[data-lan], an SCB code or "se"). The repeater's own
-  // home region still decides; the page says so when the two differ, and the picker starts on the site's county.
+  // home region still decides; the page says so when the two differ. CFG-23: the header's county is the only
+  // county picker. Without one ("se" or nothing chosen) the page says a county is needed, offers the header's
+  // county modal, and does not read: the regions cannot be checked without it.
   const siteLan = () => document.documentElement.getAttribute("data-lan") || "";
   const siteCounty = () => state.rules?.counties[siteLan()] || null;
   const siteCountyName = () => siteCounty()?.name || window.meshcoreLan?.county?.(siteLan())?.name || "";
@@ -313,9 +300,23 @@ function init(root) {
     box.hidden = !own || !site || ownScb === site;
     if (!box.hidden) box.textContent = fill(t.siteCounty, { node: own.name, scope: own.scope, site: siteCountyName() || site });
   }
-  // The position follows the header's county (CFG-23): redrawn when it changes, the focus kept.
+  const countyChosen = () => /^\d\d$/.test(siteLan());
+  function gate() {
+    $("cc-needlan").hidden = countyChosen();
+    $("cc-connect").disabled = !countyChosen();
+  }
+  gate();
+  // The county to judge by when the home region gives none: the header's.
+  function pickFromSite() {
+    const own = countyFor(state.rules, state.read.settings.homeRegion);
+    state.picked = own ? null : siteCounty();
+    $("cc-county-status").textContent = state.picked ? fill(t.countyFromSite, { name: state.picked.name }) : "";
+  }
+  // The header's county changed: the gate, and the report follows it, the focus kept.
   document.addEventListener("lan:change", () => {
+    gate();
     if (!state.read) return;
+    pickFromSite();
     drawSiteCounty();
     const active = document.activeElement?.id;
     state.rows = rowsNow();
@@ -326,30 +327,9 @@ function init(root) {
   const rowsNow = () => startOnOther(buildRows(state.rules, state.read, state.picked, { geo: state.geo, lan: siteLan() }));
   function rebuild() {
     state.rows = rowsNow();
-    drawIdentity(); drawCounty(); drawSiteCounty(); drawRows(); drawPlan();
+    drawIdentity(); drawSiteCounty(); drawRows(); drawPlan();
   }
 
-  // The county, when the home region gives none: a list, and the map.
-  $("cc-county-select").addEventListener("change", (e) => {
-    state.picked = state.rules.counties[e.target.value] || null;
-    state.choices = {};
-    $("cc-county-status").textContent = state.picked ? fill(t.countyPicked, { name: state.picked.name }) : "";
-    rebuild();
-  });
-  $("cc-map-open").addEventListener("click", async () => {
-    $("cc-map").hidden = false;
-    $("cc-map-open").hidden = true;
-    const [{ createPicker }, { countyAt }] = await Promise.all([import("../wizard/mappick.js"), import("../lan/geo.js")]);
-    let geo = null;
-    createPicker($("cc-map").querySelector(".map-pick"), { onChange: async (p) => {
-      geo ||= state.geo || await fetch(root.dataset.geo).then((r) => r.json()).catch(() => null);
-      const scb = geo && countyAt(geo, p.lon, p.lat);
-      if (!scb || !state.rules.counties[scb]) { $("cc-county-status").textContent = t.countyNone; return; }
-      const sel = $("cc-county-select");
-      sel.value = scb;
-      sel.dispatchEvent(new Event("change"));
-    } }).catch(() => {});
-  });
 
   // The raw log (CFG-14): every command any step sends, and what came back.
   let raw = [];
@@ -395,6 +375,7 @@ function init(root) {
     const status = $("cc-status");
     status.classList.remove("cc-bad");
     $("cc-nover").hidden = true;
+    if (!countyChosen()) { gate(); return; }
     try {
       // The county shapes, the site's own file, for the position (CFG-23); the check goes on without them.
       const geo = state.geo ? null : fetch(root.dataset.geo).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -414,13 +395,8 @@ function init(root) {
       await state.link.open();
       state.read = await read();
       if (state.read.stopped) { $("cc-nover").hidden = false; throw new Error(t.noAnswer); }
-      state.picked = null; state.choices = {};
-      $("cc-county-select").value = "";
-      $("cc-county-status").textContent = "";
-      if (!countyFor(state.rules, state.read.settings.homeRegion) && siteCounty()) {
-        state.picked = siteCounty();
-        $("cc-county-status").textContent = fill(t.countyFromSite, { name: state.picked.name });
-      }
+      state.choices = {};
+      pickFromSite();
       $("cc-rules-date").textContent = fill(t.rulesDate, { date: String(state.rules.generated).slice(0, 10) });
       rebuild();
       for (const id of ["cc-report-step", "cc-mend-step"]) $(id).hidden = false;
@@ -502,6 +478,7 @@ function init(root) {
     const before = state.rows;
     state.read = await read();
     state.choices = {};
+    pickFromSite();
     rebuild();
     $("cc-status").textContent = "";
     const rows = compare(before, state.rows, changed);

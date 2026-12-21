@@ -7,7 +7,7 @@
 {{- $keys := slice "noSerial" "noRules" "noAnswer" "pickPort" "noPort" "reading" "readDone" "rulesDate" "none" "off" "on" "hops" "bytes" "atMost"
   "rcKey" "rcNoKey" "rcNoKeyNote" "kindLou" "kindStock" "kindUnknown" "firmware" "kind" "board" "role" "roleNote" "mend" "change"
   "valueFor" "useSuggestion" "extra" "amplified" "needCounty" "homeNote" "colSetting" "colFound" "colExpected" "colVerdict"
-  "summary" "allRight" "nothingTicked" "countyPicked" "countyNone" "sending" "failed" "checking" "mended" "restarting" "lost"
+  "summary" "allRight" "nothingTicked" "sending" "failed" "checking" "mended" "restarting" "lost"
   "back" "advertSent" "advertFailed" "neighbour" "noNeighbours" "secs" "mins" "hours"
   "heardAsking" "heardNone" "heardFailed" "heardNoKey" "heardNeighbours" "heardNeighbour" "heardNoNeighbours" "heardAdvert" "heardNoAdvert"
   "heardDirect" "heardVia" "heardNoSnr" "heardNoObservers" "rawHidden" "rawCopied" "rawNoCopy" "keySet" "keyNotSet" "progressDone" "followsFrom"
@@ -32,6 +32,10 @@
   <fieldset class="wz-step">
     <legend><span class="wz-num">1</span> {{ T "cc_step_connect" }}</legend>
     <p class="muted">{{ T "cc_connect_help" }}</p>
+    <div class="cc-needlan" id="cc-needlan" hidden>
+      <p>{{ T "cc_needlan" }}</p>
+      <p class="wz-actions"><button type="button" class="button button-secondary" id="cc-lan-open" data-lan-open aria-haspopup="dialog">{{ T "cc_lan_open" }}</button></p>
+    </div>
     <p class="wz-actions"><button type="button" class="button" id="cc-connect">{{ T "cc_connect" }}</button></p>
     <p class="wz-status" id="cc-status" aria-live="polite"></p>
     <ol class="cc-progress" id="cc-progress" aria-label="{{ T "cc_progress" }}" hidden></ol>
@@ -57,14 +61,7 @@
     <legend><span class="wz-num">2</span> {{ T "cc_step_report" }}</legend>
     <dl class="settings cc-identity" id="cc-identity"></dl>
     <p class="cc-bad" id="cc-role" hidden></p>
-    <div class="cc-county" id="cc-county" hidden>
-      <label for="cc-county-select">{{ T "cc_county" }}</label>
-      <select id="cc-county-select"><option value="">{{ T "cc_county_pick" }}</option></select>
-      <p class="muted">{{ T "cc_county_help" }}</p>
-      <p class="wz-actions"><button type="button" class="button button-secondary" id="cc-map-open">{{ T "cc_map_open" }}</button></p>
-      <div id="cc-map" hidden>{{ partial "mappick.html" . }}</div>
-      <p class="wz-status" id="cc-county-status" aria-live="polite"></p>
-    </div>
+    <p class="wz-status" id="cc-county-status" aria-live="polite"></p>
     <p class="cc-sitecounty" id="cc-sitecounty" hidden></p>
     <p class="wz-status cc-summary" id="cc-summary" aria-live="polite"></p>
     <p class="muted" id="cc-rules-date"></p>
