@@ -4,6 +4,13 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.93.3 — 2026-12-21
+
+- Config check: the root region `*` is read again. A repeater sends the first line of the `region` tree after
+  the console's reply marker (`  -> * F`); the parser dropped that line, so `*` never showed in the found regions,
+  in "Före och efter", and the fallback advice fired on every repeater. The test console now answers like a real
+  repeater (read from LOUTEST). CI compares against v0.93.3.
+
 ## v0.93.2 — 2026-12-21
 
 - MeshCore or Meshtastic: a short answer right after the introduction (choose the network where you live; who

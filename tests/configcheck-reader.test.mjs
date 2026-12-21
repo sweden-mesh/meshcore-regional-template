@@ -21,7 +21,7 @@ function fakePort(answers, sent = []) {
       const a = Object.hasOwn(answers, cmd) ? answers[cmd] : cmd.startsWith("get ") ? `??: ${cmd.slice(4)}` : "Unknown command";
       setTimeout(() => {
         ctrl.enqueue(enc.encode(cmd + "\n"));
-        if (cmd === "region") setTimeout(() => ctrl.enqueue(enc.encode(a.replace(/\n/g, "\r\n"))), 5);
+        if (cmd === "region") setTimeout(() => ctrl.enqueue(enc.encode("  -> " + a.replace(/\n/g, "\r\n"))), 5);
         else if (a) setTimeout(() => ctrl.enqueue(enc.encode("  -> " + a + "\r\n")), 5);
       }, 2);
     },
@@ -40,6 +40,15 @@ test("ver: lou flavours, the release candidate, stock and unknown", () => {
   assert.equal(parseVer(C.stock.ver).kind, "stock");
   assert.equal(parseVer("hello").kind, "unknown");
   assert.deepEqual(parseVer("hello").flavours, []);
+});
+
+test("the region tree as a repeater sends it over serial: the root * after the reply marker", () => {
+  // LOUTEST, lou-23rc2, read 2026-12-21: the first line carries "  -> ", the rest do not.
+  const reply = extractText("region\r\n  -> * F\n se F\n  se06 F\n   se0680 F\n se-jkp^ F\n se-jkp-jkp F\n\r\n", true);
+  const tree = parseRegionTree(reply);
+  assert.deepEqual(tree[0], { name: "*", depth: 0, home: false, flood: true });
+  assert.deepEqual(tree.map((l) => l.name), ["*", "se", "se06", "se0680", "se-jkp", "se-jkp-jkp"]);
+  assert.equal(tree.find((l) => l.home).name, "se-jkp");
 });
 
 test("the region tree, home and default", () => {

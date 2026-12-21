@@ -28,9 +28,10 @@ export function parseVer(reply) {
 
 // One line of the bare `region` tree: "* F", " se F", "  se-jkp^ F" (a child one space under its parent,
 // ^ after the home region, F when it lets floods through). The same rule as Stafett's regionLines().
+// Over serial the first line comes after the console's reply marker: "  -> * F".
 export function parseRegionTree(text) {
   const out = [];
-  for (const raw of String(text ?? "").split("\n")) {
+  for (const raw of String(text ?? "").replace(/^\s*-> ?/, "").split("\n")) {
     const m = raw.replace(/\s+$/, "").match(/^(\s*)([^\s^]+)(\^?)( F)?$/);
     if (!m || !(m[2] === "*" || /^[\p{L}0-9$#][\p{L}0-9$#-]*$/u.test(m[2])) || m[2].length > 30) continue;
     out.push({ name: m[2], depth: m[1].length, home: m[3] === "^", flood: Boolean(m[4]) });
