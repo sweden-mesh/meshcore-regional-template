@@ -152,6 +152,7 @@ function init(root) {
   // CFG-16: right and advice as a sign, the word kept for screen readers; the other verdicts as words.
   const SIGNS = { ok: "\u2705", advice: "\u26A0\uFE0F" };
   function verdictContent(row) {
+    if (row.verdict === "skipped") return [fill(t.followsFrom, { from: t.label[row.from] || row.from })];
     const word = t.verdict[row.verdict];
     const sign = SIGNS[row.verdict];
     return sign ? [el("span", { class: "cc-sign", "aria-hidden": "true", text: sign }), el("span", { class: "cc-sr", text: word })] : [word];
@@ -239,7 +240,8 @@ function init(root) {
     if (!li) return;
     li.dataset.state = rd.state;
     const v = rd.key === "cmdKey" && rd.state === "ok" ? (rd.value.set ? t.keySet : t.keyNotSet) : shortValue(rd.key, rd);
-    li.querySelector(".cc-pv").replaceChildren(...(rd.state === "ok" ? [el("span", { class: "cc-sr", text: `${t.progressDone}: ` }), v ?? ""]
+    const from = rd.from ? ` (${fill(t.followsFrom, { from: t.label[rd.from] || rd.from })})` : "";
+    li.querySelector(".cc-pv").replaceChildren(...(rd.state === "ok" ? [el("span", { class: "cc-sr", text: `${t.progressDone}: ` }), `${v ?? ""}${from}`]
       : [rd.state === "skipped" ? fill(t.followsFrom, { from: t.label[rd.from] || rd.from }) : t.verdict[rd.state] || ""]));
   }
   async function read() {

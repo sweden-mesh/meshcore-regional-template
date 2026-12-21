@@ -121,8 +121,28 @@ export function toSettings(r) {
   if (v("tx") !== undefined) s.txPower = v("tx");
   if (v("board") !== undefined) s.board = v("board");
   if (v("floodAdvert") !== undefined) s.floodAdvertInterval = v("floodAdvert");
-  if (v("cmd") !== undefined && v("cmdKey") !== undefined) s.remoteControl = { on: v("cmd") === "on", key: v("cmdKey").set };
+  if (v("cmd") !== undefined && (v("cmdKey") !== undefined || v("cmd") === "off")) s.remoteControl = { on: v("cmd") === "on", key: v("cmdKey")?.set ?? null };
   return s;
+}
+
+// The read as a decision tree (CFG-13, the plan's "The read as a decision tree"): a reading that makes
+// another certain or irrelevant. `value` gives the certain reading; without it the command is skipped.
+// The tree marks the home region with ^ (RegionMap::printChildRegions, the wildcard * included); remote
+// control off, or on without a key, leaves the key and the relay nothing to decide.
+const homeLine = (r) => r.value.find((l) => l.home);
+export const FOLLOWS = [
+  { key: "home", from: "regions", when: (r) => Boolean(homeLine(r)),
+    value: (r) => ({ state: "ok", reply: "", value: { region: homeLine(r).name === "*" ? null : homeLine(r).name } }) },
+  { key: "cmdKey", from: "cmd", when: (r) => r.value === "off" },
+  { key: "relay", from: "cmd", when: (r) => r.value === "off" },
+  { key: "relay", from: "cmdKey", when: (r) => r.value.set === false },
+];
+export function follows(key, readings) {
+  for (const f of FOLLOWS) {
+    const r = readings[f.from];
+    if (f.key === key && r?.state === "ok" && f.when(r)) return { ...(f.value ? f.value(r) : { state: "skipped", reply: "" }), from: f.from };
+  }
+  return null;
 }
 
 // A reading's value in a few characters, for the list of commands as they are answered (CFG-12). Null for a
@@ -166,7 +186,7 @@ export async function readNode(link, onProgress = () => {}, onPlan = () => {}) {
   const list = commandsFor(ver).slice(1);
   onPlan(list.map((c) => ({ key: c.key, cmd: c.cmd })));
   for (const c of list) {
-    readings[c.key] = reading(c, await ask(c));
+    readings[c.key] = follows(c.key, readings) || reading(c, await ask(c));
     onProgress({ key: c.key, ...readings[c.key] });
   }
   return { ver, readings, settings: toSettings(readings) };

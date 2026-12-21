@@ -17,7 +17,7 @@
 {{- range $group, $list := dict
   "verdict" (slice "ok" "fault" "advice" "absent" "unreadable" "info" "county")
   "group" (slice "regions" "radio" "airtime" "options" "name")
-  "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "beacon" "cmd" "relay" "iata" "name")
+  "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "beacon" "cmd" "cmdKey" "relay" "iata" "name")
   "warn" (slice "radio" "iata" "restart")
   "relay" (slice "own" "any" "off") -}}
   {{- $m := dict }}{{ range $list }}{{ $m = merge $m (dict . (T (printf "cc_%s_%s" $group (lower .)))) }}{{ end -}}

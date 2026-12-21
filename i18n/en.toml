@@ -1748,6 +1748,8 @@ other = "Path hash size"
 other = "Region beacon"
 [cc_label_cmd]
 other = "Remote control"
+[cc_label_cmdkey]
+other = "Owner key"
 [cc_label_relay]
 other = "Relay"
 [cc_label_iata]

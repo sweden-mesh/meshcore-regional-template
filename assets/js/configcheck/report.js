@@ -39,7 +39,7 @@ export function buildRows(rules, read, picked = null) {
     const rd = r[o.reading ?? key];
     if (!rd) return; // not read on this build
     const base = { key, group, found: null, expected: "", verdict: "info", fix: () => [], ticked: false, restart: false, warn: null, choices: null, choice: null, note: null, extra: [] };
-    if (rd.state !== "ok") { rows.push({ ...base, verdict: rd.state }); return; }
+    if (rd.state !== "ok") { rows.push({ ...base, verdict: rd.state, from: rd.from ?? null }); return; }
     const x = { ...base, ...o.make(rd.value) };
     if (x.finding !== undefined) {
       const fd = x.finding;

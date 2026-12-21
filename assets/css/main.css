@@ -665,7 +665,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-expected { color: var(--muted); }
 .cc-row[data-verdict="fault"] .cc-verdict { color: var(--danger); font-weight: 600; }
 .cc-row[data-verdict="advice"] .cc-verdict { color: var(--warn); font-weight: 600; }
-.cc-row[data-verdict="absent"] .cc-verdict, .cc-row[data-verdict="info"] .cc-verdict, .cc-row[data-verdict="unreadable"] .cc-verdict, .cc-row[data-verdict="county"] .cc-verdict { color: var(--muted); }
+.cc-row[data-verdict="absent"] .cc-verdict, .cc-row[data-verdict="info"] .cc-verdict, .cc-row[data-verdict="unreadable"] .cc-verdict, .cc-row[data-verdict="county"] .cc-verdict, .cc-row[data-verdict="skipped"] .cc-verdict { color: var(--muted); }
 .cc-control { display: grid; gap: .3rem; justify-items: start; }
 .cc-row[data-key="name"] .cc-control { grid-column: 2 / -1; grid-template-columns: minmax(0, 18rem) auto auto; align-items: center; gap: .5rem .75rem; }
 .cc-control .wz-check { margin: 0; }

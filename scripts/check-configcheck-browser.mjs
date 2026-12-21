@@ -190,6 +190,10 @@ async function run(path, width, full, dark = false) {
   const dev = await page.evaluate(() => window.__cc.dev);
   ok(dev.pathHash === 2 && dev.iata === "JKG" && dev.home === "se-jkp" && dev.radio === "869.618,62.5,8,8" && dev.name === "SE-JKP-Torpa repeater", `${width}: Mend wrote the ticked settings`);
   ok(await page.$eval("#cc-compare-body", (e) => e.children.length >= 5), `${width}: before and after shown`);
+  // CFG-13: after Mend the tree marks se-jkp, so the read-back takes the home region from it.
+  const homeItem = await page.$eval('#cc-progress li[data-key="home"]', (li) => li.textContent);
+  ok(/se-jkp \((följer av|follows from) /.test(homeItem) && !(await page.evaluate(() => window.__cc.log.slice(window.__cc.log.lastIndexOf("ver")).includes("region home"))),
+    `${width}: the home region follows from the tree and is not asked: ${homeItem}`);
   // CFG-16: a sign for right and advice, the word as the accessible name; a fault stays a word.
   const verdicts = await page.$$eval(".cc-row", (rows) => rows.map((r) => {
     const v = r.querySelector(".cc-verdict");

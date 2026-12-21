@@ -1746,6 +1746,8 @@ other = "Storlek på sökvägshash"
 other = "Regionbeacon"
 [cc_label_cmd]
 other = "Fjärrstyrning"
+[cc_label_cmdkey]
+other = "Ägarnyckel"
 [cc_label_relay]
 other = "Vidarebefordran (relay)"
 [cc_label_iata]
