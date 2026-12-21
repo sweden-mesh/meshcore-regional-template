@@ -4,6 +4,13 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.97.3 — 2026-12-22
+
+- Config check: the repeater's port is released after 2 minutes without a command, so a terminal or a flasher can
+  reach it while the page stays open; the next step opens it again, and the status line says when it was released
+  (CFG-30).
+- CI compares against v0.97.3.
+
 ## v0.97.2 — 2026-12-21
 
 - Header: below 19em (a 320 px phone zoomed to 125 %, about 256 px) the row cannot hold every button; search is
