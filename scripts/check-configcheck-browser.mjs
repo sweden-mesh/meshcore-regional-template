@@ -44,7 +44,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 // bare `region` and `neighbors` print several lines, the first after the reply marker: "  -> * F").
 function fakeSerial() {
   const dev = { name: "Torpa repeater", radio: "869.525,250.0,11,5", tx: 22, pathHash: 0, floodAdvert: 12, floodMax: 8, home: null, def: null,
-    regions: [{ name: "*", parent: null }], iata: "GOT", relay: "own" };
+    regions: [{ name: "*", parent: null }, { name: "se-sth", parent: null }], iata: "GOT", relay: "own" };
   const log = [], wire = [];
   const OWNER = "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"; // the owner key: must never show
   window.__cc = { dev, log, wire, OWNER };
@@ -213,6 +213,14 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
   const dd = await dropdowns();
   ok(dd.length > 0 && dd.every((x) => x.selectedOk && x.currentOff), `${width}: no dropdown starts on, or offers, the value the repeater has: ${JSON.stringify(dd.map((x) => [x.key, x.current]))}`);
   ok(/: \*/.test(await page.$eval('.cc-row[data-key="regions"]', (e) => e.textContent)), `${width}: the root region * is read from the tree's first line`);
+  // CFG-24: what the regions row says about a region beyond the guideline (se-sth): in the tooltip, not in the row.
+  const regionsRow = () => page.$eval('.cc-row[data-key="regions"]', (r) => ({ verdict: r.dataset.verdict, info: r.querySelector('.cc-verdict .cc-sign.cc-info[aria-hidden="true"]')?.textContent || "",
+    word: r.querySelector(".cc-verdict .cc-sr")?.textContent || "", tip: r.querySelector(".cc-verdict .cc-tiptext")?.textContent || "", notes: [...r.querySelectorAll(".cc-note")].map((n) => n.textContent).join(" "),
+    tick: !!r.querySelector(".cc-control input"), colour: getComputedStyle(r.querySelector(".cc-sign") || r).backgroundColor,
+    want: getComputedStyle(document.documentElement).getPropertyValue("--info").trim() }));
+  const rr = await regionsRow();
+  ok(rr.verdict === "advice" && /se-sth/.test(rr.tip) && /Utöver|Beyond/.test(rr.tip) && !/se-sth|Utöver|Beyond/.test(rr.notes),
+    `${width}: regions missing and one beyond the guideline: advice, the extra one said in the tooltip, not the row: ${rr.verdict} "${rr.tip}" "${rr.notes}"`);
   // CFG-21, CFG-23: no home region, so the header's county is the county; the page has no picker of its own.
   const pre = await page.evaluate(() => ({ lan: document.documentElement.getAttribute("data-lan"), picker: !!document.getElementById("cc-county-select"), status: document.getElementById("cc-county-status").textContent,
     planned: document.getElementById("cc-commands").textContent, line: document.getElementById("cc-sitecounty").hidden }));
@@ -304,11 +312,20 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
   const dev = await page.evaluate(() => window.__cc.dev);
   ok(dev.pathHash === 2 && dev.iata === "JKG" && dev.home === "se-jkp" && dev.radio === "869.618,62.5,8,8" && dev.name === "SE-JKP-Torpaås", `${width}: Mend wrote the ticked settings, the edited name too`);
   ok(await page.$eval("#cc-compare-body", (e) => e.children.length >= 5), `${width}: before and after shown`);
+  const ri = await regionsRow();
+  const hex = (c) => { const m = c.match(/\d+/g); return m ? "#" + m.slice(0, 3).map((x) => Number(x).toString(16).padStart(2, "0")).join("") : c; };
+  ok(ri.verdict === "note" && ri.info === "i" && ri.word === (isSv ? "Information" : "Information") && hex(ri.colour) === ri.want.toLowerCase() && /se-sth/.test(ri.tip) && /Utöver|Beyond/.test(ri.tip)
+    && /regioner som finns|regions in its list/.test(ri.tip) && !ri.notes && !ri.tick,
+    `${width}: after Mend only se-sth is beyond the guideline: a blue i, named Information, the list and the rule in the tooltip, no Mend: ${JSON.stringify(ri)}`);
+  const counted = await page.evaluate(() => ({ text: document.getElementById("cc-summary").textContent, advice: document.querySelectorAll('#cc-rows [data-verdict="advice"]').length }));
+  ok(new RegExp(`(Råd|Advice): ${counted.advice}\\.`).test(counted.text) || (!counted.advice && /Allt|Everything/.test(counted.text)), `${width}: the information is not counted as advice: "${counted.text}" (${counted.advice} advice shown)`);
+  if (width >= 500) { await page.$eval('.cc-row[data-key="regions"]', (e) => e.scrollIntoView({ block: "center" })); await page.hover('.cc-row[data-key="regions"] .cc-tip'); await shot("3c-info-tip", false); await page.mouse.move(5, 5); }
+  else { await page.$eval('.cc-row[data-key="regions"]', (e) => e.scrollIntoView({ block: "center" })); await page.tap('.cc-row[data-key="regions"] .cc-tip'); await shot("3c-info-tip", false); await page.tap("h1"); }
   const ddAfter = await dropdowns();
   ok(ddAfter.some((x) => x.hasCurrent) && ddAfter.every((x) => x.selectedOk && x.currentOff), `${width}: after Mend, a dropdown holding the repeater's value shows it disabled and starts on another: ${JSON.stringify(ddAfter.map((x) => [x.key, x.current, x.hasCurrent]))}`);
   // CFG-18: every judged or shown-only verdict has its rule as a tip, by hover, keyboard and tap.
   const tips = await page.$$eval(".cc-row", (rows) => rows.map((r) => [r.dataset.verdict, !!r.querySelector(".cc-verdict .cc-tip + .cc-tiptext[role=tooltip]")]));
-  ok(tips.length && tips.every(([v, has]) => has === ["ok", "fault", "advice", "info"].includes(v)), `${width}: a tip on every verdict that has a rule`);
+  ok(tips.length && tips.every(([v, has]) => has === ["ok", "fault", "advice", "info", "note"].includes(v)), `${width}: a tip on every verdict that has a rule`);
   const sv2 = path.startsWith("/verktyg");
   ok((await page.$$(`aria/${sv2 ? "Rätt" : "Right"}[role="button"]`)).length > 0 && (await page.$$(`aria/${sv2 ? "Råd" : "Advice"}[role="button"]`)).length > 0, `${width}: the signs' buttons are named by their words`);
   const tipSel = '.cc-row[data-key="floodMax"] .cc-tip';

@@ -1708,6 +1708,8 @@ other = "Right"
 other = "Fault"
 [cc_verdict_advice]
 other = "Advice"
+[cc_verdict_note]
+other = "Information"
 [cc_verdict_absent]
 other = "Not in this firmware"
 [cc_verdict_unreadable]

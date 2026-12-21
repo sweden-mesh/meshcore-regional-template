@@ -52,6 +52,9 @@ export function buildRows(rules, read, picked = null, place = {}) {
       x.ticked = fd?.weight === "fault" && (x.fixable ?? fd.fix.length > 0);
       x.restart = fd?.restart || false;
       x.extra = fd?.extra || [];
+      // CFG-24: regions beyond the guideline and nothing missing (the judge's fix is empty then) is shown
+      // as information, not advice: not counted, not offered for Mend. The rule set's weight is left alone.
+      if (key === "regions" && (x.verdict === "advice" || x.verdict === "fault") && x.extra.length && !fd.fix.length) { x.verdict = "note"; x.ticked = false; }
       delete x.finding;
     }
     delete x.fixable;
@@ -125,7 +128,7 @@ export const RULE_OF = {
 };
 export function whyKeys(row) {
   if (row.verdict === "info") return row.key === "position" ? [] : ["info"];
-  if (!["ok", "fault", "advice"].includes(row.verdict) || !RULE_OF[row.key]) return [];
+  if (!["ok", "fault", "advice", "note"].includes(row.verdict) || !RULE_OF[row.key]) return [];
   const rule = RULE_OF[row.key];
   if (rule === "regions" && String(row.expected).split(" ").includes("*") && !(row.found || []).includes("*")) return ["regions_star", rule];
   return [rule];

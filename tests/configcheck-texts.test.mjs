@@ -41,6 +41,16 @@ test("CFG-18: which texts a verdict gets", () => {
   assert.deepEqual(whyKeys({ key: "tx", verdict: "ok" }), ["tx_power"]);
   assert.deepEqual(whyKeys({ key: "af", verdict: "info" }), ["info"]);
   assert.deepEqual(whyKeys({ key: "rxgain", verdict: "absent" }), []);
+  assert.deepEqual(whyKeys(row({ verdict: "note", found: ["*", "eu", "europe", "se", "se-jkp", "se-sth"] })), ["regions"], "CFG-24: information gets the rule");
+});
+
+const verdictList = shortcode.match(/"verdict" \(slice ([^)]*)\)/)[1].match(/"([a-z_]+)"/g).map((x) => x.slice(1, -1));
+test("CFG-24: the information verdict has a word, sv and en, passed to the page; the extra regions sentence too", () => {
+  assert.ok(verdictList.includes("note"));
+  for (const lang of ["sv", "en"]) {
+    assert.match(T[lang].cc_verdict_note, /^Info/, lang);
+    assert.match(T[lang].cc_extra, /\{list\}/, lang);
+  }
 });
 
 const groupList = shortcode.match(/"group" \(slice ([^)]*)\)/)[1].match(/"([a-z_]+)"/g).map((x) => x.slice(1, -1));

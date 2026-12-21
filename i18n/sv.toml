@@ -1706,6 +1706,8 @@ other = "Rätt"
 other = "Fel"
 [cc_verdict_advice]
 other = "Råd"
+[cc_verdict_note]
+other = "Information"
 [cc_verdict_absent]
 other = "Finns inte i den här firmwaren"
 [cc_verdict_unreadable]

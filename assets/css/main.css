@@ -705,6 +705,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-control select { max-width: 100%; min-height: 38px; padding: .3rem .5rem; border: 1px solid var(--field-border); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
 .cc-small { font-size: .85rem; padding: .3rem .6rem; }
 .cc-sign { font-size: 1.1rem; line-height: 1; }
+.cc-sign.cc-info { display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: var(--info); color: var(--bg); font: 700 .8rem/1 Georgia, "Times New Roman", serif; vertical-align: -.15em; }
 .cc-verdict { position: relative; }
 .cc-tip { all: unset; cursor: help; border-radius: 4px; text-decoration: underline dotted; text-underline-offset: .25em; text-decoration-color: var(--muted); padding: .1rem .15rem; margin: -.1rem -.15rem; }
 .cc-tip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

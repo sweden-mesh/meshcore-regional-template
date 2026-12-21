@@ -101,3 +101,23 @@ test("CFG-20: the settings Mend would update, following the ticks", () => {
   assert.equal(tickedCount(rows, { b: { ticked: true } }), 2);
   assert.equal(tickedCount(rows, { a: { ticked: false } }), 0);
 });
+
+test("CFG-24: regions beyond the guideline only are information: not counted, not offered for Mend", () => {
+  const tree = "* F\n eu F\n  se F\n   se-jkp^ F\n   se-sth F\n europe F\n";
+  const rows = buildRows(rules, readOf({ ...C.loutest, region: tree }));
+  const r = by(rows).regions;
+  assert.equal(r.verdict, "note");
+  assert.deepEqual(r.extra, ["se-sth"]);
+  assert.equal(r.ticked, false);
+  assert.deepEqual(summary(rows), { faults: 0, advice: 0 });
+  assert.equal(tickedCount(rows), 0);
+  assert.deepEqual(mendPlan(rows).commands, []);
+});
+
+test("CFG-24: regions beyond the guideline and some missing stay advice, the extra ones kept for the tooltip", () => {
+  const rows = buildRows(rules, readOf({ ...C.loutest, region: "* F\n eu F\n  se F\n   se-jkp^ F\n   se-sth F\n" }));
+  const r = by(rows).regions;
+  assert.equal(r.verdict, "advice");
+  assert.deepEqual(r.extra, ["se-sth"]);
+  assert.deepEqual(summary(rows), { faults: 0, advice: 1 });
+});

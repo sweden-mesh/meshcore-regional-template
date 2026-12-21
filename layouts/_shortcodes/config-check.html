@@ -19,7 +19,7 @@
 {{- $t = merge $t (dict "nameFit" (dict "ok" (T "nc_ok") "no-position" (T "nc_nopos") "too-long" (T "nc_long"))) -}}
 {{- $sub := dict -}}
 {{- range $group, $list := dict
-  "verdict" (slice "ok" "fault" "advice" "absent" "unreadable" "info" "county")
+  "verdict" (slice "ok" "fault" "advice" "note" "absent" "unreadable" "info" "county")
   "group" (slice "regions" "radio" "airtime" "options" "name" "position")
   "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "beacon" "cmd" "cmdKey" "relay" "iata" "name")
   "warn" (slice "radio" "iata" "restart")

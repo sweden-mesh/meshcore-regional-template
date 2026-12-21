@@ -191,7 +191,6 @@ function init(root) {
 
   function notes(row) {
     const out = [];
-    if (row.extra?.length) out.push(fill(t.extra, { list: row.extra.join(" ") }));
     if (row.note === "amplified") out.push(t.amplified);
     if (row.key === "cmd" && row.verdict === "advice") out.push(t.rcNoKeyNote);
     if (row.key === "name" && row.verdict === "county") out.push(t.needCounty);
@@ -200,14 +199,19 @@ function init(root) {
   }
 
   // CFG-16: right and advice as a sign, the word kept for screen readers; the other verdicts as words.
+  // CFG-24: information (regions beyond the guideline only) as an "i" in a circle, drawn in CSS.
   const SIGNS = { ok: "\u2705", advice: "\u26A0\uFE0F" };
+  const signOf = (v) => (v === "note" ? el("span", { class: "cc-sign cc-info", "aria-hidden": "true", text: "i" })
+    : SIGNS[v] ? el("span", { class: "cc-sign", "aria-hidden": "true", text: SIGNS[v] }) : null);
   function verdictContent(row) {
     if (row.verdict === "skipped") return [fill(t.followsFrom, { from: t.label[row.from] || row.from })];
     const word = t.verdict[row.verdict];
-    const sign = SIGNS[row.verdict];
-    const face = sign ? [el("span", { class: "cc-sign", "aria-hidden": "true", text: sign }), el("span", { class: "cc-sr", text: word })] : [word];
+    const sign = signOf(row.verdict);
+    const face = sign ? [sign, el("span", { class: "cc-sr", text: word })] : [word];
     // CFG-18: a toggletip with the rule behind the verdict, shown on hover, keyboard focus and tap.
-    const why = whyKeys(row).map((k) => t.why[k]).filter(Boolean).join(" ");
+    // CFG-24: the regions beyond the guideline are said there, before the rule.
+    const extra = row.extra?.length ? [fill(t.extra, { list: row.extra.join(" ") })] : [];
+    const why = [...extra, ...whyKeys(row).map((k) => t.why[k])].filter(Boolean).join(" ");
     if (!why) return face;
     const id = `cc-why-${row.key}`;
     const button = el("button", { type: "button", class: "cc-tip", "aria-expanded": "false", "aria-controls": id }, ...face);
@@ -483,7 +487,7 @@ function init(root) {
     $("cc-status").textContent = "";
     const rows = compare(before, state.rows, changed);
     $("cc-compare-body").replaceChildren(...rows.map(({ key, before: b, after: a }) => el("tr", {},
-      el("th", { scope: "row", text: t.label[key] }), el("td", { text: b ? foundText(b) : "" }), el("td", { text: a?.verdict === "ok" || a?.verdict === "info" || a?.verdict === "fault" || a?.verdict === "advice" || a?.verdict === "county" ? foundText(a) : t.verdict[a?.verdict] || "" }))));
+      el("th", { scope: "row", text: t.label[key] }), el("td", { text: b ? foundText(b) : "" }), el("td", { text: a?.verdict === "ok" || a?.verdict === "info" || a?.verdict === "note" || a?.verdict === "fault" || a?.verdict === "advice" || a?.verdict === "county" ? foundText(a) : t.verdict[a?.verdict] || "" }))));
     $("cc-compare").hidden = false;
     if (r.ok) $("cc-mend-status").textContent = t.mended;
     $("cc-after-step").hidden = false;
