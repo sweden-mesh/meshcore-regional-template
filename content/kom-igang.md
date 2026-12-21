@@ -15,30 +15,38 @@ första meddelande](/guider/snabbstart-forsta-meddelandet/).
 
 MeshCore skickar korta textmeddelanden mellan radior, utan internet och utan mobilnät. Din radio
 (en *companion*) pratar med telefonen, och repeatrar för meddelandet vidare.
+
 Läs [Vad är MeshCore?](/guider/vad-ar-meshcore/).
 
 ## 2. Skaffa en radio
 
 Enklast är en färdig enhet med låda och batteri, för 868 MHz. Den kostar från några hundra
-kronor. Se [Välj en companion](/guider/skaffa-hardvara/companion/).
+kronor.
+
+Se [Välj en companion](/guider/skaffa-hardvara/companion/).
 
 ## 3. Flasha companion-firmware
 
 Firmwaren installeras från webbläsaren, med radion i en USB-kabel. Välj companion-firmware för din
-modell. Se [Flasha firmware](/guider/flasha-firmware/).
+modell.
+
+Se [Flasha firmware](/guider/flasha-firmware/).
 
 ## 4. Anslut appen och ställ in radion
 
 Para radion med MeshCore-appen och fyll i värdena nedan. De gäller i hela landet; regionen
-(scope) beror på ditt län. Steg för steg: [Kom igång med en companion](/guider/companion/).
+(scope) beror på ditt län.
+
+Steg för steg: [Kom igång med en companion](/guider/companion/).
 
 {{< settings >}}
 
 ## 5. Skicka ditt första meddelande
 
 Skicka en advert, så att andra ser dig. Lägg sedan till testkanalen {{< testchannel >}} och skriv
-`test`; repeatrar med auto-svar svarar med vem som hörde dig. Se [Första
-meddelandet](/guider/forsta-meddelandet/).
+`test`; repeatrar med auto-svar svarar med vem som hörde dig.
+
+Se [Första meddelandet](/guider/forsta-meddelandet/).
 
 > [!TIP]- Vill du bygga nätet i stället?
 > En repeater högt upp gör nätet större för alla omkring dig. Börja med [Välj en

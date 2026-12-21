@@ -16,30 +16,38 @@ first message](/guider/snabbstart-forsta-meddelandet/).
 
 MeshCore sends short text messages between radios, with no internet and no mobile network. Your radio
 (a *companion*) talks to your phone, and repeaters pass the message on.
+
 Read [What is MeshCore?](/guider/vad-ar-meshcore/).
 
 ## 2. Get a radio {#2-skaffa-en-radio}
 
 The easiest is a finished device with an enclosure and a battery, for 868 MHz. It costs from a few hundred
-kronor. See [Choose a companion](/guider/skaffa-hardvara/companion/).
+kronor.
+
+See [Choose a companion](/guider/skaffa-hardvara/companion/).
 
 ## 3. Flash companion firmware {#3-flasha-companion-firmware}
 
 The firmware is installed from your web browser, with the radio on a USB cable. Choose companion firmware for your
-model. See [Flash firmware](/guider/flasha-firmware/).
+model.
+
+See [Flash firmware](/guider/flasha-firmware/).
 
 ## 4. Connect the app and set up the radio {#4-anslut-appen-och-ställ-in-radion}
 
 Pair the radio with the MeshCore app and fill in the values below. They apply across the whole country; the region
-(scope) depends on your county. Step by step: [Get started with a companion](/guider/companion/).
+(scope) depends on your county.
+
+Step by step: [Get started with a companion](/guider/companion/).
 
 {{< settings >}}
 
 ## 5. Send your first message {#5-skicka-ditt-första-meddelande}
 
 Send an advert, so that others can see you. Then add the test channel {{< testchannel >}} and write
-`test`; repeaters with auto-reply answer with who heard you. See [First
-message](/guider/forsta-meddelandet/).
+`test`; repeaters with auto-reply answer with who heard you.
+
+See [First message](/guider/forsta-meddelandet/).
 
 > [!TIP]- Would you rather build the network?
 > A repeater high up makes the network bigger for everyone around you. Start with [Choose a
