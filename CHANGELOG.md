@@ -4,6 +4,13 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.93.1 — 2026-12-21
+
+- The repeater guide's search title and description lead with "MeshCore-repeater" / "MeshCore repeater"
+  (sv: "MeshCore-repeater: sätt upp din egen", en: "MeshCore repeater: set up your own"): in 28 days of
+  Search Console the bare query had 62 impressions at position 8.3 and no click. The visible heading is unchanged.
+  CI compares against v0.93.1.
+
 ## v0.93.0 — 2026-12-20
 
 - Config check: after the read, a section "How the repeater is heard" asks the site's Beacon

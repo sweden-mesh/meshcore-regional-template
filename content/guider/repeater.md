@@ -1,7 +1,7 @@
 ---
 title: "Sätt upp en repeater"
-seoTitle: "Sätt upp en MeshCore-repeater: guide"
-description: "Sätt upp en MeshCore-repeater: plats, flashning, radio, namn, region, duty cycle och lösenord, fördröjningar, test före montering och en checklista."
+seoTitle: "MeshCore-repeater: sätt upp din egen"
+description: "MeshCore-repeater i Sverige: plats, flashning, radioinställningar, namn, region, duty cycle och lösenord, fördröjningar, test före montering och en checklista."
 weight: 50
 group: repeater
 source:

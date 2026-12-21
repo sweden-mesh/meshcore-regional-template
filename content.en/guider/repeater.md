@@ -1,7 +1,7 @@
 ---
 title: "Set up a repeater"
-seoTitle: "Set up a MeshCore repeater: a guide"
-description: "Set up a MeshCore repeater: site, flashing, radio, name, region, duty cycle and password, delays, testing before mounting, and a checklist."
+seoTitle: "MeshCore repeater: set up your own"
+description: "A MeshCore repeater in Sweden: site, flashing, radio settings, name, region, duty cycle and password, delays, testing before mounting, and a checklist."
 url: /en/guides/repeater/
 weight: 50
 group: repeater
