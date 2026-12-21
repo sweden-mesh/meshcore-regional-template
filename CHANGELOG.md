@@ -4,6 +4,13 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.97.1 — 2026-12-21
+
+- Header on narrow phones (operator 2026-12-21, side effects of moving search and language to the header): below
+  26em (416 px) the county button shows only its pin (its accessible name keeps the county), so its label is never
+  cut to "Välj…", and the search button stays at every width down to 320 px.
+- CI compares against v0.97.1.
+
 ## v0.97.0 — 2026-12-21
 
 Operator, 2026-12-21:
