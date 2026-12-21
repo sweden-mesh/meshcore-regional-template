@@ -19,6 +19,7 @@ import { palette } from "../map/palette.js";
 import { createClient } from "../beacon/rest.js";
 import { utf8Bytes, verdict as nameFit } from "../namecheck.js";
 import { LIMITS } from "../wizard/commands.js";
+import { releaseWhenIdle } from "./idle.js";
 
 const root = document.getElementById("config-check");
 if (root) init(root);
@@ -527,7 +528,7 @@ function init(root) {
     raw.sort((a, b) => a.started - b.started);
     $("cc-raw-log").textContent = raw.map((x) => x.text).join("\n");
     $("cc-raw").hidden = false;
-  }; return link; };
+  }; return releaseWhenIdle(link, 2 * 60 * 1000, () => { $("cc-status").textContent = t.released; }); };
   $("cc-raw-copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("cc-raw-log").textContent); $("cc-raw-status").textContent = t.rawCopied; }
     catch { $("cc-raw-status").textContent = t.rawNoCopy; }

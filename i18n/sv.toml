@@ -1494,6 +1494,9 @@ other = "En nod som du når över Bluetooth, som en BLE-companion eller en repea
 other = "Välj repeaterns port i rutan som webbläsaren öppnar. Ber webbläsaren först om ett tillägg för seriella portar, godkänn det. Kommer ingen ruta alls, öppna sidan i en annan webbläsare."
 [cc_noport]
 other = "Ingen port vald. Tryck på knappen igen och välj repeaterns port."
+
+[cc_released]
+other = "Porten är släppt så att andra program når repeatern. Den öppnas igen vid nästa steg."
 [cc_reading]
 other = "Läser: {cmd}"
 [cc_readdone]

@@ -1496,6 +1496,9 @@ other = "A node you reach over Bluetooth, such as a BLE companion or a repeater 
 other = "Pick the repeater's port in the box the browser opens. If the browser first asks for an add-on for serial ports, allow it. If no box appears at all, open the page in another browser."
 [cc_noport]
 other = "No port chosen. Press the button again and pick the repeater's port."
+
+[cc_released]
+other = "The port is released so other programs can reach the repeater. It opens again at the next step."
 [cc_reading]
 other = "Reading: {cmd}"
 [cc_readdone]
