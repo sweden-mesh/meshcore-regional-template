@@ -178,26 +178,26 @@ test("CFG-13: each skip only when its condition holds, and the counts before and
   assert.ok(!sent.includes("region home") && sent.includes("get cmd.pubkey") && sent.includes("get relay"));
   assert.deepEqual(r.readings.home, { state: "ok", reply: "", value: { region: "se-jkp" }, from: "regions" });
   assert.equal(r.settings.homeRegion, "se-jkp");
-  assert.equal(sent.length, 20);
+  assert.equal(sent.length, 22);
   // The tree without ^: region home is asked.
   ({ sent, r } = await run({ ...L, region: L.region.replace("^", "") }));
-  assert.ok(sent.includes("region home")); assert.equal(r.readings.home.from, undefined); assert.equal(sent.length, 21);
+  assert.ok(sent.includes("region home")); assert.equal(r.readings.home.from, undefined); assert.equal(sent.length, 23);
   // The wildcard marked: no home region, still not asked.
   ({ sent, r } = await run({ ...L, region: "*^ F\n se F\n" }));
   assert.ok(!sent.includes("region home")); assert.equal(r.settings.homeRegion, null);
   // Remote control off: neither the key nor the relay.
   ({ sent, r } = await run({ ...L, "get cmd": "> off, counter 0, no slot" }));
-  assert.ok(!sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 18);
+  assert.ok(!sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 20);
   assert.deepEqual(r.readings.relay, { state: "skipped", reply: "", from: "cmd" });
   assert.deepEqual(r.settings.remoteControl, { on: false, key: null });
   // On without a key: the key read, the relay not.
   ({ sent, r } = await run({ ...L, "get cmd.pubkey": "> (not set)" }));
-  assert.ok(sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 19);
+  assert.ok(sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 21);
   assert.equal(r.readings.relay.from, "cmdKey");
   // Remote control unreadable: nothing follows from it.
   ({ sent } = await run({ ...L, "get cmd": "garbled" }));
   assert.ok(sent.includes("get cmd.pubkey") && sent.includes("get relay"));
-  // Stock: its tree has no ^, so 16 as before; with ^, 15.
-  assert.equal((await run(C.stock)).sent.length, 16);
-  assert.equal((await run({ ...C.stock, region: "*^ F\n offgrid\n" })).sent.length, 15);
+  // Stock: its tree has no ^, so 18 as before (with get lat and get lon, CFG-23); with ^, 17.
+  assert.equal((await run(C.stock)).sent.length, 18);
+  assert.equal((await run({ ...C.stock, region: "*^ F\n offgrid\n" })).sent.length, 17);
 });

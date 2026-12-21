@@ -1800,6 +1800,32 @@ other = "The map sorts the observers' reports by the IATA code. With another cod
 other = "The name is shown to everyone and should tell where the repeater stands: the county's prefix and the place. Keep it within 23 bytes, so the position fits in the same advert."
 [cc_why_info]
 other = "No guide gives a value for this setting, so it is shown but not judged."
+[cc_group_position]
+other = "Position"
+[cc_poslat]
+other = "Latitude"
+[cc_poslon]
+other = "Longitude"
+[cc_poscounty]
+other = "County"
+[cc_posabroad]
+other = "Outside Sweden"
+[cc_posunset]
+other = "Not set"
+[cc_posunsetnote]
+other = "The position is not set, so the repeater shows on no map. Set it in the setup wizard or with set lat and set lon."
+[cc_posoutside]
+other = "The position is in {county}, but the site is set to {site}. Check that it is right."
+[cc_posabroadnote]
+other = "The position is outside Sweden. Check that it is right and that latitude and longitude have not swapped places."
+[cc_posmap]
+other = "Map of {area} with the repeater's position"
+[cc_possweden]
+other = "Sweden"
+[cc_posnoshapes]
+other = "The county borders could not be loaded, so the position is not judged."
+[cc_why_position]
+other = "The position puts the repeater on the maps. It is compared with the county chosen in the header. With all of Sweden chosen, anywhere in Sweden is right."
 [cc_relay_own]
 other = "the owner's commands only (own)"
 [cc_relay_any]

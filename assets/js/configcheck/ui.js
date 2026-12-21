@@ -2,7 +2,8 @@
 // confirmed advert, the neighbours. The logic is in reader.js, judge.js, report.js and beacon.js; this file
 // only draws and wires. The only thing about the node that leaves the browser is its public key, sent to the
 // site's Beacon after the read (CFG-9); the other fetches are the site's own rule set and county shapes (and
-// the map's tiles, when the map is opened).
+// the map's tiles, when the county picker's map is opened). The position's map (CFG-23) is drawn from the
+// county shapes, with no tiles.
 import { SerialLink } from "../wizard/serial.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
@@ -10,6 +11,7 @@ import { parseRules, countyFor } from "./judge.js";
 import { readNode, COMMANDS, rawEntry, shortValue } from "./reader.js";
 import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS, whyKeys, tickedCount } from "./report.js";
 import { howHeard } from "./beacon.js";
+import { positionMap } from "./position.js";
 import { createClient } from "../beacon/rest.js";
 import { utf8Bytes, verdict as nameFit } from "../namecheck.js";
 import { LIMITS } from "../wizard/commands.js";
@@ -34,7 +36,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function init(root) {
   const t = JSON.parse(document.getElementById("cc-texts").dataset.texts);
   const $ = (id) => document.getElementById(id);
-  const state = { link: null, rules: null, read: null, rows: [], picked: null, choices: {}, before: null };
+  const state = { link: null, rules: null, geo: null, read: null, rows: [], picked: null, choices: {}, before: null };
   const num = (x) => decimal(x);
 
   if (!("serial" in navigator)) {
@@ -176,6 +178,32 @@ function init(root) {
       el("dl", { class: "settings cc-name-facts" }, ...facts), ...notes(row), control(row));
   }
 
+  // CFG-23: the position in its own block, with a map drawn from the site's county shapes.
+  const coord = (v) => num(Number(v.toFixed(5)));
+  const countyName = (scb) => state.rules?.counties[scb]?.name || window.meshcoreLan?.county?.(scb)?.name
+    || state.geo?.features.find((f) => f.properties.scb === scb)?.properties.name || scb;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+  function positionBlock(row) {
+    const p = row.place, pos = row.found;
+    const area = /^\d\d$/.test(siteLan()) ? (siteCountyName() || countyName(siteLan())) : t.posSweden;
+    const items = pos ? [[t.posLat, coord(pos.lat)], [t.posLon, coord(pos.lon)]] : [[t.colFound, t.posUnset]];
+    if (pos && p.reason !== "noshapes") items.push([t.posCounty, p.county ? countyName(p.county) : t.posAbroad]);
+    const facts = items.map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v })));
+    facts.push(el("div", {}, el("dt", { text: t.colVerdict }), el("dd", { class: "cc-verdict" }, ...verdictContent(row))));
+    const note = { unset: t.posUnsetNote, outside: fill(t.posOutside, { county: p.county ? countyName(p.county) : "", site: area }), abroad: t.posAbroadNote, noshapes: t.posNoShapes }[p.reason];
+    let map = null;
+    if (pos && state.geo) {
+      const m = positionMap(state.geo, siteLan(), pos);
+      const pic = svg("svg", { viewBox: m.viewBox, role: "img", "aria-label": fill(t.posMap, { area }) });
+      for (const x of m.paths) { const path = svg("path", { d: x.d }); if (x.own) path.classList.add("cc-own"); pic.append(path); }
+      pic.append(svg("circle", { cx: m.point.x, cy: m.point.y, r: m.point.r * 2, class: "cc-ring" }), svg("circle", { cx: m.point.x, cy: m.point.y, r: m.point.r, class: "cc-dot" }));
+      map = el("figure", { class: "cc-posmap" }, pic);
+    }
+    return el("div", { class: map ? "cc-posbox cc-has-map" : "cc-posbox", "data-verdict": row.verdict, "data-reason": p.reason, "data-key": "position" },
+      el("dl", { class: "settings cc-pos-facts" }, ...facts), note ? el("p", { class: "muted cc-note", text: note }) : null, map);
+  }
+
   function notes(row) {
     const out = [];
     if (row.extra?.length) out.push(fill(t.extra, { list: row.extra.join(" ") }));
@@ -223,6 +251,7 @@ function init(root) {
       const rows = state.rows.filter((r) => r.group === g);
       if (!rows.length) return null;
       if (g === "name") return el("section", { class: "cc-group" }, el("h3", { text: t.group[g] }), ...rows.map(nameBlock));
+      if (g === "position") return el("section", { class: "cc-group" }, el("h3", { text: t.group[g] }), ...rows.map(positionBlock));
       return el("section", { class: "cc-group" }, el("h3", { text: t.group[g] }),
         el("div", { class: "cc-head", "aria-hidden": "true" }, ...[t.colSetting, t.colFound, t.colExpected, t.colVerdict, ""].map((h) => el("span", { text: h }))),
         ...rows.map((row) => el("div", { class: "cc-row", "data-verdict": row.verdict, "data-key": row.key },
@@ -284,10 +313,19 @@ function init(root) {
     box.hidden = !own || !site || ownScb === site;
     if (!box.hidden) box.textContent = fill(t.siteCounty, { node: own.name, scope: own.scope, site: siteCountyName() || site });
   }
-  document.addEventListener("lan:change", () => { if (state.read) drawSiteCounty(); });
+  // The position follows the header's county (CFG-23): redrawn when it changes, the focus kept.
+  document.addEventListener("lan:change", () => {
+    if (!state.read) return;
+    drawSiteCounty();
+    const active = document.activeElement?.id;
+    state.rows = rowsNow();
+    drawRows(); drawPlan();
+    if (active) document.getElementById(active)?.focus();
+  });
 
+  const rowsNow = () => startOnOther(buildRows(state.rules, state.read, state.picked, { geo: state.geo, lan: siteLan() }));
   function rebuild() {
-    state.rows = startOnOther(buildRows(state.rules, state.read, state.picked));
+    state.rows = rowsNow();
     drawIdentity(); drawCounty(); drawSiteCounty(); drawRows(); drawPlan();
   }
 
@@ -304,7 +342,7 @@ function init(root) {
     const [{ createPicker }, { countyAt }] = await Promise.all([import("../wizard/mappick.js"), import("../lan/geo.js")]);
     let geo = null;
     createPicker($("cc-map").querySelector(".map-pick"), { onChange: async (p) => {
-      geo ||= await fetch(root.dataset.geo).then((r) => r.json()).catch(() => null);
+      geo ||= state.geo || await fetch(root.dataset.geo).then((r) => r.json()).catch(() => null);
       const scb = geo && countyAt(geo, p.lon, p.lat);
       if (!scb || !state.rules.counties[scb]) { $("cc-county-status").textContent = t.countyNone; return; }
       const sel = $("cc-county-select");
@@ -358,11 +396,14 @@ function init(root) {
     status.classList.remove("cc-bad");
     $("cc-nover").hidden = true;
     try {
+      // The county shapes, the site's own file, for the position (CFG-23); the check goes on without them.
+      const geo = state.geo ? null : fetch(root.dataset.geo).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (!state.rules) {
         const res = await fetch(root.dataset.rules);
         state.rules = res.ok ? parseRules(await res.json()) : null;
         if (!state.rules) throw new Error(t.noRules);
       }
+      if (geo) state.geo = await geo;
       if (state.link) await state.link.close();
       if (navigator.serial) status.textContent = t.pickPort;
       state.link = watch(await SerialLink.request());

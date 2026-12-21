@@ -54,6 +54,8 @@ export const COMMANDS = [
   { key: "board", cmd: "board", group: "identity" },
   { key: "role", cmd: "get role", group: "identity" },
   { key: "name", cmd: "get name", group: "identity" },
+  { key: "lat", cmd: "get lat", group: "position" },
+  { key: "lon", cmd: "get lon", group: "position" },
   { key: "pubkey", cmd: "get public.key", group: "identity" },
   { key: "regions", cmd: "region", group: "regions", text: true },
   { key: "home", cmd: "region home", group: "regions" },
@@ -100,6 +102,8 @@ export function reading(c, reply) {
     case "beacon": { const m = reply.match(/beacon every (\d+)/); return ok(m ? Number(m[1]) : null); }
     // The public key (CFG-9): asked of the site's Beacon after the read, never shown or sent elsewhere.
     case "pubkey": { const v = strip(reply).toLowerCase(); return ok(reply.startsWith(">") && /^[0-9a-f]{64}$/.test(v) ? v : null); }
+    // "> 57.78260" (StrHelper::ftoa); unset is 0.
+    case "lat": case "lon": { const v = strip(reply); return ok(reply.startsWith(">") && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : null); }
     case "iata": return ok(reply.startsWith(">") ? strip(reply).toUpperCase() || null : null);
     default: return ok(reply.startsWith(">") ? strip(reply) || null : null);
   }

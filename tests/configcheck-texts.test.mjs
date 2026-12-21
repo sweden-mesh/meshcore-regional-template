@@ -26,7 +26,8 @@ const whyList = shortcode.match(/"why" \(slice ([^)]*)\)/)[1].match(/"([a-z_]+)"
 test("CFG-18: every rule in the rule set has a tooltip text, sv and en, wired to its row and the page", () => {
   const rules = Object.keys(V.rules.checks);
   assert.ok(rules.length >= 11);
-  for (const rule of [...rules, "regions_star", "info"]) {
+  // "position" (CFG-23) is judged on the page, against the header's county, not by the rule set.
+  for (const rule of [...rules, "regions_star", "position", "info"]) {
     for (const lang of ["sv", "en"]) assert.ok(T[lang][`cc_why_${rule}`]?.length > 20, `${lang}: no tooltip text for ${rule}`);
     assert.ok(whyList.includes(rule), `the page does not pass the text for ${rule}`);
   }
@@ -40,4 +41,23 @@ test("CFG-18: which texts a verdict gets", () => {
   assert.deepEqual(whyKeys({ key: "tx", verdict: "ok" }), ["tx_power"]);
   assert.deepEqual(whyKeys({ key: "af", verdict: "info" }), ["info"]);
   assert.deepEqual(whyKeys({ key: "rxgain", verdict: "absent" }), []);
+});
+
+const groupList = shortcode.match(/"group" \(slice ([^)]*)\)/)[1].match(/"([a-z_]+)"/g).map((x) => x.slice(1, -1));
+test("CFG-23: the position's texts, sv and en, passed to the page; no em dash", () => {
+  assert.ok(groupList.includes("position"), "the page does not pass the position's heading");
+  const keys = shortcode.match(/\$keys := slice([\s\S]*?)-}}/)[1].match(/"([A-Za-z]+)"/g).map((x) => x.slice(1, -1));
+  for (const k of ["posLat", "posLon", "posCounty", "posAbroad", "posUnset", "posUnsetNote", "posOutside", "posAbroadNote", "posMap", "posSweden", "posNoShapes"]) {
+    assert.ok(keys.includes(k), `the page does not pass ${k}`);
+    for (const lang of ["sv", "en"]) {
+      const v = T[lang][`cc_${k.toLowerCase()}`];
+      assert.ok(v, `${lang}: no text for ${k}`);
+      assert.doesNotMatch(v, /\u2014/, `${lang} ${k}`);
+    }
+  }
+  for (const lang of ["sv", "en"]) {
+    assert.match(T[lang].cc_posoutside, /\{county\}.*\{site\}/, lang);
+    assert.match(T[lang].cc_posunsetnote, /set lat/, lang);
+    assert.ok(T[lang].cc_group_position, lang);
+  }
 });

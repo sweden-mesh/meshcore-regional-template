@@ -5,6 +5,7 @@
 // slot, the role, erase or cmd.pubkey. Region lines come from the wizards' generator (regionDef), so the
 // two tools cannot disagree.
 import { check, countyFor, boardLimit } from "./judge.js";
+import { positionOf, positionVerdict } from "./position.js";
 
 // Transmit power steps a dropdown offers, in dBm.
 export const TX_STEPS = [22, 18, 14, 10, 6, 4, 2, 1];
@@ -26,11 +27,12 @@ export function writable(line) {
   return !line.startsWith("set name ") || bytes(line.slice(9).trim()) <= LIMITS.nameBytes;
 }
 
-export const GROUPS = ["regions", "radio", "airtime", "options", "name"];
+export const GROUPS = ["regions", "radio", "airtime", "options", "name", "position"];
 
 // The rows. read: readNode()'s result; county: the one picked on the page when the home region gives
-// none (the county-bound rows are then judged as if the home region were its region).
-export function buildRows(rules, read, picked = null) {
+// none (the county-bound rows are then judged as if the home region were its region). place: the county
+// shapes and the header's county, for the position (CFG-23), which the repeater's home region does not decide.
+export function buildRows(rules, read, picked = null, place = {}) {
   const { readings: r, settings: s } = read;
   const own = countyFor(rules, s.homeRegion);
   const county = own || picked;
@@ -103,6 +105,14 @@ export function buildRows(rules, read, picked = null) {
     const fd = f("name");
     return { found: v, expected: fd?.expected ?? "", finding: county ? fd : null, choice: v, suggestion: fd ? fd.fix[0].slice("set name ".length) : null, fix: (c) => [`set name ${String(c).trim()}`] };
   } });
+
+  // CFG-23: no answer counts as unset. Never mended: the page does not write the position.
+  if (r.lat || r.lon) {
+    const pos = positionOf(r);
+    const p = positionVerdict(pos, place.geo ?? null, place.lan ?? "");
+    rows.push({ key: "position", group: "position", found: pos, expected: "", verdict: p.verdict, place: p, fix: () => [], ticked: false, restart: false,
+      warn: null, choices: null, choice: null, note: null, extra: [] });
+  }
   return rows;
 }
 
@@ -111,10 +121,10 @@ export function buildRows(rules, read, picked = null) {
 export const RULE_OF = {
   home: "home_region", regions: "regions", default: "default_region", radio: "radio", tx: "tx_power",
   floodMax: "flood_max_unscoped", floodAdvert: "flood_advert_interval", pathHash: "path_hash_mode",
-  cmd: "remote_control", iata: "observer_iata", name: "name",
+  cmd: "remote_control", iata: "observer_iata", name: "name", position: "position",
 };
 export function whyKeys(row) {
-  if (row.verdict === "info") return ["info"];
+  if (row.verdict === "info") return row.key === "position" ? [] : ["info"];
   if (!["ok", "fault", "advice"].includes(row.verdict) || !RULE_OF[row.key]) return [];
   const rule = RULE_OF[row.key];
   if (rule === "regions" && String(row.expected).split(" ").includes("*") && !(row.found || []).includes("*")) return ["regions_star", rule];

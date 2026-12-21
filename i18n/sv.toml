@@ -1798,6 +1798,32 @@ other = "Kartan sorterar observatörernas rapporter efter IATA-koden. Med en ann
 other = "Namnet syns för alla och ska tala om var repeatern står: länets prefix och platsen. Håll det inom 23 byte, så får positionen plats i samma advert."
 [cc_why_info]
 other = "Ingen guide ger ett värde för den här inställningen, så den visas men bedöms inte."
+[cc_group_position]
+other = "Position"
+[cc_poslat]
+other = "Latitud"
+[cc_poslon]
+other = "Longitud"
+[cc_poscounty]
+other = "Län"
+[cc_posabroad]
+other = "Utanför Sverige"
+[cc_posunset]
+other = "Inte satt"
+[cc_posunsetnote]
+other = "Positionen är inte satt, så repeatern syns inte på någon karta. Sätt den i installationsguiden eller med set lat och set lon."
+[cc_posoutside]
+other = "Positionen ligger i {county}, men sidan är inställd på {site}. Kontrollera att den stämmer."
+[cc_posabroadnote]
+other = "Positionen ligger utanför Sverige. Kontrollera att den stämmer och att latitud och longitud inte har bytt plats."
+[cc_posmap]
+other = "Karta över {area} med repeaterns position"
+[cc_possweden]
+other = "Sverige"
+[cc_posnoshapes]
+other = "Länens gränser gick inte att hämta, så positionen bedöms inte."
+[cc_why_position]
+other = "Positionen sätter repeatern på kartorna. Den jämförs med länet som är valt i sidhuvudet. Är hela Sverige valt räcker det att den ligger i Sverige."
 [cc_relay_own]
 other = "bara ägarens kommandon (own)"
 [cc_relay_any]

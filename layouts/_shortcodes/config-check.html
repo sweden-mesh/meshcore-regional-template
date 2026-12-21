@@ -11,7 +11,8 @@
   "back" "advertSent" "advertFailed" "neighbour" "noNeighbours" "secs" "mins" "hours"
   "heardAsking" "heardNone" "heardFailed" "heardNoKey" "heardNeighbours" "heardNeighbour" "heardNoNeighbours" "heardAdvert" "heardNoAdvert"
   "heardDirect" "heardVia" "heardNoSnr" "heardNoObservers" "rawHidden" "rawCopied" "rawNoCopy" "keySet" "keyNotSet" "progressDone" "followsFrom"
-  "nameBytes" "newName" "jumpOne" "jumpMany" "siteCounty" "countyFromSite" -}}
+  "nameBytes" "newName" "jumpOne" "jumpMany" "siteCounty" "countyFromSite"
+  "posLat" "posLon" "posCounty" "posAbroad" "posUnset" "posUnsetNote" "posOutside" "posAbroadNote" "posMap" "posSweden" "posNoShapes" -}}
 {{- $t := dict -}}
 {{- range $keys }}{{ $t = merge $t (dict . (T (printf "cc_%s" (lower .)))) }}{{ end -}}
 {{- /* The name's byte count says what the name guide's checker says (namecheck.js, the nc_ strings). */ -}}
@@ -19,11 +20,11 @@
 {{- $sub := dict -}}
 {{- range $group, $list := dict
   "verdict" (slice "ok" "fault" "advice" "absent" "unreadable" "info" "county")
-  "group" (slice "regions" "radio" "airtime" "options" "name")
+  "group" (slice "regions" "radio" "airtime" "options" "name" "position")
   "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "beacon" "cmd" "cmdKey" "relay" "iata" "name")
   "warn" (slice "radio" "iata" "restart")
   "relay" (slice "own" "any" "off")
-  "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "path_hash_mode" "remote_control" "observer_iata" "name" "info") -}}
+  "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "path_hash_mode" "remote_control" "observer_iata" "name" "position" "info") -}}
   {{- $m := dict }}{{ range $list }}{{ $m = merge $m (dict . (T (printf "cc_%s_%s" $group (lower .)))) }}{{ end -}}
   {{- $sub = merge $sub (dict $group $m) -}}
 {{- end -}}

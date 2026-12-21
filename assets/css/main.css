@@ -679,6 +679,22 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-name-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .cc-namebox[data-verdict="fault"] .cc-verdict { color: var(--danger); font-weight: 600; }
 .cc-namebox[data-verdict="advice"] .cc-verdict { color: var(--warn); font-weight: 600; }
+/* CFG-23: the position, its facts beside a small map drawn from the county shapes (no tiles). */
+.cc-posbox { border-top: 1px solid var(--line); padding: .6rem .6rem .2rem; display: grid; gap: .5rem 1.5rem; align-items: start; }
+.cc-pos-facts { margin: 0; padding-top: 0; border-top: 0; }
+.cc-posbox > .cc-note { margin: 0; font-size: .85rem; }
+.cc-posbox[data-verdict="advice"] .cc-verdict { color: var(--warn); font-weight: 600; }
+.cc-posbox[data-verdict="info"] .cc-verdict { color: var(--muted); }
+.cc-posmap { margin: 0 0 .5rem; }
+.cc-posmap svg { display: block; width: 100%; max-width: 20rem; height: auto; max-height: 18rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
+.cc-posmap path { fill: var(--surface); stroke: var(--muted); stroke-width: .5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cc-posmap path.cc-own { fill: color-mix(in srgb, var(--accent) 16%, var(--bg)); stroke: var(--accent); stroke-width: 1.5; }
+.cc-posmap .cc-ring { fill: none; stroke: var(--danger); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.cc-posmap .cc-dot { fill: var(--danger); stroke: var(--bg); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+@media (min-width: 761px) {
+  .cc-posbox.cc-has-map { grid-template-columns: minmax(0, 1fr) minmax(12rem, 20rem); }
+  .cc-posbox.cc-has-map > .cc-posmap { grid-column: 2; grid-row: 1 / span 2; }
+}
 .cc-control .wz-check { margin: 0; }
 .wizard .cc-control input[type="text"] { min-height: 38px; }
 .cc-control select { width: 100%; }
