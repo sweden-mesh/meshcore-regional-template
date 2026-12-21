@@ -4,6 +4,12 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.97.2 — 2026-12-21
+
+- Header: below 19em (a 320 px phone zoomed to 125 %, about 256 px) the row cannot hold every button; search is
+  the one that goes there, so ☰ stays on the screen. From 19em up search stays.
+- CI compares against v0.97.2.
+
 ## v0.97.1 — 2026-12-21
 
 - Header on narrow phones (operator 2026-12-21, side effects of moving search and language to the header): below
