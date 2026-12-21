@@ -40,7 +40,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 // The fake repeater, installed before the page's scripts: a lou-23rc2 asarrc Observer on a Heltec V4.3 that
 // breaks several guidelines. It answers as examples/simple_repeater/main.cpp does (echo, then "  -> reply";
-// bare `region` and `neighbors` print several lines).
+// bare `region` and `neighbors` print several lines, the first after the reply marker: "  -> * F").
 function fakeSerial() {
   const dev = { name: "Torpa repeater", radio: "869.525,250.0,11,5", tx: 22, pathHash: 0, floodAdvert: 12, floodMax: 8, home: null, def: null,
     regions: [{ name: "*", parent: null }], iata: "GOT", relay: "own" };
@@ -94,7 +94,7 @@ function fakeSerial() {
         setTimeout(() => {
           try {
             ctrl.enqueue(enc.encode(cmd + "\r\n"));
-            if (a.text) ctrl.enqueue(enc.encode(a.text.replace(/\n/g, "\r\n")));
+            if (a.text) ctrl.enqueue(enc.encode("  -> " + a.text.replace(/\n/g, "\r\n")));
             else if (a.reply) ctrl.enqueue(enc.encode(`  -> ${a.reply.replace(/\n/g, "\r\n")}\r\n`));
           } catch { /* closed */ }
         }, 5);
@@ -138,6 +138,7 @@ async function run(path, width, full) {
   await page.waitForFunction(() => !document.getElementById("cc-report-step").hidden && document.getElementById("cc-summary").textContent, { timeout: 30000 });
   ok(await page.$eval("#cc-rows", (e) => e.querySelectorAll(".cc-row").length >= 14), `${width}: the report has a row a setting`);
   ok(await page.$eval('.cc-row[data-verdict="absent"]', (e) => !!e), `${width}: a setting not in this firmware is shown as such`);
+  ok(/: \*/.test(await page.$eval('.cc-row[data-key="regions"]', (e) => e.textContent)), `${width}: the root region * is read from the tree's first line`);
   ok(!(await page.$eval("#cc-county", (e) => e.hidden)), `${width}: no home region, so the county is asked for`);
   await page.waitForFunction(() => document.querySelectorAll("#cc-heard-body li").length === 7, { timeout: 10000 });
   const heard = await page.$eval("#cc-heard-body", (e) => e.textContent);
