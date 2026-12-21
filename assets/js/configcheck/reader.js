@@ -125,6 +125,17 @@ export function toSettings(r) {
   return s;
 }
 
+// One exchange for the raw log (CFG-14): `> command`, then what the console printed after its echo, as
+// received (carriage returns dropped, trailing blank lines cut). The owner key's value never shows: the
+// answer to `get cmd.pubkey` has every long hex run replaced by [hidden].
+export function rawEntry(command, received, hidden = "hidden") {
+  const text = String(received ?? "").replace(/\r/g, "");
+  const nl = text.indexOf("\n");
+  let out = nl < 0 ? "" : text.slice(nl + 1).replace(/\n+$/, "");
+  if (/cmd\.pubkey/i.test(command)) out = out.replace(/[0-9a-f]{16,}/gi, `[${hidden}]`);
+  return `> ${command}${out ? `\n${out}` : ""}`;
+}
+
 // Read the node: `ver` first (it decides the rest), then one command at a time. onProgress gets each
 // reading as it comes. `ver` is also the check that a console answers at all (CFG-11): without an answer
 // nothing more is sent, and the result says `stopped`.

@@ -44,8 +44,9 @@ const base = `http://127.0.0.1:${server.address().port}`;
 function fakeSerial() {
   const dev = { name: "Torpa repeater", radio: "869.525,250.0,11,5", tx: 22, pathHash: 0, floodAdvert: 12, floodMax: 8, home: null, def: null,
     regions: [{ name: "*", parent: null }], iata: "GOT", relay: "own" };
-  const log = [];
-  window.__cc = { dev, log };
+  const log = [], wire = [];
+  const OWNER = "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"; // the owner key: must never show
+  window.__cc = { dev, log, wire, OWNER };
   const tree = () => {
     const out = [];
     const walk = (parent, depth) => { for (const r of dev.regions.filter((x) => x.parent === parent)) { out.push(`${" ".repeat(depth)}${r.name}${r.name === dev.home ? "^" : ""} F`); walk(r.name, depth + 1); } };
@@ -58,7 +59,7 @@ function fakeSerial() {
     const gets = { ver: "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-915d25df (Build: 20 Dec 2026)", board: "Heltec V4.3 TFT", "get role": "> repeater",
       "get name": `> ${dev.name}`, "get public.key": "> F415473DD701A5B949A039991C672FCF119C564799F0ADE1E1B73150696F66A7", "get radio": `> ${dev.radio}`, "get tx": `> ${dev.tx}`, "get af": "> 1.0", "get flood.max.unscoped": `> ${dev.floodMax}`,
       "get flood.advert.interval": `> ${dev.floodAdvert}`, "get advert.interval": "> 0", "get path.hash.mode": `> ${dev.pathHash}`,
-      "region beacon": " beacon every 0 min (0: off)", "get cmd": "> on, counter 0, no slot", "get cmd.pubkey": "> (not set)",
+      "region beacon": " beacon every 0 min (0: off)", "get cmd": "> on, counter 0, no slot", "get cmd.pubkey": `> ${OWNER}`,
       "get relay": `> ${dev.relay}, forwarded 0`, "get mqtt.iata": `> ${dev.iata}`, "region home": ` home is ${dev.home || "*"}`,
       "region default": ` default scope is ${dev.def || "<null>"}`, advert: "OK - Advert sent", "region save": "OK", "region allowf *": "OK" };
     if (cmd in gets) return { reply: gets[cmd] };
@@ -95,8 +96,9 @@ function fakeSerial() {
         setTimeout(() => {
           try {
             ctrl.enqueue(enc.encode(cmd + "\r\n"));
-            if (a.text) ctrl.enqueue(enc.encode("  -> " + a.text.replace(/\n/g, "\r\n")));
-            else if (a.reply) ctrl.enqueue(enc.encode(`  -> ${a.reply.replace(/\n/g, "\r\n")}\r\n`));
+            const out = a.text ? "  -> " + a.text.replace(/\n/g, "\r\n") : a.reply ? `  -> ${a.reply.replace(/\n/g, "\r\n")}\r\n` : "";
+            if (out) ctrl.enqueue(enc.encode(out));
+            wire.push([cmd, out]);
           } catch { /* closed */ }
         }, 5);
       } });
@@ -196,6 +198,18 @@ async function run(path, width, full, dark = false) {
     await page.waitForFunction(() => document.getElementById("cc-neighbours-list").children.length === 2, { timeout: 10000 });
     await shot("5-after");
   }
+  // CFG-14: the raw log is the exchange as sent and received, in order, the owner key replaced.
+  const raw = await page.evaluate(() => {
+    const { wire, OWNER } = window.__cc;
+    const want = wire.map(([cmd, out]) => {
+      const text = out.replace(/\r/g, "").replace(/\n+$/, "");
+      return `> ${cmd}${text ? `\n${text}` : ""}`.replace(OWNER, `[${document.documentElement.lang.startsWith("sv") ? "dold" : "hidden"}]`);
+    }).join("\n");
+    return { want, got: document.getElementById("cc-raw-log").textContent, owner: OWNER };
+  });
+  ok(raw.got === raw.want && raw.got.includes("> get cmd.pubkey") && raw.got.includes("> set path.hash.mode 2"), `${width}: the raw log matches what was sent and answered`);
+  ok(!raw.got.includes(raw.owner) && !(await page.content()).includes(raw.owner), `${width}: the owner key is nowhere on the page`);
+  if (width === 1440) { await page.$eval("#cc-raw", (d) => { d.open = true; d.scrollIntoView(); }); await shot("6-raw"); }
   const log = await page.evaluate(() => window.__cc.log);
   ok(log.filter((c) => c === "advert").length === (full ? 1 : 0), `${width}: adverts sent: ${log.filter((c) => c === "advert").length}`);
   const never = /prv\.key|password|^set (lat|lon)|wifi|mqtt\d|cmd\.pubkey|^set cmd|erase|^set role/;

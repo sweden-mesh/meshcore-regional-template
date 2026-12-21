@@ -1624,6 +1624,18 @@ other = "okänd"
 other = "Ingen observatör har rapporterat den."
 [cc_heard_again]
 other = "Fråga Beacon igen"
+[cc_raw]
+other = "Visa rått"
+[cc_raw_help]
+other = "Allt sidan har skickat till repeatern, med > framför, och vad repeatern svarade. Ägarnyckelns värde visas inte."
+[cc_raw_copy]
+other = "Kopiera"
+[cc_rawhidden]
+other = "dold"
+[cc_rawcopied]
+other = "Kopierat."
+[cc_rawnocopy]
+other = "Webbläsaren lät inte sidan kopiera. Markera texten och kopiera den själv."
 [cc_step_report]
 other = "Rapport"
 [cc_county]

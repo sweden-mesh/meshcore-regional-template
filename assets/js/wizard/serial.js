@@ -59,6 +59,7 @@ export class SerialLink {
   async _send(command, extract) {
     if (this.busy) throw new Error("busy");
     this.busy = true;
+    const started = performance.now();
     try {
       this.buf = "";
       await this.writer.write(new TextEncoder().encode(command + "\r"));
@@ -74,6 +75,9 @@ export class SerialLink {
       }
     } finally {
       this.busy = false;
+      // Everything received for this command, for a page that shows the raw exchange (config check, CFG-14).
+      // `started` keeps the order when a command's answer ends after a later one (reboot drops the port).
+      this.onExchange?.(command, this.buf, started);
     }
   }
 

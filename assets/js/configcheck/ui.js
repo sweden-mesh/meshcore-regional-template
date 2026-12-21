@@ -7,7 +7,7 @@ import { SerialLink } from "../wizard/serial.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules } from "./judge.js";
-import { readNode, COMMANDS } from "./reader.js";
+import { readNode, COMMANDS, rawEntry } from "./reader.js";
 import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS } from "./report.js";
 import { howHeard } from "./beacon.js";
 import { createClient } from "../beacon/rest.js";
@@ -218,6 +218,19 @@ function init(root) {
     } }).catch(() => {});
   });
 
+  // The raw log (CFG-14): every command any step sends, and what came back.
+  let raw = [];
+  const watch = (link) => { link.onExchange = (cmd, received, started) => {
+    raw.push({ started, text: rawEntry(cmd, received, t.rawHidden) });
+    raw.sort((a, b) => a.started - b.started);
+    $("cc-raw-log").textContent = raw.map((x) => x.text).join("\n");
+    $("cc-raw").hidden = false;
+  }; return link; };
+  $("cc-raw-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("cc-raw-log").textContent); $("cc-raw-status").textContent = t.rawCopied; }
+    catch { $("cc-raw-status").textContent = t.rawNoCopy; }
+  });
+
   // Connect and read.
   async function read() {
     $("cc-status").textContent = "";
@@ -240,7 +253,10 @@ function init(root) {
       }
       if (state.link) await state.link.close();
       if (navigator.serial) status.textContent = t.pickPort;
-      state.link = await SerialLink.request();
+      state.link = watch(await SerialLink.request());
+      raw = [];
+      $("cc-raw-log").textContent = "";
+      $("cc-raw-status").textContent = "";
       status.textContent = "";
       await state.link.open();
       state.read = await read();
@@ -350,7 +366,7 @@ function init(root) {
       const ports = await navigator.serial.getPorts();
       const same = ports.filter((p) => { const x = p.getInfo?.() || {}; return x.usbVendorId === info.usbVendorId && x.usbProductId === info.usbProductId; });
       for (const p of same.length ? same : ports) {
-        const link = new SerialLink(p);
+        const link = watch(new SerialLink(p));
         try {
           await link.open();
           if (await link.send("ver")) return link;

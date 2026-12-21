@@ -1626,6 +1626,18 @@ other = "unknown"
 other = "No observer has reported it."
 [cc_heard_again]
 other = "Ask Beacon again"
+[cc_raw]
+other = "Show raw"
+[cc_raw_help]
+other = "Everything the page sent to the repeater, after a >, and what the repeater answered. The owner key's value is not shown."
+[cc_raw_copy]
+other = "Copy"
+[cc_rawhidden]
+other = "hidden"
+[cc_rawcopied]
+other = "Copied."
+[cc_rawnocopy]
+other = "The browser did not let the page copy. Select the text and copy it yourself."
 [cc_step_report]
 other = "Report"
 [cc_county]

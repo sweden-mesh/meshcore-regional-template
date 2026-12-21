@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseVer, parseRegionTree, regionIn, notInFirmware, reading, toSettings, commandsFor, readNode, COMMANDS } from "../assets/js/configcheck/reader.js";
+import { parseVer, parseRegionTree, regionIn, notInFirmware, reading, toSettings, commandsFor, readNode, COMMANDS, rawEntry } from "../assets/js/configcheck/reader.js";
 import { SerialLink, extractText } from "../assets/js/wizard/serial.js";
 
 const C = JSON.parse(readFileSync(new URL("./data/configcheck-consoles.json", import.meta.url), "utf8"));
@@ -125,4 +125,20 @@ test("CFG-11: no answer to ver, nothing more sent, the read says stopped", async
   assert.deepEqual(sent, ["ver"]);
   assert.equal(r.stopped, true);
   assert.equal(r.readings.ver.state, "unreadable");
+});
+
+test("CFG-14: the raw log entry, as received after the echo, the owner key never in it", async () => {
+  assert.equal(rawEntry("get tx", "get tx\r\n  -> > 22\r\n"), "> get tx\n  -> > 22");
+  assert.equal(rawEntry("region", "region\r\n  -> * F\r\n se F\r\n\r\n"), "> region\n  -> * F\n se F");
+  assert.equal(rawEntry("ver", ""), "> ver");
+  const key = "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0";
+  assert.equal(rawEntry("get cmd.pubkey", `get cmd.pubkey\r\n  -> > ${key}\r\n`, "dold"), "> get cmd.pubkey\n  -> > [dold]");
+  // Through the link: every exchange reaches the hook, and the LOUTEST key never shows.
+  const log = [];
+  const link = new SerialLink(fakePort(C.loutest), fast);
+  link.onExchange = (cmd, received) => log.push(rawEntry(cmd, received));
+  await link.open();
+  await readNode(link);
+  assert.ok(log.length > 15 && log[0].startsWith("> ver\n  -> "));
+  assert.ok(!log.join("\n").includes("0f1e2d3c"), "the owner key is not in the raw log");
 });

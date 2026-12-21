@@ -680,6 +680,9 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-warn { color: var(--warn); padding-left: 1.2rem; }
 .cc-bad { color: var(--danger); }
 .cc-nover { font-size: .92rem; }
+.cc-raw { margin: .75rem 0; }
+.cc-raw summary { cursor: pointer; font-weight: 600; }
+.cc-raw-log { background: var(--surface); color: var(--fg); border: 1px solid var(--line); padding: .75rem; border-radius: var(--radius-sm); max-height: 24rem; overflow: auto; font: .82rem/1.45 var(--font-mono); white-space: pre; }
 .cc-nover p { margin: .25rem 0; }
 .cc-nover ul { margin: 0; padding-left: 1.2rem; }
 .cc-confirm { margin: .5rem 0; }
