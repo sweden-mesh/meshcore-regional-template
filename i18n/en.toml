@@ -1634,6 +1634,10 @@ other = "New name"
 other = "1 setting to update"
 [cc_jumpmany]
 other = "{n} settings to update"
+[cc_sitecounty]
+other = "The repeater says {node} ({scope}); the site is set to {site}. The repeater's home region decides here."
+[cc_countyfromsite]
+other = "Chosen from the site's county: {name}. Choose another county if the repeater stands elsewhere."
 [cc_progress]
 other = "Commands being read"
 [cc_keyset]

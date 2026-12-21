@@ -11,7 +11,7 @@
   "back" "advertSent" "advertFailed" "neighbour" "noNeighbours" "secs" "mins" "hours"
   "heardAsking" "heardNone" "heardFailed" "heardNoKey" "heardNeighbours" "heardNeighbour" "heardNoNeighbours" "heardAdvert" "heardNoAdvert"
   "heardDirect" "heardVia" "heardNoSnr" "heardNoObservers" "rawHidden" "rawCopied" "rawNoCopy" "keySet" "keyNotSet" "progressDone" "followsFrom"
-  "nameBytes" "newName" "jumpOne" "jumpMany" -}}
+  "nameBytes" "newName" "jumpOne" "jumpMany" "siteCounty" "countyFromSite" -}}
 {{- $t := dict -}}
 {{- range $keys }}{{ $t = merge $t (dict . (T (printf "cc_%s" (lower .)))) }}{{ end -}}
 {{- /* The name's byte count says what the name guide's checker says (namecheck.js, the nc_ strings). */ -}}
@@ -64,6 +64,7 @@
       <div id="cc-map" hidden>{{ partial "mappick.html" . }}</div>
       <p class="wz-status" id="cc-county-status" aria-live="polite"></p>
     </div>
+    <p class="cc-sitecounty" id="cc-sitecounty" hidden></p>
     <p class="wz-status cc-summary" id="cc-summary" aria-live="polite"></p>
     <p class="muted" id="cc-rules-date"></p>
     <div id="cc-rows"></div>

@@ -112,7 +112,7 @@ const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "
 let fail = 0;
 const ok = (cond, what) => { console.log(`${cond ? "ok  " : "FAIL"} ${what}`); if (!cond) fail = 1; };
 
-async function run(path, width, full, dark = false) {
+async function run(path, width, full, dark = false, lan = null) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: 900, hasTouch: width < 500 });
   // The dark run also asks for reduced motion (CFG-20).
@@ -133,6 +133,7 @@ async function run(path, width, full, dark = false) {
   page.on("response", (r) => { if (r.status() >= 400 && !r.url().endsWith("/p/s.js")) errors.push(`${r.status()} ${r.url()}`); });
   page.on("request", (r) => { if (!r.url().startsWith(base) && !r.url().startsWith("data:") && !r.url().startsWith(BEACON)) foreign.push(r.url()); });
   await page.evaluateOnNewDocument(fakeSerial);
+  if (lan) await page.evaluateOnNewDocument((v) => { try { localStorage.setItem("lan", v); } catch { /* blocked */ } }, lan);
   await page.goto(base + path, { waitUntil: "networkidle0" });
   const shot = async (name, full = true) => { if (shots) await page.screenshot({ path: join(shots, `cc-${width}-${name}.png`), fullPage: full }); };
   await page.evaluate(() => { window.__ccCancel = true; });
@@ -169,6 +170,11 @@ async function run(path, width, full, dark = false) {
   ok(await page.$eval('.cc-row[data-verdict="absent"]', (e) => !!e), `${width}: a setting not in this firmware is shown as such`);
   ok(/: \*/.test(await page.$eval('.cc-row[data-key="regions"]', (e) => e.textContent)), `${width}: the root region * is read from the tree's first line`);
   ok(!(await page.$eval("#cc-county", (e) => e.hidden)), `${width}: no home region, so the county is asked for`);
+  // CFG-21: the picker starts on the site's county when it is one of the rule set's; national "se" picks nothing.
+  const pre = await page.evaluate(() => ({ lan: document.documentElement.getAttribute("data-lan"), sel: document.getElementById("cc-county-select").value, status: document.getElementById("cc-county-status").textContent,
+    planned: document.getElementById("cc-commands").textContent, line: document.getElementById("cc-sitecounty").hidden }));
+  if (lan === "14") ok(pre.lan === "14" && pre.sel === "14" && /Västra Götaland/.test(pre.status) && pre.planned.includes("region home se-vgr") && pre.line, `${width}: the site's county preselected: ${pre.sel} ${pre.status}`);
+  else ok(pre.sel === "" && !pre.status && !pre.planned.includes("region home"), `${width}: site set to ${pre.lan}, nothing preselected`);
   await page.waitForFunction(() => document.querySelectorAll("#cc-heard-body li").length === 7, { timeout: 10000 });
   const heard = await page.$eval("#cc-heard-body", (e) => e.textContent);
   ok(/Norrängen-7016/.test(heard) && /LouHome-AA04/.test(heard) && /12,75 dB|12\.75 dB/.test(heard) && !/LOUTEST:/.test(heard), `${width}: Beacon's neighbours and the advert's hearings, its own observer left out`);
@@ -253,6 +259,18 @@ async function run(path, width, full, dark = false) {
   await page.keyboard.press("Escape");
   ok(!(await shown()), `${width}: Escape hides it`);
   await page.keyboard.press("Tab");
+  // CFG-21: the repeater now says Jönköpings län; a line only when the site's county differs.
+  const line = () => page.$eval("#cc-sitecounty", (e) => (e.hidden ? "" : e.textContent));
+  if (lan === "14") ok(/Jönköpings län \(se-jkp\).*Västra Götalands län/.test(await line()), `${width}: the repeater's county and the site's differ, said once: ${await line()}`);
+  else {
+    ok(!(await line()), `${width}: site on "se", no line`);
+    const setLan = (v) => page.evaluate((x) => { document.documentElement.setAttribute("data-lan", x); document.dispatchEvent(new CustomEvent("lan:change", { detail: { lan: x } })); }, v);
+    await setLan("06");
+    ok(!(await line()), `${width}: site on the repeater's own county, no line`);
+    await setLan("14");
+    ok(/Jönköpings län \(se-jkp\).*Västra Götalands län/.test(await line()), `${width}: site switched to another county, the line appears`);
+    await setLan("se");
+  }
   // CFG-13: after Mend the tree marks se-jkp, so the read-back takes the home region from it.
   const homeItem = await page.$eval('#cc-progress li[data-key="home"]', (li) => li.textContent);
   ok(/se-jkp \((följer av|follows from) /.test(homeItem) && !(await page.evaluate(() => window.__cc.log.slice(window.__cc.log.lastIndexOf("ver")).includes("region home"))),
@@ -303,8 +321,8 @@ async function run(path, width, full, dark = false) {
 }
 
 try {
-  await run("/verktyg/konfigkoll/", 1440, true);
-  await run("/en/tools/config-check/", 390, true, true);
+  await run("/verktyg/konfigkoll/", 1440, true, false, "se");
+  await run("/en/tools/config-check/", 390, true, true, "14");
 } finally {
   await browser.close();
   server.close();

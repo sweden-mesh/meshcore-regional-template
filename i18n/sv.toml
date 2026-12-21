@@ -1632,6 +1632,10 @@ other = "Nytt namn"
 other = "1 inställning att uppdatera"
 [cc_jumpmany]
 other = "{n} inställningar att uppdatera"
+[cc_sitecounty]
+other = "Repeatern säger {node} ({scope}); sidan är inställd på {site}. Repeaterns hemregion avgör här."
+[cc_countyfromsite]
+other = "Förvalt efter sidans län: {name}. Välj ett annat län om repeatern står någon annanstans."
 [cc_progress]
 other = "Kommandon som läses"
 [cc_keyset]

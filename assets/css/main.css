@@ -707,6 +707,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-pv { color: var(--muted); overflow-wrap: anywhere; min-width: 0; }
 .cc-progress li[data-state="waiting"] code { color: var(--muted); }
 .cc-raw { margin: .75rem 0; }
+.cc-sitecounty { margin: .5rem 0; font-weight: 600; }
 .cc-jump, .prose a.cc-jump { position: fixed; z-index: 20; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); padding: .55rem .9rem; border-radius: var(--radius-sm); background: var(--fg); color: var(--bg); font-weight: 600; font-size: .9rem; text-decoration: none; box-shadow: 0 2px 8px rgb(0 0 0 / .2); }
 .cc-jump:hover, .prose a.cc-jump:hover { background: var(--accent); color: var(--bg); }
 .cc-jump:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }

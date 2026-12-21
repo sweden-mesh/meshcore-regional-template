@@ -6,7 +6,7 @@
 import { SerialLink } from "../wizard/serial.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
-import { parseRules } from "./judge.js";
+import { parseRules, countyFor } from "./judge.js";
 import { readNode, COMMANDS, rawEntry, shortValue } from "./reader.js";
 import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS, whyKeys, tickedCount } from "./report.js";
 import { howHeard } from "./beacon.js";
@@ -106,6 +106,8 @@ function init(root) {
       const all = Object.entries(state.rules.counties).sort((a, b) => a[1].name.localeCompare(b[1].name, "sv"));
       for (const [scb, c] of all) sel.append(el("option", { value: scb, text: c.name || c.scope }));
     }
+    const picked = state.picked && Object.keys(state.rules.counties).find((k) => state.rules.counties[k] === state.picked);
+    if (picked && sel.value !== picked) sel.value = picked;
   }
 
   function control(row) {
@@ -255,9 +257,24 @@ function init(root) {
     drawPlan();
   }
 
+  // CFG-21: the county the visitor chose for the site (html[data-lan], an SCB code or "se"). The repeater's own
+  // home region still decides; the page says so when the two differ, and the picker starts on the site's county.
+  const siteLan = () => document.documentElement.getAttribute("data-lan") || "";
+  const siteCounty = () => state.rules?.counties[siteLan()] || null;
+  const siteCountyName = () => siteCounty()?.name || window.meshcoreLan?.county?.(siteLan())?.name || "";
+  function drawSiteCounty() {
+    const box = $("cc-sitecounty");
+    const own = state.read && countyFor(state.rules, state.read.settings.homeRegion);
+    const site = /^\d\d$/.test(siteLan()) ? siteLan() : "";
+    const ownScb = own && Object.keys(state.rules.counties).find((k) => state.rules.counties[k] === own);
+    box.hidden = !own || !site || ownScb === site;
+    if (!box.hidden) box.textContent = fill(t.siteCounty, { node: own.name, scope: own.scope, site: siteCountyName() || site });
+  }
+  document.addEventListener("lan:change", () => { if (state.read) drawSiteCounty(); });
+
   function rebuild() {
     state.rows = buildRows(state.rules, state.read, state.picked);
-    drawIdentity(); drawCounty(); drawRows(); drawPlan();
+    drawIdentity(); drawCounty(); drawSiteCounty(); drawRows(); drawPlan();
   }
 
   // The county, when the home region gives none: a list, and the map.
@@ -343,6 +360,10 @@ function init(root) {
       state.picked = null; state.choices = {};
       $("cc-county-select").value = "";
       $("cc-county-status").textContent = "";
+      if (!countyFor(state.rules, state.read.settings.homeRegion) && siteCounty()) {
+        state.picked = siteCounty();
+        $("cc-county-status").textContent = fill(t.countyFromSite, { name: state.picked.name });
+      }
       $("cc-rules-date").textContent = fill(t.rulesDate, { date: String(state.rules.generated).slice(0, 10) });
       rebuild();
       for (const id of ["cc-report-step", "cc-mend-step"]) $(id).hidden = false;
