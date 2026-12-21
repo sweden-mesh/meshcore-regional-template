@@ -1463,7 +1463,7 @@ other = "Konfigkoll"
 [cc_desc]
 other = "Läs av en repeater över USB och jämför inställningarna med de nationella riktlinjerna. Rätta det som avviker med en knapp."
 [cc_intro]
-other = "Koppla repeatern till datorn med en USB-kabel och öppna sidan i Chrome eller Edge. Sidan läser repeaterns inställningar och jämför dem med riktlinjerna i [Repeater](/guider/repeater/) och [Regioner](/guider/regioner/), och med länet repeatern hör till. Medan sidan läser sänds ingenting ut i luften."
+other = "Koppla repeatern till datorn med en USB-kabel och öppna sidan i datorns webbläsare. Sidan läser repeaterns inställningar och jämför dem med riktlinjerna i [Repeater](/guider/repeater/) och [Regioner](/guider/regioner/), och med länet repeatern hör till. Medan sidan läser sänds ingenting ut i luften."
 [cc_step_connect]
 other = "Anslut repeatern"
 [cc_connect_help]
@@ -1473,7 +1473,7 @@ other = "Anslut och läs"
 [cc_privacy]
 other = "Sidan skickar ingenting om repeatern till någon server, utom den publika nyckeln till webbplatsens Beacon efter läsningen. Riktlinjerna hämtas från den här webbplatsen."
 [cc_noserial]
-other = "Den här webbläsaren kan inte prata med USB-enheter. Använd Chrome eller Edge på en dator."
+other = "Den här webbläsaren ger inte sidan tillgång till USB-portar. Ber den om ett tillägg för seriella portar, lägg till det och ladda om sidan. Annars: öppna sidan i en annan webbläsare på en dator."
 [cc_norules]
 other = "Riktlinjerna gick inte att hämta. Ladda om sidan och försök igen."
 [cc_noanswer]
@@ -1487,7 +1487,7 @@ other = "Kabeln kan bara ladda. Prova en annan USB-kabel som klarar data."
 [cc_nover_ble]
 other = "En nod som du når över Bluetooth, som en BLE-companion eller en repeater du sköter från appen, har ingen seriell konsol här."
 [cc_pickport]
-other = "Välj repeaterns port i rutan som webbläsaren öppnar. Syns ingen ruta kan webbläsaren inte välja USB-portar; använd Chrome eller Edge."
+other = "Välj repeaterns port i rutan som webbläsaren öppnar. Ber webbläsaren först om ett tillägg för seriella portar, godkänn det. Kommer ingen ruta alls, öppna sidan i en annan webbläsare."
 [cc_noport]
 other = "Ingen port vald. Tryck på knappen igen och välj repeaterns port."
 [cc_reading]

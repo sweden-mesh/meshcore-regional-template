@@ -1465,7 +1465,7 @@ other = "Config check"
 [cc_desc]
 other = "Read a repeater over USB and compare its settings with the national guidelines. Mend what differs with one button."
 [cc_intro]
-other = "Connect the repeater to the computer with a USB cable and open this page in Chrome or Edge. The page reads the repeater's settings and compares them with the guidelines in [Repeater](/guider/repeater/) and [Regions](/guider/regioner/), and with the county the repeater belongs to. Nothing goes out on the air while the page reads."
+other = "Connect the repeater to the computer with a USB cable and open this page in the computer's browser. The page reads the repeater's settings and compares them with the guidelines in [Repeater](/guider/repeater/) and [Regions](/guider/regioner/), and with the county the repeater belongs to. Nothing goes out on the air while the page reads."
 [cc_step_connect]
 other = "Connect the repeater"
 [cc_connect_help]
@@ -1475,7 +1475,7 @@ other = "Connect and read"
 [cc_privacy]
 other = "The page sends nothing about the repeater to any server, except its public key to the site's Beacon after the read. The guidelines come from this site."
 [cc_noserial]
-other = "This browser cannot talk to USB devices. Use Chrome or Edge on a computer."
+other = "This browser does not give the page access to USB ports. If it asks for an add-on for serial ports, add it and reload the page. Otherwise, open the page in another browser on a computer."
 [cc_norules]
 other = "The guidelines could not be fetched. Reload the page and try again."
 [cc_noanswer]
@@ -1489,7 +1489,7 @@ other = "The cable may be charge-only. Try another USB cable that carries data."
 [cc_nover_ble]
 other = "A node you reach over Bluetooth, such as a BLE companion or a repeater you manage from the app, has no serial console here."
 [cc_pickport]
-other = "Pick the repeater's port in the box the browser opens. If no box appears, this browser cannot pick USB ports; use Chrome or Edge."
+other = "Pick the repeater's port in the box the browser opens. If the browser first asks for an add-on for serial ports, allow it. If no box appears at all, open the page in another browser."
 [cc_noport]
 other = "No port chosen. Press the button again and pick the repeater's port."
 [cc_reading]
