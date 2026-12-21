@@ -115,7 +115,8 @@ const ok = (cond, what) => { console.log(`${cond ? "ok  " : "FAIL"} ${what}`); i
 async function run(path, width, full, dark = false) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: 900, hasTouch: width < 500 });
-  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }]);
+  // The dark run also asks for reduced motion (CFG-20).
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }, { name: "prefers-reduced-motion", value: dark ? "reduce" : "no-preference" }]);
   const errors = [], foreign = [], beacon = [];
   await page.setRequestInterception(true);
   page.on("request", (r) => {
@@ -188,6 +189,26 @@ async function run(path, width, full, dark = false) {
   await page.$eval(".cc-namebox", (e) => e.scrollIntoView({ block: "center" }));
   await shot("2c-name", false);
   await shot("2-ticked");
+  // CFG-20: the corner hint counts the ticked settings and takes the reader to step 3.
+  await page.$eval("#cc-report-step", (e) => e.scrollIntoView({ block: "start", behavior: "instant" }));
+  await page.waitForFunction(() => !document.getElementById("cc-jump").hidden, { timeout: 5000 }).catch(() => {});
+  const ticks = () => page.$$eval(".cc-control input[type=checkbox]", (b) => b.filter((x) => x.checked).length);
+  const jump = () => page.$eval("#cc-jump", (e) => ({ hidden: e.hidden, text: e.textContent, rect: e.getBoundingClientRect().toJSON(), pad: parseFloat(getComputedStyle(document.getElementById("config-check")).paddingBottom) }));
+  let j = await jump();
+  const n0 = await ticks();
+  ok(!j.hidden && j.text.startsWith(`${n0} `) && /↓/.test(j.text), `${width}: the hint shows ${n0} ticked: ${j.text}`);
+  ok(j.rect.right <= width && j.rect.bottom <= 900 && j.rect.height < 70 && j.rect.width < width * 0.75 && j.pad >= j.rect.height, `${width}: the hint sits in the corner, and the page has room below for it`);
+  ok(await page.$eval("#cc-jump", (e) => { const c = getComputedStyle(e); return c.color !== c.backgroundColor; }), `${width}: the hint's text stands out from its background`);
+  await shot("2d-jump", false);
+  await page.click(".cc-row[data-key=iata] .cc-control input[type=checkbox]");
+  j = await jump();
+  ok(j.text.startsWith(`${n0 - 1} `), `${width}: unticking one counts down: ${j.text}`);
+  await page.click(".cc-row[data-key=iata] .cc-control input[type=checkbox]");
+  const jumped = await page.evaluate(() => { const y = scrollY; document.getElementById("cc-jump").click(); return { before: y, after: scrollY }; });
+  ok(dark ? jumped.after !== jumped.before : jumped.after === jumped.before, `${width}: the scroll is ${dark ? "instant with reduced motion" : "eased, not a jump"}: ${jumped.before} -> ${jumped.after}`);
+  await page.waitForFunction(() => { const r = document.getElementById("cc-mend-step").getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, { timeout: 5000 });
+  await page.waitForFunction(() => document.getElementById("cc-jump").hidden, { timeout: 5000 }).catch(() => {});
+  ok(await page.$eval("#cc-jump", (e) => e.hidden), `${width}: step 3 on screen, the hint hides`);
   const planned = await page.$eval("#cc-commands", (e) => e.textContent.split("\n"));
   ok(planned.includes("set mqtt.iata JKG") && planned.includes("set name SE-JKP-Torpaås") && planned.includes("set path.hash.mode 2") && planned.includes("set radio 869.618,62.5,8,8"), `${width}: faults ticked: ${planned.join(" | ")}`);
   ok(!planned.some((l) => l.startsWith("set flood.advert.interval")), `${width}: advice not ticked`);

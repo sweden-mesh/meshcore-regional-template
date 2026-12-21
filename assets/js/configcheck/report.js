@@ -121,6 +121,11 @@ export function summary(rows) {
   return { faults: rows.filter((r) => r.verdict === "fault").length, advice: rows.filter((r) => r.verdict === "advice").length };
 }
 
+// How many settings Mend would change: the ticked rows that have lines to send (CFG-20).
+export function tickedCount(rows, state = {}) {
+  return rows.filter((row) => (state[row.key]?.ticked ?? row.ticked) && row.fix(state[row.key]?.choice ?? row.choice).length > 0).length;
+}
+
 // The lines Mend sends, in order: the ticked rows' lines, each once, the region lines together with one
 // `region save` after them. Lines off the writable list are dropped and reported.
 export function mendPlan(rows, state = {}) {

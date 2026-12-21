@@ -1630,6 +1630,10 @@ other = "Ask Beacon again"
 other = "{n} of at most {max} bytes: {fit}"
 [cc_newname]
 other = "New name"
+[cc_jumpone]
+other = "1 setting to update"
+[cc_jumpmany]
+other = "{n} settings to update"
 [cc_progress]
 other = "Commands being read"
 [cc_keyset]

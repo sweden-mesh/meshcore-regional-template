@@ -1628,6 +1628,10 @@ other = "Fråga Beacon igen"
 other = "{n} byte av högst {max}: {fit}"
 [cc_newname]
 other = "Nytt namn"
+[cc_jumpone]
+other = "1 inställning att uppdatera"
+[cc_jumpmany]
+other = "{n} inställningar att uppdatera"
 [cc_progress]
 other = "Kommandon som läses"
 [cc_keyset]

@@ -11,7 +11,7 @@
   "back" "advertSent" "advertFailed" "neighbour" "noNeighbours" "secs" "mins" "hours"
   "heardAsking" "heardNone" "heardFailed" "heardNoKey" "heardNeighbours" "heardNeighbour" "heardNoNeighbours" "heardAdvert" "heardNoAdvert"
   "heardDirect" "heardVia" "heardNoSnr" "heardNoObservers" "rawHidden" "rawCopied" "rawNoCopy" "keySet" "keyNotSet" "progressDone" "followsFrom"
-  "nameBytes" "newName" -}}
+  "nameBytes" "newName" "jumpOne" "jumpMany" -}}
 {{- $t := dict -}}
 {{- range $keys }}{{ $t = merge $t (dict . (T (printf "cc_%s" (lower .)))) }}{{ end -}}
 {{- /* The name's byte count says what the name guide's checker says (namecheck.js, the nc_ strings). */ -}}
@@ -77,6 +77,8 @@
     </section>
     {{- end }}
   </fieldset>
+
+  <a class="cc-jump" id="cc-jump" href="#cc-mend-step" hidden><span id="cc-jump-text"></span> <span aria-hidden="true">↓</span></a>
 
   <fieldset class="wz-step" id="cc-mend-step" hidden>
     <legend><span class="wz-num">3</span> {{ T "cc_step_mend" }}</legend>

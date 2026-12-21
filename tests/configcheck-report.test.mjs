@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseRules } from "../assets/js/configcheck/judge.js";
 import { COMMANDS, reading, toSettings, parseVer, commandsFor } from "../assets/js/configcheck/reader.js";
-import { buildRows, mendPlan, writable, never, summary, parseNeighbours, GROUPS } from "../assets/js/configcheck/report.js";
+import { buildRows, mendPlan, writable, never, summary, parseNeighbours, GROUPS, tickedCount } from "../assets/js/configcheck/report.js";
 
 const C = JSON.parse(readFileSync(new URL("./data/configcheck-consoles.json", import.meta.url), "utf8"));
 const V = JSON.parse(readFileSync(new URL("./data/node-rules-vectors.json", import.meta.url), "utf8"));
@@ -88,4 +88,15 @@ test("the never-list holds whatever a row asks for", () => {
 test("neighbours", () => {
   assert.deepEqual(parseNeighbours("  -> AABBCCDD:120:24\nee00ff11:3600:-10\r\n"), [{ id: "AABBCCDD", secsAgo: 120, snr: 6 }, { id: "EE00FF11", secsAgo: 3600, snr: -2.5 }]);
   assert.deepEqual(parseNeighbours("  -> -none-\n"), []);
+});
+
+test("CFG-20: the settings Mend would update, following the ticks", () => {
+  const rows = [
+    { key: "a", ticked: true, choice: null, fix: () => ["set a 1"] },
+    { key: "b", ticked: false, choice: null, fix: () => ["set b 1"] },
+    { key: "c", ticked: true, choice: null, fix: () => [] },
+  ];
+  assert.equal(tickedCount(rows), 1);
+  assert.equal(tickedCount(rows, { b: { ticked: true } }), 2);
+  assert.equal(tickedCount(rows, { a: { ticked: false } }), 0);
 });

@@ -8,7 +8,7 @@ import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules } from "./judge.js";
 import { readNode, COMMANDS, rawEntry, shortValue } from "./reader.js";
-import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS, whyKeys } from "./report.js";
+import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS, whyKeys, tickedCount } from "./report.js";
 import { howHeard } from "./beacon.js";
 import { createClient } from "../beacon/rest.js";
 import { utf8Bytes, verdict as nameFit } from "../namecheck.js";
@@ -222,8 +222,26 @@ function init(root) {
     $("cc-summary").textContent = s.faults + s.advice ? fill(t.summary, s) : t.allRight;
   }
 
+  // CFG-20: a corner hint with how many settings step 3 will update; it hides once step 3 is on screen.
+  let mendInView = false;
+  function drawJump() {
+    const n = tickedCount(state.rows, state.choices);
+    const show = n > 0 && !mendInView && !$("cc-report-step").hidden && $("cc-after-step").hidden;
+    $("cc-jump-text").textContent = fill(n === 1 ? t.jumpOne : t.jumpMany, { n });
+    $("cc-jump").hidden = !show;
+    root.classList.toggle("cc-jump-on", show);
+  }
+  new IntersectionObserver((entries) => { mendInView = entries.some((e) => e.isIntersecting); drawJump(); }).observe($("cc-mend-step"));
+  $("cc-jump").addEventListener("click", (e) => {
+    e.preventDefault();
+    const still = document.documentElement.dataset.motion === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("cc-mend-step").scrollIntoView({ behavior: still ? "instant" : "smooth", block: "start" });
+    $("cc-send").focus({ preventScroll: true });
+  });
+
   function drawPlan() {
     const plan = mendPlan(state.rows, state.choices);
+    drawJump();
     $("cc-commands").textContent = plan.commands.length ? plan.commands.join("\n") : t.nothingTicked;
     $("cc-warn").replaceChildren(...[...plan.warn.map((w) => t.warn[w]), plan.restart ? t.warn.restart : null].filter(Boolean).map((w) => el("li", { text: w })));
     $("cc-send").disabled = !plan.commands.length || !state.link;
