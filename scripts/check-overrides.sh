@@ -67,6 +67,7 @@ if grep -q '/guider/etikett/' "$P/sitemap.xml"; then echo "FAIL noindex: a noind
 check sok/index.html 'name=robots content="noindex, follow"' "noindex: the search page is noindex"
 if grep -q '/sok/' "$P/sitemap.xml"; then echo "FAIL sitemap: /sok/ is in the sitemap"; fail=1; else echo "ok   sitemap: /sok/ is left out"; fi
 check sitemap.xml '/wizard/solcell/metod/' "sitemap: the solar method page is in it"
+if grep -q 'class=guide-head><span class=eyebrow' "$P/guider/index.html" "$P/wizard/index.html"; then echo "FAIL lists: a number before a title in Guider or Wizard (UX-SV-19)"; fail=1; else echo "ok   lists: no number before the titles in Guider and Wizard"; fi
 if grep -rqs '0001-01-01' "$P"; then echo "FAIL dates: 0001-01-01 is in the output"; fail=1; else echo "ok   dates: no 0001-01-01 anywhere"; fi
 check guider/flasha-firmware/index.html '"dateModified":"20[0-9][0-9]-' "dates: a template guide has a real dateModified"
 check sitemap.xml '/guider/flasha-firmware/</loc><lastmod>20' "dates: the sitemap has lastmod for a template guide"
