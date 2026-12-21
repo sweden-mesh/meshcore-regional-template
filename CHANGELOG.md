@@ -4,6 +4,21 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.97.0 — 2026-12-21
+
+Operator, 2026-12-21:
+- One Wizard section: the solar calculator and the config check move from /verktyg/ to /wizard/ (en /en/wizard/…);
+  the old addresses answer 301 (UX-SV-18).
+- No number before the titles in the Guider and Wizard lists, nor above the home page boxes (UX-SV-19).
+- "Frågor" is "Frågor och svar"; /fragor/ unchanged (UX-SV-20).
+- Search and language only as header buttons, not in the dropdown menu; the EN/SV link shows at every width
+  (UX-SV-21, UX-SV-22).
+- Kom igång: each "Se <länk>." on a line of its own (UX-SV-23).
+- Config check: a repeater that looks new (two of: a build's default name, position 0,0, no home region) gets a
+  notice and "Snabbkonfiguration": a name from the county's pattern, a click on the map for the position, and every
+  guideline value in one confirmed batch, read back after (CFG-26).
+- CI compares against v0.97.0.
+
 ## v0.96.0 — 2026-12-21
 
 Config check (operator, 2026-12-21):
