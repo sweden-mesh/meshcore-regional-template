@@ -2,7 +2,8 @@
 // confirmed advert, the neighbours. The logic is in reader.js, judge.js, report.js and beacon.js; this file
 // only draws and wires. The only thing about the node that leaves the browser is its public key, sent to the
 // site's Beacon after the read (CFG-9); the other fetches are the site's own rule set and county shapes. The
-// position's map (CFG-23) is drawn from the county shapes, with no tiles.
+// position's map (CFG-25) is the front page's map, loaded once a position is read; the drawing from the
+// county shapes (CFG-23) is kept for when the map library does not load.
 import { SerialLink } from "../wizard/serial.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
@@ -11,6 +12,9 @@ import { readNode, COMMANDS, rawEntry, shortValue } from "./reader.js";
 import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS, whyKeys, tickedCount } from "./report.js";
 import { howHeard } from "./beacon.js";
 import { positionMap } from "./position.js";
+import { createMap } from "../map/basemap.js";
+import { addBorderLayers } from "../map/region.js";
+import { palette } from "../map/palette.js";
 import { createClient } from "../beacon/rest.js";
 import { utf8Bytes, verdict as nameFit } from "../namecheck.js";
 import { LIMITS } from "../wizard/commands.js";
@@ -169,6 +173,50 @@ function init(root) {
     || state.geo?.features.find((f) => f.properties.scb === scb)?.properties.name || scb;
   const NS = "http://www.w3.org/2000/svg";
   const svg = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+  // CFG-25: the front page's map (MapLibre, the site's basemap) zoomed to the position, with a pin and the
+  // header's county outlined. One map for the page: the report is redrawn often, so the same element is moved
+  // into each new block and the map only follows the position and the county. If the library does not load,
+  // the drawing from the county shapes stands in.
+  const live = { fig: null, map: null, marker: null, failed: false, pos: null, lan: null };
+  const ZOOM = 12;
+  // The style may still be loading (it throws then): its "load" or "style.load" draws the outline instead.
+  const outline = () => {
+    const m = live.map;
+    if (!m) return;
+    const f = state.geo?.features.find((x) => x.properties.scb === live.lan);
+    try { addBorderLayers(m, f ? [f] : []); m.getContainer().dataset.outline = f ? live.lan : ""; } catch { /* drawn on load */ }
+  };
+  function liveMap(pos, lan, label) {
+    if (live.failed) return null;
+    const moved = !live.pos || live.pos.lat !== pos.lat || live.pos.lon !== pos.lon;
+    live.pos = pos; live.lan = lan;
+    if (live.fig) {
+      live.fig.firstChild.setAttribute("aria-label", label);
+      if (live.map) {
+        if (moved) { live.marker.setLngLat([pos.lon, pos.lat]); live.map.jumpTo({ center: [pos.lon, pos.lat], zoom: ZOOM }); }
+        outline();
+        requestAnimationFrame(() => live.map?.resize());
+      }
+      return live.fig;
+    }
+    const box = el("div", { class: "map cc-livemap", role: "region", "aria-label": label });
+    for (const k of ["maplibre", "maplibreCss", "styleLight", "styleDark"]) if (root.dataset[k]) box.dataset[k] = root.dataset[k];
+    box.dataset.center = JSON.stringify([pos.lat, pos.lon]);
+    box.dataset.zoom = String(ZOOM);
+    live.fig = el("figure", { class: "cc-posmap cc-posmap-live" }, box);
+    createMap(box).then(({ map, maplibregl }) => {
+      live.map = map; box.mapInstance = map;
+      live.marker = new maplibregl.Marker({ color: palette().pick }).setLngLat([live.pos.lon, live.pos.lat]).addTo(map);
+      map.jumpTo({ center: [live.pos.lon, live.pos.lat], zoom: ZOOM });
+      // A style switch (dark mode, colour-blind mode) drops the outline: put it back.
+      map.on("style.load", outline);
+      map.once("load", outline);
+      outline();
+      box.dataset.ready = "true";
+    }).catch(() => { live.failed = true; live.fig = null; drawRows(); });
+    return live.fig;
+  }
+
   function positionBlock(row) {
     const p = row.place, pos = row.found;
     const area = /^\d\d$/.test(siteLan()) ? (siteCountyName() || countyName(siteLan())) : t.posSweden;
@@ -177,15 +225,15 @@ function init(root) {
     const facts = items.map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v })));
     facts.push(el("div", {}, el("dt", { text: t.colVerdict }), el("dd", { class: "cc-verdict" }, ...verdictContent(row))));
     const note = { unset: t.posUnsetNote, outside: fill(t.posOutside, { county: p.county ? countyName(p.county) : "", site: area }), abroad: t.posAbroadNote, noshapes: t.posNoShapes }[p.reason];
-    let map = null;
-    if (pos && state.geo) {
+    let map = pos && root.dataset.maplibre ? liveMap(pos, siteLan(), fill(t.posMap, { area })) : null;
+    if (!map && pos && state.geo) {
       const m = positionMap(state.geo, siteLan(), pos);
       const pic = svg("svg", { viewBox: m.viewBox, role: "img", "aria-label": fill(t.posMap, { area }) });
       for (const x of m.paths) { const path = svg("path", { d: x.d }); if (x.own) path.classList.add("cc-own"); pic.append(path); }
       pic.append(svg("circle", { cx: m.point.x, cy: m.point.y, r: m.point.r * 2, class: "cc-ring" }), svg("circle", { cx: m.point.x, cy: m.point.y, r: m.point.r, class: "cc-dot" }));
       map = el("figure", { class: "cc-posmap" }, pic);
     }
-    return el("div", { class: map ? "cc-posbox cc-has-map" : "cc-posbox", "data-verdict": row.verdict, "data-reason": p.reason, "data-key": "position" },
+    return el("div", { class: map ? `cc-posbox ${map === live.fig ? "cc-has-live" : "cc-has-map"}` : "cc-posbox", "data-verdict": row.verdict, "data-reason": p.reason, "data-key": "position" },
       el("dl", { class: "settings cc-pos-facts" }, ...facts), note ? el("p", { class: "muted cc-note", text: note }) : null, map);
   }
 

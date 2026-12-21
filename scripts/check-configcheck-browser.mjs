@@ -4,7 +4,7 @@
 // the neighbours. The rule set is the shared vectors' (tests/data/node-rules-vectors.json). Checks that
 // Mend sent only writable lines, that the advert went out once and only after the confirmation, that the
 // page asked no other origin than the site's Beacon, that the position (CFG-23) is judged against the
-// header's county on a map drawn from the site's own county shapes, and that only with the public key (CFG-9; answered from
+// header's county on the front page's map (CFG-25; the drawing from the site's county shapes when the library is blocked), that only the public key goes to Beacon (CFG-9; answered from
 // tests/data/configcheck-beacon-*.json), and that the page threw nothing. Screenshots at 1440 and 390 px.
 // Needs Puppeteer and Chrome: PUPPETEER=<path to puppeteer> CHROME=/usr/bin/google-chrome
 //   node scripts/check-configcheck-browser.mjs [--shots DIR]   (after exampleNational is built)
@@ -16,6 +16,9 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("../exampleNational/public/", import.meta.url));
 const RULES = JSON.stringify(JSON.parse(readFileSync(new URL("../tests/data/node-rules-vectors.json", import.meta.url), "utf8")).rules);
 const BEACON = "https://beacon.meshcoresverige.se/api/v1";
+// CFG-25: the position's map is the front page's: its library from the site, its basemap from the tile host
+// (exampleNational's params.map), the one other origin the page may ask. The tiles are fetched for real.
+const TILES = new URL(readFileSync(new URL("../hugo.toml", import.meta.url), "utf8").match(/style_light = "([^"]+)"/)[1]).origin;
 const KEY = "f415473dd701a5b949a039991c672fcf119c564799f0ade1e1b73150696f66a7";
 const ID = "253241d6-5e4a-45bd-851c-904636e7a337";
 const fixture = (f) => readFileSync(new URL(`../tests/data/configcheck-beacon-${f}.json`, import.meta.url), "utf8");
@@ -25,7 +28,7 @@ const shots = process.argv.includes("--shots") ? process.argv[process.argv.index
 if (shots) mkdirSync(shots, { recursive: true });
 const mod = await import(process.env.PUPPETEER || "puppeteer");
 const puppeteer = mod.default || mod;
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".geojson": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".geojson": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 
 const server = createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -114,7 +117,8 @@ let fail = 0;
 const ok = (cond, what) => { console.log(`${cond ? "ok  " : "FAIL"} ${what}`); if (!cond) fail = 1; };
 
 // pos: the repeater's position as `get lat`/`get lon` answer it, or null for unset (0 and 0).
-async function run(path, width, full, dark = false, lan = null, pos = null) {
+// noMap: the map library is blocked, so the drawing from the county shapes stands in (only the position is checked).
+async function run(path, width, full, dark = false, lan = null, pos = null, noMap = false) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: 900, hasTouch: width < 500 });
   // The dark run also asks for reduced motion (CFG-20).
@@ -122,6 +126,7 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
   const errors = [], foreign = [], beacon = [], shapes = [];
   await page.setRequestInterception(true);
   page.on("request", (r) => {
+    if (noMap && /maplibre-gl\.mjs$/.test(r.url())) { r.abort(); return; }
     if (!r.url().startsWith(BEACON)) { r.continue(); return; }
     const path = r.url().slice(BEACON.length);
     beacon.push(path);
@@ -133,13 +138,23 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
   page.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });
   // /p/s.js is the analytics proxy, a Pages Function in production and not in the static build.
   page.on("response", (r) => { if (r.status() >= 400 && !r.url().endsWith("/p/s.js")) errors.push(`${r.status()} ${r.url()}`); });
-  page.on("request", (r) => { if (!r.url().startsWith(base) && !r.url().startsWith("data:") && !r.url().startsWith(BEACON)) foreign.push(r.url()); });
+  page.on("request", (r) => { if (!r.url().startsWith(base) && !r.url().startsWith("data:") && !r.url().startsWith(BEACON) && !r.url().startsWith(TILES)) foreign.push(r.url()); });
   page.on("request", (r) => { if (/se-lan[^/]*\.geojson$/.test(r.url())) shapes.push(r.url()); });
   if (pos) await page.evaluateOnNewDocument((p) => { window.__ccPos = p; }, pos);
   await page.evaluateOnNewDocument(fakeSerial);
   if (lan) await page.evaluateOnNewDocument((v) => { try { localStorage.setItem("lan", v); } catch { /* blocked */ } }, lan);
   await page.goto(base + path, { waitUntil: "networkidle0" });
-  const shot = async (name, full = true) => { if (shots) await page.screenshot({ path: join(shots, `cc-${width}-${name}.png`), fullPage: full }); };
+  // A shot waits for the position's map, if there is one, to finish drawing its tiles.
+  const shot = async (name, full = true) => {
+    if (!shots) return;
+    await page.evaluate(() => new Promise((done) => {
+      const m = document.querySelector(".cc-livemap")?.mapInstance;
+      if (!m) { done(); return; }
+      // After a theme switch the style reloads: wait for the map to be idle again, at most 15 s.
+      setTimeout(() => { setTimeout(done, 15000); m.once("idle", done); m.triggerRepaint(); }, 400);
+    }));
+    await page.screenshot({ path: join(shots, `cc-${width}-${name}.png`), fullPage: full });
+  };
   // CFG-23: no read without a county in the header; the page offers the header's county modal.
   const gateState = () => page.evaluate(() => ({ lan: document.documentElement.getAttribute("data-lan"), need: !document.getElementById("cc-needlan").hidden,
     disabled: document.getElementById("cc-connect").disabled, text: document.getElementById("cc-needlan").textContent, same: window.__ccSamePage === true }));
@@ -231,15 +246,43 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
   const posBox = () => page.$eval(".cc-posbox", (b) => ({ verdict: b.dataset.verdict, reason: b.dataset.reason, sign: b.querySelector(".cc-verdict .cc-sign")?.textContent || "",
     word: b.querySelector(".cc-verdict .cc-sr")?.textContent || "", tip: !!b.querySelector(".cc-verdict .cc-tip + .cc-tiptext[role=tooltip]"),
     paths: b.querySelectorAll("svg path").length, own: b.querySelectorAll("svg path.cc-own").length, dot: !!b.querySelector("svg circle.cc-dot"),
-    label: b.querySelector("svg")?.getAttribute("aria-label") || "", note: b.querySelector(".cc-note")?.textContent || "", text: b.textContent,
+    label: (b.querySelector(".cc-livemap") || b.querySelector("svg"))?.getAttribute("aria-label") || "", live: !!b.querySelector(".cc-livemap"), note: b.querySelector(".cc-note")?.textContent || "", text: b.textContent,
     last: b.closest(".cc-group") === document.querySelector("#cc-rows > .cc-group:last-child"), row: !!b.closest(".cc-row") }));
   const SIGN = { ok: ["\u2705", isSv ? "Rätt" : "Right"], advice: ["\u26A0\uFE0F", isSv ? "Råd" : "Advice"] };
   const signed = (p) => p.sign === SIGN[p.verdict]?.[0] && p.word === SIGN[p.verdict]?.[1] && p.tip;
+  // CFG-25: the front page's map, centred on the point with its pin, the header's county outlined; tiles from the tile host.
+  const mapState = async () => {
+    await page.waitForFunction(() => { const m = document.querySelector(".cc-livemap")?.mapInstance; return m && m.getLayer("region-line"); }, { timeout: 30000 }).catch(() => {});
+    return page.evaluate(() => {
+      const box = document.querySelector(".cc-livemap"), m = box?.mapInstance;
+      if (!m) return { live: !!box };
+      const c = m.getCenter(), pin = box.querySelector(".maplibregl-marker");
+      const at = pin && m.project([c.lng, c.lat]), r = pin?.getBoundingClientRect(), cr = box.getBoundingClientRect();
+      return { live: true, lat: c.lat, lon: c.lng, zoom: m.getZoom(), canvas: !!box.querySelector("canvas.maplibregl-canvas"), nav: !!box.querySelector(".maplibregl-ctrl-zoom-in"),
+        pin: !!pin && [...pin.querySelectorAll("path")].some((x) => getComputedStyle(x).fill === "rgb(47, 138, 95)"), pinOffset: pin ? Math.round(Math.hypot(r.left + r.width / 2 - cr.left - at.x, r.bottom - cr.top - at.y)) : -1,
+        outline: m.getLayer("region-line") && m.getSource("region-border") ? box.dataset.outline : "no layer",
+        pan: m.dragPan.isEnabled() && m.scrollZoom.isEnabled(), width: Math.round(cr.width), height: Math.round(cr.height), svg: !!document.querySelector(".cc-posbox svg circle.cc-dot") };
+    });
+  };
+  // The pin's tip against the point, in px: MapLibre's default pin draws its shadow about 9 px below the tip.
+  const near = (a, b) => Math.abs(a - Number(b)) < 1e-4;
+  const tileAsked = () => page.evaluate((h) => performance.getEntriesByType("resource").some((e) => e.name.startsWith(h)), TILES);
   let p = await posBox();
   ok(p.last && !p.row, `${width}: the position is its own block, after the name, not a table row`);
-  if (pos) ok(p.verdict === "ok" && p.reason === "inside" && signed(p) && p.paths === 21 && p.own === 1 && p.dot && /57[,.]7826/.test(p.text) && /Jönköping/.test(p.text) && /Jönköping/.test(p.label),
-    `${width}: a position in the header's county is right, shown on that county's map: ${p.verdict} ${p.reason} ${p.paths} "${p.label}"`);
-  else ok(p.verdict === "advice" && p.reason === "unset" && signed(p) && p.paths === 0 && /set lat/.test(p.note) && /Not set|Inte satt/.test(p.text),
+  if (noMap) {
+    ok(p.verdict === "ok" && !p.live && p.paths === 21 && p.own === 1 && p.dot && /Jönköping/.test(p.label), `${width}: the map library blocked: the drawing from the county shapes stands in: ${p.paths} "${p.label}"`);
+    ok(!errors.length, `${width}: no errors with the map library blocked: ${errors.join(" | ")}`);
+    await page.close();
+    return;
+  }
+  if (pos) {
+    const ms = await mapState();
+    ok(p.verdict === "ok" && p.reason === "inside" && signed(p) && /57[,.]7826/.test(p.text) && /Jönköping/.test(p.text) && /Jönköping/.test(p.label),
+      `${width}: a position in the header's county is right: ${p.verdict} ${p.reason} "${p.label}"`);
+    ok(ms.live && ms.canvas && ms.nav && ms.pin && ms.pinOffset <= 12 && near(ms.lat, pos.lat) && near(ms.lon, pos.lon) && ms.zoom === 12 && ms.outline === "06" && ms.pan && !ms.svg && await tileAsked(),
+      `${width}: the front page's map, centred on the point at zoom 12, the pin on it, Jönköping outlined, pan and zoom on, basemap from ${TILES}: ${JSON.stringify(ms)}`);
+  }
+  else ok(p.verdict === "advice" && p.reason === "unset" && signed(p) && p.paths === 0 && !p.live && /set lat/.test(p.note) && /Not set|Inte satt/.test(p.text),
     `${width}: an unset position is advice with what to do, and no map: ${p.verdict} ${p.reason} "${p.note}"`);
   ok(shapes.length >= 1 && shapes.every((u) => u.startsWith(base)) && new Set(shapes).size === 1, `${width}: the county shapes come from the site, one file: ${[...new Set(shapes)].join(" ")}`);
   await page.$eval(".cc-posbox", (e) => e.scrollIntoView({ block: "center" }));
@@ -302,7 +345,10 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
     await page.evaluate(() => window.meshcoreLan.set("14"));
     await page.waitForFunction(() => document.documentElement.getAttribute("data-lan") === "14", { timeout: 5000 });
     p = await posBox();
-    ok(p.verdict === "ok" && p.reason === "inside" && signed(p) && p.own === 1 && p.dot && /Västra Götaland/.test(p.label), `${width}: read back with a position in the header's county: right, on that county's map: ${p.verdict} "${p.label}"`);
+    const ms = await mapState();
+    ok(p.verdict === "ok" && p.reason === "inside" && signed(p) && /Västra Götaland/.test(p.label), `${width}: read back with a position in the header's county: right: ${p.verdict} "${p.label}"`);
+    ok(ms.live && ms.canvas && ms.pin && ms.pinOffset <= 12 && near(ms.lat, "57.70890") && near(ms.lon, "11.97460") && ms.outline === "14" && !ms.svg && await tileAsked(),
+      `${width}: the map appears once the position is read, on the point, Västra Götaland outlined: ${JSON.stringify(ms)}`);
     await page.$eval(".cc-posbox", (e) => e.scrollIntoView({ block: "center" }));
     await shot("3b-position", false);
     await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
@@ -365,12 +411,14 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
     await setLan("06");
     ok(!(await line()), `${width}: site on the repeater's own county, no line`);
     p = await posBox();
-    ok(p.verdict === "ok" && p.own === 1 && /Jönköping/.test(p.label), `${width}: header on the position's county: right, that county marked on the map: ${p.verdict} "${p.label}"`);
+    const m06 = await mapState();
+    ok(p.verdict === "ok" && m06.outline === "06" && /Jönköping/.test(p.label), `${width}: header on the position's county: right, that county outlined on the map: ${p.verdict} ${m06.outline} "${p.label}"`);
     await setLan("14");
     ok(/Jönköpings län \(se-jkp\).*Västra Götalands län/.test(await line()), `${width}: site switched to another county, the line appears`);
     p = await posBox();
-    ok(p.verdict === "advice" && p.reason === "outside" && signed(p) && /Jönköpings län.*Västra Götalands län/.test(p.note) && p.own === 1 && p.dot,
-      `${width}: header on another county: advice naming the county it is in: "${p.note}"`);
+    const m14 = await mapState();
+    ok(p.verdict === "advice" && p.reason === "outside" && signed(p) && /Jönköpings län.*Västra Götalands län/.test(p.note) && m14.outline === "14" && near(m14.lat, pos.lat) && m14.pin,
+      `${width}: header on another county: advice naming the county it is in, that county outlined, the map still on the point: "${p.note}" ${m14.outline}`);
     await page.$eval(".cc-posbox", (e) => e.scrollIntoView({ block: "center" }));
     await shot("2f-position-outside", false);
     await setLan("se");
@@ -429,6 +477,7 @@ async function run(path, width, full, dark = false, lan = null, pos = null) {
 try {
   await run("/verktyg/konfigkoll/", 1440, true, false, "se", { lat: "57.78260", lon: "14.16180" });
   await run("/en/tools/config-check/", 390, true, true, "14");
+  await run("/verktyg/konfigkoll/", 1440, false, false, "se", { lat: "57.78260", lon: "14.16180" }, true);
 } finally {
   await browser.close();
   server.close();

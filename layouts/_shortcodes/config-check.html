@@ -28,7 +28,11 @@
   {{- $m := dict }}{{ range $list }}{{ $m = merge $m (dict . (T (printf "cc_%s_%s" $group (lower .)))) }}{{ end -}}
   {{- $sub = merge $sub (dict $group $m) -}}
 {{- end -}}
-<div class="wizard config-check" id="config-check" data-rules="/data/node-rules.json" data-geo="{{ $geo }}" data-beacon="{{ site.Params.beacon.url }}">
+{{- /* The position's map (CFG-25): the front page's library and basemap (map.html). */ -}}
+{{- $m := site.Params.map -}}
+{{- $ml := printf "lib/maplibre-gl/%s/" $m.maplibre -}}
+<div class="wizard config-check" id="config-check" data-rules="/data/node-rules.json" data-geo="{{ $geo }}" data-beacon="{{ site.Params.beacon.url }}"
+  {{- with $m.maplibre }} data-maplibre="{{ printf "%smaplibre-gl.mjs" $ml | relURL }}" data-maplibre-css="{{ printf "%smaplibre-gl.css" $ml | relURL }}" data-style-light="{{ $m.style_light }}" data-style-dark="{{ $m.style_dark }}"{{ end }}>
   <fieldset class="wz-step">
     <legend><span class="wz-num">1</span> {{ T "cc_step_connect" }}</legend>
     <p class="muted">{{ T "cc_connect_help" }}</p>

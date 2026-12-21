@@ -690,11 +690,14 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-posbox[data-verdict="advice"] .cc-verdict { color: var(--warn); font-weight: 600; }
 .cc-posbox[data-verdict="info"] .cc-verdict { color: var(--muted); }
 .cc-posmap { margin: 0 0 .5rem; }
-.cc-posmap svg { display: block; width: 100%; max-width: 20rem; height: auto; max-height: 18rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
-.cc-posmap path { fill: var(--surface); stroke: var(--muted); stroke-width: .5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.cc-posmap path.cc-own { fill: color-mix(in srgb, var(--accent) 16%, var(--bg)); stroke: var(--accent); stroke-width: 1.5; }
-.cc-posmap .cc-ring { fill: none; stroke: var(--danger); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.cc-posmap .cc-dot { fill: var(--danger); stroke: var(--bg); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.cc-posmap > svg { display: block; width: 100%; max-width: 20rem; height: auto; max-height: 18rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
+.cc-posmap > svg path { fill: var(--surface); stroke: var(--muted); stroke-width: .5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cc-posmap > svg path.cc-own { fill: color-mix(in srgb, var(--accent) 16%, var(--bg)); stroke: var(--accent); stroke-width: 1.5; }
+.cc-posmap > svg .cc-ring { fill: none; stroke: var(--danger); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.cc-posmap > svg .cc-dot { fill: var(--danger); stroke: var(--bg); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.cc-posbox.cc-has-live > .cc-posmap { margin: 0 0 .5rem; grid-column: 1 / -1; }
+.cc-livemap { position: relative; width: 100%; height: 20rem; min-height: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+@media (min-width: 48rem) { .cc-livemap { height: 26rem; } }
 @media (min-width: 761px) {
   .cc-posbox.cc-has-map { grid-template-columns: minmax(0, 1fr) minmax(12rem, 20rem); }
   .cc-posbox.cc-has-map > .cc-posmap { grid-column: 2; grid-row: 1 / span 2; }
