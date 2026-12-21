@@ -178,9 +178,18 @@ async function run(path, width, full, dark = false) {
   await page.waitForFunction(() => document.getElementById("cc-commands").textContent.includes("region home se-jkp"));
   const sugg = await page.$(".cc-control .cc-small");
   if (sugg) await sugg.click();
+  // CFG-19: the name in its own block, edited in a wide input with its byte count.
+  const nameInput = async (text) => { await page.click("#cc-name", { clickCount: 3 }); await page.keyboard.press("Backspace"); await page.type("#cc-name", text); };
+  ok(await page.$eval(".cc-namebox", (b) => !!b.querySelector(".cc-name-facts .cc-verdict") && b.querySelector("#cc-name").getBoundingClientRect().width > b.getBoundingClientRect().width * 0.8), `${width}: the name block has its facts, verdict and a wide input`);
+  await nameInput("SE-JKP-Torpa kyrkbackens topp");
+  ok(await page.$eval("#cc-name-bytes", (e) => e.dataset.fit === "no-position" && /^29 /.test(e.textContent)), `${width}: 29 bytes counted, too long for the position`);
+  await nameInput("SE-JKP-Torpaås");
+  ok(await page.$eval("#cc-name-bytes", (e) => e.dataset.fit === "ok" && /^15 /.test(e.textContent)), `${width}: å counted as two bytes: ${await page.$eval("#cc-name-bytes", (e) => e.textContent)}`);
+  await page.$eval(".cc-namebox", (e) => e.scrollIntoView({ block: "center" }));
+  await shot("2c-name", false);
   await shot("2-ticked");
   const planned = await page.$eval("#cc-commands", (e) => e.textContent.split("\n"));
-  ok(planned.includes("set mqtt.iata JKG") && planned.includes("set path.hash.mode 2") && planned.includes("set radio 869.618,62.5,8,8"), `${width}: faults ticked: ${planned.join(" | ")}`);
+  ok(planned.includes("set mqtt.iata JKG") && planned.includes("set name SE-JKP-Torpaås") && planned.includes("set path.hash.mode 2") && planned.includes("set radio 869.618,62.5,8,8"), `${width}: faults ticked: ${planned.join(" | ")}`);
   ok(!planned.some((l) => l.startsWith("set flood.advert.interval")), `${width}: advice not ticked`);
   ok(await page.$eval("#cc-warn", (e) => e.children.length === 3), `${width}: warnings for the radio, the IATA and the restart`);
   const faults = await page.$$eval('.cc-row[data-verdict="fault"] .cc-verdict', (v) => v.map((x) => [(x.querySelector(".cc-tip") || x).textContent, x.querySelector(".cc-sign")]));
@@ -188,7 +197,7 @@ async function run(path, width, full, dark = false) {
   await page.click("#cc-send");
   await page.waitForFunction(() => !document.getElementById("cc-compare").hidden, { timeout: 30000 });
   const dev = await page.evaluate(() => window.__cc.dev);
-  ok(dev.pathHash === 2 && dev.iata === "JKG" && dev.home === "se-jkp" && dev.radio === "869.618,62.5,8,8" && dev.name === "SE-JKP-Torpa repeater", `${width}: Mend wrote the ticked settings`);
+  ok(dev.pathHash === 2 && dev.iata === "JKG" && dev.home === "se-jkp" && dev.radio === "869.618,62.5,8,8" && dev.name === "SE-JKP-Torpaås", `${width}: Mend wrote the ticked settings, the edited name too`);
   ok(await page.$eval("#cc-compare-body", (e) => e.children.length >= 5), `${width}: before and after shown`);
   // CFG-18: every judged or shown-only verdict has its rule as a tip, by hover, keyboard and tap.
   const tips = await page.$$eval(".cc-row", (rows) => rows.map((r) => [r.dataset.verdict, !!r.querySelector(".cc-verdict .cc-tip + .cc-tiptext[role=tooltip]")]));

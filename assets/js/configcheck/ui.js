@@ -11,6 +11,8 @@ import { readNode, COMMANDS, rawEntry, shortValue } from "./reader.js";
 import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS, whyKeys } from "./report.js";
 import { howHeard } from "./beacon.js";
 import { createClient } from "../beacon/rest.js";
+import { utf8Bytes, verdict as nameFit } from "../namecheck.js";
+import { LIMITS } from "../wizard/commands.js";
 
 const root = document.getElementById("config-check");
 if (root) init(root);
@@ -124,19 +126,38 @@ function init(root) {
     return wrap;
   }
 
+  // CFG-19: the name gets a wide input and its byte count, the same count as the name guide's checker.
+  const bytesText = (name) => {
+    const n = utf8Bytes(name.trim());
+    return n ? fill(t.nameBytes, { n, max: LIMITS.nameBytes, fit: t.nameFit[nameFit(n)] }) : "";
+  };
   function nameControl(row) {
     const st = state.choices.name || {};
     const id = "cc-name";
-    const input = el("input", { type: "text", id, value: st.choice ?? row.choice ?? "", maxlength: "31", spellcheck: "false", autocomplete: "off",
-      oninput: (e) => set("name", { choice: e.target.value, ticked: e.target.value.trim() !== (row.found || "") }, false) });
+    const value = st.choice ?? row.choice ?? "";
+    const count = el("p", { class: "cc-bytes", id: "cc-name-bytes", "data-fit": nameFit(utf8Bytes(value.trim())), text: bytesText(value) });
+    const input = el("input", { type: "text", id, value, maxlength: String(LIMITS.nameBytes), spellcheck: "false", autocomplete: "off", "aria-describedby": "cc-name-bytes",
+      oninput: (e) => {
+        count.textContent = bytesText(e.target.value);
+        count.dataset.fit = nameFit(utf8Bytes(e.target.value.trim()));
+        set("name", { choice: e.target.value, ticked: e.target.value.trim() !== (row.found || "") }, false);
+      } });
     const box = el("input", { type: "checkbox", id: "cc-tick-name", checked: st.ticked ?? false, onchange: (e) => set("name", { ticked: e.target.checked }) });
-    const wrap = el("div", { class: "cc-control" }, el("label", { for: id, class: "cc-sr", text: t.label.name }), input,
-      el("label", { class: "wz-check", for: "cc-tick-name" }, box, el("span", { text: t.mend })));
+    const actions = el("div", { class: "cc-name-actions" }, el("label", { class: "wz-check", for: "cc-tick-name" }, box, el("span", { text: t.mend })));
     if (row.suggestion && row.suggestion !== row.found) {
-      wrap.append(el("button", { type: "button", class: "button button-secondary cc-small", text: fill(t.useSuggestion, { name: row.suggestion }),
+      actions.append(el("button", { type: "button", class: "button button-secondary cc-small", text: fill(t.useSuggestion, { name: row.suggestion }),
         onclick: () => set("name", { choice: row.suggestion, ticked: true }) }));
     }
-    return wrap;
+    return el("div", { class: "cc-control cc-name-control" }, el("label", { for: id, text: t.newName }), input, count, actions);
+  }
+
+  function nameBlock(row) {
+    const absent = row.verdict === "absent" || row.verdict === "unreadable";
+    const facts = [[t.colFound, absent ? "" : foundText(row)], [t.colExpected, expectedText(row)]].filter(([, v]) => v)
+      .map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v })));
+    facts.push(el("div", {}, el("dt", { text: t.colVerdict }), el("dd", { class: "cc-verdict" }, ...verdictContent(row))));
+    return el("div", { class: "cc-namebox", "data-verdict": row.verdict, "data-key": "name" },
+      el("dl", { class: "settings cc-name-facts" }, ...facts), ...notes(row), control(row));
   }
 
   function notes(row) {
@@ -185,6 +206,7 @@ function init(root) {
     const groups = GROUPS.map((g) => {
       const rows = state.rows.filter((r) => r.group === g);
       if (!rows.length) return null;
+      if (g === "name") return el("section", { class: "cc-group" }, el("h3", { text: t.group[g] }), ...rows.map(nameBlock));
       return el("section", { class: "cc-group" }, el("h3", { text: t.group[g] }),
         el("div", { class: "cc-head", "aria-hidden": "true" }, ...[t.colSetting, t.colFound, t.colExpected, t.colVerdict, ""].map((h) => el("span", { text: h }))),
         ...rows.map((row) => el("div", { class: "cc-row", "data-verdict": row.verdict, "data-key": row.key },

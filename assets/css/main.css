@@ -667,7 +667,18 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-row[data-verdict="advice"] .cc-verdict { color: var(--warn); font-weight: 600; }
 .cc-row[data-verdict="absent"] .cc-verdict, .cc-row[data-verdict="info"] .cc-verdict, .cc-row[data-verdict="unreadable"] .cc-verdict, .cc-row[data-verdict="county"] .cc-verdict, .cc-row[data-verdict="skipped"] .cc-verdict { color: var(--muted); }
 .cc-control { display: grid; gap: .3rem; justify-items: start; }
-.cc-row[data-key="name"] .cc-control { grid-column: 2 / -1; grid-template-columns: minmax(0, 18rem) auto auto; align-items: center; gap: .5rem .75rem; }
+.cc-namebox { border-top: 1px solid var(--line); padding: .6rem .6rem .2rem; }
+.cc-name-facts { margin: 0 0 .5rem; padding-top: 0; border-top: 0; }
+.cc-namebox > .cc-note { margin: 0 0 .5rem; font-size: .85rem; }
+.cc-name-control { gap: .35rem; justify-items: stretch; }
+.cc-name-control > label { margin: .25rem 0 0; }
+.wizard .cc-name-control input[type="text"] { max-width: none; min-height: 44px; font-family: var(--font-mono); }
+.cc-bytes { margin: 0; font-size: .85rem; color: var(--muted); min-height: 1.3em; }
+.cc-bytes[data-fit="no-position"] { color: var(--warn); }
+.cc-bytes[data-fit="too-long"] { color: var(--danger); }
+.cc-name-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.cc-namebox[data-verdict="fault"] .cc-verdict { color: var(--danger); font-weight: 600; }
+.cc-namebox[data-verdict="advice"] .cc-verdict { color: var(--warn); font-weight: 600; }
 .cc-control .wz-check { margin: 0; }
 .wizard .cc-control input[type="text"] { min-height: 38px; }
 .cc-control select { width: 100%; }
@@ -715,8 +726,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
   .cc-name { grid-column: 1; }
   .cc-verdict { grid-column: 2; grid-row: 1; text-align: right; }
   .cc-tiptext { left: auto; right: 0; }
-  .cc-found, .cc-expected, .cc-control, .cc-row[data-key="name"] .cc-control { grid-column: 1 / -1; }
-  .cc-row[data-key="name"] .cc-control { grid-template-columns: minmax(0, 1fr); }
+  .cc-found, .cc-expected, .cc-control { grid-column: 1 / -1; }
   .cc-found .cc-sr, .cc-expected .cc-sr { position: static; width: auto; height: auto; clip-path: none; color: var(--muted); }
 }
 /* The guided wizard's steps: always one line. Number and label when all labels fit; otherwise

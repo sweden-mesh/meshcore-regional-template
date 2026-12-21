@@ -1626,6 +1626,10 @@ other = "unknown"
 other = "No observer has reported it."
 [cc_heard_again]
 other = "Ask Beacon again"
+[cc_namebytes]
+other = "{n} of at most {max} bytes: {fit}"
+[cc_newname]
+other = "New name"
 [cc_progress]
 other = "Commands being read"
 [cc_keyset]

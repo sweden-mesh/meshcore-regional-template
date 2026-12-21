@@ -1624,6 +1624,10 @@ other = "okänd"
 other = "Ingen observatör har rapporterat den."
 [cc_heard_again]
 other = "Fråga Beacon igen"
+[cc_namebytes]
+other = "{n} byte av högst {max}: {fit}"
+[cc_newname]
+other = "Nytt namn"
 [cc_progress]
 other = "Kommandon som läses"
 [cc_keyset]
