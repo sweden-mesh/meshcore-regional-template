@@ -1626,6 +1626,16 @@ other = "unknown"
 other = "No observer has reported it."
 [cc_heard_again]
 other = "Ask Beacon again"
+[cc_progress]
+other = "Commands being read"
+[cc_keyset]
+other = "set"
+[cc_keynotset]
+other = "not set"
+[cc_progressdone]
+other = "read"
+[cc_followsfrom]
+other = "follows from {from}"
 [cc_raw]
 other = "Show raw"
 [cc_raw_help]

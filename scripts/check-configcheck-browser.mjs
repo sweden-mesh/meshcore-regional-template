@@ -145,10 +145,25 @@ async function run(path, width, full, dark = false) {
   ok(JSON.stringify(await page.evaluate(() => window.__cc.log)) === '["ver"]', `${width}: a silent console gets ver and nothing more`);
   ok(!(await page.$eval("#cc-nover", (e) => e.hidden)) && (await page.$eval("#cc-report-step", (e) => e.hidden)), `${width}: the causes shown, no report`);
   await shot("0-silent");
-  await page.evaluate(() => { window.__ccSilent = false; window.__cc.log.length = 0; });
+  await page.evaluate(() => {
+    window.__ccSilent = false; window.__cc.log.length = 0;
+    // CFG-12: what the list looked like the first time it held more than `ver`.
+    const list = document.getElementById("cc-progress");
+    new MutationObserver((_, obs) => {
+      if (list.children.length > 1) { window.__ccFirstList = [...list.children].map((li) => li.dataset.state); obs.disconnect(); }
+    }).observe(list, { childList: true });
+  });
   await page.click("#cc-connect");
   await page.waitForFunction(() => !document.getElementById("cc-report-step").hidden && document.getElementById("cc-summary").textContent, { timeout: 30000 });
   ok(await page.$eval("#cc-nover", (e) => e.hidden), `${width}: the causes hidden once ver answers`);
+  const first = await page.evaluate(() => window.__ccFirstList);
+  ok(first?.[0] === "ok" && first.length > 10 && first.slice(1).every((x) => x === "waiting"), `${width}: after ver, the commands listed and waiting: ${first?.length}`);
+  const items = await page.$$eval("#cc-progress li", (l) => l.map((li) => ({ cmd: li.querySelector("code").textContent, state: li.dataset.state, value: li.querySelector(".cc-pv").textContent })));
+  const asked = await page.evaluate(() => window.__cc.log.slice());
+  ok(JSON.stringify(items.map((i) => i.cmd)) === JSON.stringify(asked) && items.every((i) => i.state !== "waiting"), `${width}: every command sent is listed and ticked off`);
+  const item = (cmd) => items.find((i) => i.cmd === cmd);
+  ok(/22$/.test(item("get tx").value) && /Finns inte|Not in this/.test(item("get radio.rxgain").value) && /inte satt|not set|satt$|set$/.test(item("get cmd.pubkey").value) && !item("get cmd.pubkey").value.includes("0f1e"),
+    `${width}: each with its value, the absent one and the key as set or not: ${item("get tx").value} / ${item("get radio.rxgain").value} / ${item("get cmd.pubkey").value}`);
   ok(await page.$eval("#cc-rows", (e) => e.querySelectorAll(".cc-row").length >= 14), `${width}: the report has a row a setting`);
   ok(await page.$eval('.cc-row[data-verdict="absent"]', (e) => !!e), `${width}: a setting not in this firmware is shown as such`);
   ok(/: \*/.test(await page.$eval('.cc-row[data-key="regions"]', (e) => e.textContent)), `${width}: the root region * is read from the tree's first line`);

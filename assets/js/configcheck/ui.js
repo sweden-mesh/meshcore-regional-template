@@ -7,7 +7,7 @@ import { SerialLink } from "../wizard/serial.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules } from "./judge.js";
-import { readNode, COMMANDS, rawEntry } from "./reader.js";
+import { readNode, COMMANDS, rawEntry, shortValue } from "./reader.js";
 import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS } from "./report.js";
 import { howHeard } from "./beacon.js";
 import { createClient } from "../beacon/rest.js";
@@ -231,13 +231,27 @@ function init(root) {
     catch { $("cc-raw-status").textContent = t.rawNoCopy; }
   });
 
-  // Connect and read.
+  // Connect and read. The commands are listed once `ver` has answered, and ticked off with what each
+  // read (CFG-12).
+  const progressItem = (key, cmd) => el("li", { "data-key": key, "data-state": "waiting" }, el("code", { text: cmd }), el("span", { class: "cc-pv" }));
+  function progress(rd) {
+    const li = $("cc-progress").querySelector(`li[data-key="${rd.key}"]`);
+    if (!li) return;
+    li.dataset.state = rd.state;
+    const v = rd.key === "cmdKey" && rd.state === "ok" ? (rd.value.set ? t.keySet : t.keyNotSet) : shortValue(rd.key, rd);
+    li.querySelector(".cc-pv").replaceChildren(...(rd.state === "ok" ? [el("span", { class: "cc-sr", text: `${t.progressDone}: ` }), v ?? ""]
+      : [rd.state === "skipped" ? fill(t.followsFrom, { from: t.label[rd.from] || rd.from }) : t.verdict[rd.state] || ""]));
+  }
   async function read() {
     $("cc-status").textContent = "";
-    const r = await readNode(state.link, ({ key }) => {
-      const c = COMMANDS.find((x) => x.key === key);
-      $("cc-status").textContent = fill(t.reading, { cmd: c ? c.cmd : key });
-    });
+    const list = $("cc-progress");
+    list.replaceChildren(progressItem("ver", "ver"));
+    list.hidden = false;
+    const r = await readNode(state.link, (rd) => {
+      progress(rd);
+      const c = COMMANDS.find((x) => x.key === rd.key);
+      $("cc-status").textContent = fill(t.reading, { cmd: c ? c.cmd : rd.key });
+    }, (plan) => list.append(...plan.map((c) => progressItem(c.key, c.cmd))));
     return r;
   }
 

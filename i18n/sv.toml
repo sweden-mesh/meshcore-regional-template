@@ -1624,6 +1624,16 @@ other = "okänd"
 other = "Ingen observatör har rapporterat den."
 [cc_heard_again]
 other = "Fråga Beacon igen"
+[cc_progress]
+other = "Kommandon som läses"
+[cc_keyset]
+other = "satt"
+[cc_keynotset]
+other = "inte satt"
+[cc_progressdone]
+other = "läst"
+[cc_followsfrom]
+other = "följer av {from}"
 [cc_raw]
 other = "Visa rått"
 [cc_raw_help]

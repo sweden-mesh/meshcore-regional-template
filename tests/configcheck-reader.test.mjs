@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseVer, parseRegionTree, regionIn, notInFirmware, reading, toSettings, commandsFor, readNode, COMMANDS, rawEntry } from "../assets/js/configcheck/reader.js";
+import { parseVer, parseRegionTree, regionIn, notInFirmware, reading, toSettings, commandsFor, readNode, COMMANDS, rawEntry, shortValue } from "../assets/js/configcheck/reader.js";
 import { SerialLink, extractText } from "../assets/js/wizard/serial.js";
 
 const C = JSON.parse(readFileSync(new URL("./data/configcheck-consoles.json", import.meta.url), "utf8"));
@@ -141,4 +141,20 @@ test("CFG-14: the raw log entry, as received after the echo, the owner key never
   await readNode(link);
   assert.ok(log.length > 15 && log[0].startsWith("> ver\n  -> "));
   assert.ok(!log.join("\n").includes("0f1e2d3c"), "the owner key is not in the raw log");
+});
+
+test("CFG-12: the list of commands comes after ver, and each value in a few characters", async () => {
+  const events = [];
+  const link = new SerialLink(fakePort(C.loutest), fast);
+  await link.open();
+  await readNode(link, (rd) => events.push(rd.key), (plan) => events.push(plan));
+  assert.equal(events[0], "ver");
+  assert.deepEqual(events[1].map((c) => c.cmd), commandsFor(parseVer(C.loutest.ver)).slice(1).map((c) => c.cmd));
+  const c = (k) => COMMANDS.find((x) => x.key === k);
+  assert.equal(shortValue("tx", reading(c("tx"), "> 22")), "22");
+  assert.equal(shortValue("regions", reading(c("regions"), "* F\n se F\n offgrid\n")), "* se");
+  assert.equal(shortValue("home", reading(c("home"), " home is *")), "*");
+  assert.equal(shortValue("radio", reading(c("radio"), "> 869.618,62.5,8,8")), "869.618,62.5,8,8");
+  assert.equal(shortValue("cmdKey", reading(c("cmdKey"), C.loutest["get cmd.pubkey"])), null, "the key is never shown");
+  assert.equal(shortValue("tx", reading(c("tx"), "??: tx")), null);
 });

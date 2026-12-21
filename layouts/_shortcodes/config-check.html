@@ -10,7 +10,7 @@
   "summary" "allRight" "nothingTicked" "countyPicked" "countyNone" "sending" "failed" "checking" "mended" "restarting" "lost"
   "back" "advertSent" "advertFailed" "neighbour" "noNeighbours" "secs" "mins" "hours"
   "heardAsking" "heardNone" "heardFailed" "heardNoKey" "heardNeighbours" "heardNeighbour" "heardNoNeighbours" "heardAdvert" "heardNoAdvert"
-  "heardDirect" "heardVia" "heardNoSnr" "heardNoObservers" "rawHidden" "rawCopied" "rawNoCopy" -}}
+  "heardDirect" "heardVia" "heardNoSnr" "heardNoObservers" "rawHidden" "rawCopied" "rawNoCopy" "keySet" "keyNotSet" "progressDone" "followsFrom" -}}
 {{- $t := dict -}}
 {{- range $keys }}{{ $t = merge $t (dict . (T (printf "cc_%s" (lower .)))) }}{{ end -}}
 {{- $sub := dict -}}
@@ -29,6 +29,7 @@
     <p class="muted">{{ T "cc_connect_help" }}</p>
     <p class="wz-actions"><button type="button" class="button" id="cc-connect">{{ T "cc_connect" }}</button></p>
     <p class="wz-status" id="cc-status" aria-live="polite"></p>
+    <ol class="cc-progress" id="cc-progress" aria-label="{{ T "cc_progress" }}" hidden></ol>
     <div class="cc-nover" id="cc-nover" hidden>
       <p>{{ T "cc_nover_head" }}</p>
       <ul>

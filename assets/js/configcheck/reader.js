@@ -125,6 +125,22 @@ export function toSettings(r) {
   return s;
 }
 
+// A reading's value in a few characters, for the list of commands as they are answered (CFG-12). Null for a
+// reading that is not ok, and for the owner key, which the page words itself (set or not, never the key).
+export function shortValue(key, rd) {
+  if (rd?.state !== "ok" || key === "cmdKey") return null;
+  const v = rd.value;
+  switch (key) {
+    case "ver": return v.id;
+    case "regions": return v.filter((l) => l.flood).map((l) => l.name).join(" ");
+    case "home": return v.region ?? "*";
+    case "default": return v.region ?? "<null>";
+    case "radio": return `${v.freq},${v.bw},${v.sf},${v.cr}`;
+    case "pubkey": return `${v.slice(0, 8)}…`;
+    default: return String(v);
+  }
+}
+
 // One exchange for the raw log (CFG-14): `> command`, then what the console printed after its echo, as
 // received (carriage returns dropped, trailing blank lines cut). The owner key's value never shows: the
 // answer to `get cmd.pubkey` has every long hex run replaced by [hidden].
@@ -139,7 +155,7 @@ export function rawEntry(command, received, hidden = "hidden") {
 // Read the node: `ver` first (it decides the rest), then one command at a time. onProgress gets each
 // reading as it comes. `ver` is also the check that a console answers at all (CFG-11): without an answer
 // nothing more is sent, and the result says `stopped`.
-export async function readNode(link, onProgress = () => {}) {
+export async function readNode(link, onProgress = () => {}, onPlan = () => {}) {
   const ask = async (c) => { try { return await (c.text ? link.sendText(c.cmd) : link.send(c.cmd)); } catch { return null; } };
   const readings = {};
   const verCmd = COMMANDS[0];
@@ -148,6 +164,7 @@ export async function readNode(link, onProgress = () => {}) {
   if (readings.ver.state !== "ok") return { ver: parseVer(""), readings, settings: {}, stopped: true };
   const ver = readings.ver.value;
   const list = commandsFor(ver).slice(1);
+  onPlan(list.map((c) => ({ key: c.key, cmd: c.cmd })));
   for (const c of list) {
     readings[c.key] = reading(c, await ask(c));
     onProgress({ key: c.key, ...readings[c.key] });
