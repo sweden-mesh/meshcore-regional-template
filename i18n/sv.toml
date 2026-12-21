@@ -1533,7 +1533,7 @@ other = "Konfigkollen är gjord för repeatrar. Den här noden säger att den ä
 [cc_mend]
 other = "Rätta"
 [cc_change]
-other = "Ändra"
+other = "Uppdatera"
 [cc_valuefor]
 other = "Värde för {name}"
 [cc_usesuggestion]

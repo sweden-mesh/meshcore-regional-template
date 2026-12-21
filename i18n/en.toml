@@ -1535,7 +1535,7 @@ other = "The config check is made for repeaters. This node says it is {role}."
 [cc_mend]
 other = "Mend"
 [cc_change]
-other = "Change"
+other = "Update"
 [cc_valuefor]
 other = "Value for {name}"
 [cc_usesuggestion]

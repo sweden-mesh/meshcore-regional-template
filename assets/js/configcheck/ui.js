@@ -149,6 +149,14 @@ function init(root) {
     return out.map((n) => el("p", { class: "muted cc-note", text: n }));
   }
 
+  // CFG-16: right and advice as a sign, the word kept for screen readers; the other verdicts as words.
+  const SIGNS = { ok: "\u2705", advice: "\u26A0\uFE0F" };
+  function verdictContent(row) {
+    const word = t.verdict[row.verdict];
+    const sign = SIGNS[row.verdict];
+    return sign ? [el("span", { class: "cc-sign", "aria-hidden": "true", text: sign }), el("span", { class: "cc-sr", text: word })] : [word];
+  }
+
   function drawRows() {
     const groups = GROUPS.map((g) => {
       const rows = state.rows.filter((r) => r.group === g);
@@ -159,7 +167,7 @@ function init(root) {
           el("span", { class: "cc-name", text: t.label[row.key] }),
           el("span", { class: "cc-found" }, ...(row.verdict === "absent" || row.verdict === "unreadable" ? [] : [el("span", { class: "cc-sr", text: `${t.colFound}: ` }), foundText(row)])),
           el("span", { class: "cc-expected" }, expectedText(row) ? el("span", { class: "cc-sr", text: `${t.colExpected}: ` }) : null, expectedText(row)),
-          el("span", { class: "cc-verdict", text: t.verdict[row.verdict] }),
+          el("span", { class: "cc-verdict" }, ...verdictContent(row)),
           control(row),
           ...notes(row))));
     });

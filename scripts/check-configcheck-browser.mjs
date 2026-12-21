@@ -110,9 +110,10 @@ const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "
 let fail = 0;
 const ok = (cond, what) => { console.log(`${cond ? "ok  " : "FAIL"} ${what}`); if (!cond) fail = 1; };
 
-async function run(path, width, full) {
+async function run(path, width, full, dark = false) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: 900 });
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }]);
   const errors = [], foreign = [], beacon = [];
   await page.setRequestInterception(true);
   page.on("request", (r) => {
@@ -165,11 +166,23 @@ async function run(path, width, full) {
   ok(planned.includes("set mqtt.iata JKG") && planned.includes("set path.hash.mode 2") && planned.includes("set radio 869.618,62.5,8,8"), `${width}: faults ticked: ${planned.join(" | ")}`);
   ok(!planned.some((l) => l.startsWith("set flood.advert.interval")), `${width}: advice not ticked`);
   ok(await page.$eval("#cc-warn", (e) => e.children.length === 3), `${width}: warnings for the radio, the IATA and the restart`);
+  const faults = await page.$$eval('.cc-row[data-verdict="fault"] .cc-verdict', (v) => v.map((x) => [x.textContent, x.querySelector(".cc-sign")]));
+  ok(faults.length > 0 && faults.every(([text, sign]) => !sign && text === (path.startsWith("/verktyg") ? "Fel" : "Fault")), `${width}: a fault stays a word`);
   await page.click("#cc-send");
   await page.waitForFunction(() => !document.getElementById("cc-compare").hidden, { timeout: 30000 });
   const dev = await page.evaluate(() => window.__cc.dev);
   ok(dev.pathHash === 2 && dev.iata === "JKG" && dev.home === "se-jkp" && dev.radio === "869.618,62.5,8,8" && dev.name === "SE-JKP-Torpa repeater", `${width}: Mend wrote the ticked settings`);
   ok(await page.$eval("#cc-compare-body", (e) => e.children.length >= 5), `${width}: before and after shown`);
+  // CFG-16: a sign for right and advice, the word as the accessible name; a fault stays a word.
+  const verdicts = await page.$$eval(".cc-row", (rows) => rows.map((r) => {
+    const v = r.querySelector(".cc-verdict");
+    return { verdict: r.dataset.verdict, sign: v.querySelector('.cc-sign[aria-hidden="true"]')?.textContent || "", word: v.querySelector(".cc-sr")?.textContent || "", text: v.textContent };
+  }));
+  const sv = path.startsWith("/verktyg");
+  const want = { ok: ["\u2705", sv ? "Rätt" : "Right"], advice: ["\u26A0\uFE0F", sv ? "Råd" : "Advice"] };
+  ok(["ok", "advice"].every((k) => verdicts.some((v) => v.verdict === k)) && verdicts.filter((v) => want[v.verdict]).every((v) => v.sign === want[v.verdict][0] && v.word === want[v.verdict][1]),
+    `${width}: right and advice shown as signs, named by their words`);
+  ok(await page.$$eval(".cc-control .wz-check span", (s) => s.some((x) => x.textContent === "Uppdatera" || x.textContent === "Update")), `${width}: "Uppdatera" in place of "Ändra"`);
   await shot("3-mended");
   if (full) {
     await page.click("#cc-restart");
@@ -195,7 +208,7 @@ async function run(path, width, full) {
 
 try {
   await run("/verktyg/konfigkoll/", 1440, true);
-  await run("/en/tools/config-check/", 390, true);
+  await run("/en/tools/config-check/", 390, true, true);
 } finally {
   await browser.close();
   server.close();
