@@ -4,6 +4,17 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.96.0 — 2026-12-21
+
+Config check (operator, 2026-12-21):
+- Allowed regions beyond the guideline, with nothing missing, are information rather than advice: a blue "i"
+  (named "Information"), not counted in the summary and not offered for Mend. The "Utöver riktlinjen: …" sentence
+  moved into its tooltip with the rule text. With regions also missing it stays ⚠️, the sentence in the tooltip (CFG-24).
+- The position is shown on the front page's map, at once when it is read: the same library and basemaps, centred on
+  the point, a pin, the header's county outlined, pan and zoom. The county drawing remains only as the fallback when
+  the map library cannot load (CFG-25).
+- CI compares against v0.96.0.
+
 ## v0.95.0 — 2026-12-21
 
 Config check (operator, 2026-12-21, CFG-23):
