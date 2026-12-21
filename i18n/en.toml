@@ -1731,7 +1731,7 @@ other = "Radio"
 [cc_group_airtime]
 other = "Airtime"
 [cc_group_options]
-other = "Firmware options"
+other = "Settings specific to lou firmware"
 [cc_group_name]
 other = "Name"
 [cc_label_home]

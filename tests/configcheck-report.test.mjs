@@ -42,7 +42,8 @@ test("a stock repeater: faults ticked, advice not, the county-bound rows wait fo
   assert.equal(r.pathHash.verdict, "fault"); assert.equal(r.pathHash.ticked, true);
   assert.equal(r.floodMax.verdict, "absent");
   assert.equal(r.floodAdvert.verdict, "advice"); assert.equal(r.floodAdvert.ticked, false);
-  assert.equal(r.tx.verdict, "advice", "a Heltec V4.3 at 22"); assert.equal(r.tx.choice, 16);
+  assert.equal(r.tx.verdict, "advice", "a Heltec V4.3 at 22"); assert.equal(r.tx.choice, 14, "the top step under the limit of 16");
+  assert.deepEqual(r.tx.choices, [14, 10, 6, 4, 2, 1], "the operator's steps, up to the limit");
   assert.equal(r.default.verdict, "advice");
   assert.equal(r.cmd, undefined, "no rc on a stock build");
   const plan = mendPlan(rows);
@@ -78,7 +79,7 @@ test("remote control on with no key: advice with nothing to send", () => {
 test("the never-list holds whatever a row asks for", () => {
   for (const l of ["set prv.key ab", "password x", "set guest.password x", "set lat 57.1", "set lon 14", "set wifi.ssid x", "set mqtt1.preset x",
     "set cmd.pubkey " + "a".repeat(64), "set cmd on", "erase", "advert", "reboot", "set role x", `set name ${"x".repeat(32)}`, "set af 2"]) assert.equal(writable(l), false, l);
-  for (const l of ["set radio 869.618,62.5,8,8", "set tx 16", "set path.hash.mode 2", "region allowf *", "region def eu|* europe|eu se se-jkp", "region home se-jkp",
+  for (const l of ["set radio 869.618,62.5,8,8", "set tx 14", "set path.hash.mode 2", "region allowf *", "region def eu|* europe|eu se se-jkp", "region home se-jkp",
     "region default se", "region save", "set flood.max.unscoped 16", "set flood.advert.interval 47", "set mqtt.iata JKG", "set name SE-JKP-Torpa", "set relay own"]) assert.equal(writable(l), true, l);
   for (const l of ["set prv.key ab", "password x", "set lat 57.1", "set wifi.pwd x", "set mqtt2.server x", "set cmd.pubkey ab", "set cmd on", "erase", "advert", "reboot", "set role x"]) assert.equal(never(l), true, `never-list alone: ${l}`);
   const rows = [{ key: "x", ticked: true, fix: () => ["set wifi.ssid home", "set tx 10"] }];

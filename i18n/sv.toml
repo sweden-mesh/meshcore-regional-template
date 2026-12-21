@@ -1729,7 +1729,7 @@ other = "Radio"
 [cc_group_airtime]
 other = "Sändningar"
 [cc_group_options]
-other = "Tillval i firmwaren"
+other = "Inställningar som är specifika för lou-firmware"
 [cc_group_name]
 other = "Namn"
 [cc_label_home]

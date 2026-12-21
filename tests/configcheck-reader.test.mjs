@@ -147,8 +147,14 @@ test("CFG-12: the list of commands comes after ver, and each value in a few char
   const events = [];
   const link = new SerialLink(fakePort(C.loutest), fast);
   await link.open();
-  await readNode(link, (rd) => events.push(rd.key), (plan) => events.push(plan));
+  const states = [];
+  await readNode(link, (rd) => { states.push(`${rd.key}:${rd.state}${rd.from ? "*" : ""}`); if (rd.state !== "sending") events.push(rd.key); }, (plan) => events.push(plan));
   assert.equal(events[0], "ver");
+  // Each command sent is announced as sending right before its reading, and only those sent.
+  assert.deepEqual(states.slice(0, 2), ["ver:sending", "ver:ok"]);
+  for (const [i, x] of states.entries()) if (x.endsWith(":sending")) assert.equal(states[i + 1].split(":")[0], x.split(":")[0], `${x} then its reading`);
+  assert.ok(!states.some((x, i) => !x.endsWith(":sending") && !x.endsWith("*") && states[i - 1] !== x.replace(/:.*/, ":sending")), "a reading always follows its sending, except one that follows from another setting");
+  assert.ok(!states.some((x) => x.endsWith("*") && states.includes(x.replace(/:.*/, ":sending"))), "a setting decided by another is never sent");
   assert.deepEqual(events[1].map((c) => c.cmd), commandsFor(parseVer(C.loutest.ver)).slice(1).map((c) => c.cmd));
   const c = (k) => COMMANDS.find((x) => x.key === k);
   assert.equal(shortValue("tx", reading(c("tx"), "> 22")), "22");

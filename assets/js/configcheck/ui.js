@@ -110,6 +110,19 @@ function init(root) {
     if (picked && sel.value !== picked) sel.value = picked;
   }
 
+  // A dropdown never offers, or starts on, the value the repeater already has: that value is shown
+  // disabled, and the row starts on the first other choice.
+  const isCurrent = (row, c) => row.found != null && String(c) === String(row.found);
+  function startOnOther(rows) {
+    for (const row of rows) {
+      if (!row.choices || !isCurrent(row, row.choice)) continue;
+      const other = row.choices.find((c) => !isCurrent(row, c));
+      if (other !== undefined) row.choice = other;
+      else row.choices = null;
+    }
+    return rows;
+  }
+
   function control(row) {
     const st = state.choices[row.key] || {};
     const fixable = (c) => row.fix(c).length > 0;
@@ -122,7 +135,8 @@ function init(root) {
     const wrap = el("div", { class: "cc-control" }, el("label", { class: "wz-check", for: id }, box, el("span", { text: judged ? t.mend : t.change })));
     if (row.choices) {
       const sel = el("select", { id: `cc-choice-${row.key}`, "aria-label": fill(t.valueFor, { name: t.label[row.key] }), onchange: (e) => set(row.key, { choice: row.choices[e.target.selectedIndex], ticked: true }) },
-        ...row.choices.map((c) => el("option", { text: choiceText(row, c), selected: c === (st.choice ?? row.choice) })));
+        ...row.choices.map((c) => el("option", { value: String(c), text: choiceText(row, c), selected: c === (st.choice ?? row.choice), disabled: isCurrent(row, c) })));
+      if (row.found != null) sel.dataset.current = String(row.found);
       wrap.append(sel);
     }
     return wrap;
@@ -273,7 +287,7 @@ function init(root) {
   document.addEventListener("lan:change", () => { if (state.read) drawSiteCounty(); });
 
   function rebuild() {
-    state.rows = buildRows(state.rules, state.read, state.picked);
+    state.rows = startOnOther(buildRows(state.rules, state.read, state.picked));
     drawIdentity(); drawCounty(); drawSiteCounty(); drawRows(); drawPlan();
   }
 
@@ -319,6 +333,7 @@ function init(root) {
     const li = $("cc-progress").querySelector(`li[data-key="${rd.key}"]`);
     if (!li) return;
     li.dataset.state = rd.state;
+    if (rd.state === "sending") { li.querySelector(".cc-pv").replaceChildren(); return; }
     const v = rd.key === "cmdKey" && rd.state === "ok" ? (rd.value.set ? t.keySet : t.keyNotSet) : shortValue(rd.key, rd);
     const from = rd.from ? ` (${fill(t.followsFrom, { from: t.label[rd.from] || rd.from })})` : "";
     li.querySelector(".cc-pv").replaceChildren(...(rd.state === "ok" ? [el("span", { class: "cc-sr", text: `${t.progressDone}: ` }), `${v ?? ""}${from}`]
@@ -331,6 +346,7 @@ function init(root) {
     list.hidden = false;
     const r = await readNode(state.link, (rd) => {
       progress(rd);
+      if (rd.state !== "sending") return;
       const c = COMMANDS.find((x) => x.key === rd.key);
       $("cc-status").textContent = fill(t.reading, { cmd: c ? c.cmd : rd.key });
     }, (plan) => list.append(...plan.map((c) => progressItem(c.key, c.cmd))));

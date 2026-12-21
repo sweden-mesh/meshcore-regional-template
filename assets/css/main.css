@@ -700,9 +700,16 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-progress { list-style: none; margin: .5rem 0; padding: 0; font-size: .88rem; columns: 2 19rem; column-gap: 2rem; }
 .cc-progress li { display: flex; gap: .5rem; align-items: baseline; padding: .15rem 0; break-inside: avoid; }
 .cc-progress li::before { content: ""; flex: none; width: .55rem; height: .55rem; border: 1.5px solid var(--muted); border-radius: 50%; transform: translateY(-.05rem); }
-.cc-progress li[data-state="ok"]::before { width: .3rem; height: .6rem; border: solid var(--accent-2); border-width: 0 2px 2px 0; border-radius: 0; transform: rotate(45deg) translateY(-.2rem); margin: 0 .15rem 0 .1rem; }
-.cc-progress li[data-state="absent"]::before, .cc-progress li[data-state="skipped"]::before { border-style: dashed; }
-.cc-progress li[data-state="unreadable"]::before { border-color: var(--danger); }
+/* The bullet: grey ring before it is sent, pulsing yellow while it waits for the answer, green when the
+   repeater answered (also "not in this firmware", which is an answer), red when no usable answer came,
+   a dashed ring when it was not sent because another setting decides it. */
+.cc-progress li[data-state="sending"]::before { background: var(--caution); border-color: var(--caution); animation: cc-pulse 1s ease-in-out infinite; }
+.cc-progress li[data-state="ok"]::before, .cc-progress li[data-state="absent"]::before { background: var(--online); border-color: var(--online); }
+.cc-progress li[data-state="unreadable"]::before { background: var(--danger); border-color: var(--danger); }
+.cc-progress li[data-state="skipped"]::before { border-style: dashed; }
+@keyframes cc-pulse { 50% { opacity: .3; transform: translateY(-.05rem) scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .cc-progress li[data-state="sending"]::before { animation: none; } }
+:root[data-motion="off"] .cc-progress li[data-state="sending"]::before { animation: none; }
 .cc-progress code { flex: none; font-size: .85rem; }
 .cc-pv { color: var(--muted); overflow-wrap: anywhere; min-width: 0; }
 .cc-progress li[data-state="waiting"] code { color: var(--muted); }

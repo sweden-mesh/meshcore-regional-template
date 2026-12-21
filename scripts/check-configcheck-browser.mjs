@@ -154,12 +154,27 @@ async function run(path, width, full, dark = false, lan = null) {
     new MutationObserver((_, obs) => {
       if (list.children.length > 1) { window.__ccFirstList = [...list.children].map((li) => li.dataset.state); obs.disconnect(); }
     }).observe(list, { childList: true });
+    // Each item's states in order, and how the bullet looked while it waited for the answer.
+    window.__ccStates = {}; window.__ccSendingLook = null;
+    new MutationObserver((muts) => {
+      for (const m of muts) {
+        const li = m.target; if (li.tagName !== "LI" || m.attributeName !== "data-state") continue;
+        (window.__ccStates[li.dataset.key] ||= []).push(li.dataset.state);
+        if (li.dataset.state === "sending" && !window.__ccSendingLook) { const b = getComputedStyle(li, "::before"); window.__ccSendingLook = { anim: b.animationName, bg: b.backgroundColor, still: matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "off" }; }
+      }
+    }).observe(list, { subtree: true, attributes: true, attributeFilter: ["data-state"] });
   });
   await page.click("#cc-connect");
   await page.waitForFunction(() => !document.getElementById("cc-report-step").hidden && document.getElementById("cc-summary").textContent, { timeout: 30000 });
   ok(await page.$eval("#cc-nover", (e) => e.hidden), `${width}: the causes hidden once ver answers`);
   const first = await page.evaluate(() => window.__ccFirstList);
-  ok(first?.[0] === "ok" && first.length > 10 && first.slice(1).every((x) => x === "waiting"), `${width}: after ver, the commands listed and waiting: ${first?.length}`);
+  ok(first?.[0] === "ok" && first.length > 10 && first.slice(1).every((x) => x === "waiting" || x === "sending") && first.filter((x) => x === "sending").length <= 1, `${width}: after ver, the commands listed and waiting: ${first?.length}`);
+  const states = await page.evaluate(() => window.__ccStates);
+  const look = await page.evaluate(() => window.__ccSendingLook);
+  ok(JSON.stringify(states.tx) === JSON.stringify(["sending", "ok"]) && JSON.stringify(states.ver?.slice(-1)) === '["ok"]', `${width}: a command goes waiting, sending, then its answer: ${JSON.stringify(states.tx)}`);
+  ok(look && look.anim === (look.still ? "none" : "cc-pulse") && look.bg !== "rgba(0, 0, 0, 0)", `${width}: the bullet is yellow while it waits, pulsing unless motion is reduced: ${JSON.stringify(look)}`);
+  const doneLook = await page.$$eval("#cc-progress li", (l) => Object.fromEntries(l.map((li) => [li.dataset.state, getComputedStyle(li, "::before").backgroundColor])));
+  ok(doneLook.ok && doneLook.ok !== "rgba(0, 0, 0, 0)" && doneLook.ok !== look?.bg, `${width}: an answered command's bullet is filled in another colour: ${doneLook.ok}`);
   const items = await page.$$eval("#cc-progress li", (l) => l.map((li) => ({ cmd: li.querySelector("code").textContent, state: li.dataset.state, value: li.querySelector(".cc-pv").textContent })));
   const asked = await page.evaluate(() => window.__cc.log.slice());
   ok(JSON.stringify(items.map((i) => i.cmd)) === JSON.stringify(asked) && items.every((i) => i.state !== "waiting"), `${width}: every command sent is listed and ticked off`);
@@ -168,6 +183,11 @@ async function run(path, width, full, dark = false, lan = null) {
     `${width}: each with its value, the absent one and the key as set or not: ${item("get tx").value} / ${item("get radio.rxgain").value} / ${item("get cmd.pubkey").value}`);
   ok(await page.$eval("#cc-rows", (e) => e.querySelectorAll(".cc-row").length >= 14), `${width}: the report has a row a setting`);
   ok(await page.$eval('.cc-row[data-verdict="absent"]', (e) => !!e), `${width}: a setting not in this firmware is shown as such`);
+  const dropdowns = () => page.$$eval("#cc-rows .cc-row select", (l) => l.map((sel) => ({ key: sel.closest(".cc-row").dataset.key, current: sel.dataset.current ?? null,
+    selectedOk: !sel.selectedOptions[0]?.disabled && sel.value !== sel.dataset.current, currentOff: [...sel.options].filter((o) => o.value === sel.dataset.current).every((o) => o.disabled),
+    hasCurrent: [...sel.options].some((o) => o.value === sel.dataset.current) })));
+  const dd = await dropdowns();
+  ok(dd.length > 0 && dd.every((x) => x.selectedOk && x.currentOff), `${width}: no dropdown starts on, or offers, the value the repeater has: ${JSON.stringify(dd.map((x) => [x.key, x.current]))}`);
   ok(/: \*/.test(await page.$eval('.cc-row[data-key="regions"]', (e) => e.textContent)), `${width}: the root region * is read from the tree's first line`);
   ok(!(await page.$eval("#cc-county", (e) => e.hidden)), `${width}: no home region, so the county is asked for`);
   // CFG-21: the picker starts on the site's county when it is one of the rule set's; national "se" picks nothing.
@@ -226,6 +246,8 @@ async function run(path, width, full, dark = false, lan = null) {
   const dev = await page.evaluate(() => window.__cc.dev);
   ok(dev.pathHash === 2 && dev.iata === "JKG" && dev.home === "se-jkp" && dev.radio === "869.618,62.5,8,8" && dev.name === "SE-JKP-Torpaås", `${width}: Mend wrote the ticked settings, the edited name too`);
   ok(await page.$eval("#cc-compare-body", (e) => e.children.length >= 5), `${width}: before and after shown`);
+  const ddAfter = await dropdowns();
+  ok(ddAfter.some((x) => x.hasCurrent) && ddAfter.every((x) => x.selectedOk && x.currentOff), `${width}: after Mend, a dropdown holding the repeater's value shows it disabled and starts on another: ${JSON.stringify(ddAfter.map((x) => [x.key, x.current, x.hasCurrent]))}`);
   // CFG-18: every judged or shown-only verdict has its rule as a tip, by hover, keyboard and tap.
   const tips = await page.$$eval(".cc-row", (rows) => rows.map((r) => [r.dataset.verdict, !!r.querySelector(".cc-verdict .cc-tip + .cc-tiptext[role=tooltip]")]));
   ok(tips.length && tips.every(([v, has]) => has === ["ok", "fault", "advice", "info"].includes(v)), `${width}: a tip on every verdict that has a rule`);

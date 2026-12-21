@@ -4,6 +4,17 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.94.1 — 2026-12-21
+
+Config check (operator, 2026-12-21):
+- Each command's bullet pulses yellow while its answer is awaited (still with reduced motion), then turns green on an
+  answer or red when none came.
+- A dropdown never starts on, or offers, the value the repeater already has: that value is shown disabled.
+- Transmit power offers 22, 18, 14, 10, 6, 4, 2 and 1 dBm, up to the guideline's top.
+- The lou settings group is called "Inställningar som är specifika för lou-firmware" ("Settings specific to lou
+  firmware").
+- CI compares against v0.94.1.
+
 ## v0.94.0 — 2026-12-21
 
 Config check (operator's two lists, 2026-12-21):

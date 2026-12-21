@@ -5,6 +5,9 @@
 // slot, the role, erase or cmd.pubkey. Region lines come from the wizards' generator (regionDef), so the
 // two tools cannot disagree.
 import { check, countyFor, boardLimit } from "./judge.js";
+
+// Transmit power steps a dropdown offers, in dBm.
+export const TX_STEPS = [22, 18, 14, 10, 6, 4, 2, 1];
 import { regionDef, LIMITS } from "../wizard/commands.js";
 
 const bytes = (s) => new TextEncoder().encode(s).length;
@@ -73,8 +76,9 @@ export function buildRows(rules, read, picked = null) {
     const fd = f("tx_power");
     const limit = boardLimit(rules, s.board);
     const top = Number(fd?.expected) || rules.txPowerMax || 22;
-    const choices = Array.from({ length: top }, (_, i) => top - i);
-    return { found: v, expected: fd?.expected ?? "", finding: fd, choices, choice: top, fix: (c) => [`set tx ${c}`],
+    // The steps offered (operator 2026-12-21), up to the guideline's top.
+    const choices = TX_STEPS.filter((x) => x <= top);
+    return { found: v, expected: fd?.expected ?? "", finding: fd, choices, choice: choices[0], fix: (c) => [`set tx ${c}`],
       note: limit == null && Object.keys(rules.amplifiedBoards).length ? "amplified" : null };
   } });
   row("rxgain", "radio", { make: (v) => ({ found: v }) });

@@ -173,10 +173,14 @@ export function rawEntry(command, received, hidden = "hidden") {
 }
 
 // Read the node: `ver` first (it decides the rest), then one command at a time. onProgress gets each
-// reading as it comes. `ver` is also the check that a console answers at all (CFG-11): without an answer
+// command as it is sent (state `sending`) and its reading as it comes. `ver` is also the check that a console answers at all (CFG-11): without an answer
 // nothing more is sent, and the result says `stopped`.
 export async function readNode(link, onProgress = () => {}, onPlan = () => {}) {
-  const ask = async (c) => { try { return await (c.text ? link.sendText(c.cmd) : link.send(c.cmd)); } catch { return null; } };
+  // Each command is announced as `sending` before it goes out, then reported with its reading.
+  const ask = async (c) => {
+    onProgress({ key: c.key, state: "sending" });
+    try { return await (c.text ? link.sendText(c.cmd) : link.send(c.cmd)); } catch { return null; }
+  };
   const readings = {};
   const verCmd = COMMANDS[0];
   readings.ver = reading(verCmd, await ask(verCmd));
