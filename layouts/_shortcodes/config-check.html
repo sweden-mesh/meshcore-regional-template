@@ -13,6 +13,8 @@
   "heardDirect" "heardVia" "heardNoSnr" "heardNoObservers" "rawHidden" "rawCopied" "rawNoCopy" "keySet" "keyNotSet" "progressDone" "followsFrom"
   "nameBytes" "newName" "jumpOne" "jumpMany" "siteCounty" "countyFromSite"
   "posLat" "posLon" "posCounty" "posAbroad" "posUnset" "posUnsetNote" "posOutside" "posAbroadNote" "posMap" "posSweden" "posNoShapes" -}}
+{{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}
+{{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp") -}}
 {{- $t := dict -}}
 {{- range $keys }}{{ $t = merge $t (dict . (T (printf "cc_%s" (lower .)))) }}{{ end -}}
 {{- /* The name's byte count says what the name guide's checker says (namecheck.js, the nc_ strings). */ -}}
@@ -63,12 +65,45 @@
 
   <fieldset class="wz-step" id="cc-report-step" hidden>
     <legend><span class="wz-num">2</span> {{ T "cc_step_report" }}</legend>
+    <div class="cc-quick-notice" id="cc-quick-notice" hidden>
+      <p>{{ T "cc_quick_notice" }}</p>
+      <p class="wz-actions"><a class="button button-secondary cc-small" id="cc-quick-jump" href="#cc-quick">{{ T "cc_quick_jump" }}</a></p>
+    </div>
     <dl class="settings cc-identity" id="cc-identity"></dl>
     <p class="cc-bad" id="cc-role" hidden></p>
     <p class="wz-status" id="cc-county-status" aria-live="polite"></p>
     <p class="cc-sitecounty" id="cc-sitecounty" hidden></p>
     <p class="wz-status cc-summary" id="cc-summary" aria-live="polite"></p>
     <p class="muted" id="cc-rules-date"></p>
+    <section class="cc-quick" id="cc-quick" aria-labelledby="cc-quick-head" tabindex="-1" hidden>
+      <h3 id="cc-quick-head">{{ T "cc_quick_head" }}</h3>
+      <p id="cc-quick-why"></p>
+      <p class="muted">{{ T "cc_quick_help" }}</p>
+      <div class="cc-quick-part">
+        <label for="cc-quick-name">{{ T "cc_quick_name" }}</label>
+        <input type="text" id="cc-quick-name" maxlength="31" spellcheck="false" autocomplete="off" aria-describedby="cc-quick-bytes">
+        <p class="cc-bytes" id="cc-quick-bytes"></p>
+      </div>
+      <div class="cc-quick-part">
+        <p class="cc-label">{{ T "cc_quick_pos" }}</p>
+        <p class="muted" id="cc-quick-pos-help">{{ T "cc_quick_pos_help" }}</p>
+        <figure class="cc-posmap cc-posmap-live" id="cc-quick-map-fig" hidden><div class="map cc-quickmap" id="cc-quick-map" role="region" aria-label="{{ T "cc_quick_map" }}"></div></figure>
+        <div class="cc-quick-fields" id="cc-quick-fields" hidden>
+          <label for="cc-quick-lat">{{ T "cc_poslat" }}</label><input type="text" inputmode="decimal" id="cc-quick-lat" autocomplete="off" placeholder="57.78260">
+          <label for="cc-quick-lon">{{ T "cc_poslon" }}</label><input type="text" inputmode="decimal" id="cc-quick-lon" autocomplete="off" placeholder="14.16180">
+        </div>
+        <div class="cc-quick-where" id="cc-quick-where" aria-live="polite"></div>
+      </div>
+      <p class="wz-actions"><button type="button" class="button" id="cc-quick-go" disabled>{{ T "cc_quick_go" }}</button></p>
+      <div class="cc-confirm" id="cc-quick-confirm" hidden>
+        <p>{{ T "cc_quick_confirm" }}</p>
+        <pre class="cc-commands" id="cc-quick-commands"></pre>
+        <ul class="cc-warn" id="cc-quick-warn"></ul>
+        <p class="wz-actions"><button type="button" class="button" id="cc-quick-yes">{{ T "cc_quick_yes" }}</button>
+          <button type="button" class="button button-secondary" id="cc-quick-no">{{ T "cc_quick_no" }}</button></p>
+      </div>
+      <p class="wz-status" id="cc-quick-status" aria-live="polite"></p>
+    </section>
     <div id="cc-rows"></div>
     {{- with site.Params.beacon.url }}
     <section class="cc-heard" id="cc-heard" hidden>

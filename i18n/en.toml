@@ -1826,3 +1826,43 @@ other = "the owner's commands only (own)"
 other = "anyone's, within the caps (any)"
 [cc_relay_off]
 other = "off"
+
+# Config check: quick setup for a repeater that looks new (CFG-26)
+[cc_quick_notice]
+other = "This repeater looks unconfigured. Use Quick setup to configure it easily."
+[cc_quick_jump]
+other = "Go to Quick setup"
+[cc_quick_head]
+other = "Quick setup"
+[cc_quick_help]
+other = "Give the repeater a name and show where it stands. The page takes the rest from the guidelines: radio, transmit power, regions and advert interval. It is all sent at once after you have approved the commands."
+[cc_quick_name]
+other = "Name (add the place after the county's start)"
+[cc_quick_pos]
+other = "Position"
+[cc_quick_pos_help]
+other = "Click the map where the repeater stands. Click again to move it."
+[cc_quick_map]
+other = "Map: click where the repeater stands"
+[cc_quick_go]
+other = "Set up the repeater"
+[cc_quick_confirm]
+other = "These commands are sent to the repeater, one at a time. Passwords and keys are not touched."
+[cc_quick_yes]
+other = "Yes, send"
+[cc_quick_no]
+other = "Cancel"
+[cc_quickwhy]
+other = "Signs that it is new: {list}."
+[cc_quicksigname]
+other = "the name is the build's default ({name})"
+[cc_quicksigpos]
+other = "no position"
+[cc_quicksighome]
+other = "no home region"
+[cc_quicknopos]
+other = "No place chosen yet."
+[cc_quickinside]
+other = "In {county}."
+[cc_quickfieldshelp]
+other = "The map could not be shown. Type the latitude and longitude, for example from a map app."

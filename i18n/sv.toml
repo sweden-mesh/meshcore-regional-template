@@ -1824,3 +1824,43 @@ other = "bara ägarens kommandon (own)"
 other = "allas, inom gränserna (any)"
 [cc_relay_off]
 other = "av (off)"
+
+# Config check: quick setup for a repeater that looks new (CFG-26)
+[cc_quick_notice]
+other = "Repeatern verkar inte vara konfigurerad. Använd Snabbkonfiguration för att ställa in den enkelt."
+[cc_quick_jump]
+other = "Till Snabbkonfiguration"
+[cc_quick_head]
+other = "Snabbkonfiguration"
+[cc_quick_help]
+other = "Ge repeatern ett namn och visa var den står. Resten tar sidan från riktlinjerna: radio, sändeffekt, regioner och advert-intervall. Allt skickas på en gång när du har godkänt kommandona."
+[cc_quick_name]
+other = "Namn (lägg till platsen efter länets början)"
+[cc_quick_pos]
+other = "Position"
+[cc_quick_pos_help]
+other = "Klicka på kartan där repeatern står. Klicka igen för att flytta den."
+[cc_quick_map]
+other = "Karta: klicka där repeatern står"
+[cc_quick_go]
+other = "Ställ in repeatern"
+[cc_quick_confirm]
+other = "De här kommandona skickas till repeatern, ett i taget. Lösenord och nycklar rörs inte."
+[cc_quick_yes]
+other = "Ja, skicka"
+[cc_quick_no]
+other = "Avbryt"
+[cc_quickwhy]
+other = "Tecken på att den är ny: {list}."
+[cc_quicksigname]
+other = "namnet är byggets standardnamn ({name})"
+[cc_quicksigpos]
+other = "ingen position"
+[cc_quicksighome]
+other = "ingen hemregion"
+[cc_quicknopos]
+other = "Ingen plats vald än."
+[cc_quickinside]
+other = "I {county}."
+[cc_quickfieldshelp]
+other = "Kartan gick inte att visa. Skriv in latitud och longitud, till exempel från en kartapp."

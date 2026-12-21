@@ -46,7 +46,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 // breaks several guidelines. It answers as examples/simple_repeater/main.cpp does (echo, then "  -> reply";
 // bare `region` and `neighbors` print several lines, the first after the reply marker: "  -> * F").
 function fakeSerial() {
-  const dev = { name: "Torpa repeater", radio: "869.525,250.0,11,5", tx: 22, pathHash: 0, floodAdvert: 12, floodMax: 8, home: null, def: null,
+  const dev = { name: window.__ccName || "Torpa repeater", radio: "869.525,250.0,11,5", tx: 22, pathHash: 0, floodAdvert: 12, floodMax: 8, home: null, def: null,
     regions: [{ name: "*", parent: null }, { name: "se-sth", parent: null }], iata: "GOT", relay: "own" };
   const log = [], wire = [];
   const OWNER = "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"; // the owner key: must never show
@@ -71,6 +71,8 @@ function fakeSerial() {
     if (cmd === "neighbors") return { reply: "AABBCCDD:3600:24\nEE00FF11:20000:-10" };
     if (cmd === "reboot") return { drop: true };
     let m;
+    // CFG-26: the quick setup writes the position.
+    if ((m = cmd.match(/^set (lat|lon) (-?\d+\.\d+)$/))) { window.__ccPos = { lat: "0.0", lon: "0.0", ...window.__ccPos, [m[1]]: m[2] }; return { reply: "OK" }; }
     if ((m = cmd.match(/^set (\S+) (.+)$/))) {
       const k = { name: "name", radio: "radio", tx: "tx", "path.hash.mode": "pathHash", "flood.advert.interval": "floodAdvert", "flood.max.unscoped": "floodMax", "mqtt.iata": "iata", relay: "relay" }[m[1]];
       if (!k) return { reply: `unknown config: ${m[1]}` };
@@ -222,6 +224,10 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
     `${width}: each with its value, the absent one and the key as set or not: ${item("get tx").value} / ${item("get radio.rxgain").value} / ${item("get cmd.pubkey").value}`);
   ok(await page.$eval("#cc-rows", (e) => e.querySelectorAll(".cc-row").length >= 14), `${width}: the report has a row a setting`);
   ok(await page.$eval('.cc-row[data-verdict="absent"]', (e) => !!e), `${width}: a setting not in this firmware is shown as such`);
+  // CFG-26: with a position this node has one sign of being new (no home region), not two: no notice, no quick setup.
+  // Without one it has two, and both show.
+  const quickShown = await page.evaluate(() => [!document.getElementById("cc-quick").hidden, !document.getElementById("cc-quick-notice").hidden]);
+  ok(JSON.stringify(quickShown) === JSON.stringify([!pos, !pos]), `${width}: the quick setup and its notice ${pos ? "hidden for a node that does not look new" : "shown for two signs"}: ${quickShown}`);
   const dropdowns = () => page.$$eval("#cc-rows .cc-row select", (l) => l.map((sel) => ({ key: sel.closest(".cc-row").dataset.key, current: sel.dataset.current ?? null,
     selectedOk: !sel.selectedOptions[0]?.disabled && sel.value !== sel.dataset.current, currentOff: [...sel.options].filter((o) => o.value === sel.dataset.current).every((o) => o.disabled),
     hasCurrent: [...sel.options].some((o) => o.value === sel.dataset.current) })));
@@ -474,10 +480,111 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
   await page.close();
 }
 
+// CFG-26: a fresh repeater (a build's default name, 0,0, no home region): the notice, the quick setup, its map
+// click (number fields with the map library blocked), one confirmed batch, the read-back.
+async function runFresh(width, dark, en, noMap = false) {
+  const tag = `${width} new${noMap ? " no map" : ""}`;
+  const page = await browser.newPage();
+  await page.setViewport({ width, height: 900, hasTouch: width < 500 });
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }, { name: "prefers-reduced-motion", value: dark ? "reduce" : "no-preference" }]);
+  const errors = [], foreign = [];
+  await page.setRequestInterception(true);
+  page.on("request", (r) => {
+    if (noMap && /maplibre-gl\.mjs$/.test(r.url())) { r.abort(); return; }
+    if (r.url().startsWith(BEACON)) { r.respond({ status: 404, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: '{"error":{"code":"not_found"}}' }); return; }
+    if (!r.url().startsWith(base) && !r.url().startsWith("data:") && !r.url().startsWith(TILES)) foreign.push(r.url());
+    r.continue();
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  page.on("response", (r) => { if (r.status() >= 400 && !r.url().endsWith("/p/s.js") && !r.url().startsWith(BEACON)) errors.push(`${r.status()} ${r.url()}`); });
+  await page.evaluateOnNewDocument(() => { window.__ccName = "Heltec Repeater"; });
+  await page.evaluateOnNewDocument(fakeSerial);
+  await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
+  await page.goto(base + (en ? "/en/wizard/config-check/" : "/wizard/konfigkoll/"), { waitUntil: "networkidle0" });
+  const shot = async (name) => {
+    if (!shots) return;
+    await page.evaluate(() => new Promise((done) => {
+      const m = document.getElementById("cc-quick-map")?.mapInstance;
+      if (!m || document.getElementById("cc-quick").hidden) { done(); return; }
+      setTimeout(() => { setTimeout(done, 15000); m.once("idle", done); m.triggerRepaint(); }, 400);
+    }));
+    await page.screenshot({ path: join(shots, `cc-${width}-${dark ? "dark" : "light"}-new${noMap ? "-nomap" : ""}-${name}.png`), fullPage: true });
+  };
+  await page.click("#cc-connect");
+  await page.waitForFunction(() => !document.getElementById("cc-report-step").hidden, { timeout: 30000 });
+  // Long words carry soft hyphens (scripts/long-words.sh): read the text without them.
+  const q = await page.evaluate(() => ({ notice: !document.getElementById("cc-quick-notice").hidden, noticeText: document.getElementById("cc-quick-notice").textContent.replace(/\u00ad/g, ""),
+    block: !document.getElementById("cc-quick").hidden, head: document.getElementById("cc-quick-head").textContent.replace(/\u00ad/g, ""), why: document.getElementById("cc-quick-why").textContent,
+    name: document.getElementById("cc-quick-name").value, go: document.getElementById("cc-quick-go").disabled,
+    first: Boolean(document.getElementById("cc-quick-notice").compareDocumentPosition(document.getElementById("cc-identity")) & Node.DOCUMENT_POSITION_FOLLOWING),
+    above: Boolean(document.getElementById("cc-quick").compareDocumentPosition(document.getElementById("cc-rows")) & Node.DOCUMENT_POSITION_FOLLOWING) }));
+  const head = en ? "Quick setup" : "Snabbkonfiguration";
+  ok(q.notice && q.noticeText.includes(head) && q.first, `${tag}: the notice at the top of the report names the block: ${q.noticeText.trim()}`);
+  ok(q.block && q.head === head && q.above, `${tag}: the block, above the report's rows`);
+  ok(/Heltec Repeater/.test(q.why) && q.why.split(",").length === 3, `${tag}: the three signs said: ${q.why}`);
+  ok(q.name === "SE-JKP-" && q.go, `${tag}: the name starts with the county's pattern, the place empty; nothing to send yet`);
+  if (!noMap) await page.waitForSelector('#cc-quick-map[data-ready="true"]', { timeout: 20000 });
+  await shot("1-block");
+  await page.click("#cc-quick-jump");
+  ok(await page.evaluate(() => document.activeElement?.id === "cc-quick-name"), `${tag}: the notice's button takes the reader to the block's name field`);
+  await page.keyboard.press("End");
+  await page.keyboard.type("Torpa");
+  let want;
+  if (noMap) {
+    await page.waitForFunction(() => !document.getElementById("cc-quick-fields").hidden, { timeout: 10000 });
+    ok(await page.$eval("#cc-quick-map-fig", (e) => e.hidden), `${tag}: the map library blocked: number fields instead of the map`);
+    await page.type("#cc-quick-lat", "57,78260");
+    await page.type("#cc-quick-lon", "14.16180");
+    want = { lat: 57.7826, lon: 14.1618 };
+  } else {
+    await page.waitForSelector('#cc-quick-map[data-ready="true"]', { timeout: 20000 });
+    await page.$eval("#cc-quick-map", (e) => e.scrollIntoView({ block: "center" }));
+    const at = await page.$eval("#cc-quick-map canvas", (c) => { const r = c.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    want = await page.$eval("#cc-quick-map", (e, p) => { const r = e.getBoundingClientRect(); const ll = e.mapInstance.unproject([p.x - r.x, p.y - r.y]); return { lat: ll.lat, lon: ll.lng }; }, at);
+    await page.mouse.click(at.x, at.y);
+    await page.waitForFunction(() => document.querySelector("#cc-quick-where dl"), { timeout: 5000 });
+    ok(await page.$eval("#cc-quick-map", (e) => !!e.querySelector(".maplibregl-marker")), `${tag}: a click on the map puts the pin there`);
+  }
+  const where = await page.$eval("#cc-quick-where", (e) => ({ text: e.textContent, verdict: e.dataset.verdict }));
+  // A click lands within a pixel of where it was aimed: at the county's zoom that is under 0.02 degrees.
+  const near = (a, b) => Math.abs(a - b) < (noMap ? 0.000001 : 0.02);
+  const shown = where.text.match(/(\d+[,.]\d+)/g)?.map((x) => Number(x.replace(",", "."))) || [];
+  ok(shown.length >= 2 && near(shown[0], want.lat) && near(shown[1], want.lon), `${tag}: the coordinates shown, where the click was: ${where.text} ${JSON.stringify(want)}`);
+  ok(where.verdict === "ok" && /Jönköping/.test(where.text), `${tag}: the county check says the point is in the header's county: ${where.verdict} ${where.text}`);
+  ok(!(await page.$eval("#cc-quick-go", (b) => b.disabled)), `${tag}: a name and a place: the button is on`);
+  await page.click("#cc-quick-go");
+  const cmds = (await page.$eval("#cc-quick-commands", (e) => e.textContent)).split("\n");
+  const lat = shown[0].toFixed(5), lon = shown[1].toFixed(5);
+  ok(!(await page.$eval("#cc-quick-confirm", (e) => e.hidden)) && ["set name SE-JKP-Torpa", `set lat ${lat}`, `set lon ${lon}`, "region home se-jkp", "region default se", "set radio 869.618,62.5,8,8", "set path.hash.mode 2", "set tx 16"].every((l) => cmds.includes(l)),
+    `${tag}: the confirm lists the batch: ${cmds.join(" | ")}`);
+  ok(!(await page.evaluate(() => window.__cc.log.some((c) => !c.startsWith("get ") && !["ver", "board", "region", "region home", "region default", "region beacon"].includes(c)))), `${tag}: nothing sent before the confirm`);
+  await shot("2-confirm");
+  await page.click("#cc-quick-yes");
+  await page.waitForFunction(() => !document.getElementById("cc-after-step").hidden, { timeout: 30000 });
+  const dev = await page.evaluate(() => ({ ...window.__cc.dev, pos: window.__ccPos }));
+  ok(dev.name === "SE-JKP-Torpa" && dev.home === "se-jkp" && dev.radio === "869.618,62.5,8,8" && dev.tx === 16 && dev.pos?.lat === lat && dev.pos?.lon === lon, `${tag}: the batch written: ${JSON.stringify(dev)}`);
+  const after = await page.evaluate(() => ({ block: document.getElementById("cc-quick").hidden, notice: document.getElementById("cc-quick-notice").hidden,
+    compare: document.getElementById("cc-compare-body").textContent, rows: document.getElementById("cc-compare-body").children.length,
+    reread: window.__cc.log.filter((c) => c === "ver").length }));
+  ok(after.reread === 2 && after.block && after.notice, `${tag}: read back; the node no longer looks new, block and notice gone`);
+  ok(after.rows >= 5 && /SE-JKP-Torpa/.test(after.compare) && after.compare.replace(/,/g, ".").includes(lat.slice(0, 5)), `${tag}: before and after, the name and the position among them: ${after.compare}`);
+  await shot("3-done");
+  const log = await page.evaluate(() => window.__cc.log);
+  const never = /prv\.key|password|wifi|mqtt\d|cmd\.pubkey|^set cmd|erase|^set role/;
+  ok(!log.some((c) => !c.startsWith("get ") && never.test(c)), `${tag}: nothing from the never-list was sent`);
+  ok(!foreign.length, `${tag}: no other origin asked: ${foreign.join(" ")}`);
+  ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
+  await page.close();
+}
+
 try {
   await run("/wizard/konfigkoll/", 1440, true, false, "se", { lat: "57.78260", lon: "14.16180" });
   await run("/en/wizard/config-check/", 390, true, true, "14");
   await run("/wizard/konfigkoll/", 1440, false, false, "se", { lat: "57.78260", lon: "14.16180" }, true);
+  await runFresh(1440, true, false);
+  await runFresh(390, false, true);
+  await runFresh(390, true, false, true);
 } finally {
   await browser.close();
   server.close();

@@ -11,7 +11,8 @@ import { parseRules, countyFor } from "./judge.js";
 import { readNode, COMMANDS, rawEntry, shortValue } from "./reader.js";
 import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS, whyKeys, tickedCount } from "./report.js";
 import { howHeard } from "./beacon.js";
-import { positionMap } from "./position.js";
+import { positionMap, positionVerdict } from "./position.js";
+import { newSignals, looksNew, namePrefix, nameReady, positionReady, quickPlan } from "./quicksetup.js";
 import { createMap } from "../map/basemap.js";
 import { addBorderLayers } from "../map/region.js";
 import { palette } from "../map/palette.js";
@@ -64,6 +65,7 @@ function init(root) {
       case "floodMax": return fill(t.hops, { n: v });
       case "pathHash": return fill(t.bytes, { n: v + 1 });
       case "cmd": return v.on ? (v.key === false ? t.rcNoKey : v.key ? t.rcKey : t.on) : t.off;
+      case "position": return v ? `${coord(v.lat)}, ${coord(v.lon)}` : t.posUnset;
       default: return none(v);
     }
   }
@@ -237,6 +239,141 @@ function init(root) {
       el("dl", { class: "settings cc-pos-facts" }, ...facts), note ? el("p", { class: "muted cc-note", text: note }) : null, map);
   }
 
+  // CFG-26: a repeater that looks new gets one block above the report: the owner names it and clicks where
+  // it stands, and one confirmed batch sends that and every guideline value Mend can write. Its own map, framed
+  // on the header's county; number fields when the map library does not load.
+  const quick = { map: null, marker: null, pos: null, fields: false, lan: null };
+  const quickCounty = () => countyFor(state.rules, state.read?.settings.homeRegion) || siteCounty();
+  const countyBounds = (scb) => {
+    const f = state.geo?.features.find((x) => x.properties.scb === scb);
+    if (!f) return null;
+    let w = 180, s = 90, e = -180, n = -90;
+    for (const poly of f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates) for (const [x, y] of poly[0]) {
+      if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y;
+    }
+    return [[w, s], [e, n]];
+  };
+  function quickFrame() {
+    const m = quick.map;
+    if (!m) return;
+    m.resize();
+    const f = state.geo?.features.find((x) => x.properties.scb === siteLan());
+    try { addBorderLayers(m, f ? [f] : []); } catch { /* drawn on load */ }
+    const b = countyBounds(siteLan());
+    if (b && quick.lan !== siteLan()) { m.fitBounds(b, { padding: 16, duration: 0 }); quick.lan = siteLan(); }
+  }
+  function quickFields() {
+    quick.fields = true;
+    $("cc-quick-map-fig").hidden = true;
+    $("cc-quick-fields").hidden = false;
+    $("cc-quick-pos-help").textContent = t.quickFieldsHelp;
+  }
+  function quickMap() {
+    if (quick.map || quick.fields) { quickFrame(); return; }
+    if (quick.loading) return;
+    if (!root.dataset.maplibre) { quickFields(); return; }
+    const box = $("cc-quick-map");
+    for (const k of ["maplibre", "maplibreCss", "styleLight", "styleDark"]) if (root.dataset[k]) box.dataset[k] = root.dataset[k];
+    const b = countyBounds(siteLan());
+    box.dataset.center = JSON.stringify(b ? [(b[0][1] + b[1][1]) / 2, (b[0][0] + b[1][0]) / 2] : [62, 15]);
+    box.dataset.zoom = b ? "7" : "4";
+    $("cc-quick-map-fig").hidden = false;
+    quick.loading = true;
+    createMap(box).then(({ map, maplibregl }) => {
+      quick.loading = false;
+      quick.map = map; box.mapInstance = map;
+      quick.marker = new maplibregl.Marker({ color: palette().pick });
+      if (quick.pos) quick.marker.setLngLat([quick.pos.lon, quick.pos.lat]).addTo(map);
+      map.on("click", (e) => setQuickPos({ lat: e.lngLat.lat, lon: e.lngLat.lng }));
+      map.on("style.load", quickFrame);
+      map.once("load", quickFrame);
+      quickFrame();
+      box.dataset.ready = "true";
+    }).catch(() => { quick.loading = false; quickFields(); });
+  }
+  const round5 = (v) => Math.round(v * 1e5) / 1e5;
+  function setQuickPos(pos, fromFields = false) {
+    quick.pos = pos && positionReady(pos) ? { lat: round5(pos.lat), lon: round5(pos.lon) } : null;
+    if (quick.pos && quick.marker && quick.map) quick.marker.setLngLat([quick.pos.lon, quick.pos.lat]).addTo(quick.map);
+    if (!fromFields && quick.pos) { $("cc-quick-lat").value = coord(quick.pos.lat); $("cc-quick-lon").value = coord(quick.pos.lon); }
+    drawQuickWhere();
+    drawQuickReady();
+  }
+  function drawQuickWhere() {
+    const where = $("cc-quick-where");
+    if (!quick.pos) { where.dataset.verdict = ""; where.replaceChildren(el("p", { class: "muted", text: t.quickNoPos })); return; }
+    const p = positionVerdict(quick.pos, state.geo, siteLan());
+    const area = siteCountyName() || countyName(siteLan());
+    const text = p.reason === "inside" ? fill(t.quickInside, { county: countyName(p.county) }) : p.reason === "outside" ? fill(t.posOutside, { county: countyName(p.county), site: area })
+      : p.reason === "abroad" ? t.posAbroadNote : t.posNoShapes;
+    where.dataset.verdict = p.verdict;
+    const sign = signOf(p.verdict);
+    where.replaceChildren(el("dl", { class: "settings cc-pos-facts" },
+      el("div", {}, el("dt", { text: t.posLat }), el("dd", { text: coord(quick.pos.lat) })),
+      el("div", {}, el("dt", { text: t.posLon }), el("dd", { text: coord(quick.pos.lon) }))),
+      el("p", { class: "cc-quick-county" }, sign, sign ? " " : null, el("span", { class: "cc-sr", text: `${t.verdict[p.verdict]}: ` }), text));
+  }
+  const quickName = () => $("cc-quick-name").value;
+  function drawQuickReady() {
+    const n = quickName();
+    const count = $("cc-quick-bytes");
+    count.textContent = bytesText(n);
+    count.dataset.fit = nameFit(utf8Bytes(n.trim()));
+    $("cc-quick-go").disabled = !state.link || !nameReady(n, namePrefix(quickCounty())) || !quick.pos;
+    $("cc-quick-confirm").hidden = true;
+    $("cc-quick-go").hidden = false;
+  }
+  // Shown only when the node looks new; on a new read the name field starts again from the county's pattern.
+  function drawQuick(fresh = false) {
+    const box = $("cc-quick");
+    const show = Boolean(state.read && !state.read.stopped && looksNew(state.read));
+    box.hidden = !show;
+    $("cc-quick-notice").hidden = !show;
+    if (!show) {
+      quick.map?.remove();
+      Object.assign(quick, { map: null, marker: null, pos: null, lan: null });
+      return;
+    }
+    const sig = newSignals(state.read);
+    const list = [sig.name ? fill(t.quickSigName, { name: state.read.readings.name.value }) : null, sig.position ? t.quickSigPos : null, sig.home ? t.quickSigHome : null].filter(Boolean);
+    $("cc-quick-why").textContent = fill(t.quickWhy, { list: list.join(", ") });
+    const prefix = namePrefix(quickCounty());
+    const input = $("cc-quick-name");
+    if (fresh || !input.value.trim() || input.dataset.prefix === input.value) { input.value = prefix; input.dataset.prefix = prefix; }
+    if (fresh) { setQuickPos(null); $("cc-quick-lat").value = ""; $("cc-quick-lon").value = ""; $("cc-quick-status").textContent = ""; }
+    quickMap();
+    drawQuickWhere();
+    drawQuickReady();
+  }
+  $("cc-quick-name").addEventListener("input", drawQuickReady);
+  $("cc-quick-jump").addEventListener("click", (e) => {
+    e.preventDefault();
+    const still = document.documentElement.dataset.motion === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("cc-quick").scrollIntoView({ behavior: still ? "instant" : "smooth", block: "start" });
+    $("cc-quick-name").focus({ preventScroll: true });
+  });
+  const fieldNum = (id) => { const v = $(id).value.trim().replace(",", "."); return v === "" ? NaN : Number(v); };
+  for (const id of ["cc-quick-lat", "cc-quick-lon"]) $(id).addEventListener("input", () => setQuickPos({ lat: fieldNum("cc-quick-lat"), lon: fieldNum("cc-quick-lon") }, true));
+  const quickNow = () => quickPlan(state.rows, { name: quickName(), pos: quick.pos });
+  $("cc-quick-go").addEventListener("click", () => {
+    const plan = quickNow();
+    $("cc-quick-commands").textContent = plan.commands.join("\n");
+    $("cc-quick-warn").replaceChildren(...[...plan.warn.map((w) => t.warn[w]), plan.restart ? t.warn.restart : null].filter(Boolean).map((w) => el("li", { text: w })));
+    $("cc-quick-confirm").hidden = false;
+    $("cc-quick-go").hidden = true;
+    $("cc-quick-yes").focus();
+  });
+  $("cc-quick-no").addEventListener("click", () => { $("cc-quick-confirm").hidden = true; $("cc-quick-go").hidden = false; $("cc-quick-go").focus(); });
+  $("cc-quick-yes").addEventListener("click", async () => {
+    const plan = quickNow();
+    $("cc-quick-yes").disabled = true;
+    $("cc-quick-status").textContent = t.checking;
+    await runBatch(plan, plan.changed);
+    $("cc-quick-yes").disabled = false;
+    $("cc-quick-status").textContent = "";
+    $("cc-mend-step").scrollIntoView({ block: "start" });
+  });
+
   function notes(row) {
     const out = [];
     if (row.note === "amplified") out.push(t.amplified);
@@ -372,14 +509,14 @@ function init(root) {
     drawSiteCounty();
     const active = document.activeElement?.id;
     state.rows = rowsNow();
-    drawRows(); drawPlan();
+    drawRows(); drawPlan(); drawQuick();
     if (active) document.getElementById(active)?.focus();
   });
 
   const rowsNow = () => startOnOther(buildRows(state.rules, state.read, state.picked, { geo: state.geo, lan: siteLan() }));
   function rebuild() {
     state.rows = rowsNow();
-    drawIdentity(); drawSiteCounty(); drawRows(); drawPlan();
+    drawIdentity(); drawSiteCounty(); drawRows(); drawPlan(); drawQuick();
   }
 
 
@@ -452,6 +589,7 @@ function init(root) {
       $("cc-rules-date").textContent = fill(t.rulesDate, { date: String(state.rules.generated).slice(0, 10) });
       rebuild();
       for (const id of ["cc-report-step", "cc-mend-step"]) $(id).hidden = false;
+      drawQuick(true);
       $("cc-after-step").hidden = true;
       $("cc-compare").hidden = true;
       $("cc-log").replaceChildren();
@@ -511,6 +649,10 @@ function init(root) {
     const plan = drawPlan();
     if (!plan.commands.length) return;
     const changed = state.rows.filter((row) => (state.choices[row.key]?.ticked ?? row.ticked) && row.fix(state.choices[row.key]?.choice ?? row.choice).length).map((r) => r.key);
+    await runBatch(plan, changed);
+  });
+  // Send a batch (Mend's, or the quick setup's, CFG-26), then read back and show before and after.
+  async function runBatch(plan, changed) {
     $("cc-send").disabled = true;
     const log = $("cc-log");
     log.replaceChildren();
@@ -535,12 +677,12 @@ function init(root) {
     $("cc-status").textContent = "";
     const rows = compare(before, state.rows, changed);
     $("cc-compare-body").replaceChildren(...rows.map(({ key, before: b, after: a }) => el("tr", {},
-      el("th", { scope: "row", text: t.label[key] }), el("td", { text: b ? foundText(b) : "" }), el("td", { text: a?.verdict === "ok" || a?.verdict === "info" || a?.verdict === "note" || a?.verdict === "fault" || a?.verdict === "advice" || a?.verdict === "county" ? foundText(a) : t.verdict[a?.verdict] || "" }))));
+      el("th", { scope: "row", text: t.label[key] || t.group[key] }), el("td", { text: b ? foundText(b) : "" }), el("td", { text: a?.verdict === "ok" || a?.verdict === "info" || a?.verdict === "note" || a?.verdict === "fault" || a?.verdict === "advice" || a?.verdict === "county" ? foundText(a) : t.verdict[a?.verdict] || "" }))));
     $("cc-compare").hidden = false;
     if (r.ok) $("cc-mend-status").textContent = t.mended;
     $("cc-after-step").hidden = false;
     $("cc-restart-note").hidden = !plan.restart;
-  });
+  }
 
   // After Mend: restart, wait for the console, one confirmed advert, the neighbours.
   async function reconnect() {
