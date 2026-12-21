@@ -68,13 +68,14 @@ check sok/index.html 'name=robots content="noindex, follow"' "noindex: the searc
 if grep -q '/sok/' "$P/sitemap.xml"; then echo "FAIL sitemap: /sok/ is in the sitemap"; fail=1; else echo "ok   sitemap: /sok/ is left out"; fi
 check sitemap.xml '/wizard/solcell/metod/' "sitemap: the solar method page is in it"
 if grep -q 'class=guide-head><span class=eyebrow' "$P/guider/index.html" "$P/wizard/index.html"; then echo "FAIL lists: a number before a title in Guider or Wizard (UX-SV-19)"; fail=1; else echo "ok   lists: no number before the titles in Guider and Wizard"; fi
+if grep -q '<p class=eyebrow>0[0-9]</p>' "$P/index.html"; then echo "FAIL home: a number above a box title (UX-SV-19)"; fail=1; else echo "ok   home: no number above the box titles"; fi
 if grep -rqs '0001-01-01' "$P"; then echo "FAIL dates: 0001-01-01 is in the output"; fail=1; else echo "ok   dates: no 0001-01-01 anywhere"; fi
 check guider/flasha-firmware/index.html '"dateModified":"20[0-9][0-9]-' "dates: a template guide has a real dateModified"
 check sitemap.xml '/guider/flasha-firmware/</loc><lastmod>20' "dates: the sitemap has lastmod for a template guide"
 check guider/index.html '<h2 class=guide-group>Kom igång' "guides: the hub groups its guides under H2s"
 # NEWCOMER-3 (2026-11-16): the three audience ways in on the home page, the new guides in their
 # groups, the region's own test channel derived from the scope, and companions sent to the web flasher.
-check index.html '<section class=card id=kom-igang><p class=eyebrow>01</p><h2>Kom igång</h2><nav class=ways aria-label="Var börjar du?">' "newcomer: the three ways in open the Kom igång card (B-311)"
+check index.html '<section class=card id=kom-igang><h2>Kom igång</h2><nav class=ways aria-label="Var börjar du?">' "newcomer: the three ways in open the Kom igång card (B-311)"
 if grep -q 'class=hero-actions.*Ny här' "$P/index.html"; then echo "FAIL the ways in are still under the hero buttons"; fail=1; else echo "ok   the hero holds only its buttons (B-311)"; fi
 check index.html '<strong>Ny här?</strong><a href=/guider/skaffa-hardvara/>' "newcomer: Ny här? leads to the device ladder"
 check index.html '<strong>Radioamatör?</strong><a href=/guider/for-radioamatorer/>' "newcomer: Radioamatör? leads to the radio amateurs' guide"

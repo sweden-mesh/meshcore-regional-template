@@ -60,11 +60,9 @@
   {{- /* Four boxes on wide screens: the guides, the wizards, the channels and, last and widest,
          the network (operator 2026-11-14; the community moved to a text column below and the
          footer). A box with nothing to show is left out, and the numbers follow what is shown. */ -}}
-  {{- $n := 0 -}}
-  <div class="sections">
-    {{ with site.GetPage "/guider" }}{{ $n = add $n 1 }}
+    <div class="sections">
+    {{ with site.GetPage "/guider" }}
     <section class="card" id="kom-igang">
-      <p class="eyebrow">{{ printf "%02d" $n }}</p>
       <h2>{{ T "section_start" }}</h2>
       {{- /* Three ways in, one per newcomer (NEWCOMER-3), at the top of this card (B-311, operator
              2026-11-17: out of the hero, a softly tinted panel without a border, the question on one
@@ -84,9 +82,8 @@
     </section>
     {{ end }}
 
-    {{ with site.GetPage "/wizard" }}{{ with .Pages.ByWeight }}{{ $n = add $n 1 }}
+    {{ with site.GetPage "/wizard" }}{{ with .Pages.ByWeight }}
     <section class="card" id="guidade">
-      <p class="eyebrow">{{ printf "%02d" $n }}</p>
       <h2>{{ T "wizards" }}</h2>
       <ul class="link-list">{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul>
       {{- /* Every tool for node owners on one page (UX-SV-7). */ -}}
@@ -100,9 +97,8 @@
     {{ end }}{{ end }}
 
 
-    {{ with partial "channels-of.html" . }}{{ $n = add $n 1 }}
+    {{ with partial "channels-of.html" . }}
     <section class="card" id="kanaler">
-      <p class="eyebrow">{{ printf "%02d" $n }}</p>
       <h2>{{ T "home_channels" }}</h2>
       <dl class="channels">
         {{ range . }}<dt><code>{{ .name }}</code></dt><dd>{{ .purpose | markdownify }}{{ with .note }}<br><small>{{ . | markdownify }}</small>{{ end }}</dd>{{ end }}
@@ -113,9 +109,8 @@
     </section>
     {{ end }}
 
-    {{ $n = add $n 1 }}
+    
     <section class="card card-surface" id="natet">
-      <p class="eyebrow">{{ printf "%02d" $n }}</p>
       <h2>{{ T "section_network" }}</h2>
       {{- /* National mode, a county's page: nodes outside the county's outline counted apart (B-330). */}}
       <div id="stats" class="stats" data-beacon="{{ site.Params.beacon.url }}" data-iatas="{{ $r.iatas | jsonify }}"
