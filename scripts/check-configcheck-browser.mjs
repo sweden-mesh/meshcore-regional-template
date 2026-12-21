@@ -112,7 +112,7 @@ function fakeSerial() {
   Object.defineProperty(navigator, "serial", { value: { requestPort: async () => { if (window.__ccCancel) { window.__ccCancel = false; throw new DOMException("No port selected by the user.", "NotFoundError"); } return port; }, getPorts: async () => [port] } });
 }
 
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let fail = 0;
 const ok = (cond, what) => { console.log(`${cond ? "ok  " : "FAIL"} ${what}`); if (!cond) fail = 1; };
 
