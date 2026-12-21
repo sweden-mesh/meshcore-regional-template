@@ -102,6 +102,21 @@ export function buildRows(rules, read, picked = null) {
   return rows;
 }
 
+// CFG-18: the rule (rules.checks) each judged row is held against, for its tooltip; one text per rule,
+// the cc_why_<rule> strings. The regions row adds the `*` sentence when `*` is what is missing.
+export const RULE_OF = {
+  home: "home_region", regions: "regions", default: "default_region", radio: "radio", tx: "tx_power",
+  floodMax: "flood_max_unscoped", floodAdvert: "flood_advert_interval", pathHash: "path_hash_mode",
+  cmd: "remote_control", iata: "observer_iata", name: "name",
+};
+export function whyKeys(row) {
+  if (row.verdict === "info") return ["info"];
+  if (!["ok", "fault", "advice"].includes(row.verdict) || !RULE_OF[row.key]) return [];
+  const rule = RULE_OF[row.key];
+  if (rule === "regions" && String(row.expected).split(" ").includes("*") && !(row.found || []).includes("*")) return ["regions_star", rule];
+  return [rule];
+}
+
 export function summary(rows) {
   return { faults: rows.filter((r) => r.verdict === "fault").length, advice: rows.filter((r) => r.verdict === "advice").length };
 }

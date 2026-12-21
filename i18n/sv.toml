@@ -1760,6 +1760,32 @@ other = "Radioinställningen ändras. Efter omstart hör repeatern bara noder p�
 other = "Observer-koden ändras. Repeatern flyttar då till ett annat område på kartorna."
 [cc_warn_restart]
 other = "Några ändringar gäller först efter omstart, i steg 4."
+[cc_why_home_region]
+other = "Hemregionen ska vara länets region. Firmware med autosvar tar sin testkanal därifrån, och den här sidan väljer länet efter den."
+[cc_why_regions]
+other = "En repeater för bara vidare trafik med regioner som finns i dess lista. Riktlinjen är ingen etikett (*), eu, europe, se och länets region."
+[cc_why_regions_star]
+other = "* (trafik utan region) ska läggas till som reserv, så att meddelanden utan region också förs vidare."
+[cc_why_default_region]
+other = "Standardregionen är det scope repeaterns egna adverts skickas med. Med se når de hela Sverige."
+[cc_why_radio]
+other = "Alla i nätet använder samma radioinställning. En radio med en annan kodningshastighet (CR) hör de andra sämre, och efter en ändring hör repeatern bara noder på samma inställning."
+[cc_why_tx_power]
+other = "Gränsen är 500 mW ERP. De flesta kort ger högst 22 dBm och håller sig då inom gränsen med en vanlig antenn. Kort med effektsteg, som Heltec V4, sänder mer än inställningen säger; med en antenn på 3 dBi är 16 högsta värdet."
+[cc_why_flood_max_unscoped]
+other = "Gränsen för hur många hopp trafik utan region får gå. Den hindrar sådan trafik från att floodas över ett större område än någon behöver."
+[cc_why_flood_advert_interval]
+other = "En repeater skickar en flood-advert var 47:e timme som standard, och det är det rekommenderade värdet. Firmwaren tar 3 till 168 timmar."
+[cc_why_path_hash_mode]
+other = "Väg-id på 1 byte räcker inte: många repeatrar delar då samma id och förväxlas. Riktlinjen är 3 byte (läge 2), och 2 byte är det minsta."
+[cc_why_remote_control]
+other = "Kommandon till repeatern måste vara signerade med ägarens nyckel. Utan ägarnyckel kan ingen använda fjärrstyrningen."
+[cc_why_observer_iata]
+other = "Kartan sorterar observatörernas rapporter efter IATA-koden. Med en annan kod än länets hamnar repeaterns rapporter i ett annat område på kartan."
+[cc_why_name]
+other = "Namnet syns för alla och ska tala om var repeatern står: länets prefix och platsen. Håll det inom 23 byte, så får positionen plats i samma advert."
+[cc_why_info]
+other = "Ingen guide ger ett värde för den här inställningen, så den visas men bedöms inte."
 [cc_relay_own]
 other = "bara ägarens kommandon (own)"
 [cc_relay_any]

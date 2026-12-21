@@ -8,7 +8,7 @@ import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules } from "./judge.js";
 import { readNode, COMMANDS, rawEntry, shortValue } from "./reader.js";
-import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS } from "./report.js";
+import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS, whyKeys } from "./report.js";
 import { howHeard } from "./beacon.js";
 import { createClient } from "../beacon/rest.js";
 
@@ -155,8 +155,31 @@ function init(root) {
     if (row.verdict === "skipped") return [fill(t.followsFrom, { from: t.label[row.from] || row.from })];
     const word = t.verdict[row.verdict];
     const sign = SIGNS[row.verdict];
-    return sign ? [el("span", { class: "cc-sign", "aria-hidden": "true", text: sign }), el("span", { class: "cc-sr", text: word })] : [word];
+    const face = sign ? [el("span", { class: "cc-sign", "aria-hidden": "true", text: sign }), el("span", { class: "cc-sr", text: word })] : [word];
+    // CFG-18: a toggletip with the rule behind the verdict, shown on hover, keyboard focus and tap.
+    const why = whyKeys(row).map((k) => t.why[k]).filter(Boolean).join(" ");
+    if (!why) return face;
+    const id = `cc-why-${row.key}`;
+    const button = el("button", { type: "button", class: "cc-tip", "aria-expanded": "false", "aria-controls": id }, ...face);
+    return [button, el("span", { class: "cc-tiptext", id, role: "tooltip", text: why })];
   }
+  // One tip open at a time; Escape closes it, even while hovered or focused, until the pointer or focus leaves.
+  const closeTips = (except) => { for (const b of root.querySelectorAll('.cc-tip[aria-expanded="true"]')) if (b !== except) b.setAttribute("aria-expanded", "false"); };
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest(".cc-tip");
+    if (!b) { closeTips(); return; }
+    b.parentElement.classList.remove("cc-tip-dismissed");
+    const open = b.getAttribute("aria-expanded") !== "true";
+    closeTips(b);
+    b.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    closeTips();
+    for (const w of root.querySelectorAll(".cc-verdict:hover, .cc-verdict:focus-within")) w.classList.add("cc-tip-dismissed");
+  });
+  root.addEventListener("mouseout", (e) => { const w = e.target.closest?.(".cc-verdict"); if (w && !w.contains(e.relatedTarget)) w.classList.remove("cc-tip-dismissed"); });
+  root.addEventListener("focusout", (e) => { const w = e.target.closest?.(".cc-verdict"); if (w && !w.contains(e.relatedTarget)) { w.classList.remove("cc-tip-dismissed"); e.target.setAttribute?.("aria-expanded", "false"); } });
 
   function drawRows() {
     const groups = GROUPS.map((g) => {

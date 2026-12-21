@@ -1762,6 +1762,32 @@ other = "The radio settings change. After the restart the repeater hears only no
 other = "The Observer code changes. The repeater then moves to another area on the maps."
 [cc_warn_restart]
 other = "Some changes take effect only after a restart, in step 4."
+[cc_why_home_region]
+other = "The home region should be the county's region. Auto-reply firmware takes its test channel from it, and this page picks the county by it."
+[cc_why_regions]
+other = "A repeater forwards only traffic with regions in its list. The guideline is no label (*), eu, europe, se and the county's region."
+[cc_why_regions_star]
+other = "* (no region) should be added as a fallback, so messages without a region are still forwarded."
+[cc_why_default_region]
+other = "The default region is the scope the repeater's own adverts are sent with. With se they reach all of Sweden."
+[cc_why_radio]
+other = "Everyone on the mesh uses the same radio setting. A radio with another coding rate (CR) hears the others worse, and after a change the repeater hears only nodes on the same setting."
+[cc_why_tx_power]
+other = "The limit is 500 mW ERP. Most boards give at most 22 dBm and stay inside the limit with a common antenna. Boards with an amplifier, such as the Heltec V4, send more than the setting says; with a 3 dBi antenna 16 is the highest value."
+[cc_why_flood_max_unscoped]
+other = "The limit on how many hops traffic without a region may travel. It keeps such traffic from being flooded over a larger area than anyone needs."
+[cc_why_flood_advert_interval]
+other = "A repeater sends a flood advert every 47 hours by default, and that is the recommended value. The firmware accepts 3 to 168 hours."
+[cc_why_path_hash_mode]
+other = "A 1-byte path id is not enough: many repeaters then share an id and are mixed up. The guideline is 3 bytes (mode 2), and 2 bytes is the least."
+[cc_why_remote_control]
+other = "Commands to the repeater must be signed with the owner's key. Without an owner key nobody can use remote control."
+[cc_why_observer_iata]
+other = "The map sorts the observers' reports by the IATA code. With another code than the county's, the repeater's reports land in another area of the map."
+[cc_why_name]
+other = "The name is shown to everyone and should tell where the repeater stands: the county's prefix and the place. Keep it within 23 bytes, so the position fits in the same advert."
+[cc_why_info]
+other = "No guide gives a value for this setting, so it is shown but not judged."
 [cc_relay_own]
 other = "the owner's commands only (own)"
 [cc_relay_any]

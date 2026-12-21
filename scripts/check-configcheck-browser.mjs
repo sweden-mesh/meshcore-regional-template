@@ -114,7 +114,7 @@ const ok = (cond, what) => { console.log(`${cond ? "ok  " : "FAIL"} ${what}`); i
 
 async function run(path, width, full, dark = false) {
   const page = await browser.newPage();
-  await page.setViewport({ width, height: 900 });
+  await page.setViewport({ width, height: 900, hasTouch: width < 500 });
   await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }]);
   const errors = [], foreign = [], beacon = [];
   await page.setRequestInterception(true);
@@ -133,7 +133,7 @@ async function run(path, width, full, dark = false) {
   page.on("request", (r) => { if (!r.url().startsWith(base) && !r.url().startsWith("data:") && !r.url().startsWith(BEACON)) foreign.push(r.url()); });
   await page.evaluateOnNewDocument(fakeSerial);
   await page.goto(base + path, { waitUntil: "networkidle0" });
-  const shot = async (name) => { if (shots) await page.screenshot({ path: join(shots, `cc-${width}-${name}.png`), fullPage: true }); };
+  const shot = async (name, full = true) => { if (shots) await page.screenshot({ path: join(shots, `cc-${width}-${name}.png`), fullPage: full }); };
   await page.evaluate(() => { window.__ccCancel = true; });
   await page.click("#cc-connect");
   await page.waitForFunction(() => document.getElementById("cc-status").classList.contains("cc-bad"), { timeout: 10000 });
@@ -183,13 +183,46 @@ async function run(path, width, full, dark = false) {
   ok(planned.includes("set mqtt.iata JKG") && planned.includes("set path.hash.mode 2") && planned.includes("set radio 869.618,62.5,8,8"), `${width}: faults ticked: ${planned.join(" | ")}`);
   ok(!planned.some((l) => l.startsWith("set flood.advert.interval")), `${width}: advice not ticked`);
   ok(await page.$eval("#cc-warn", (e) => e.children.length === 3), `${width}: warnings for the radio, the IATA and the restart`);
-  const faults = await page.$$eval('.cc-row[data-verdict="fault"] .cc-verdict', (v) => v.map((x) => [x.textContent, x.querySelector(".cc-sign")]));
+  const faults = await page.$$eval('.cc-row[data-verdict="fault"] .cc-verdict', (v) => v.map((x) => [(x.querySelector(".cc-tip") || x).textContent, x.querySelector(".cc-sign")]));
   ok(faults.length > 0 && faults.every(([text, sign]) => !sign && text === (path.startsWith("/verktyg") ? "Fel" : "Fault")), `${width}: a fault stays a word`);
   await page.click("#cc-send");
   await page.waitForFunction(() => !document.getElementById("cc-compare").hidden, { timeout: 30000 });
   const dev = await page.evaluate(() => window.__cc.dev);
   ok(dev.pathHash === 2 && dev.iata === "JKG" && dev.home === "se-jkp" && dev.radio === "869.618,62.5,8,8" && dev.name === "SE-JKP-Torpa repeater", `${width}: Mend wrote the ticked settings`);
   ok(await page.$eval("#cc-compare-body", (e) => e.children.length >= 5), `${width}: before and after shown`);
+  // CFG-18: every judged or shown-only verdict has its rule as a tip, by hover, keyboard and tap.
+  const tips = await page.$$eval(".cc-row", (rows) => rows.map((r) => [r.dataset.verdict, !!r.querySelector(".cc-verdict .cc-tip + .cc-tiptext[role=tooltip]")]));
+  ok(tips.length && tips.every(([v, has]) => has === ["ok", "fault", "advice", "info"].includes(v)), `${width}: a tip on every verdict that has a rule`);
+  const sv2 = path.startsWith("/verktyg");
+  ok((await page.$$(`aria/${sv2 ? "Rätt" : "Right"}[role="button"]`)).length > 0 && (await page.$$(`aria/${sv2 ? "Råd" : "Advice"}[role="button"]`)).length > 0, `${width}: the signs' buttons are named by their words`);
+  const tipSel = '.cc-row[data-key="floodMax"] .cc-tip';
+  const shown = () => page.$eval(tipSel, (b) => getComputedStyle(b.nextElementSibling).display !== "none");
+  await page.$eval(tipSel, (b) => b.scrollIntoView({ block: "center" }));
+  const tipText = await page.$eval(tipSel, (b) => b.nextElementSibling.textContent);
+  ok(/hopp|hops/.test(tipText), `${width}: the flood limit's tip says why: ${tipText}`);
+  if (width >= 500) {
+    await page.hover(tipSel);
+    ok(await shown(), `${width}: hover shows the tip`);
+    await page.mouse.move(5, 5);
+    ok(!(await shown()), `${width}: leaving hides it`);
+  } else {
+    await page.tap(tipSel);
+    ok(await shown() && (await page.$eval(tipSel, (b) => b.getAttribute("aria-expanded"))) === "true", `${width}: a tap shows the tip`);
+    await page.$eval(tipSel, (b) => b.nextElementSibling.getBoundingClientRect().left >= 0 && b.nextElementSibling.getBoundingClientRect().right <= innerWidth) || ok(false, `${width}: the tip fits the screen`);
+    await shot("2b-tip", false);
+    await page.tap("h1");
+    ok(!(await shown()), `${width}: a tap elsewhere hides it`);
+  }
+  await page.$eval(tipSel, (b) => {
+    const all = [...document.querySelectorAll("button, input, select, a[href]")].filter((e) => e.offsetParent && !e.disabled);
+    all[all.indexOf(b) - 1].focus();
+  });
+  await page.keyboard.press("Tab");
+  ok(await page.$eval(tipSel, (b) => b === document.activeElement) && await shown(), `${width}: Tab to the verdict shows the tip`);
+  if (width >= 500) await shot("2b-tip", false);
+  await page.keyboard.press("Escape");
+  ok(!(await shown()), `${width}: Escape hides it`);
+  await page.keyboard.press("Tab");
   // CFG-13: after Mend the tree marks se-jkp, so the read-back takes the home region from it.
   const homeItem = await page.$eval('#cc-progress li[data-key="home"]', (li) => li.textContent);
   ok(/se-jkp \((följer av|follows from) /.test(homeItem) && !(await page.evaluate(() => window.__cc.log.slice(window.__cc.log.lastIndexOf("ver")).includes("region home"))),
