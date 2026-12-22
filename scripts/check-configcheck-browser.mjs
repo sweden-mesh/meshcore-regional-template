@@ -117,6 +117,15 @@ function fakeSerial() {
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox", "--disable-dev-shm-usage", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let fail = 0;
 const ok = (cond, what) => { console.log(`${cond ? "ok  " : "FAIL"} ${what}`); if (!cond) fail = 1; };
+// CFG-28: what of steps 2 and 3 is on screen: step 2's parts by id (an element without one by its tag), whether
+// step 3 and the corner hint show, and how many maps the report draws outside the quick setup.
+const onScreen = (page) => page.evaluate(() => {
+  const seen = (e) => !!e && e.checkVisibility();
+  const step2 = [...document.getElementById("cc-report-step").children].filter((e) => e.tagName !== "LEGEND" && seen(e)).map((e) => e.id || e.tagName.toLowerCase());
+  const maps = [...document.querySelectorAll("#cc-report-step .map, #cc-report-step svg[role=img]")].filter((e) => seen(e) && !e.closest("#cc-quick")).length;
+  return { step2, step3: seen(document.getElementById("cc-mend-step")), jump: seen(document.getElementById("cc-jump")), maps };
+});
+const NEW_VIEW = '["cc-quick-notice","cc-identity","cc-quick"]';
 
 // pos: the repeater's position as `get lat`/`get lon` answer it, or null for unset (0 and 0).
 // noMap: the map library is blocked, so the drawing from the county shapes stands in (only the position is checked).
@@ -228,6 +237,23 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
   // Without one it has two, and both show.
   const quickShown = await page.evaluate(() => [!document.getElementById("cc-quick").hidden, !document.getElementById("cc-quick-notice").hidden]);
   ok(JSON.stringify(quickShown) === JSON.stringify([!pos, !pos]), `${width}: the quick setup and its notice ${pos ? "hidden for a node that does not look new" : "shown for two signs"}: ${quickShown}`);
+  // CFG-28: two signs: only the notice, the firmware box and the quick setup; the rest waits for a configuration.
+  // Then the same repeater with a home region (one sign left, the position) is read again: the full report.
+  if (!pos) {
+    const v = await onScreen(page);
+    ok(JSON.stringify(v.step2) === NEW_VIEW && !v.step3 && !v.jump && v.maps === 0, `${width}: a new repeater: only the notice, the firmware box and the quick setup: ${JSON.stringify(v)}`);
+    await shot("1n-new");
+    // Beacon's answer to the first read, put away with the rest, is let finish so the count below is the second read's.
+    await page.waitForFunction(() => document.querySelectorAll("#cc-heard-body li").length === 7, { timeout: 10000 });
+    beacon.length = 0;
+    // A home region that names no county (se): no longer new, and the header's county is still the one judged by.
+    await page.evaluate(() => { const { dev } = window.__cc; dev.home = "se"; dev.regions.push({ name: "se", parent: null }); window.__cc.log.length = 0; window.__cc.wire.length = 0; });
+    await page.click("#cc-connect");
+    await page.waitForFunction(() => window.__cc.log.length > 5 && document.getElementById("cc-quick").hidden && document.getElementById("cc-summary").textContent, { timeout: 30000 });
+  }
+  const all = await onScreen(page);
+  ok(["cc-identity", "cc-summary", "cc-rules-date", "cc-rows"].every((id) => all.step2.includes(id)) && !all.step2.includes("cc-quick") && !all.step2.includes("cc-quick-notice") && all.step3,
+    `${width}: a configured repeater: the full report and step 3: ${JSON.stringify(all)}`);
   const dropdowns = () => page.$$eval("#cc-rows .cc-row select", (l) => l.map((sel) => ({ key: sel.closest(".cc-row").dataset.key, current: sel.dataset.current ?? null,
     selectedOk: !sel.selectedOptions[0]?.disabled && sel.value !== sel.dataset.current, currentOff: [...sel.options].filter((o) => o.value === sel.dataset.current).every((o) => o.disabled),
     hasCurrent: [...sel.options].some((o) => o.value === sel.dataset.current) })));
@@ -524,6 +550,8 @@ async function runFresh(width, dark, en, noMap = false) {
   ok(q.block && q.head === head && q.above, `${tag}: the block, above the report's rows`);
   ok(/Heltec Repeater/.test(q.why) && q.why.split(",").length === 3, `${tag}: the three signs said: ${q.why}`);
   ok(q.name === "SE-JKP-" && q.go, `${tag}: the name starts with the county's pattern, the place empty; nothing to send yet`);
+  const v = await onScreen(page);
+  ok(JSON.stringify(v.step2) === NEW_VIEW && !v.step3 && !v.jump && v.maps === 0, `${tag}: only the notice, the firmware box and the quick setup: ${JSON.stringify(v)}`);
   if (!noMap) await page.waitForSelector('#cc-quick-map[data-ready="true"]', { timeout: 20000 });
   await shot("1-block");
   await page.click("#cc-quick-jump");
@@ -568,6 +596,9 @@ async function runFresh(width, dark, en, noMap = false) {
     compare: document.getElementById("cc-compare-body").textContent, rows: document.getElementById("cc-compare-body").children.length,
     reread: window.__cc.log.filter((c) => c === "ver").length }));
   ok(after.reread === 2 && after.block && after.notice, `${tag}: read back; the node no longer looks new, block and notice gone`);
+  const full = await onScreen(page);
+  ok(["cc-identity", "cc-summary", "cc-rules-date", "cc-rows"].every((id) => full.step2.includes(id)) && full.step3 && full.maps === 1,
+    `${tag}: read back configured: the full report, step 3 and the position's map: ${JSON.stringify(full)}`);
   ok(after.rows >= 5 && /SE-JKP-Torpa/.test(after.compare) && after.compare.replace(/,/g, ".").includes(lat.slice(0, 5)), `${tag}: before and after, the name and the position among them: ${after.compare}`);
   await shot("3-done");
   const log = await page.evaluate(() => window.__cc.log);

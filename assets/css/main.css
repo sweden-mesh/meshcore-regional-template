@@ -750,6 +750,8 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-confirm { margin: .5rem 0; }
 .cc-confirm > p:first-child { font-weight: 600; }
 /* CFG-26: a repeater that looks new: the notice at the top of the report, and the quick setup. */
+/* CFG-28: the parts of the report a repeater that looks new does not show yet. */
+.config-check .cc-off { display: none !important; }
 .cc-quick-notice { margin: .75rem 0; padding: .6rem .8rem; border: 1px solid var(--warn); background: var(--surface); border-radius: var(--radius-sm); }
 .cc-quick-notice > p:first-child { margin: 0 0 .5rem; font-weight: 600; }
 .cc-quick-notice .wz-actions { margin: 0; }

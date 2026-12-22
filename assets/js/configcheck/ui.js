@@ -12,7 +12,7 @@ import { readNode, COMMANDS, rawEntry, shortValue } from "./reader.js";
 import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS, whyKeys, tickedCount } from "./report.js";
 import { howHeard } from "./beacon.js";
 import { positionMap, positionVerdict } from "./position.js";
-import { newSignals, looksNew, namePrefix, nameReady, positionReady, quickPlan } from "./quicksetup.js";
+import { newSignals, looksNew, namePrefix, nameReady, positionReady, quickPlan, reportParts } from "./quicksetup.js";
 import { createMap } from "../map/basemap.js";
 import { addBorderLayers } from "../map/region.js";
 import { palette } from "../map/palette.js";
@@ -325,9 +325,13 @@ function init(root) {
     $("cc-quick-go").hidden = false;
   }
   // Shown only when the node looks new; on a new read the name field starts again from the county's pattern.
+  // CFG-28: then the rest of steps 2 and 3 is put away (cc-off) until a read shows a configuration.
   function drawQuick(fresh = false) {
     const box = $("cc-quick");
     const show = Boolean(state.read && !state.read.stopped && looksNew(state.read));
+    for (const [id, on] of Object.entries(reportParts(show))) $(id)?.classList.toggle("cc-off", !on);
+    root.classList.toggle("cc-new", show);
+    drawJump();
     box.hidden = !show;
     $("cc-quick-notice").hidden = !show;
     if (!show) {
@@ -371,8 +375,10 @@ function init(root) {
     $("cc-quick-status").textContent = t.checking;
     await runBatch(plan, plan.changed);
     $("cc-quick-yes").disabled = false;
-    $("cc-quick-status").textContent = "";
-    $("cc-mend-step").scrollIntoView({ block: "start" });
+    // Still new after the read back (a line failed): step 3 stays put away, so its status is said here.
+    const still = root.classList.contains("cc-new");
+    $("cc-quick-status").textContent = still ? $("cc-mend-status").textContent : "";
+    if (!still) $("cc-mend-step").scrollIntoView({ block: "start" });
   });
 
   function notes(row) {
@@ -446,7 +452,7 @@ function init(root) {
   let mendInView = false;
   function drawJump() {
     const n = tickedCount(state.rows, state.choices);
-    const show = n > 0 && !mendInView && !$("cc-report-step").hidden && $("cc-after-step").hidden;
+    const show = n > 0 && !mendInView && !$("cc-report-step").hidden && $("cc-after-step").hidden && !root.classList.contains("cc-new");
     $("cc-jump-text").textContent = fill(n === 1 ? t.jumpOne : t.jumpMany, { n });
     $("cc-jump").hidden = !show;
     root.classList.toggle("cc-jump-on", show);

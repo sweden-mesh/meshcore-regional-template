@@ -63,3 +63,18 @@ export function quickPlan(rows, { name, pos }) {
   const changed = rows.filter((row) => state[row.key]?.ticked && row.fix(state[row.key].choice ?? row.choice).length).map((r) => r.key);
   return { ...plan, commands: [...plan.commands, ...position], changed: position.length ? [...changed, "position"] : changed };
 }
+
+// CFG-28: what steps 2 and 3 show. A repeater that looks new shows only the notice with its jump to the quick
+// setup, the box with firmware, board and role (and the note when the role is not a repeater's), and the quick
+// setup itself; every other part of the report waits until the repeater has a configuration. Element ids of
+// the shortcode; true means the part may show (its own rule, e.g. Beacon's box, still decides whether it does).
+export const NEW_ONLY = ["cc-quick-notice", "cc-quick"];
+export const ALWAYS = ["cc-identity", "cc-role"];
+export const FULL_ONLY = ["cc-county-status", "cc-sitecounty", "cc-summary", "cc-rules-date", "cc-rows", "cc-heard", "cc-jump", "cc-mend-step"];
+export function reportParts(isNew) {
+  const parts = {};
+  for (const id of NEW_ONLY) parts[id] = Boolean(isNew);
+  for (const id of ALWAYS) parts[id] = true;
+  for (const id of FULL_ONLY) parts[id] = !isNew;
+  return parts;
+}

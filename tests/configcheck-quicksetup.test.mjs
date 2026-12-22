@@ -7,7 +7,7 @@ import { parseRules } from "../assets/js/configcheck/judge.js";
 import { reading, toSettings, parseVer, commandsFor } from "../assets/js/configcheck/reader.js";
 import { buildRows, never } from "../assets/js/configcheck/report.js";
 import { DEFAULT_NAMES } from "../assets/js/configcheck/default-names.js";
-import { newSignals, looksNew, isDefaultName, namePrefix, nameReady, positionReady, quickPlan, POSITION } from "../assets/js/configcheck/quicksetup.js";
+import { newSignals, looksNew, isDefaultName, namePrefix, nameReady, positionReady, quickPlan, POSITION, reportParts, NEW_ONLY, ALWAYS, FULL_ONLY } from "../assets/js/configcheck/quicksetup.js";
 
 const C = JSON.parse(readFileSync(new URL("./data/configcheck-consoles.json", import.meta.url), "utf8"));
 const V = JSON.parse(readFileSync(new URL("./data/node-rules-vectors.json", import.meta.url), "utf8"));
@@ -126,4 +126,29 @@ test("CFG-26: the notice names the block, both in sv and en; the page passes the
     for (const lang of ["sv", "en"]) assert.ok(T[lang][`cc_${k.toLowerCase()}`], `${lang}: no text for ${k}`);
   }
   assert.match(shortcode, /id="cc-quick-notice"[\s\S]*href="#cc-quick"/, "the notice jumps to the block");
+});
+
+test("CFG-28: a new repeater shows only the notice, the firmware box and the quick setup", () => {
+  const parts = reportParts(looksNew(fresh()));
+  const shown = Object.keys(parts).filter((id) => parts[id]).sort();
+  assert.deepEqual(shown, ["cc-identity", "cc-quick", "cc-quick-notice", "cc-role"]);
+  for (const id of ["cc-rows", "cc-mend-step", "cc-heard", "cc-summary", "cc-jump", "cc-county-status", "cc-sitecounty", "cc-rules-date"]) assert.equal(parts[id], false, id);
+});
+
+test("CFG-28: a configured repeater shows the full report and no quick setup", () => {
+  const parts = reportParts(looksNew(fresh({ ...NAMED, ...PLACED, ...HOMED })));
+  for (const id of [...ALWAYS, ...FULL_ONLY]) assert.equal(parts[id], true, id);
+  for (const id of NEW_ONLY) assert.equal(parts[id], false, id);
+});
+
+test("CFG-28: every part the rule names is in the page, and every part of steps 2 and 3 is named", () => {
+  const html = readFileSync(new URL("../layouts/_shortcodes/config-check.html", import.meta.url), "utf8");
+  const ids = [...NEW_ONLY, ...ALWAYS, ...FULL_ONLY];
+  assert.equal(new Set(ids).size, ids.length, "an id in two lists");
+  for (const id of ids) assert.ok(html.includes(`id="${id}"`), id);
+  // The direct children of step 2 (below its legend) and step 3 itself: each is either named or inside a named part.
+  const step2 = html.slice(html.indexOf('id="cc-report-step"'), html.indexOf("</fieldset>", html.indexOf('id="cc-report-step"')));
+  const top = [...step2.matchAll(/\n    <(?!\/)[a-z0-9]+[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(top.length >= 9, `found ${top.length}`);
+  for (const id of top) assert.ok(ids.includes(id), `${id} in step 2 is not in the rule`);
 });
