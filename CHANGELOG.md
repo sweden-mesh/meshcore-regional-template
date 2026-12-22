@@ -4,6 +4,17 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.101.0 — 2026-12-23
+
+From the first weekly keyword comparison against meshat.se (Sprint F20, SEO-SV-39..47): titles, headings and links that name each topic the way people search it.
+- MQTT: the map and observer guide is now "MeshCore till MQTT och kartan", linked as such from the firmware, observer and broker pages.
+- Regions: "MeshCore-regioner (scope)", with a home-page and county-list link.
+- Repeater: "Sätt upp en MeshCore-repeater", its settings step titled "Inställningar: radio, namn, region och lösenord"; "Bygg en MeshCore-repeater"; links from home, getting started and the guide list.
+- Antennas "för MeshCore på 868 MHz" with a repeater section; repeater hardware "Välj repeater-hårdvara för MeshCore".
+- What is MeshCore: the home section points to the guide, which gains "Fungerar utan internet och mobilnät".
+- Getting started: a beginner's title, each step with what you see when it worked, and "Om något krånglar".
+- Companion "Sätt upp en MeshCore companion", naming "Namnge din MeshCore-nod", room server headings; all with their English twins.
+
 ## v0.100.0 — 2026-12-23
 
 The website block of Sprint F20, released together:
