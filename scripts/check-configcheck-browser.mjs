@@ -920,8 +920,8 @@ async function runCompanion(road, en, variant = "") {
   const queueSent = dropping ? "01 0a 0a 01 0a" : "01 0a";
   const head = `${queueSent} 05 1a 04`;
   ok(/^(Inloggad som admin\.|Logged in as admin\.) (Läst via meshen|Read over the mesh): \d+ .* (Sidan har loggat ut\.|The page has logged out\.)$/.test(after.status)
-    && loginSent.join(" ").startsWith(head) && loginSent.at(-1) === "1d" && loginSent.filter((x) => x === "02").length === 23,
-    `${tag}: logged in as admin, the path read (04), 23 commands, logged out: ${after.status} / ${loginSent.join(" ")}`);
+    && loginSent.join(" ").startsWith(head) && loginSent.at(-1) === "1d" && loginSent.filter((x) => x === "02").length === 31,
+    `${tag}: logged in as admin, the path read (04), 31 commands, logged out: ${after.status} / ${loginSent.join(" ")}`);
   // CFG-31e: the read over the mesh is the report; the quick setup and the hint stay off; the airtime used is shown.
   // CFG-31g: Mend is on over the mesh.
   const meshRead = await page.evaluate(() => ({ report: !document.getElementById("cc-report-step").hidden, mend: document.getElementById("cc-mend-step").checkVisibility(),
@@ -929,7 +929,7 @@ async function runCompanion(road, en, variant = "") {
     air: document.getElementById("cc-remote-airtime").textContent, raw: document.getElementById("cc-raw-log").textContent, owner: window.__cc.OWNER }));
   ok(meshRead.report && meshRead.mend && !meshRead.quick && !meshRead.jump && meshRead.rows >= 14, `${tag}: the report from the mesh, Mend, no quick setup, no hint: ${JSON.stringify({ ...meshRead, raw: undefined })}`);
   const used = Number((meshRead.air.match(/(\d+(?:[.,]\d)?) s (av|of) 180 s/) || [])[1]?.replace(",", "."));
-  ok(used > 60 && used < 130, `${tag}: the airtime used, a flooded login and 23 direct commands over 1 hop: ${meshRead.air}`);
+  ok(used > 60 && used < 130, `${tag}: the airtime used, a flooded login and 31 direct commands over 1 hop: ${meshRead.air}`);
   ok(meshRead.raw.includes("> get tx\n> 22") && meshRead.raw.includes("> get cmd.pubkey") && !meshRead.raw.toLowerCase().includes(meshRead.owner), `${tag}: the raw log has the commands as text, no owner key`);
   ok(variant === "stock" ? /300 s/.test(after.clock) : after.clock === "", `${tag}: the clock warning ${variant === "stock" ? "for 300 s behind" : "absent"}: ${after.clock}`);
   ok(after.field === "" && after.raw.includes("login → admin") && !after.raw.includes(PW) && !after.raw.includes(pwHex) && !/^> 1a/m.test(after.raw),
@@ -953,8 +953,8 @@ async function runCompanion(road, en, variant = "") {
       await page.waitForFunction(() => !document.getElementById("cc-login-go").disabled, { timeout: 10000 });
       const r = await page.evaluate((k) => ({ status: document.getElementById("cc-login-status").textContent, air: document.getElementById("cc-remote-airtime").textContent, n: window.__cc.remote - k }), sentBefore);
       const usedN = Number((r.air.match(/(\d+(?:[.,]\d)?) s (av|of) 180 s/) || [])[1]?.replace(",", "."));
-      if (n === 2) ok(r.n === 23 && usedN > used && usedN <= 180, `${tag}: login 2, direct: the whole read again: ${r.n} commands, ${r.air}`);
-      else ok(r.n > 0 && r.n < 23 && usedN <= 180 && /(sändtidsbudget|airtime budget)/.test(r.status), `${tag}: login 3: the read stops at the budget after ${r.n} commands: ${r.status} / ${r.air}`);
+      if (n === 2) ok(r.n === 31 && usedN > used && usedN <= 180, `${tag}: login 2, direct: the whole read again: ${r.n} commands, ${r.air}`);
+      else ok(r.n > 0 && r.n < 31 && usedN <= 180 && /(sändtidsbudget|airtime budget)/.test(r.status), `${tag}: login 3: the read stops at the budget after ${r.n} commands: ${r.status} / ${r.air}`);
     }
     const before4 = await page.evaluate(() => window.__cc.probes.length);
     await page.type("#cc-login-pw", PW);
@@ -997,8 +997,12 @@ async function runCompanion(road, en, variant = "") {
     await page.waitForFunction((k) => window.__cc.remote > k && /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 60000 }, k3);
     const rest = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), rest: document.getElementById("cc-remote-rest-box").checkVisibility(),
       notread: document.querySelectorAll('#cc-rows .cc-row[data-verdict="notread"]').length, status: document.getElementById("cc-login-status").textContent }), cli);
-    ok(rest.asked[0] === "get radio" && rest.asked.length === 23 - 10 && !rest.asked.includes("ver") && !rest.rest && rest.notread === 0,
-      `${tag}: Read the rest: from the first not read, ${rest.asked.length} commands, the report whole: ${rest.asked.join(", ")} / ${rest.status}`);
+    // With main's 8 new reads (loop, owner, 6 MQTT slots) an Observer build is 31 commands: after the weak-link read and a
+    // new flooded login, Read the rest meets the 180 s budget one command short (get mqtt6.preset). The guard wins; Read the rest stays offered, and
+    // the MQTT slots row shows the five slots read, so no row is marked not read.
+    ok(rest.asked[0] === "get radio" && rest.asked.length === 31 - 10 - 1 && !rest.asked.includes("ver") && rest.rest && rest.notread === 0
+      && /(sändtidsbudget|airtime budget)/.test(rest.status),
+      `${tag}: Read the rest: from the first not read, ${rest.asked.length} commands, stopped at the budget: ${rest.asked.join(", ")} / ${rest.status} / rest ${rest.rest} notread ${rest.notread}`);
   }
   if (variant === "mend") {
     // CFG-31g: Mend over the mesh. The radio and path hash faults say "change this over USB" and have no box; the

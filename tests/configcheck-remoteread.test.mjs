@@ -16,9 +16,10 @@ const REPLIES = {
   "get lat": "> 57.78260", "get lon": "> 14.16180", "get public.key": `> ${"ab".repeat(32)}`, region: "* F\n se F\n  se-jkp^ F",
   "region default": " default scope is se", "get radio": "> 869.618,62.5,8,8", "get tx": "> 22", "get radio.rxgain": "> on",
   "get af": "> 1.0", "get flood.max.unscoped": "> 2", "get flood.advert.interval": "> 12", "get advert.interval": "> 0", "get path.hash.mode": "> 1",
+  "get loop.detect": "> moderate", "get owner.info": "> test",
 };
 const CORE = ["ver", "board", "get role", "get name", "get lat", "get lon", "get public.key", "region", "region default", "get radio", "get tx",
-  "get radio.rxgain", "get af", "get flood.max.unscoped", "get flood.advert.interval", "get advert.interval", "get path.hash.mode"];
+  "get radio.rxgain", "get af", "get flood.max.unscoped", "get flood.advert.interval", "get advert.interval", "get path.hash.mode", "get loop.detect", "get owner.info"];
 
 // A repeater over the mesh: `drop(cmd, n)` true loses the n-th try's reply (a timeout); `replies` its answers.
 function fakeRemote({ drop = () => false, replies = REPLIES } = {}) {
@@ -76,7 +77,7 @@ test("CFG-31f: three in a row unanswered: stop; what was read stays, the rest is
   assert.equal(r.stopped, false);
   assert.equal(remote.sent.at(-1), "get radio.rxgain", "nothing sent after the third");
   assert.equal(remote.sent.length, 9 + 6, "ver and 8 read once (region home follows from the tree), three tried twice");
-  assert.deepEqual(r.unread, ["radio", "tx", "rxgain", "af", "floodMax", "floodAdvert", "advert", "pathHash"]);
+  assert.deepEqual(r.unread, ["radio", "tx", "rxgain", "af", "floodMax", "floodAdvert", "advert", "pathHash", "loop", "owner"]);
   assert.equal(r.readings.default.state, "ok");
   assert.equal(r.settings.defaultRegion, "se");
   assert.equal(r.settings.radio, undefined);
@@ -109,8 +110,8 @@ test("CFG-31f: Read the rest stops at the airtime budget and leaves the rest not
   const again = fakeRemote();
   const r = await readOverMesh(new GuardedLink(again, guard, { hops: 1 }), { from: first });
   assert.equal(r.halted, "budget");
-  assert.ok(again.sent.length >= 1 && again.sent.length < 8, `sent ${again.sent.length}`);
-  assert.ok(r.unread.length > 0 && r.unread.length < 8);
+  assert.ok(again.sent.length >= 1 && again.sent.length < 10, `sent ${again.sent.length}`);
+  assert.ok(r.unread.length > 0 && r.unread.length < 10);
   assert.ok(guard.usedS(KEY) <= guard.limits.budgetS);
 });
 

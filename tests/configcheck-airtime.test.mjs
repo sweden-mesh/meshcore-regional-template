@@ -133,7 +133,7 @@ test("CFG-31e: the budget stops a read over a long path; nothing is sent past it
   const guard = new AirtimeGuard();
   const link = new GuardedLink(remote, guard, { hops: 12 });
   const r = await readNode(link);
-  assert.ok(remote.sent.length > 3 && remote.sent.length < 17, `sent ${remote.sent.length}`);
+  assert.ok(remote.sent.length > 3 && remote.sent.length < 19, `sent ${remote.sent.length}`);
   assert.equal(link.stopped, "budget");
   assert.ok(guard.usedS(KEY) <= LIMITS.budgetS, `used ${guard.usedS(KEY)}`);
   assert.equal(r.readings.pathHash.state, "unreadable");
@@ -141,7 +141,7 @@ test("CFG-31e: the budget stops a read over a long path; nothing is sent past it
   const near2 = fakeRemote((c) => (c === "ver" ? "v1.19.0 (Build: 1 Dec 2026)" : "> 1"));
   const g2 = new AirtimeGuard();
   await readNode(new GuardedLink(near2, g2, { hops: 2 }));
-  assert.equal(near2.sent.length, 18, "ver and the 17 core reads");
+  assert.equal(near2.sent.length, 20, "ver and the 19 core reads");
   assert.ok(g2.usedS(KEY) > 40 && g2.usedS(KEY) < 90, `used ${g2.usedS(KEY)}`);
 });
 
