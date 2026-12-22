@@ -1,0 +1,119 @@
+{
+  "source": {
+    "repo": "mccontrol-web",
+    "file": "web/lib/mesh/frames.js",
+    "commit": "04039ea9cf0485034639852f7f7d7de5514fdea7"
+  },
+  "appStart": [
+    {
+      "name": "mccontrol",
+      "hex": "01032020202020206d63636f6e74726f6c",
+      "serial": "3c110001032020202020206d63636f6e74726f6c"
+    },
+    {
+      "name": "konfigkoll",
+      "hex": "01032020202020206b6f6e6669676b6f6c6c",
+      "serial": "3c120001032020202020206b6f6e6669676b6f6c6c"
+    }
+  ],
+  "nus": {
+    "service": "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
+    "rx": "6e400002-b5a3-f393-e0a9-e50e24dcca9e",
+    "tx": "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
+  },
+  "serialBaud": 115200,
+  "maxFrame": 176,
+  "parse": [
+    {
+      "hex": "05011616030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc000000000000000000000000000000000000000000004b6f6d70697300",
+      "parsed": {
+        "code": 5,
+        "push": false,
+        "kind": "selfInfo",
+        "publicKey": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DC",
+        "name": "Kompis"
+      }
+    },
+    {
+      "hex": "00",
+      "parsed": {
+        "code": 0,
+        "push": false,
+        "kind": "ok"
+      }
+    },
+    {
+      "hex": "0106",
+      "parsed": {
+        "code": 1,
+        "push": false,
+        "kind": "error",
+        "error": 6
+      }
+    },
+    {
+      "hex": "01",
+      "parsed": {
+        "code": 1,
+        "push": false,
+        "kind": "error",
+        "error": null
+      }
+    },
+    {
+      "hex": "0f",
+      "parsed": {
+        "code": 15,
+        "push": false,
+        "kind": "disabled"
+      }
+    },
+    {
+      "hex": "88aabb",
+      "parsed": {
+        "code": 136,
+        "push": true,
+        "kind": "push"
+      }
+    },
+    {
+      "hex": "0c",
+      "parsed": {
+        "code": 12,
+        "push": false,
+        "kind": "other"
+      }
+    },
+    {
+      "hex": "",
+      "parsed": {
+        "code": null,
+        "push": false,
+        "kind": "empty"
+      }
+    },
+    {
+      "hex": "0501",
+      "parsed": {
+        "code": 5,
+        "push": false,
+        "kind": "other"
+      }
+    }
+  ],
+  "deframe": [
+    {
+      "chunks": [
+        "4553502d524f4d3a6573703332733320626f6f740d0a3e206f6b0d0a3e4100",
+        "05011616030a11181f26",
+        "2d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc000000000000000000000000000000000000000000004b6f6d706973003e0100003e0100003e02000106"
+      ],
+      "frames": [
+        "05011616030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc000000000000000000000000000000000000000000004b6f6d70697300",
+        "00",
+        "00",
+        "0106"
+      ]
+    }
+  ]
+}

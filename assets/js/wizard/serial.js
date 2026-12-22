@@ -46,6 +46,8 @@ export class SerialLink {
         for (;;) {
           const { value, done } = await this.reader.read();
           if (done) break;
+          // The bytes as they came, for a reader of the companion's binary frames on the same port (CFG-29).
+          this.onBytes?.(value);
           this.buf += dec.decode(value, { stream: true });
         }
       } catch { /* port closed or lost (reboot) */ }

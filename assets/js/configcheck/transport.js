@@ -1,0 +1,129 @@
+// CFG-29a: one link object for every device the config check talks to, whatever the road.
+//
+//   link.kind    "console" (a repeater's text console) or "companion" (the companion's binary frames)
+//   link.road    "usb" (Web Serial) or "bluetooth" (Web Bluetooth, the Nordic UART service)
+//   link.open()  opens the port or connects; after close() it opens the same device again, no new pick
+//   link.send(x) one command and its answer: a console line and its reply text, or a companion frame and
+//                the frame that answers it
+//   link.close()
+//   link.busy    true while a command waits for its answer
+//
+// Every link sends through link._send, so the idle release (idle.js, CFG-30) works the same on all of them.
+// The repeater console is wizard/serial.js's SerialLink itself, unchanged. A companion over USB shares that
+// SerialLink's port (its byte tap, `onBytes`), so the page can try the companion's frame on a port it opened
+// for the console and go on as a console when no frame answers (detect.js, CFG-29b), without opening twice.
+import { SerialLink } from "../wizard/serial.js";
+import { NUS, SERIAL_BAUD, serialDeframer, serialFrame, toHex } from "./companion/frames.js";
+
+export const serialAvailable = (nav = globalThis.navigator) => Boolean(nav?.serial?.requestPort);
+export const bluetoothAvailable = (nav = globalThis.navigator) => Boolean(nav?.bluetooth?.requestDevice);
+
+// The repeater console over USB: a SerialLink, tagged.
+export function consoleLink(port, opts) {
+  return Object.assign(new SerialLink(port, opts), { kind: "console", road: "usb" });
+}
+
+export async function requestUsb(serial = globalThis.navigator?.serial) {
+  if (!serial?.requestPort) throw new Error("no-web-serial");
+  return consoleLink(await serial.requestPort());
+}
+
+// The browser's timers called on their own: a browser throws "Illegal invocation" for setTimeout called as a
+// method of another object.
+const TIMERS = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
+
+// Codes below 0x80 answer the command just sent; 0x80 and up are pushes (frames.js).
+export const isAnswer = (frame) => frame.length > 0 && frame[0] < 0x80;
+
+// A companion behind a pipe: { road, open(onFrame), write(payload), close() }, one payload a frame.
+export class CompanionLink {
+  constructor(pipe, { timeoutMs = 5000, timers = TIMERS } = {}) {
+    Object.assign(this, { pipe, timeoutMs, timers, kind: "companion", road: pipe.road, busy: false, waiting: null });
+  }
+
+  async open() { await this.pipe.open((frame) => this._frame(frame)); }
+
+  // A frame that answers nothing waiting goes to onPush (an advert, a log line, a frame late for its command).
+  _frame(frame) { if (!this.waiting?.(frame)) this.onPush?.(frame); }
+
+  // `payload` and the first frame `accept` takes (by default the first answer), or "timeout".
+  async send(payload, { accept = isAnswer, timeoutMs = this.timeoutMs } = {}) { return this._send(payload, { accept, timeoutMs }); }
+
+  async _send(payload, { accept = isAnswer, timeoutMs = this.timeoutMs } = {}) {
+    if (this.busy) throw new Error("busy");
+    this.busy = true;
+    const started = performance.now();
+    let got = null;
+    try {
+      got = await new Promise((resolve, reject) => {
+        const timer = this.timers.set(() => { this.waiting = null; reject(new Error("timeout")); }, timeoutMs);
+        this.waiting = (frame) => {
+          if (!accept(frame)) return false;
+          this.timers.clear(timer);
+          this.waiting = null;
+          resolve(frame);
+          return true;
+        };
+        Promise.resolve().then(() => this.pipe.write(payload)).catch((e) => { this.timers.clear(timer); this.waiting = null; reject(e); });
+      });
+      return got;
+    } finally {
+      this.busy = false;
+      this.onExchange?.(toHex(payload), got ? toHex(got) : "", started);
+    }
+  }
+
+  async close() { this.waiting = null; await this.pipe.close(); }
+}
+
+// A companion over USB on a SerialLink's port, framed at 115200. A SerialLink already open (the detection's)
+// is used as it is; one released by the idle wait is opened again.
+export function serialPipe(link) {
+  let opened = Boolean(link.writer);
+  return {
+    road: "usb",
+    async open(onFrame) {
+      if (!opened) { await link.open(SERIAL_BAUD); opened = true; }
+      const deframer = serialDeframer();
+      link.onBytes = (bytes) => { link.buf = ""; for (const f of deframer.push(bytes)) onFrame(f); };
+    },
+    write: (payload) => link.writer.write(serialFrame(payload)),
+    async close() { opened = false; link.onBytes = null; await link.close(); },
+  };
+}
+
+export const companionSerial = (link, opts) => new CompanionLink(serialPipe(link), opts);
+
+// A companion over Bluetooth: one write or notification is one frame.
+export function bluetoothPipe(device) {
+  let rx = null, tx = null, listener = null;
+  return {
+    road: "bluetooth",
+    label: device.name || "",
+    async open(onFrame) {
+      const server = await device.gatt.connect();
+      const service = await server.getPrimaryService(NUS.service);
+      rx = await service.getCharacteristic(NUS.rx);
+      tx = await service.getCharacteristic(NUS.tx);
+      listener = (e) => {
+        const v = e.target.value;
+        onFrame(new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength)));
+      };
+      tx.addEventListener("characteristicvaluechanged", listener);
+      await tx.startNotifications();
+    },
+    write: (payload) => rx.writeValueWithResponse(payload),
+    async close() {
+      try { tx?.removeEventListener("characteristicvaluechanged", listener); } catch { /* gone */ }
+      if (device.gatt.connected) device.gatt.disconnect();
+    },
+  };
+}
+
+// Must run in a click: the browser asks which device. A companion advertises its name ("MeshCore-...") and not
+// always the service, so either.
+export async function requestBluetooth(bluetooth = globalThis.navigator?.bluetooth, opts) {
+  if (!bluetooth?.requestDevice) throw new Error("no-web-bluetooth");
+  const device = await bluetooth.requestDevice({ filters: [{ services: [NUS.service] }, { namePrefix: "MeshCore" }], optionalServices: [NUS.service] });
+  return new CompanionLink(bluetoothPipe(device), opts);
+}
