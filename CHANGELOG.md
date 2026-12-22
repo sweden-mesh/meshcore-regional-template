@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.99.6 — 2026-12-22
+
+- The footer's version line is left out where the site pins the template as v0.0.0 (a local replace, as in exampleSite), so those builds no longer depend on how the repository is checked out; v0.99.5 failed CI's regional-unchanged check on this (UX-SV-29).
+
 ## v0.99.5 — 2026-12-22
 
 - The footer shows the site's version, small and faint in the bottom right corner: the template tag read from the site's go.mod and the site's short commit read from its .git at build time; only the tag where the commit is unknown, nothing on sites without the template line in go.mod (UX-SV-29).
