@@ -1515,6 +1515,26 @@ other = "Repeater"
 other = "Companion"
 [cc_companionsoon]
 other = "Sidan har jämfört radioinställningen, sändeffekten, namnet och regionen med länets riktlinjer. Resten visas som det lästes."
+[cc_compmend]
+other = "Skriv ändringarna"
+[cc_compmendhelp]
+other = "Fel är ikryssade från början, råd är det inte. Sidan skriver bara värden som följer länets riktlinjer och läser sedan av companionen igen. Ingenting sänds ut på radion."
+[cc_compset]
+other = "Rätta till {value}"
+[cc_compwarnradio]
+other = "Radioinställningen ändras direkt. Därefter hör companionen bara radioapparater på den nya inställningen."
+[cc_compwriting]
+other = "Skriver {name}."
+[cc_compchecking]
+other = "Allt skrivet. Läser av companionen igen för att kontrollera."
+[cc_compok]
+other = "{name}: {value}, skrivet och kontrollerat"
+[cc_compfailed]
+other = "{name}: {value} misslyckades, companionen har inte det nya värdet"
+[cc_compmended]
+other = "Klart. Companionen är läst igen och tabellen visar det nya."
+[cc_compnotmended]
+other = "En eller flera inställningar gick inte att skriva. Tabellen visar vad companionen har nu."
 [cc_compdone]
 other = "Klart. Companionen är läst."
 [cc_compcolanswer]

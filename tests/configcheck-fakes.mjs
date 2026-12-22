@@ -124,6 +124,19 @@ export function companionAnswer(payload, opts) {
     case 22: return [f.deviceInfo()];
     case 31: return [f.channel(payload[1])];
     case 64: return [f.scope()];
+    // CFG-29e: the writes, applied to `opts` as the firmware applies them to _prefs. opts.refuse: command
+    // codes answered 01 06 (illegal argument); opts.ignore: answered OK but not kept. opts.written: the frames.
+    case 8: case 11: case 12: case 63: {
+      (opts.written ??= []).push(Array.from(payload));
+      if (opts.refuse?.includes(payload[0])) return [Uint8Array.of(1, 6)];
+      if (opts.ignore?.includes(payload[0])) return [Uint8Array.of(0)];
+      const v = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+      if (payload[0] === 8) opts.name = Buffer.from(payload.subarray(1, 32)).toString();
+      if (payload[0] === 12) opts.tx = (payload[1] << 24) >> 24;
+      if (payload[0] === 11) Object.assign(opts, { freq: v.getUint32(1, true) / 1000, bw: v.getUint32(5, true) / 1000, sf: payload[9], cr: payload[10] });
+      if (payload[0] === 63) { const n = payload.subarray(1, 32); opts.scope = Buffer.from(n.subarray(0, n.indexOf(0))).toString(); opts.learning = false; }
+      return [Uint8Array.of(0)];
+    }
     default: return [Uint8Array.of(1, 1)];
   }
 }

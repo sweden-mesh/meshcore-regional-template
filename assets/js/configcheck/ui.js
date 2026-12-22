@@ -9,6 +9,7 @@ import { requestUsb, requestBluetooth, serialAvailable, bluetoothAvailable } fro
 import { detectUsb, probeAgain } from "./detect.js";
 import { readCompanion, rawFrames } from "./companion/reader.js";
 import { judgeCompanion } from "./companion/judge.js";
+import { mendRows, mendCompanion } from "./companion/mend.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules, countyFor } from "./judge.js";
@@ -45,7 +46,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function init(root) {
   const t = JSON.parse(document.getElementById("cc-texts").dataset.texts);
   const $ = (id) => document.getElementById(id);
-  const state = { link: null, rules: null, geo: null, read: null, rows: [], picked: null, choices: {}, before: null };
+  const state = { link: null, rules: null, geo: null, read: null, rows: [], picked: null, choices: {}, before: null, compTicks: {}, compRows: [] };
   const num = (x) => decimal(x);
 
   // CFG-29a: USB where the browser has Web Serial, Bluetooth where it has Web Bluetooth.
@@ -607,6 +608,7 @@ function init(root) {
   function drawCompanion(result) {
     const answer = { ok: t.verdict.info, absent: t.compAbsent, unreadable: t.verdict.unreadable };
     const judged = judgeCompanion(state.rules, result.readings, siteCounty());
+    const rows = mendRows(state.rules, result.readings, siteCounty());
     const expected = (key, e) => (!e ? "" : key === "radio" ? `${state.rules.radioName ? state.rules.radioName + ": " : ""}${radioText(e)}` : key === "tx" ? fill(t.atMost, { n: e }) : String(e));
     const word = (v) => (v === "absent" ? t.compAbsent : t.verdict[v] || "");
     $("cc-companion-soon").textContent = t.companionSoon;
@@ -621,13 +623,58 @@ function init(root) {
           el("span", { class: "cc-name", text: label }),
           el("span", { class: "cc-found" }, ...(rd.state === "ok" ? [el("span", { class: "cc-sr", text: `${t.compColFound}: ` }), value()] : [])),
           el("span", { class: "cc-expected" }, e ? el("span", { class: "cc-sr", text: `${t.colExpected}: ` }) : null, e),
-          el("span", { class: "cc-verdict" }, ...(j ? (sign ? [sign, el("span", { class: "cc-sr", text: word(v) })] : [word(v)]) : [answer[rd.state] || ""])));
+          el("span", { class: "cc-verdict" }, ...(j ? (sign ? [sign, el("span", { class: "cc-sr", text: word(v) })] : [word(v)]) : [answer[rd.state] || ""])),
+          compControl(rows.find((m) => m.key === key), label));
       }));
+    drawCompMend(rows);
   }
+  // CFG-29e: Mend for a companion: a box per row companion/mend.js offers (a fault ticked, advice not).
+  const compValue = (key, v) => (key === "radio" ? radioText(v) : key === "tx" ? `${v} dBm` : String(v));
+  const compTicked = (m) => state.compTicks[m.key] ?? m.ticked;
+  function compControl(m, label) {
+    if (!m) return null;
+    const id = `cc-comp-tick-${m.key}`;
+    const box = el("input", { type: "checkbox", id, checked: compTicked(m), "aria-label": `${label}: ${fill(t.compSet, { value: compValue(m.key, m.value) })}`,
+      onchange: (e) => { state.compTicks[m.key] = e.target.checked; drawCompMend(state.compRows); } });
+    return el("div", { class: "cc-control" }, el("label", { class: "wz-check", for: id }, box, el("span", { text: fill(t.compSet, { value: compValue(m.key, m.value) }) })));
+  }
+  function drawCompMend(rows) {
+    state.compRows = rows;
+    $("cc-comp-mend").hidden = !rows.length && !$("cc-comp-log").children.length;
+    $("cc-comp-mend-help").textContent = t.compMendHelp;
+    $("cc-comp-send").textContent = t.compMend;
+    const ticked = rows.filter(compTicked);
+    $("cc-comp-send").disabled = !ticked.length || !state.link;
+    $("cc-comp-warn").replaceChildren(...(ticked.some((m) => m.key === "radio") ? [el("li", { text: t.compWarnRadio })] : []));
+  }
+  $("cc-comp-send").addEventListener("click", async () => {
+    const result = state.companion;
+    if (!result || !state.link) return;
+    const link = state.link, labels = { radio: t.label.radio, tx: t.label.tx, name: t.label.name, scope: t.label.default };
+    $("cc-comp-send").disabled = true;
+    $("cc-comp-log").replaceChildren();
+    $("cc-comp-status").classList.remove("cc-bad");
+    let r;
+    try {
+      r = await mendCompanion(link, state.rules, result.readings, { picked: siteCounty(), ticks: state.compTicks,
+        onProgress: (p) => { $("cc-comp-status").textContent = p.state === "checking" ? t.compChecking : fill(t.compWriting, { name: labels[p.key] }); } });
+    } catch { companionGone(); return; }
+    $("cc-comp-log").replaceChildren(...r.results.map((x) => el("li", { class: x.back === "ok" ? "ok" : "error",
+      text: fill(x.back === "ok" ? t.compOk : t.compFailed, { name: labels[x.key], value: compValue(x.key, x.value) }) })));
+    const good = r.results.every((x) => x.back === "ok");
+    state.companion = { readings: r.readings };
+    state.compTicks = {};
+    drawCompanion(state.companion);
+    $("cc-comp-status").textContent = good ? t.compMended : t.compNotMended;
+    $("cc-comp-status").classList.toggle("cc-bad", !good);
+  });
   function companionGone() { $("cc-status").textContent = t.bleGone; $("cc-status").classList.add("cc-bad"); }
   async function companionFound(link, frame) {
     state.read = null;
     state.companion = null;
+    state.compTicks = {};
+    $("cc-comp-log").replaceChildren();
+    $("cc-comp-status").textContent = "";
     state.link = watch(link);
     link.onGone = () => { if (state.link === link) state.link = null; companionGone(); };
     for (const id of ["cc-report-step", "cc-mend-step", "cc-after-step"]) $(id).hidden = true;

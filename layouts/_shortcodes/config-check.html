@@ -17,6 +17,8 @@
 {{- $keys = $keys | append (slice "pickBle" "noBle" "detecting" "device" "deviceRepeater" "deviceCompanion" "companionSoon") -}}
 {{- /* CFG-29c/d: a companion's readings, four of them judged (companion/judge.js). */ -}}
 {{- $keys = $keys | append (slice "detectingAgain" "bleGone" "releasedCompanion" "compKey" "compTx" "compChannels" "compLearning" "compLearningNone" "compRead" "compAbsent" "compColFound" "compColAnswer" "compDone") -}}
+{{- /* CFG-29e: Mend for a companion (companion/mend.js). */ -}}
+{{- $keys = $keys | append (slice "compMend" "compMendHelp" "compSet" "compWarnRadio" "compWriting" "compChecking" "compOk" "compFailed" "compMended" "compNotMended") -}}
 {{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}
 {{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp") -}}
 {{- $t := dict -}}
@@ -127,6 +129,13 @@
     <legend><span class="wz-num">2</span> {{ T "cc_step_companion" }}</legend>
     <p class="muted" id="cc-companion-soon"></p>
     <section class="cc-group" id="cc-companion-rows"></section>
+    <div id="cc-comp-mend" hidden>
+      <p class="muted" id="cc-comp-mend-help"></p>
+      <ul class="cc-warn" id="cc-comp-warn"></ul>
+      <p class="wz-actions"><button type="button" class="button" id="cc-comp-send" disabled></button></p>
+      <p class="wz-status" id="cc-comp-status" aria-live="polite"></p>
+      <ul class="wz-log" id="cc-comp-log"></ul>
+    </div>
   </fieldset>
 
   <a class="cc-jump" id="cc-jump" href="#cc-mend-step" hidden><span id="cc-jump-text"></span> <span aria-hidden="true">↓</span></a>

@@ -1517,6 +1517,26 @@ other = "Repeater"
 other = "Companion"
 [cc_companionsoon]
 other = "The page has compared the radio setting, the transmit power, the name and the region with the county's guidelines. The rest is shown as read."
+[cc_compmend]
+other = "Write the changes"
+[cc_compmendhelp]
+other = "Faults are ticked from the start, advice is not. The page writes only values that follow the county guideline, then reads the companion again. Nothing is sent on the radio."
+[cc_compset]
+other = "Mend to {value}"
+[cc_compwarnradio]
+other = "The radio settings change at once. After that the companion hears only radios on the new settings."
+[cc_compwriting]
+other = "Writing {name}."
+[cc_compchecking]
+other = "All written. Reading the companion again to check."
+[cc_compok]
+other = "{name}: {value}, written and checked"
+[cc_compfailed]
+other = "{name}: {value} failed, the companion does not have the new value"
+[cc_compmended]
+other = "Done. The companion is read again and the table shows the new values."
+[cc_compnotmended]
+other = "One or more settings could not be written. The table shows what the companion has now."
 [cc_compdone]
 other = "Done. The companion has been read."
 [cc_compcolanswer]
