@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.99.4 — 2026-12-22
+
+- Konfigkollen's texts say it works with both repeaters and companions, or name the node neutrally: the heading "Anslut noden", the intro, the meta and card texts, the port prompts, the Bluetooth note (Bluetooth for companions, USB for repeaters), the no-answer line; the wizard index and the node-owner guide's sentence too, in Swedish and English (UX-SV-28).
+
 ## v0.99.3 — 2026-12-22
 
 - Footer: "Vill du hjälpa?" stands out in the caution yellow (amber in light mode, 4.9:1 on white) and bold, instead of the muted grey of the other credits (UX-SV-27).
