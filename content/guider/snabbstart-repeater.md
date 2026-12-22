@@ -39,7 +39,7 @@ Läs mer: [Flasha firmware](../flasha-firmware/).
 ## 3. Ställ in den med guiden
 
 [Snabbkonfiguration av repeater](/wizard/repeater-snabb/) skickar alla inställningar till radion
-via USB, från samma webbläsare: radiovärdena, väg-id på 3 byte, slingskydd, länets regioner, namn, position, nytt
+via USB, från samma webbläsare: radiovärdena, väg-id på 3 byte, slingskydd, mottagarförstärkning, länets regioner, namn, position, nytt
 administratörslösenord och duty cycle. Du väljer plats och namn. Ge repeatern ett namn efter
 länets mönster:
 

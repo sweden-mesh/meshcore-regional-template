@@ -92,6 +92,9 @@ The firmware's own defaults are not the mesh's [^cli]:
 - **Loop detection** exists from 1.14 and is off (`off`) until 1.18, and `minimal` only on a new install
   from 1.18. On a repeater: `set loop.detect moderate`, see
   [Set up a repeater](../repeater/#slingskydd).
+- **Receive gain** (`radio.rxgain`) is on from 1.14.1, but 1.14.1 could leave it off after an upgrade
+  without erasing the flash. A radio with it off hears weak signals worse. On a repeater:
+  `set radio.rxgain on`, see [Set up a repeater](../repeater/#mottagarförstärkning).
 
 ## Old settings {#gamla-inställningar}
 

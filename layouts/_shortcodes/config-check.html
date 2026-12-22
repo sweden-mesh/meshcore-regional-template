@@ -34,7 +34,7 @@
   "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "loop" "beacon" "cmd" "cmdKey" "relay" "iata" "name")
   "warn" (slice "radio" "iata" "restart")
   "relay" (slice "own" "any" "off")
-  "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "path_hash_mode" "loop_detect" "remote_control" "observer_iata" "name" "position" "info" "comp_radio" "comp_name" "comp_scope") -}}
+  "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "path_hash_mode" "loop_detect" "rx_gain" "remote_control" "observer_iata" "name" "position" "info" "comp_radio" "comp_name" "comp_scope") -}}
   {{- $m := dict }}{{ range $list }}{{ $m = merge $m (dict . (T (printf "cc_%s_%s" $group (lower .)))) }}{{ end -}}
   {{- $sub = merge $sub (dict $group $m) -}}
 {{- end -}}

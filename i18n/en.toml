@@ -136,10 +136,14 @@ other = "3 bytes (at least 2, never 1)"
 other = "Path hash"
 [wz_rv_loopdetect]
 other = "Loop detection"
+[wz_rv_rxgain]
+other = "Receive gain"
 [wzg_pathhash_why]
 other = "The path hash is the bytes of the repeater's key that are written into a packet's path. The firmware default is 1 byte, and then many repeaters share the same id and are mistaken for each other. 2 bytes is the least you should use, and 3 bytes is recommended:"
 [wzg_loop_why]
 other = "Loop detection drops a flood packet that has already passed through the repeater, so a badly set repeater cannot start a packet storm. We recommend the mode moderate. That is a judgement: strict can drop real packets when another repeater has the same 1-byte id, and minimal, the default from 1.18, lets a packet with 1-byte ids go round a loop four times. The command exists from firmware 1.14:"
+[wzg_rxgain_why]
+other = "Receive gain lets the radio chip hear weaker signals. It is on by default from firmware 1.14.1, but 1.14.1 could leave it off after an upgrade without erasing the flash. Turn it on. A radio without it answers Error: unsupported, and the guide carries on. On a Station G2 or G3 the maker wants it off: send set radio.rxgain off afterwards there."
 [set_scope]
 other = "Region (scope)"
 [set_iata]
@@ -1881,6 +1885,8 @@ other = "A repeater sends a flood advert every 47 hours by default, and that is 
 other = "A 1-byte path id is not enough: many repeaters then share an id and are mixed up. The guideline is 3 bytes (mode 2), and 2 bytes is the least."
 [cc_why_loop_detect]
 other = "Loop detection drops a flood packet that has already passed through the repeater, so a loop does not become a packet storm. The guideline is moderate, a judgement: strict can drop real packets when another repeater has the same 1-byte id, and minimal lets a packet with 1-byte ids go round a loop four times. Firmware before 1.14 does not have the setting."
+[cc_why_rx_gain]
+other = "Receive gain lets the radio chip hear weaker signals. The guideline is on, the firmware's default from 1.14.1, except on the Station G2 and G3, where the maker wants it off. 1.14.1 could leave it off after an upgrade without erasing. A radio without the gain answers Error: unsupported when it is turned on; that is not a fault."
 [cc_why_remote_control]
 other = "Commands to the repeater must be signed with the owner's key. Without an owner key nobody can use remote control."
 [cc_why_observer_iata]

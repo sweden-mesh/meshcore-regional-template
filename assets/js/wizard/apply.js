@@ -3,6 +3,11 @@
 
 import { isError } from "./serial.js";
 
+// A setting the radio chip may not have (CONTENT-SV-38): `set radio.rxgain` answers "Error: unsupported" on a
+// radio without boosted receive gain (1.17 and later), "unknown config" before 1.14.1 and up to 1.16 on such a
+// radio. That is skipped, not an error: the rest of the list is still sent.
+export const OPTIONAL = /^set radio\.rxgain /;
+
 export async function applyCommands(link, commands, onProgress = () => {}) {
   const results = [];
   for (const [i, cmd] of commands.entries()) {
@@ -20,6 +25,11 @@ export async function applyCommands(link, commands, onProgress = () => {}) {
       results.push({ command: cmd, ok: false, error: err.message });
       onProgress({ index: i, total: commands.length, command: cmd, state: "error", error: err.message });
       return { ok: false, results };
+    }
+    if (OPTIONAL.test(cmd) && isError(reply)) {
+      results.push({ command: cmd, reply, ok: true, skipped: true });
+      onProgress({ index: i, total: commands.length, command: cmd, state: "skipped", reply });
+      continue;
     }
     const ok = !isError(reply);
     results.push({ command: cmd, reply, ok });
