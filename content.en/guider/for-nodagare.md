@@ -61,7 +61,8 @@ If you have a repeater's admin password, you can check it from your phone with
    guidelines. Tap **Fix** on what differs, or **Fix all faults** for every fault at once.
 
 The same check is in the [config check](https://meshcoresverige.se/en/wizard/config-check/) on
-meshcoresverige.se, over USB or Bluetooth from the computer's browser.
+meshcoresverige.se, from the browser. It works with both repeaters and companions: a repeater connects
+with USB, a companion with USB or Bluetooth.
 
 ## Solar sizing {#räkna-på-solcell}
 

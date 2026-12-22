@@ -1475,27 +1475,27 @@ other = "and"
 [cc_title]
 other = "Config check"
 [cc_desc]
-other = "Read a repeater over USB and compare its settings with the national guidelines. Mend what differs with one button."
+other = "Read a repeater or companion and compare its settings with the national guidelines. Mend what differs with one button."
 [cc_intro]
-other = "Connect the repeater to the computer with a USB cable and open this page in the computer's browser. The page reads the repeater's settings and compares them with the guidelines in [Repeater](/guider/repeater/) and [Regions](/guider/regioner/), and with the county the repeater belongs to. Nothing goes out on the air while the page reads."
+other = "Works with both repeaters and companions. Connect the node to the computer with a USB cable, or connect a companion with Bluetooth, and open this page in the browser. The page tells by itself which kind of node it is, reads its settings and compares them with the guidelines in [Repeater](/guider/repeater/), [Companion](/guider/companion/) and [Regions](/guider/regioner/), and with the county the node belongs to. Nothing goes out on the air while the page reads."
 [cc_step_connect]
-other = "Connect the repeater"
+other = "Connect the node"
 [cc_connect_help]
-other = "The repeater must be on and connected with USB. Close other programs that use the port, such as a terminal or the flasher."
+other = "The node must be on. A repeater connects with USB, a companion with USB or Bluetooth. Close other programs that use the node, such as a terminal, the flasher or the MeshCore app."
 [cc_connect]
 other = "Connect with USB"
 [cc_lan_open]
 other = "Choose county"
 [cc_needlan]
-other = "Choose your county first. The check needs the county to compare the repeater's regions, and the regions matter: many counties only let wardriving through within their own region."
+other = "Choose your county first. The check needs the county to compare the node's regions, and the regions matter: many counties only let wardriving through within their own region."
 [cc_privacy]
-other = "The page sends nothing about the repeater to any server, except its public key to the site's Beacon after the read. The guidelines come from this site."
+other = "The page sends nothing about the node to any server, except a repeater's public key to the site's Beacon after the read. The guidelines come from this site."
 [cc_noserial]
 other = "This browser does not give the page access to USB ports. If it asks for an add-on for serial ports, add it and reload the page. Otherwise, open the page in another browser on a computer."
 [cc_norules]
 other = "The guidelines could not be fetched. Reload the page and try again."
 [cc_noanswer]
-other = "The repeater did not answer ver, so nothing more was sent."
+other = "The node answered neither as a repeater nor as a companion, so nothing more was sent."
 [cc_nover_head]
 other = "Common causes:"
 [cc_nover_port]
@@ -1503,18 +1503,18 @@ other = "Another program has the port open, such as a terminal, the flasher, the
 [cc_nover_cable]
 other = "The cable may be charge-only. Try another USB cable that carries data."
 [cc_nover_ble]
-other = "A node you reach over Bluetooth, such as a BLE companion or a repeater you manage from the app, has no serial console here."
+other = "A companion you reach over Bluetooth connects with the Connect with Bluetooth button. A repeater you manage from the app connects with USB here."
 [cc_pickport]
-other = "Pick the repeater's port in the box the browser opens. If the browser first asks for an add-on for serial ports, allow it. If no box appears at all, open the page in another browser."
+other = "Pick the node's port in the box the browser opens. If the browser first asks for an add-on for serial ports, allow it. If no box appears at all, open the page in another browser."
 [cc_noport]
-other = "No port chosen. Press the button again and pick the repeater's port."
+other = "No port chosen. Press the button again and pick the node's port."
 
 [cc_released]
 other = "The port is released so other programs can reach the repeater. It opens again at the next step."
 [cc_connect_ble]
 other = "Connect with Bluetooth"
 [cc_ble_browsers]
-other = "Bluetooth works in Chrome and Edge on a computer and on Android, not on iPhone or iPad. A repeater connects with USB."
+other = "Bluetooth is for companions and works in Chrome and Edge on a computer and on Android, not on iPhone or iPad. A repeater connects with USB."
 [cc_blemissing]
 other = "{browser} cannot connect with Bluetooth. Use Chrome or Edge on a computer or Android."
 [cc_bleios]
@@ -1622,7 +1622,7 @@ other = "Board"
 [cc_role]
 other = "Role"
 [cc_rolenote]
-other = "The config check is made for repeaters. This node says it is {role}."
+other = "The config check works with repeaters and companions. This node says it is {role}, so it is compared with the guidelines for a repeater."
 [cc_mend]
 other = "Mend"
 [cc_change]

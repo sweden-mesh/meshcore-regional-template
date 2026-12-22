@@ -62,7 +62,8 @@ knapparna står här som i appen.
    riktlinjerna. Tryck **Fix** på det som avviker, eller **Fix all faults** för alla fel på en gång.
 
 Samma kontroll finns i [Konfigkollen](https://meshcoresverige.se/wizard/konfigkoll/) på meshcoresverige.se,
-över USB eller Bluetooth från datorns webbläsare.
+från webbläsaren. Den fungerar med både repeatrar och companions: en repeater ansluts med USB, en
+companion med USB eller Bluetooth.
 
 ## Räkna på solcell
 

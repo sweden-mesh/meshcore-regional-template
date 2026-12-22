@@ -1473,27 +1473,27 @@ other = "och"
 [cc_title]
 other = "Konfigkoll"
 [cc_desc]
-other = "Läs av en repeater över USB och jämför inställningarna med de nationella riktlinjerna. Rätta det som avviker med en knapp."
+other = "Läs av en repeater eller companion och jämför inställningarna med de nationella riktlinjerna. Rätta det som avviker med en knapp."
 [cc_intro]
-other = "Koppla repeatern till datorn med en USB-kabel och öppna sidan i datorns webbläsare. Sidan läser repeaterns inställningar och jämför dem med riktlinjerna i [Repeater](/guider/repeater/) och [Regioner](/guider/regioner/), och med länet repeatern hör till. Medan sidan läser sänds ingenting ut i luften."
+other = "Fungerar med både repeatrar och companions. Koppla noden till datorn med en USB-kabel, eller anslut en companion med Bluetooth, och öppna sidan i webbläsaren. Sidan känner själv igen vilken sorts nod det är, läser inställningarna och jämför dem med riktlinjerna i [Repeater](/guider/repeater/), [Companion](/guider/companion/) och [Regioner](/guider/regioner/), och med länet noden hör till. Medan sidan läser sänds ingenting ut i luften."
 [cc_step_connect]
-other = "Anslut repeatern"
+other = "Anslut noden"
 [cc_connect_help]
-other = "Repeatern ska vara på och kopplad med USB. Stäng andra program som använder porten, till exempel en terminal eller flashern."
+other = "Noden ska vara på. En repeater kopplas med USB, en companion med USB eller Bluetooth. Stäng andra program som använder noden, till exempel en terminal, flashern eller MeshCore-appen."
 [cc_connect]
 other = "Anslut med USB"
 [cc_lan_open]
 other = "Välj län"
 [cc_needlan]
-other = "Välj ditt län först. Kontrollen behöver länet för att jämföra repeaterns regioner, och regionerna spelar roll: många län släpper bara igenom wardriving inom sin egen region."
+other = "Välj ditt län först. Kontrollen behöver länet för att jämföra nodens regioner, och regionerna spelar roll: många län släpper bara igenom wardriving inom sin egen region."
 [cc_privacy]
-other = "Sidan skickar ingenting om repeatern till någon server, utom den publika nyckeln till webbplatsens Beacon efter läsningen. Riktlinjerna hämtas från den här webbplatsen."
+other = "Sidan skickar ingenting om noden till någon server, utom en repeaters publika nyckel till webbplatsens Beacon efter läsningen. Riktlinjerna hämtas från den här webbplatsen."
 [cc_noserial]
 other = "Den här webbläsaren ger inte sidan tillgång till USB-portar. Ber den om ett tillägg för seriella portar, lägg till det och ladda om sidan. Annars: öppna sidan i en annan webbläsare på en dator."
 [cc_norules]
 other = "Riktlinjerna gick inte att hämta. Ladda om sidan och försök igen."
 [cc_noanswer]
-other = "Repeatern svarade inte på ver, så inget mer skickades."
+other = "Noden svarade varken som repeater eller som companion, så inget mer skickades."
 [cc_nover_head]
 other = "Vanliga orsaker:"
 [cc_nover_port]
@@ -1501,18 +1501,18 @@ other = "Ett annat program har porten öppen, till exempel en terminal, flashern
 [cc_nover_cable]
 other = "Kabeln kan bara ladda. Prova en annan USB-kabel som klarar data."
 [cc_nover_ble]
-other = "En nod som du når över Bluetooth, som en BLE-companion eller en repeater du sköter från appen, har ingen seriell konsol här."
+other = "En companion som du når över Bluetooth ansluts med knappen Anslut med Bluetooth. En repeater som du sköter från appen ansluts här med USB."
 [cc_pickport]
-other = "Välj repeaterns port i rutan som webbläsaren öppnar. Ber webbläsaren först om ett tillägg för seriella portar, godkänn det. Kommer ingen ruta alls, öppna sidan i en annan webbläsare."
+other = "Välj nodens port i rutan som webbläsaren öppnar. Ber webbläsaren först om ett tillägg för seriella portar, godkänn det. Kommer ingen ruta alls, öppna sidan i en annan webbläsare."
 [cc_noport]
-other = "Ingen port vald. Tryck på knappen igen och välj repeaterns port."
+other = "Ingen port vald. Tryck på knappen igen och välj nodens port."
 
 [cc_released]
 other = "Porten är släppt så att andra program når repeatern. Den öppnas igen vid nästa steg."
 [cc_connect_ble]
 other = "Anslut med Bluetooth"
 [cc_ble_browsers]
-other = "Bluetooth fungerar i Chrome och Edge på dator och på Android, inte på iPhone eller iPad. En repeater ansluts med USB."
+other = "Bluetooth är till för companions och fungerar i Chrome och Edge på dator och på Android, inte på iPhone eller iPad. En repeater ansluts med USB."
 [cc_blemissing]
 other = "{browser} kan inte ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android."
 [cc_bleios]
@@ -1620,7 +1620,7 @@ other = "Kort"
 [cc_role]
 other = "Roll"
 [cc_rolenote]
-other = "Konfigkollen är gjord för repeatrar. Den här noden säger att den är {role}."
+other = "Konfigkollen fungerar med repeatrar och companions. Den här noden säger att den är {role}, så den jämförs med riktlinjerna för en repeater."
 [cc_mend]
 other = "Rätta"
 [cc_change]

@@ -1,7 +1,7 @@
 ---
 title: "Wizard"
 seoTitle: "Ställ in din MeshCore-nod steg för steg"
-description: "Guider som gör jobbet åt dig: ställ in en repeater eller companion direkt från webbläsaren, räkna på solcell och batteri, och kontrollera en repeaters inställningar."
+description: "Guider som gör jobbet åt dig: ställ in en repeater eller companion direkt från webbläsaren, räkna på solcell och batteri, och kontrollera inställningarna i en repeater eller companion."
 lead: false
 aliases: ["/verktyg/"]   # UX-SV-18: Verktyg joined this section
 links:

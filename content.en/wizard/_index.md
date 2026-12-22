@@ -1,7 +1,7 @@
 ---
 title: "Wizards"
 seoTitle: "Set up your MeshCore node step by step"
-description: "Guides that do the work for you: set up a repeater or companion straight from your web browser, work out solar panel and battery, and check a repeater's settings."
+description: "Guides that do the work for you: set up a repeater or companion straight from your web browser, work out solar panel and battery, and check the settings of a repeater or companion."
 url: /en/wizard/
 lead: false
 aliases: ["/tools/"]   # UX-SV-18: Tools joined this section; Hugo adds /en
