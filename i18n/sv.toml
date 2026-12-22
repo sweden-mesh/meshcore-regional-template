@@ -1697,7 +1697,7 @@ other = "Sidan stannade: nästa kommando skulle använda mer än repeaterns sän
 [cc_guardused]
 other = "Sändtid i meshen för {name}: ungefär {used} s av {budget} s."
 [cc_remotereaddone]
-other = "Läst via meshen: {n} inställningar, visade i rapporten nedan. Via meshen läser sidan bara än så länge: för att ändra en inställning, anslut repeatern med USB."
+other = "Läst via meshen: {n} inställningar, visade i rapporten nedan. Rätta i steg 3 kan ändra en del av dem via meshen; radion, sökvägshashen och snabbkonfigurationen bara via USB."
 # CFG-31f: delvisa läsningar över en svag länk.
 [cc_verdict_notread]
 other = "Inte läst via meshen"
@@ -1713,6 +1713,25 @@ other = "Loggar in igen med adminlösenordet i fältet ovan och läser bara det 
 other = "Skriv adminlösenordet igen och tryck sedan på Läs resten."
 [cc_regionsincomplete]
 other = "Regionlistan kan vara ofullständig: via meshen skickar repeatern högst 160 byte, och det här svaret fyllde nästan alla. Sidan föreslår därför ingen regionändring. Kontrollera regionerna via USB."
+# CFG-31g: Mend over the mesh.
+[cc_meshusb]
+other = "Ändra det här via USB: sidan skriver det inte via meshen."
+[cc_meshmendpw]
+other = "Skriv adminlösenordet i steg 2 igen och tryck sedan på Skicka ändringarna: Rätta loggar in en gång till för att skriva."
+[cc_meshmenddone]
+other = "Rättningen via meshen är klar: steg 3 visar varje inställning, ok eller misslyckad."
+[cc_meshrefused]
+other = "skickades inte: sidan skriver inte det här via meshen."
+[cc_meshtxfailed]
+other = "Sändeffekten skickades, men att läsa av den igen med get tx misslyckades. Repeatern kanske inte nås med den nya effekten. Sidan erbjuder inga fler ändringar via meshen förrän du öppnar den igen: kontrollera repeatern via USB."
+[cc_meshrowok]
+other = "{name}: ok, avläst igen via meshen."
+[cc_meshrowfailed]
+other = "{name}: misslyckades. Tabellen visar vad som lästes av."
+[cc_meshnotmended]
+other = "En eller flera inställningar ändrades inte. Listan visar vilka och tabellen vad repeatern har nu."
+[cc_meshotherrepeater]
+other = "Rapporten gäller en annan repeater än den som är vald nu. Läs den valda repeatern först."
 [cc_reading]
 other = "Läser: {cmd}"
 [cc_readdone]

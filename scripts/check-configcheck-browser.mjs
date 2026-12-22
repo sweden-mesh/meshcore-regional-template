@@ -920,11 +920,12 @@ async function runCompanion(road, en, variant = "") {
   ok(/^(Inloggad som admin\.|Logged in as admin\.) (Läst via meshen|Read over the mesh): \d+ .* (Sidan har loggat ut\.|The page has logged out\.)$/.test(after.status)
     && loginSent.join(" ").startsWith(head) && loginSent.at(-1) === "1d" && loginSent.filter((x) => x === "02").length === 23,
     `${tag}: logged in as admin, the path read (04), 23 commands, logged out: ${after.status} / ${loginSent.join(" ")}`);
-  // CFG-31e: the read over the mesh is the report; Mend, the quick setup and the hint stay off; the airtime used is shown.
+  // CFG-31e: the read over the mesh is the report; the quick setup and the hint stay off; the airtime used is shown.
+  // CFG-31g: Mend is on over the mesh.
   const meshRead = await page.evaluate(() => ({ report: !document.getElementById("cc-report-step").hidden, mend: document.getElementById("cc-mend-step").checkVisibility(),
     quick: document.getElementById("cc-quick").checkVisibility(), jump: document.getElementById("cc-jump").checkVisibility(), rows: document.querySelectorAll("#cc-rows .cc-row").length,
     air: document.getElementById("cc-remote-airtime").textContent, raw: document.getElementById("cc-raw-log").textContent, owner: window.__cc.OWNER }));
-  ok(meshRead.report && !meshRead.mend && !meshRead.quick && !meshRead.jump && meshRead.rows >= 14, `${tag}: the report from the mesh, no Mend, no quick setup, no hint: ${JSON.stringify({ ...meshRead, raw: undefined })}`);
+  ok(meshRead.report && meshRead.mend && !meshRead.quick && !meshRead.jump && meshRead.rows >= 14, `${tag}: the report from the mesh, Mend, no quick setup, no hint: ${JSON.stringify({ ...meshRead, raw: undefined })}`);
   const used = Number((meshRead.air.match(/(\d+(?:[.,]\d)?) s (av|of) 180 s/) || [])[1]?.replace(",", "."));
   ok(used > 60 && used < 130, `${tag}: the airtime used, a flooded login and 23 direct commands over 1 hop: ${meshRead.air}`);
   ok(meshRead.raw.includes("> get tx\n> 22") && meshRead.raw.includes("> get cmd.pubkey") && !meshRead.raw.toLowerCase().includes(meshRead.owner), `${tag}: the raw log has the commands as text, no owner key`);
@@ -981,8 +982,8 @@ async function runCompanion(road, en, variant = "") {
       `${tag}: three lost in a row: the read stops after ${part.n} sends: ${part.status}`);
     ok(["radio", "tx", "rxgain", "af", "floodMax", "pathHash"].every((k) => notRead.includes(k)) && part.rows.radio.word === (en ? "Not read over the mesh" : "Inte läst via meshen") && part.rows.default.v !== "notread",
       `${tag}: the report: what was read, "not read over the mesh" for the rest: ${notRead.join(" ")}`);
-    ok(/(may be incomplete|kan vara ofullständig)/.test(part.rows.regions.note) && !part.rows.regions.tick && !part.rows.home.tick && part.rest && !part.mend,
-      `${tag}: the cut region tree marked, no region tick; Read the rest offered, no Mend: ${JSON.stringify(part.rows.regions)}`);
+    ok(/(may be incomplete|kan vara ofullständig)/.test(part.rows.regions.note) && !part.rows.regions.tick && !part.rows.home.tick && part.rest && part.mend,
+      `${tag}: the cut region tree marked, no region tick; Read the rest offered: ${JSON.stringify(part.rows.regions)}`);
     await page.evaluate(() => { window.__ccLose = null; });
     const k3 = await page.evaluate(() => window.__cc.remote);
     const cli = await page.evaluate(() => window.__cc.log.length);
@@ -996,6 +997,54 @@ async function runCompanion(road, en, variant = "") {
       notread: document.querySelectorAll('#cc-rows .cc-row[data-verdict="notread"]').length, status: document.getElementById("cc-login-status").textContent }), cli);
     ok(rest.asked[0] === "get radio" && rest.asked.length === 23 - 10 && !rest.asked.includes("ver") && !rest.rest && rest.notread === 0,
       `${tag}: Read the rest: from the first not read, ${rest.asked.length} commands, the report whole: ${rest.asked.join(", ")} / ${rest.status}`);
+  }
+  if (variant === "mend") {
+    // CFG-31g: Mend over the mesh. The radio and path hash faults say "change this over USB" and have no box; the
+    // home region and the IATA are ticked; the plan has no radio, path hash, restart or advert line. Without the
+    // password nothing is sent. With it: one login, each write once, the power last and read back with get tx, only
+    // the changed rows read back, ok per row; the fake repeater keeps what it is told. Then a power change whose
+    // read-back is lost: the page says so and offers no other write over the mesh.
+    const texts = await page.$eval("#cc-texts", (e) => JSON.parse(e.dataset.texts));
+    const rowsNow = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#cc-rows .cc-row")].map((x) => [x.dataset.key,
+      { box: !!x.querySelector("input[type=checkbox]"), ticked: !!x.querySelector("input[type=checkbox]")?.checked, note: [...x.querySelectorAll(".cc-note")].map((n) => n.textContent).join(" ") }])));
+    const pre = { rows: await rowsNow(), ...(await page.evaluate(() => ({ commands: document.getElementById("cc-commands").textContent, send: document.getElementById("cc-send").disabled }))) };
+    ok(["radio", "pathHash"].every((k) => !pre.rows[k].box && pre.rows[k].note.includes(texts.meshUsb)) && pre.rows.home.ticked && pre.rows.iata.ticked && pre.rows.tx.box && !pre.send
+      && !/set radio|path\.hash|reboot|advert/.test(pre.commands) && /set mqtt\.iata JKG/.test(pre.commands),
+      `${tag}: Mend over the mesh offers the remote list; radio and path hash over USB: ${JSON.stringify(pre)}`);
+    await page.click("#cc-tick-tx");
+    const plan = await page.$eval("#cc-commands", (e) => e.textContent.split("\n"));
+    ok(plan.at(-1) === "set tx 14", `${tag}: the power last in the plan: ${plan.join(" | ")}`);
+    const n0 = await page.evaluate(() => window.__cc.probes.length);
+    await page.click("#cc-send");
+    const nopw = await page.evaluate((n) => ({ status: document.getElementById("cc-mend-status").textContent, sent: window.__cc.probes.length - n }), n0);
+    ok(nopw.status === texts.meshMendPw && nopw.sent === 0, `${tag}: no password: asked for it, nothing sent: ${nopw.status}`);
+    const done = (k) => page.waitForFunction((x) => window.__cc.remote > x && /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 120000 }, k);
+    let cli = await page.evaluate(() => window.__cc.log.length), k = await page.evaluate(() => window.__cc.remote);
+    await page.type("#cc-login-pw", PW);
+    await page.click("#cc-send");
+    await done(k);
+    const m = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), dev: { tx: window.__cc.dev.tx, iata: window.__cc.dev.iata, home: window.__cc.dev.home },
+      rows: [...document.querySelectorAll("#cc-log li[data-row]")].map((li) => [li.dataset.row, li.className]), status: document.getElementById("cc-mend-status").textContent,
+      compare: !document.getElementById("cc-compare").hidden, after: document.getElementById("cc-after-step").checkVisibility(), login: document.getElementById("cc-login-status").textContent }), cli);
+    const writes = m.asked.filter((x) => /^set |^region \S+ \S|^region save$/.test(x));
+    ok(writes.length >= 4 && new Set(writes).size === writes.length && m.asked.at(-2) === "set tx 14" && m.asked.at(-1) === "get tx" && writes.at(-1) === "set tx 14"
+      && !m.asked.some((x) => /^(ver|get radio|get path\.hash\.mode|reboot|advert|set radio|set path)/.test(x)),
+      `${tag}: each write once, the power last and read back, only changed rows read back: ${m.asked.join(", ")}`);
+    ok(m.dev.tx === 14 && m.dev.iata === "JKG" && m.dev.home === "se-jkp", `${tag}: the fake repeater kept what it was told: ${JSON.stringify(m.dev)}`);
+    ok(m.rows.length === 3 && m.rows.every(([, c]) => c === "done") && ["home", "iata", "tx"].every((x) => m.rows.some(([r]) => r === x)) && m.status === texts.mended && m.compare && !m.after
+      && m.login.includes(texts.meshMendDone), `${tag}: ok per row, before and after, no restart step: ${JSON.stringify(m.rows)} / ${m.status} / ${m.login}`);
+    // The power again, its read-back lost: said, and no other write over the mesh.
+    await page.click("#cc-tick-tx");
+    await page.evaluate(() => { window.__ccLose = ["get tx"]; });
+    cli = await page.evaluate(() => window.__cc.log.length); k = await page.evaluate(() => window.__cc.remote);
+    await page.type("#cc-login-pw", PW);
+    await page.click("#cc-send");
+    await done(k);
+    const f = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), status: document.getElementById("cc-mend-status").textContent, bad: document.getElementById("cc-mend-status").classList.contains("cc-bad"),
+      send: document.getElementById("cc-send").disabled, tx: document.querySelector('#cc-log li[data-row="tx"]')?.className }), cli);
+    ok(f.status === texts.meshTxFailed && f.bad && f.send && f.tx === "error" && f.asked.filter((x) => x.startsWith("set ")).length === 1 && f.asked.filter((x) => x === "get tx").length === 2,
+      `${tag}: the power's read-back lost: said, no other write offered: ${f.asked.join(", ")} / ${f.status}`);
+    await page.evaluate(() => { window.__ccLose = null; });
   }
   if (shots) await page.screenshot({ path: `${shots}/remote-${road}${en ? "-en" : ""}${variant ? `-${variant}` : ""}.png`, fullPage: true });
   ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
@@ -1067,6 +1116,7 @@ try {
   await runCompanion("usb", true, "stock");
   await runCompanion("bluetooth", false, "drop");
   await runCompanion("usb", false, "boot");
+  await runCompanion("usb", false, "mend");
   await run("/wizard/konfigkoll/", 1440, true, false, "se", { lat: "57.78260", lon: "14.16180" });
   await run("/en/wizard/config-check/", 390, true, true, "14");
   await run("/wizard/konfigkoll/", 1440, false, false, "se", { lat: "57.78260", lon: "14.16180" }, true);

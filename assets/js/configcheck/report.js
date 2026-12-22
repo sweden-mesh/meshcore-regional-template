@@ -27,6 +27,16 @@ export function writable(line) {
   return !line.startsWith("set name ") || bytes(line.slice(9).trim()) <= LIMITS.nameBytes;
 }
 
+// CFG-31g: the third gate, over the mesh only: what Mend may write there (companion/remotemend.js). Region lines and
+// `region save`, the two flood settings, name, relay, mqtt.iata, and the power behind its own guard (txRefusal).
+// Never the radio, path.hash.mode, restart or advert: a line must pass all three gates.
+const MESH = [
+  /^region (allowf \*|def [a-z0-9|* -]+|home [a-z0-9-]+|default [a-z0-9-]+|save)$/,
+  /^set flood\.max\.unscoped \d+$/, /^set flood\.advert\.interval \d+$/, /^set mqtt\.iata [A-Z0-9]{2,7}$/,
+  /^set name [^\r\n]+$/, /^set relay (off|own|any)$/, /^set tx \d{1,2}$/,
+];
+export const meshWritable = (line) => writable(line) && MESH.some((r) => r.test(line));
+
 export const GROUPS = ["regions", "radio", "airtime", "options", "name", "owner", "position"];
 
 // The rows. read: readNode()'s result; county: the one picked on the page when the home region gives
@@ -160,7 +170,9 @@ export function tickedCount(rows, state = {}) {
 
 // The lines Mend sends, in order: the ticked rows' lines, each once, the region lines together with one
 // `region save` after them. Lines off the writable list are dropped and reported.
-export function mendPlan(rows, state = {}) {
+// Over the mesh (`mesh`) the third gate applies too.
+export function mendPlan(rows, state = {}, { mesh = false } = {}) {
+  const gate = mesh ? meshWritable : writable;
   const lines = [], refused = [], warn = new Set();
   let restart = false;
   for (const row of rows) {
@@ -172,7 +184,7 @@ export function mendPlan(rows, state = {}) {
     if (row.warn) warn.add(row.warn);
     if (row.restart) restart = true;
     for (const l of out) {
-      if (!writable(l)) { refused.push(l); continue; }
+      if (!gate(l)) { refused.push(l); continue; }
       if (!lines.includes(l)) lines.push(l);
     }
   }

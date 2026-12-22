@@ -16,6 +16,7 @@ import { loginSession, passwordProblem, clockWarning, loginText } from "./compan
 import { peekQueue, dropQueue, hold, heldLines } from "./companion/queue.js";
 import { AirtimeGuard, GuardedLink, PRESET } from "./companion/airtime.js";
 import { readOverMesh } from "./companion/remoteread.js";
+import { meshRows, meshOrder, mendOverMesh, rowOutcome } from "./companion/remotemend.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules, countyFor } from "./judge.js";
@@ -424,6 +425,7 @@ function init(root) {
     const out = [];
     if (row.note === "amplified") out.push(t.amplified);
     if (row.note === "incomplete") out.push(t.regionsIncomplete);
+    if (row.usb) out.push(t.meshUsb);
     if (row.key === "cmd" && row.verdict === "advice") out.push(t.rcNoKeyNote);
     if (row.key === "mqtt" && row.verdict === "advice") {
       out.push(fill(t.mqttOutside, { list: row.extra.join(", "), cmd: row.extra.map((e) => `set ${e.split(" ")[0]}.preset none`).join(", ") }));
@@ -510,11 +512,13 @@ function init(root) {
   });
 
   function drawPlan() {
-    const plan = mendPlan(state.rows, state.choices);
+    const plan = mendPlan(state.rows, state.choices, { mesh: Boolean(state.overMesh) });
+    // CFG-31g: over the mesh the power goes last.
+    if (state.overMesh) plan.commands = meshOrder(plan.commands);
     drawJump();
     $("cc-commands").textContent = plan.commands.length ? plan.commands.join("\n") : t.nothingTicked;
     $("cc-warn").replaceChildren(...[...plan.warn.map((w) => t.warn[w]), plan.restart ? t.warn.restart : null].filter(Boolean).map((w) => el("li", { text: w })));
-    $("cc-send").disabled = !plan.commands.length || !state.link || state.overMesh;
+    $("cc-send").disabled = !plan.commands.length || !state.link || (state.overMesh && (state.meshWritesOff || !state.remote));
     return plan;
   }
 
@@ -566,7 +570,11 @@ function init(root) {
     if (active) document.getElementById(active)?.focus();
   });
 
-  const rowsNow = () => startOnOther(buildRows(state.rules, state.read, state.picked, { geo: state.geo, lan: siteLan() }));
+  // CFG-31g: over the mesh, only what Mend may write there (companion/remotemend.js meshRows).
+  const rowsNow = () => {
+    const rows = buildRows(state.rules, state.read, state.picked, { geo: state.geo, lan: siteLan() });
+    return startOnOther(state.overMesh ? meshRows(state.rules, rows, { board: state.read.settings.board ?? null }) : rows);
+  };
   function rebuild() {
     state.rows = rowsNow();
     drawIdentity(); drawSiteCounty(); drawRows(); drawPlan(); drawQuick();
@@ -825,7 +833,8 @@ function init(root) {
     : g.why === "flood-wait" ? fill(t.guardFloodWait, { m: Math.ceil(g.waitMs / 60000) })
     : g.why === "flooded" ? t.guardFlooded : g.why === "nopath" ? t.guardNoPath : fill(t.guardBudget, { budget: guard.limits.budgetS }));
   const drawAirtime = (pick) => { $("cc-remote-airtime").textContent = fill(t.guardUsed, { name: pick.name, used: num(Math.round(guard.usedS(pick.key) * 10) / 10), budget: guard.limits.budgetS }); };
-  // The read over the mesh, shown as the report; Mend, the quick setup and the hint stay off (CFG-31g).
+  // The read over the mesh, shown as the report, with Mend over the mesh (CFG-31g); the quick setup, the hint and the
+  // after-Mend step (restart, advert) stay off.
   function showRemoteRead(r) {
     state.overMesh = true;
     state.read = r;
@@ -835,19 +844,40 @@ function init(root) {
     $("cc-rules-date").textContent = fill(t.rulesDate, { date: String(state.rules.generated).slice(0, 10) });
     rebuild();
     $("cc-report-step").hidden = false;
-    for (const id of ["cc-mend-step", "cc-after-step"]) $(id).hidden = true;
+    $("cc-mend-step").hidden = false;
+    $("cc-after-step").hidden = true;
+    $("cc-compare").hidden = true;
+    $("cc-log").replaceChildren();
+    $("cc-mend-status").classList.toggle("cc-bad", Boolean(state.meshWritesOff));
+    $("cc-mend-status").textContent = state.meshWritesOff ? t.meshTxFailed : "";
     heard();
   }
   // CFG-31f: "Read the rest" logs in again and reads only what the last read over the mesh left not read.
   const restable = () => Boolean(state.overMesh && state.read && !state.read.stopped && state.read.unread?.length && state.readKey === state.remote?.key);
   const drawRest = () => { $("cc-remote-rest-box").hidden = !restable(); };
   $("cc-login-go").addEventListener("click", () => login(null));
+  // CFG-31g: Mend over the mesh logs in again with the password in the field, writes, reads back what it changed.
+  async function meshMend(plan, changed) {
+    // The rows are the repeater read last: a repeater picked since is not the one Mend would write to.
+    if (!state.remote || state.readKey !== state.remote.key) {
+      $("cc-mend-status").classList.add("cc-bad");
+      $("cc-mend-status").textContent = t.meshOtherRepeater;
+      return;
+    }
+    if (passwordProblem($("cc-login-pw").value) === "empty") {
+      $("cc-mend-status").classList.add("cc-bad");
+      $("cc-mend-status").textContent = t.meshMendPw;
+      $("cc-login-pw").focus();
+      return;
+    }
+    await login(null, { plan, changed });
+  }
   $("cc-remote-rest").addEventListener("click", () => {
     if (!restable()) return;
     if (passwordProblem($("cc-login-pw").value) === "empty") { $("cc-login-status").textContent = t.remoteRestPw; $("cc-login-pw").focus(); return; }
     login(state.read);
   });
-  async function login(from) {
+  async function login(from, mend = null) {
     const link = state.link, pick = state.remote;
     const status = $("cc-login-status"), clock = $("cc-login-clock"), field = $("cc-login-pw");
     if (!link || link.kind !== "companion" || link.busy || !pick) return;
@@ -880,6 +910,7 @@ function init(root) {
           if (!me || me.hops < 0) { stopped = "nopath"; return; }
           const guarded = new GuardedLink(state.remoteLink, guard, { hops: me.hops, radio, hidden: t.rawHidden, onRaw: (text) => addRaw(performance.now(), text) });
           try {
+            if (mend) { got = await meshMendRun(guarded, mend); return; }
             got = await read(guarded, from);
             state.readKey = pick.key;
             showRemoteRead(got);
@@ -893,12 +924,47 @@ function init(root) {
       const said = [loginText(r.result, t)];
       if (stopped) said.push(stopped === "unanswered" ? t.remoteUnanswered : guardText({ why: stopped }));
       const n = got && Object.values(got.readings).filter((x) => x.state === "ok").length;
-      if (got && !got.stopped) said.push(fill(got.unread.length ? t.remotePartial : t.remoteReadDone, { n }));
+      if (got && mend) said.push(t.meshMendDone);
+      else if (got && !got.stopped) said.push(fill(got.unread.length ? t.remotePartial : t.remoteReadDone, { n }));
       else if (got) said.push(t.noAnswer);
       if (r.result === "admin" || r.result === "guest") said.push(r.loggedOut ? t.loginLoggedOut : t.loginNoLogout);
       status.textContent = said.join(" ");
       if (r.result !== "admin" || stopped) status.classList.add("cc-bad");
     } catch { /* the link went away: onGone said so */ } finally { password = null; $("cc-login-go").disabled = false; $("cc-remote-rest").disabled = false; drawHeld(); drawRest(); }
+  }
+  // One Mend over the mesh inside the login: the lines, the rows read back, ok or failed per row (CFG-31g).
+  async function meshMendRun(guarded, { plan, changed }) {
+    $("cc-send").disabled = true;
+    const log = $("cc-log"), status = $("cc-mend-status");
+    log.replaceChildren();
+    status.classList.remove("cc-bad");
+    const before = state.rows;
+    const asked = Object.fromEntries(changed.map((k) => { const row = before.find((r) => r.key === k); const c = state.choices[k]?.choice ?? row.choice; return [k, { choice: c, lines: row.fix(c) }]; }));
+    const r = await mendOverMesh(guarded, plan.commands, { rules: state.rules, rows: before, board: state.read.settings.board ?? null, session: { txChanges: 0 },
+      before: state.read, changed, onProgress: (p) => {
+        if (p.state === "sending") { status.textContent = fill(t.sending, { i: p.index + 1, n: p.total, cmd: p.command }); return; }
+        log.append(el("li", { class: p.state, text: `${p.command}${p.reply ? " → " + p.reply : ""}${p.error ? " → " + p.error : ""}` }));
+      } });
+    for (const x of r.results.filter((x) => x.refused)) log.append(el("li", { class: "error", text: `${x.command} → ${t.meshRefused}` }));
+    if (r.txBack === "failed") state.meshWritesOff = true;
+    state.read = r.read;
+    state.choices = {};
+    pickFromSite();
+    rebuild();
+    const rows = compare(before, state.rows, changed);
+    for (const { key, after: a } of rows) {
+      const lines = asked[key].lines.map((l) => r.results.find((x) => x.command === l) || { ok: false });
+      const good = rowOutcome(key, asked[key].choice, a, lines) === "ok";
+      log.append(el("li", { class: good ? "done" : "error", "data-row": key, text: fill(good ? t.meshRowOk : t.meshRowFailed, { name: t.label[key] || key }) }));
+    }
+    $("cc-compare-body").replaceChildren(...rows.map(({ key, before: b, after: a }) => el("tr", {},
+      el("th", { scope: "row", text: t.label[key] || t.group[key] }), el("td", { text: b ? foundText(b) : "" }), el("td", { text: ["ok", "info", "note", "fault", "advice", "county"].includes(a?.verdict) ? foundText(a) : t.verdict[a?.verdict] || "" }))));
+    $("cc-compare").hidden = false;
+    const bad = state.meshWritesOff || r.stopped || r.results.some((x) => !x.ok);
+    status.classList.toggle("cc-bad", Boolean(bad));
+    status.textContent = state.meshWritesOff ? t.meshTxFailed : r.stopped ? guardText({ why: r.stopped }) : bad ? t.meshNotMended : t.mended;
+    drawPlan();
+    return r.read;
   }
   function companionGone() { $("cc-status").textContent = t.bleGone; $("cc-status").classList.add("cc-bad"); }
   async function companionFound(link, frame) {
@@ -1057,6 +1123,7 @@ function init(root) {
     const plan = drawPlan();
     if (!plan.commands.length) return;
     const changed = state.rows.filter((row) => (state.choices[row.key]?.ticked ?? row.ticked) && row.fix(state.choices[row.key]?.choice ?? row.choice).length).map((r) => r.key);
+    if (state.overMesh) { await meshMend(plan, changed); return; }
     await runBatch(plan, changed);
   });
   // Send a batch (Mend's, or the quick setup's, CFG-26), then read back and show before and after.

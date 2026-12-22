@@ -1699,7 +1699,7 @@ other = "The page stopped: the next command would use more than this repeater's 
 [cc_guardused]
 other = "Airtime used on the mesh for {name}: about {used} s of {budget} s."
 [cc_remotereaddone]
-other = "Read over the mesh: {n} settings, shown in the report below. Over the mesh the page only reads for now: to change a setting, connect the repeater over USB."
+other = "Read over the mesh: {n} settings, shown in the report below. Mend in step 3 can change some of them over the mesh; the radio, the path hash size and the quick setup only over USB."
 # CFG-31f: partial reads over a weak link.
 [cc_verdict_notread]
 other = "Not read over the mesh"
@@ -1715,6 +1715,25 @@ other = "Logs in again with the admin password in the field above and reads only
 other = "Type the admin password again, then press Read the rest."
 [cc_regionsincomplete]
 other = "The region list may be incomplete: over the mesh the repeater sends at most 160 bytes, and this answer filled nearly all of them, so the page suggests no region change. Check the regions over USB."
+# CFG-31g: Mend over the mesh.
+[cc_meshusb]
+other = "Change this over USB: the page does not write it over the mesh."
+[cc_meshmendpw]
+other = "Type the admin password in step 2 again, then press Send the changes: Mend logs in once more to write."
+[cc_meshmenddone]
+other = "Mend over the mesh is done: step 3 shows each setting, ok or failed."
+[cc_meshrefused]
+other = "not sent: the page does not write this over the mesh."
+[cc_meshtxfailed]
+other = "The transmit power was sent, but reading it back with get tx failed. The repeater may not be reachable at the new power. The page offers no other change over the mesh until you open it again: check the repeater over USB."
+[cc_meshrowok]
+other = "{name}: ok, read back over the mesh."
+[cc_meshrowfailed]
+other = "{name}: failed. The table shows what was read back."
+[cc_meshnotmended]
+other = "One or more settings were not changed. The list shows which, and the table what the repeater has now."
+[cc_meshotherrepeater]
+other = "The report is for another repeater than the one picked now. Read the picked repeater first."
 [cc_reading]
 other = "Reading: {cmd}"
 [cc_readdone]
