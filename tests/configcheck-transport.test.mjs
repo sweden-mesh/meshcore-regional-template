@@ -121,3 +121,54 @@ test("CFG-29a: the idle release on the console link, as before", async () => {
   assert.deepEqual([port.log.opens, port.log.closes], [2, 1]);
 });
 
+
+// UX-SV-26: the disabled Bluetooth button's reason, by browser.
+import { bluetoothBlocked, browserName, bluetoothWhy } from "../assets/js/configcheck/transport.js";
+import { readFileSync } from "node:fs";
+const strings = (f) => Object.fromEntries([...readFileSync(new URL(`../i18n/${f}`, import.meta.url), "utf8").matchAll(/^\[(cc_ble[a-z]*)\]\nother = "([^"]*)"$/gm)].map((m) => [m[1], m[2]]));
+const UA = {
+  firefox: "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+  safari: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15",
+  chrome: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  edge: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
+  iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1",
+  iphoneFirefox: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/133.0 Mobile/15E148 Safari/605.1.15",
+  iphoneChrome: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
+};
+
+test("UX-SV-26: the browser by its user agent", () => {
+  assert.equal(browserName(UA.firefox), "Firefox");
+  assert.equal(browserName(UA.safari), "Safari");
+  assert.equal(browserName(UA.safari, 5), "ios", "an iPad asking for the desktop page");
+  assert.equal(browserName(UA.chrome), "");
+  assert.equal(browserName(UA.edge), "");
+  for (const k of ["iphone", "iphoneFirefox", "iphoneChrome"]) assert.equal(browserName(UA[k]), "ios", k);
+  assert.equal(browserName("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0 Mobile Safari/537.36"), "");
+  assert.equal(browserName(undefined), "");
+});
+
+test("UX-SV-26: why the button is off", async () => {
+  assert.equal(await bluetoothBlocked({}), "missing");
+  assert.equal(await bluetoothBlocked(undefined), "missing");
+  assert.equal(await bluetoothBlocked({ bluetooth: { requestDevice() {} } }), "", "no getAvailability: try");
+  assert.equal(await bluetoothBlocked({ bluetooth: { requestDevice() {}, getAvailability: async () => true } }), "");
+  assert.equal(await bluetoothBlocked({ bluetooth: { requestDevice() {}, getAvailability: async () => false } }), "off");
+  assert.equal(await bluetoothBlocked({ bluetooth: { requestDevice() {}, getAvailability: async () => { throw new Error("x"); } } }), "");
+});
+
+test("UX-SV-26: the text under the button, sv and en", () => {
+  for (const lang of ["sv", "en"]) {
+    const s = strings(`${lang}.toml`);
+    const t = { bleMissing: s.cc_blemissing, bleIos: s.cc_bleios, bleOff: s.cc_bleoff, bleYourBrowser: s.cc_bleyourbrowser };
+    for (const v of Object.values(t)) assert.ok(v && !v.includes("—"), lang);
+    assert.equal(bluetoothWhy(t, "missing", UA.firefox), t.bleMissing.replace("{browser}", "Firefox"));
+    assert.match(bluetoothWhy(t, "missing", UA.firefox), /^Firefox .*Chrome .*Edge/);
+    assert.match(bluetoothWhy(t, "missing", UA.safari), /^Safari /);
+    assert.equal(bluetoothWhy(t, "missing", UA.chrome), t.bleMissing.replace("{browser}", t.bleYourBrowser));
+    assert.equal(bluetoothWhy(t, "missing", UA.iphoneChrome), t.bleIos);
+    assert.match(t.bleIos, /iPhone/);
+    assert.equal(bluetoothWhy(t, "off", UA.chrome), t.bleOff);
+    assert.equal(bluetoothWhy(t, "off", UA.iphone), t.bleOff);
+  }
+  assert.equal(strings("sv.toml").cc_blemissing.replace("{browser}", "Firefox"), "Firefox kan inte ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android.");
+});

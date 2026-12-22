@@ -1515,6 +1515,14 @@ other = "The port is released so other programs can reach the repeater. It opens
 other = "Connect with Bluetooth"
 [cc_ble_browsers]
 other = "Bluetooth works in Chrome and Edge on a computer and on Android, not on iPhone or iPad. A repeater connects with USB."
+[cc_blemissing]
+other = "{browser} cannot connect with Bluetooth. Use Chrome or Edge on a computer or Android."
+[cc_bleios]
+other = "No browser on iPhone or iPad can connect with Bluetooth. Use Chrome or Edge on a computer or Android."
+[cc_bleoff]
+other = "Bluetooth is off or blocked on this device. Turn Bluetooth on and reload the page."
+[cc_bleyourbrowser]
+other = "Your browser"
 [cc_pickble]
 other = "Pick the device in the box the browser opens."
 [cc_noble]

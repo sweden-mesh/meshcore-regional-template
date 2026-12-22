@@ -18,6 +18,28 @@ import { NUS, SERIAL_BAUD, serialDeframer, serialFrame } from "./companion/frame
 export const serialAvailable = (nav = globalThis.navigator) => Boolean(nav?.serial?.requestPort);
 export const bluetoothAvailable = (nav = globalThis.navigator) => Boolean(nav?.bluetooth?.requestDevice);
 
+// UX-SV-26: why the Bluetooth button is off. "missing" (no Web Bluetooth), "off" (getAvailability() says
+// false: Bluetooth off or blocked by policy), or "" when it can be used.
+export async function bluetoothBlocked(nav = globalThis.navigator) {
+  if (!bluetoothAvailable(nav)) return "missing";
+  try { if ((await nav.bluetooth.getAvailability?.()) === false) return "off"; } catch { /* not answered: try anyway */ }
+  return "";
+}
+// The browser by its user agent: "ios" (every browser on iPhone and iPad; an iPad asks for the desktop
+// page as a Mac with touch), "Firefox", "Safari", or "" when not known.
+export function browserName(ua = "", touchPoints = 0) {
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1)) return "ios";
+  if (/Firefox\//.test(ua)) return "Firefox";
+  if (/Safari\//.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua)) return "Safari";
+  return "";
+}
+// The text under the button: t holds bleMissing ({browser}), bleIos, bleOff and bleYourBrowser.
+export function bluetoothWhy(t, reason, ua = globalThis.navigator?.userAgent, touchPoints = globalThis.navigator?.maxTouchPoints) {
+  if (reason === "off") return t.bleOff;
+  const name = browserName(ua, touchPoints);
+  return name === "ios" ? t.bleIos : t.bleMissing.replace("{browser}", name || t.bleYourBrowser);
+}
+
 // The repeater console over USB: a SerialLink, tagged.
 export function consoleLink(port, opts) {
   return Object.assign(new SerialLink(port, opts), { kind: "console", road: "usb" });

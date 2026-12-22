@@ -710,8 +710,8 @@ async function runCompanion(road, en, variant = "") {
   await page.evaluateOnNewDocument(fakeSerial);
   await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
   await page.goto(base + (en ? "/en/wizard/config-check/" : "/wizard/konfigkoll/"), { waitUntil: "networkidle0" });
-  const ble = await page.$eval("#cc-connect-ble", (b) => ({ shown: b.checkVisibility(), disabled: b.disabled }));
-  if (road === "bluetooth") ok(ble.shown && !ble.disabled, `${tag}: Web Bluetooth: the Bluetooth button is offered`);
+  const ble = await page.$eval("#cc-connect-ble", (b) => ({ shown: b.checkVisibility(), disabled: b.disabled, aria: b.getAttribute("aria-disabled"), hint: document.getElementById("cc-ble-why").hidden }));
+  if (road === "bluetooth") ok(ble.shown && !ble.disabled && !ble.aria && ble.hint, `${tag}: Web Bluetooth: the Bluetooth button is offered, no reason under it: ${JSON.stringify(ble)}`);
   const clicked = Date.now();
   await page.click(road === "usb" ? "#cc-connect" : "#cc-connect-ble");
   if (variant === "drop") {
@@ -789,7 +789,49 @@ async function runCompanion(road, en, variant = "") {
   await page.close();
 }
 
+// UX-SV-26: a browser without Web Bluetooth (Firefox, Safari, an iPhone): the button shown but off, focusable,
+// the reason under it on hover, focus or tap, and as its description; a click connects nothing.
+async function runNoBle(ua, en, width, dark, want) {
+  const tag = `no Bluetooth ${width}${en ? " en" : ""}${dark ? " dark" : ""}`;
+  const page = await browser.newPage();
+  await page.setViewport({ width, height: 900, hasTouch: width < 500 });
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }]);
+  await page.setUserAgent(ua);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.evaluateOnNewDocument(() => { delete Navigator.prototype.bluetooth; delete navigator.bluetooth; });
+  await page.evaluateOnNewDocument(fakeSerial);
+  await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
+  await page.goto(base + (en ? "/en/wizard/config-check/" : "/wizard/konfigkoll/"), { waitUntil: "networkidle0" });
+  const look = () => page.evaluate(() => {
+    const b = document.getElementById("cc-connect-ble"), h = document.getElementById("cc-ble-why");
+    return { has: "bluetooth" in navigator, shown: b.checkVisibility(), disabled: b.disabled, aria: b.getAttribute("aria-disabled"), desc: b.getAttribute("aria-describedby"),
+      hint: h.checkVisibility(), text: h.textContent, focused: document.activeElement === b };
+  });
+  let r = await look();
+  ok(!r.has && r.shown && !r.disabled && r.aria === "true" && r.desc === "cc-ble-why" && !r.hint && r.text === want, `${tag}: the button off, its reason as its description: ${JSON.stringify(r)}`);
+  if (width < 500) await page.tap("#cc-connect-ble"); else await page.hover("#cc-connect-ble");
+  r = await look();
+  ok(r.hint, `${tag}: ${width < 500 ? "a tap" : "hover"} shows the reason`);
+  if (shots) await page.screenshot({ path: join(shots, `cc-noble-${width}-${dark ? "dark" : "light"}.png`), clip: await page.$eval("#cc-connect-ble", (b) => { const f = b.closest("fieldset").getBoundingClientRect(); return { x: 0, y: f.top + scrollY, width: innerWidth, height: Math.min(f.height, 500) }; }) });
+  if (width < 500) await page.tap("h1"); else await page.mouse.move(0, 0);
+  ok(!(await look()).hint, `${tag}: and it goes again`);
+  await page.focus("#cc-connect-ble");
+  r = await look();
+  ok(r.focused && r.hint, `${tag}: focus shows the reason`);
+  await page.click("#cc-connect-ble");
+  ok(!(await page.$eval("#cc-status", (e) => e.textContent)) && (await page.evaluate(() => window.__cc.probes.length)) === 0, `${tag}: a click connects nothing`);
+  ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
+  await page.close();
+}
+const FIREFOX = "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0";
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1";
+
 try {
+  await runNoBle(FIREFOX, false, 1440, false, "Firefox kan inte ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android.");
+  await runNoBle(FIREFOX, true, 1440, true, "Firefox cannot connect with Bluetooth. Use Chrome or Edge on a computer or Android.");
+  await runNoBle(IPHONE, false, 390, false, "Ingen webbläsare på iPhone eller iPad kan ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android.");
+  await runNoBle(IPHONE, true, 390, true, "No browser on iPhone or iPad can connect with Bluetooth. Use Chrome or Edge on a computer or Android.");
   await runCompanion("usb", false);
   await runCompanion("bluetooth", true);
   await runCompanion("usb", true, "stock");

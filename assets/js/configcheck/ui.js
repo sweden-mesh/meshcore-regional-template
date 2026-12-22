@@ -5,7 +5,7 @@
 // position's map (CFG-25) is the front page's map, loaded once a position is read; the drawing from the
 // county shapes (CFG-23) is kept for when the map library does not load.
 import { SerialLink } from "../wizard/serial.js";
-import { requestUsb, requestBluetooth, serialAvailable, bluetoothAvailable } from "./transport.js";
+import { requestUsb, requestBluetooth, serialAvailable, bluetoothAvailable, bluetoothBlocked, bluetoothWhy } from "./transport.js";
 import { detectUsb, probeAgain } from "./detect.js";
 import { readCompanion, rawFrames } from "./companion/reader.js";
 import { judgeCompanion, companionWhy } from "./companion/judge.js";
@@ -51,7 +51,22 @@ function init(root) {
 
   // CFG-29a: USB where the browser has Web Serial, Bluetooth where it has Web Bluetooth.
   const usb = serialAvailable(), ble = bluetoothAvailable();
-  $("cc-connect-ble").hidden = !ble;
+  // UX-SV-26: without Bluetooth the button stays, off but focusable, with the reason under it on hover,
+  // focus or tap, and as its description for a screen reader.
+  const bleBtn = $("cc-connect-ble"), bleHint = $("cc-ble-why");
+  let bleOff = false;
+  bleBtn.hidden = false;
+  const bleShow = (on) => { bleHint.hidden = !(on && bleOff); };
+  for (const [ev, on] of [["mouseenter", true], ["focus", true], ["click", true], ["mouseleave", false], ["blur", false]]) bleBtn.addEventListener(ev, () => bleShow(on));
+  document.addEventListener("click", (e) => { if (!bleBtn.contains(e.target)) bleShow(false); });
+  bluetoothBlocked().then((reason) => {
+    if (!reason) return;
+    bleOff = true;
+    bleHint.textContent = bluetoothWhy(t, reason);
+    bleBtn.disabled = false;
+    bleBtn.setAttribute("aria-disabled", "true");
+    bleBtn.setAttribute("aria-describedby", "cc-ble-why");
+  });
   if (!usb) {
     $("cc-connect").disabled = true;
     $("cc-status").textContent = t.noSerial;
@@ -509,7 +524,7 @@ function init(root) {
   function gate() {
     $("cc-needlan").hidden = countyChosen();
     $("cc-connect").disabled = !countyChosen() || !usb;
-    $("cc-connect-ble").disabled = !countyChosen();
+    $("cc-connect-ble").disabled = !countyChosen() && !bleOff;
   }
   gate();
   // The county to judge by when the home region gives none: the header's.
@@ -784,7 +799,7 @@ function init(root) {
     }
   };
   $("cc-connect").addEventListener("click", connect("usb"));
-  $("cc-connect-ble").addEventListener("click", connect("bluetooth"));
+  $("cc-connect-ble").addEventListener("click", (e) => { if (!bleOff) connect("bluetooth")(e); });
 
   // How the repeater is heard (CFG-9): asked of the site's Beacon after a read, with the public key only.
   const when = new Intl.DateTimeFormat(document.documentElement.lang || "sv", { dateStyle: "medium", timeStyle: "short" });

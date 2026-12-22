@@ -15,6 +15,8 @@
   "posLat" "posLon" "posCounty" "posAbroad" "posUnset" "posUnsetNote" "posOutside" "posAbroadNote" "posMap" "posSweden" "posNoShapes" "released" -}}
 {{- /* CFG-29a/b: Bluetooth, and what the page found at the other end. */ -}}
 {{- $keys = $keys | append (slice "pickBle" "noBle" "detecting" "device" "deviceRepeater" "deviceCompanion" "companionSoon") -}}
+{{- /* UX-SV-26: why the Bluetooth button is off (transport.js bluetoothWhy). */ -}}
+{{- $keys = $keys | append (slice "bleMissing" "bleIos" "bleOff" "bleYourBrowser") -}}
 {{- /* CFG-29c/d: a companion's readings, four of them judged (companion/judge.js). */ -}}
 {{- $keys = $keys | append (slice "detectingAgain" "bleGone" "releasedCompanion" "compKey" "compTx" "compChannels" "compLearning" "compLearningNone" "compRead" "compAbsent" "compColFound" "compColAnswer" "compDone") -}}
 {{- /* CFG-29e: Mend for a companion (companion/mend.js). */ -}}
@@ -50,6 +52,7 @@
     </div>
     <p class="wz-actions"><button type="button" class="button" id="cc-connect">{{ T "cc_connect" }}</button>
       <button type="button" class="button" id="cc-connect-ble" hidden>{{ T "cc_connect_ble" }}</button></p>
+    <p class="cc-ble-why" id="cc-ble-why" hidden></p>
     <p class="muted">{{ T "cc_ble_browsers" }}</p>
     <p class="cc-device" id="cc-device" hidden></p>
     <p class="wz-status" id="cc-status" aria-live="polite"></p>

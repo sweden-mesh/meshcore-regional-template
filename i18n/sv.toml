@@ -1513,6 +1513,14 @@ other = "Porten är släppt så att andra program når repeatern. Den öppnas ig
 other = "Anslut med Bluetooth"
 [cc_ble_browsers]
 other = "Bluetooth fungerar i Chrome och Edge på dator och på Android, inte på iPhone eller iPad. En repeater ansluts med USB."
+[cc_blemissing]
+other = "{browser} kan inte ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android."
+[cc_bleios]
+other = "Ingen webbläsare på iPhone eller iPad kan ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android."
+[cc_bleoff]
+other = "Bluetooth är avstängt eller blockerat på den här enheten. Slå på Bluetooth och ladda om sidan."
+[cc_bleyourbrowser]
+other = "Din webbläsare"
 [cc_pickble]
 other = "Välj enheten i rutan som webbläsaren öppnar."
 [cc_noble]
