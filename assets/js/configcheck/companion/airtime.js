@@ -1,0 +1,143 @@
+// CFG-31e: the airtime guard for the check over the mesh. The plan is
+// planning/meshcore-jkp.se/over-the-mesh-check-20261222.md, "3. Airtime" and "The cap". Per page load:
+//
+//   1. CLI commands go direct only: no path after the login, or a command the companion sent by flood, stops.
+//   2. At most one flooded login per 5 minutes.
+//   3. At most 3 logins (keeps a typing owner under the lou repeater's 5 wrong passwords in 10 minutes).
+//   4. An estimated 180 s of mesh airtime per repeater: each packet's time on air at the radio preset, times
+//      (relays + 1) direct, or times R flooded (R a setting, 30 for now: plan, open question 1).
+//   5. One retry of a read that timed out, none of a write (the page reads a setting back instead).
+//
+// The budget is derived from the packets, not a count of commands, so a longer path gets fewer commands, not
+// more airtime. Nothing here sends: the guard counts and refuses, GuardedLink wraps the remote link.
+import { utf8Bytes } from "../../namecheck.js";
+import { COMMANDS } from "../reader.js";
+
+export const LIMITS = Object.freeze({ budgetS: 180, logins: 3, floodGapMs: 5 * 60 * 1000, floodRelays: 30 });
+// The login request (the sender's key inside) and its reply, from the plan's table.
+export const LOGIN_BYTES = 70;
+export const LOGIN_REPLY_BYTES = 42;
+export const PRESET = Object.freeze({ sf: 8, bw: 62.5, cr: 8 });
+
+// The preamble the firmware sets: 32 symbols at SF 8 and below, else 16 (src/helpers/radiolib/RadioLibWrappers.h).
+export const preambleFor = (sf) => (sf <= 8 ? 32 : 16);
+
+// Seconds on air for a LoRa packet of `bytes`: RadioLib's getTimeOnAir for the SX126x, explicit header, CRC on,
+// low data rate optimisation when a symbol lasts more than 16 ms. `cr` is the denominator of 4/5..4/8.
+export function timeOnAir(bytes, { sf = PRESET.sf, bw = PRESET.bw, cr = PRESET.cr, preamble = preambleFor(sf) } = {}) {
+  const tSym = 2 ** sf / (bw * 1000);
+  const de = tSym > 0.016 ? 1 : 0;
+  const [c1, c2] = sf <= 6 ? [6.25, 0] : [4.25, 8];
+  const bits = Math.max(0, 8 * bytes + 16 - 4 * sf + c2 + 20);
+  const blocks = Math.ceil(bits / (4 * (sf - 2 * de)));
+  return (preamble + 8 + c1 + blocks * cr) * tSym;
+}
+
+// A text packet (a CLI command or its reply) over `relays` relays: header 1, path length 1, the path (`hash`
+// bytes a relay), destination 1, source 1, MAC 2, then 16-byte cipher blocks of timestamp 4, flags 1 and the text.
+export function textBytes(text, relays = 0, hash = 1) {
+  return 6 + Math.max(0, relays) * hash + 16 * Math.ceil((5 + utf8Bytes(String(text))) / 16);
+}
+
+// The reads the page sends (reader.js COMMANDS, and `neighbors`): only these are retried after a timeout.
+const READS = new Set([...COMMANDS.map((c) => c.cmd), "neighbors"]);
+export const isRead = (cmd) => READS.has(String(cmd).replace(/^\d\d\|/, ""));
+
+export class AirtimeGuard {
+  constructor({ limits = LIMITS, now = () => Date.now() } = {}) {
+    Object.assign(this, { limits: { ...LIMITS, ...limits }, now, logins: 0, lastFlood: null, used: new Map() });
+  }
+
+  usedS(key) { return this.used.get(String(key).toUpperCase()) || 0; }
+  _add(key, s) { const k = String(key).toUpperCase(); this.used.set(k, (this.used.get(k) || 0) + s); }
+  _times(flood, hops) { return flood ? this.limits.floodRelays : Math.max(0, hops) + 1; }
+
+  loginCost({ flood, hops = 0, radio = PRESET }) {
+    return (timeOnAir(LOGIN_BYTES + (flood ? 0 : hops), radio) + timeOnAir(LOGIN_REPLY_BYTES + (flood ? 0 : hops), radio)) * this._times(flood, hops);
+  }
+
+  // Why a login to `key` may not go now, or null: { why: "logins" }, { why: "flood-wait", waitMs }, { why: "budget" }.
+  // `flood`: the contact has no path, so the login floods.
+  canLogin(key, { flood, hops = 0, radio = PRESET }) {
+    if (this.logins >= this.limits.logins) return { why: "logins" };
+    if (flood && this.lastFlood != null) {
+      const waitMs = this.lastFlood + this.limits.floodGapMs - this.now();
+      if (waitMs > 0) return { why: "flood-wait", waitMs };
+    }
+    if (this.usedS(key) + this.loginCost({ flood, hops, radio }) > this.limits.budgetS) return { why: "budget" };
+    return null;
+  }
+
+  // A login that went on the air (06 SENT said whether it flooded), whatever its answer.
+  loginSent(key, { flood, hops = 0, radio = PRESET }) {
+    this.logins++;
+    if (flood) this.lastFlood = this.now();
+    this._add(key, this.loginCost({ flood, hops, radio }));
+  }
+
+  cost(cmd, reply, { flood = false, hops = 0, radio = PRESET, hash = 1 }) {
+    const r = flood ? 0 : hops;
+    return (timeOnAir(textBytes(cmd, r, hash), radio) + (reply == null ? 0 : timeOnAir(textBytes(reply, r, hash), radio))) * this._times(flood, hops);
+  }
+
+  // Why `cmd` may not go to `key`, or null: { why: "flooded" } (commands go direct only) or { why: "budget" } (the
+  // command and the shortest reply would pass the budget).
+  canSend(key, cmd, { flood = false, hops = 0, radio = PRESET, hash = 1 }) {
+    if (flood || hops < 0) return { why: "flooded" };
+    if (this.usedS(key) + this.cost(cmd, "", { hops, radio, hash }) > this.limits.budgetS) return { why: "budget" };
+    return null;
+  }
+
+  // A command that went on the air and its reply (null: none came).
+  sent(key, cmd, reply, opts) { this._add(key, this.cost(cmd, reply, opts)); }
+}
+
+const stop = (why) => Object.assign(new Error(`guard: ${why}`), { code: why });
+
+// The raw log's text line for one command over the mesh: `> cmd`, then the reply; the owner key's value hidden.
+export function rawRemote(cmd, reply, hidden = "hidden") {
+  let out = reply == null ? "" : String(reply);
+  if (/cmd\.pubkey/i.test(cmd)) out = out.replace(/[0-9a-f]{16,}/gi, `[${hidden}]`);
+  return `> ${cmd}${out ? `\n${out}` : ""}`;
+}
+
+// The remote link (remote.js RemoteLink) behind the guard, with the interface readNode uses. `hops` is the
+// contact's path after the login. A refusal throws an Error with `code` "flooded" or "budget" and nothing is sent;
+// a command the companion sent by flood is counted as a flood and then stops the session ("flooded").
+export class GuardedLink {
+  constructor(remote, guard, { hops, radio = PRESET, onRaw = () => {}, hidden = "hidden" }) {
+    Object.assign(this, { remote, guard, hops, radio, onRaw, hidden, kind: "remote", road: remote.road, stopped: null });
+  }
+
+  get busy() { return this.remote.busy; }
+
+  async _once(cmd) {
+    if (this.stopped) throw stop(this.stopped);
+    const why = this.guard.canSend(this.remote.key, cmd, { hops: this.hops, radio: this.radio });
+    if (why) { this.stopped = why.why; throw stop(why.why); }
+    const key = this.remote.key;
+    this.remote.last = null;
+    let reply = null, error = null;
+    try { reply = await this.remote.send(cmd); } catch (e) { error = e; }
+    const sent = this.remote.last;
+    if (sent) {
+      const flood = sent.flood === true;
+      this.guard.sent(key, (sent.tag || "") + cmd, reply == null ? null : (sent.tag || "") + reply, { flood, hops: this.hops, radio: this.radio });
+      this.onRaw(rawRemote(cmd, reply, this.hidden));
+      if (flood) { this.stopped = "flooded"; throw stop("flooded"); }
+    }
+    if (error) throw error;
+    return reply;
+  }
+
+  async send(cmd) {
+    try {
+      return await this._once(cmd);
+    } catch (e) {
+      if (e?.message !== "timeout" || !isRead(cmd)) throw e;
+      return this._once(cmd);
+    }
+  }
+
+  sendText(cmd) { return this.send(cmd); }
+}

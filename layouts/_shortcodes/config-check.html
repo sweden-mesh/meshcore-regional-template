@@ -29,6 +29,8 @@
 {{- $keys = $keys | append (slice "loginEmpty" "loginLong" "loginSending" "loginClockBehind" "loginAdmin" "loginGuest" "loginFailed" "loginSilent" "loginNotContact" "loginRefused" "loginLoggedOut" "loginNoLogout") -}}
 {{- /* CFG-31h: the owner's messages on the companion's queue. */ -}}
 {{- $keys = $keys | append (slice "queueWhat" "queueUnreadable" "queueDropped" "heldChannel") -}}
+{{- /* CFG-31e: the airtime guard. */ -}}
+{{- $keys = $keys | append (slice "guardLogins" "guardFloodWait" "guardFlooded" "guardNoPath" "guardBudget" "guardUsed" "remoteReadDone") -}}
 {{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}
 {{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp") -}}
 {{- $t := dict -}}
@@ -172,6 +174,7 @@
         <p id="cc-queue-done" role="status"></p>
         <p class="cc-bad" id="cc-login-clock" role="status"></p>
         <p id="cc-login-status" role="status"></p>
+        <p class="muted" id="cc-remote-airtime" role="status"></p>
         <div id="cc-held" hidden>
           <p>{{ T "cc_heldintro" }}</p>
           <ul id="cc-held-list" class="cc-held-list"></ul>

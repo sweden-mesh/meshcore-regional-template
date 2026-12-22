@@ -183,3 +183,14 @@ test("CFG-31d: after a login the raw log and the storage hold no password", asyn
     for (const [k, d] of Object.entries(saved)) { if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; }
   }
 });
+
+test("CFG-31e: onLogin gets the login's 06 SENT for every answer once it went on the air, and not when it did not", async () => {
+  for (const login of ["admin", "guest", "failed", "silent"]) {
+    const seen = [];
+    await session({ login }, { onLogin: (s) => seen.push(s) });
+    assert.deepEqual(seen, [{ flood: true, timeoutMs: 40 }], login);
+  }
+  const seen = [];
+  await session({}, { key: "CD".repeat(32), onLogin: (s) => seen.push(s) });
+  assert.deepEqual(seen, [], "not a contact: nothing went on the air");
+});

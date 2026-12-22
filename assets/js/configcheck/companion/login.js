@@ -61,8 +61,9 @@ export const rawLogin = (result) => `login → ${result}`;
 // One session: the clock read, the login, `work` while logged in as admin (the read over the mesh goes there),
 // then the logout. `password` is used once and not kept. Returns { result, clock, loggedOut }.
 // `remote` is a RemoteLink on `companion`; `onClock(secs, nowMs)` gets the clock before the login is sent,
-// `onRaw(text)` the raw log's login line.
-export async function loginSession({ companion, remote, key, password, now = () => Date.now(), onClock = () => {}, onRaw = () => {}, work = async () => {} }) {
+// `onRaw(text)` the raw log's login line, `onLogin(sent)` the login's 06 SENT ({ flood, timeoutMs }) once it went
+// on the air, whatever its answer (CFG-31e counts its airtime).
+export async function loginSession({ companion, remote, key, password, now = () => Date.now(), onClock = () => {}, onRaw = () => {}, onLogin = () => {}, work = async () => {} }) {
   const problem = passwordProblem(password);
   if (problem) return { result: problem, clock: null, loggedOut: false };
   const clock = await readClock(companion);
@@ -70,7 +71,9 @@ export async function loginSession({ companion, remote, key, password, now = () 
   onClock(clock, clockAt);
   let result;
   try {
-    result = (await remote.login(key, password)).result;
+    const r = await remote.login(key, password);
+    result = r.result;
+    onLogin({ flood: r.flood, timeoutMs: r.timeoutMs });
   } catch (e) {
     if (e?.message === "disconnected") throw e;
     result = e?.code === "not-contact" ? "not-contact" : "refused";

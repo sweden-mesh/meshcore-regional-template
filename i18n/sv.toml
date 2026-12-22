@@ -1683,6 +1683,21 @@ other = "De väntande meddelandena är borttagna."
 other = "Sidan tog de här meddelandena från din radio medan den använde den, så din chattapp får dem kanske inte. De visas bara här, sparas ingenstans och är borta när du stänger fliken."
 [cc_heldchannel]
 other = "kanal {n}"
+# CFG-31e: sändtidsvakten för kollen via meshen.
+[cc_guardlogins]
+other = "Sidan har använt sina {n} inloggningar via meshen. Den tillåter {n} varje gång den öppnas, så att den inte fyller meshen med inloggningar."
+[cc_guardfloodwait]
+other = "Den här inloggningen skulle floodas över hela meshen, och sidan skickar högst en sådan inloggning var 5:e minut. Försök igen om ungefär {m} min."
+[cc_guardflooded]
+other = "Companionen skickade ett kommando som flood, så sidan stannade: via meshen skickar den kommandon bara längs en känd väg."
+[cc_guardnopath]
+other = "Efter inloggningen har companionen ingen väg till repeatern, och sidan skickar aldrig ett kommando som flood. Inget lästes."
+[cc_guardbudget]
+other = "Sidan stannade: nästa kommando skulle använda mer än repeaterns sändtidsbudget på {budget} s i meshen, varje gång sidan öppnas."
+[cc_guardused]
+other = "Sändtid i meshen för {name}: ungefär {used} s av {budget} s."
+[cc_remotereaddone]
+other = "Läst via meshen: {n} inställningar, visade i rapporten nedan. Via meshen läser sidan bara än så länge: för att ändra en inställning, anslut repeatern med USB."
 [cc_reading]
 other = "Läser: {cmd}"
 [cc_readdone]

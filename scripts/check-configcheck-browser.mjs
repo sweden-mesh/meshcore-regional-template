@@ -175,8 +175,26 @@ function fakeSerial() {
     // CFG-31d: the clock (05 -> 09, __ccClockBehind seconds behind the browser's), the login (1A -> 06 SENT, then
     // the 85 push for the key's first 6 bytes: admin; a picked key it does not hold: 01 02) and the logout (1D -> 00).
     if (p[0] === 5) return [Uint8Array.from([9, ...u32(Math.floor(Date.now() / 1000) - (window.__ccClockBehind || 0))])];
-    if (p[0] === 0x1a) return CONTACTS.some((c) => c[0] === 3 && c[1] === p[1] && c[2] === p[2])
-      ? [Uint8Array.from([6, 1, 1, 2, 3, 4, ...u32(400)]), Uint8Array.from([0x85, 1, ...p.slice(1, 7), 0, 0, 0, 0])] : [Uint8Array.of(1, 2)];
+    if (p[0] === 0x1a) {
+      const c = CONTACTS.find((x) => x[0] === 3 && x[1] === p[1] && x[2] === p[2]);
+      if (!c) return [Uint8Array.of(1, 2)];
+      const flood = c[35] === 0xff;
+      c[35] = flood ? 1 : c[35];   // CFG-31e: a flooded login teaches the companion the path back (1 hop)
+      return [Uint8Array.from([6, flood ? 1 : 0, 1, 2, 3, 4, ...u32(400)]), Uint8Array.from([0x85, 1, ...p.slice(1, 7), 0, 0, 0, 0])];
+    }
+    // CFG-31e: a CLI text (02 01 00 ts prefix text) to the logged-in repeater: 06 SENT direct, then the console's
+    // answer (the fake repeater above, the `NN|` tag reflected) as a CLI message in the queue and the 83 push.
+    // __ccDuring: a chat message that arrives with the first command.
+    if (p[0] === 2 && p[1] === 1) {
+      let text = dec.decode(p.slice(13)), tagged = "";
+      if (/^\d\d\|/.test(text)) { tagged = text.slice(0, 3); text = text.slice(3); }
+      window.__cc.remote = (window.__cc.remote || 0) + 1;
+      if (window.__ccDuring) { queue.push(window.__ccMsg(window.__ccDuring)); window.__ccDuring = null; }
+      const a = answer(text);
+      const reply = enc.encode(tagged + (a.text ?? a.reply ?? ""));
+      queue.push(Uint8Array.from([0x10, 30, 0, 0, ...p.slice(7, 13), 1, 1, ...u32(Math.floor(Date.now() / 1000)), ...reply]));
+      return [Uint8Array.from([6, 0, 5, 6, 7, 8, ...u32(400)]), Uint8Array.of(0x83)];
+    }
     if (p[0] === 0x1d) return [Uint8Array.of(0)];
     return [Uint8Array.of(1, 1)];
   }
@@ -883,6 +901,8 @@ async function runCompanion(road, en, variant = "") {
     `${tag}: Try again with the message still there: asked again, the blocker again, nothing taken: ${b2.sent.join(" ")}`);
   const dropping = variant === "stock";
   if (!dropping) await page.evaluate(() => { window.__ccQueue.length = 0; });
+  const DURING = "kaffe? /Anna";
+  await page.evaluate((m) => { window.__ccDuring = m; }, DURING);
   await page.click(dropping ? "#cc-queue-drop" : "#cc-queue-retry");
   await page.waitForFunction(() => /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent), { timeout: 20000 });
   const after = await page.evaluate(() => ({ status: document.getElementById("cc-login-status").textContent, clock: document.getElementById("cc-login-clock").textContent,
@@ -891,8 +911,18 @@ async function runCompanion(road, en, variant = "") {
   const pwHex = [...new TextEncoder().encode(PW)].map((b) => b.toString(16).padStart(2, "0")).join("");
   const loginSent = after.probes.slice(b2.sent.length).map((x) => x.replace(/^ble /, "").slice(0, 2));
   const queueSent = dropping ? "01 0a 0a 01 0a" : "01 0a";
-  ok(/^(Inloggad som admin\.|Logged in as admin\.) (Sidan har loggat ut\.|The page has logged out\.)$/.test(after.status) && loginSent.join(" ") === `${queueSent} 05 1a 1d`,
-    `${tag}: logged in as admin and out again, 05 1A 1D sent: ${after.status} / ${loginSent.join(" ")}`);
+  const head = `${queueSent} 05 1a 04`;
+  ok(/^(Inloggad som admin\.|Logged in as admin\.) (Läst via meshen|Read over the mesh): \d+ .* (Sidan har loggat ut\.|The page has logged out\.)$/.test(after.status)
+    && loginSent.join(" ").startsWith(head) && loginSent.at(-1) === "1d" && loginSent.filter((x) => x === "02").length === 23,
+    `${tag}: logged in as admin, the path read (04), 23 commands, logged out: ${after.status} / ${loginSent.join(" ")}`);
+  // CFG-31e: the read over the mesh is the report; Mend, the quick setup and the hint stay off; the airtime used is shown.
+  const meshRead = await page.evaluate(() => ({ report: !document.getElementById("cc-report-step").hidden, mend: document.getElementById("cc-mend-step").checkVisibility(),
+    quick: document.getElementById("cc-quick").checkVisibility(), jump: document.getElementById("cc-jump").checkVisibility(), rows: document.querySelectorAll("#cc-rows .cc-row").length,
+    air: document.getElementById("cc-remote-airtime").textContent, raw: document.getElementById("cc-raw-log").textContent, owner: window.__cc.OWNER }));
+  ok(meshRead.report && !meshRead.mend && !meshRead.quick && !meshRead.jump && meshRead.rows >= 14, `${tag}: the report from the mesh, no Mend, no quick setup, no hint: ${JSON.stringify({ ...meshRead, raw: undefined })}`);
+  const used = Number((meshRead.air.match(/(\d+(?:[.,]\d)?) s (av|of) 180 s/) || [])[1]?.replace(",", "."));
+  ok(used > 60 && used < 130, `${tag}: the airtime used, a flooded login and 23 direct commands over 1 hop: ${meshRead.air}`);
+  ok(meshRead.raw.includes("> get tx\n> 22") && meshRead.raw.includes("> get cmd.pubkey") && !meshRead.raw.toLowerCase().includes(meshRead.owner), `${tag}: the raw log has the commands as text, no owner key`);
   ok(variant === "stock" ? /300 s/.test(after.clock) : after.clock === "", `${tag}: the clock warning ${variant === "stock" ? "for 300 s behind" : "absent"}: ${after.clock}`);
   ok(after.field === "" && after.raw.includes("login → admin") && !after.raw.includes(PW) && !after.raw.includes(pwHex) && !/^> 1a/m.test(after.raw),
     `${tag}: the field emptied; the raw log says login → admin, no password, no 1A frame`);
@@ -901,9 +931,30 @@ async function runCompanion(road, en, variant = "") {
   // its peek saw (upstream firmware takes it off with the peek), on the page only.
   const held = await page.evaluate(() => ({ shown: document.getElementById("cc-held").checkVisibility(), list: [...document.querySelectorAll("#cc-held-list li")].map((li) => li.textContent),
     queued: window.__ccQueue.length, blocker: document.getElementById("cc-queue").checkVisibility(), status: document.getElementById("cc-queue-done").textContent }));
-  ok(!held.blocker && held.queued === 0 && (dropping ? !held.shown && !held.list.length && /(borttagna|deleted)/.test(held.status) : held.shown && held.list.join() === `SE-JKG-LouHome-AA04: ${MSG}`),
-    `${tag}: ${dropping ? "dropped: not shown, the queue empty" : "the peeked message listed at the end"}: ${JSON.stringify(held)}`);
-  ok(![after.raw, after.url, after.local, after.session].some((x) => x.includes(MSG)), `${tag}: the message in no raw log, URL or storage`);
+  ok(!held.blocker && held.queued === 0 && (dropping ? held.shown && /(borttagna|deleted)/.test(held.status) : held.shown && held.list.join() === `SE-JKG-LouHome-AA04: ${MSG},SE-JKG-LouHome-AA04: ${DURING}`) && (!dropping || held.list.join() === `SE-JKG-LouHome-AA04: ${DURING}`),
+    `${tag}: ${dropping ? "dropped: not shown; the one that came during the check listed" : "the peeked message and the one that came during the check listed at the end"}: ${JSON.stringify(held)}`);
+  ok(![after.raw, after.url, after.local, after.session].some((x) => x.includes(MSG) || x.includes(DURING)), `${tag}: the message in no raw log, URL or storage`);
+  if (road === "usb" && !variant) {
+    // CFG-31e: a second and a third login (direct now: the path is known); the third read stops at the 180 s budget;
+    // a fourth login is refused with nothing sent.
+    for (const n of [2, 3]) {
+      const sentBefore = await page.evaluate(() => window.__cc.remote);
+      await page.type("#cc-login-pw", PW);
+      await page.click("#cc-login-go");
+      await page.waitForFunction((k) => /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && window.__cc.remote > k, { timeout: 30000 }, sentBefore);
+      await page.waitForFunction(() => !document.getElementById("cc-login-go").disabled, { timeout: 10000 });
+      const r = await page.evaluate((k) => ({ status: document.getElementById("cc-login-status").textContent, air: document.getElementById("cc-remote-airtime").textContent, n: window.__cc.remote - k }), sentBefore);
+      const usedN = Number((r.air.match(/(\d+(?:[.,]\d)?) s (av|of) 180 s/) || [])[1]?.replace(",", "."));
+      if (n === 2) ok(r.n === 23 && usedN > used && usedN <= 180, `${tag}: login 2, direct: the whole read again: ${r.n} commands, ${r.air}`);
+      else ok(r.n > 0 && r.n < 23 && usedN <= 180 && /(sändtidsbudget|airtime budget)/.test(r.status), `${tag}: login 3: the read stops at the budget after ${r.n} commands: ${r.status} / ${r.air}`);
+    }
+    const before4 = await page.evaluate(() => window.__cc.probes.length);
+    await page.type("#cc-login-pw", PW);
+    await page.click("#cc-login-go");
+    const r4 = await page.evaluate((k) => ({ status: document.getElementById("cc-login-status").textContent, sent: window.__cc.probes.length - k }), before4);
+    ok(r4.sent === 0 && /(3 inloggningar|3 logins)/.test(r4.status), `${tag}: a fourth login refused, nothing sent: ${r4.status}`);
+    await page.$eval("#cc-login-pw", (x) => { x.value = ""; });
+  }
   if (shots) await page.screenshot({ path: `${shots}/remote-${road}${en ? "-en" : ""}${variant ? `-${variant}` : ""}.png`, fullPage: true });
   ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
   await page.close();

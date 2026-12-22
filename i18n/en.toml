@@ -1685,6 +1685,21 @@ other = "The waiting messages are deleted."
 other = "The page took these messages off your radio while it used it, so your chat app may not get them. They are shown only here, are not saved anywhere and are gone when you close this tab."
 [cc_heldchannel]
 other = "channel {n}"
+# CFG-31e: the airtime guard for the check over the mesh.
+[cc_guardlogins]
+other = "The page has used its {n} logins over the mesh. It allows {n} each time it is opened, so that it does not fill the mesh with logins."
+[cc_guardfloodwait]
+other = "This login would flood the whole mesh, and the page sends at most one such login every 5 minutes. Try again in about {m} min."
+[cc_guardflooded]
+other = "The companion sent a command by flood, so the page stopped: over the mesh it sends commands only along a known path."
+[cc_guardnopath]
+other = "After the login the companion has no path to the repeater, and the page never sends a command by flood. Nothing was read."
+[cc_guardbudget]
+other = "The page stopped: the next command would use more than this repeater's airtime budget of {budget} s on the mesh, each time the page is opened."
+[cc_guardused]
+other = "Airtime used on the mesh for {name}: about {used} s of {budget} s."
+[cc_remotereaddone]
+other = "Read over the mesh: {n} settings, shown in the report below. Over the mesh the page only reads for now: to change a setting, connect the repeater over USB."
 [cc_reading]
 other = "Reading: {cmd}"
 [cc_readdone]
