@@ -791,6 +791,8 @@ async function runCompanion(road, en, variant = "") {
 
 // UX-SV-26: a browser without Web Bluetooth (Firefox, Safari, an iPhone): the button shown but off, focusable,
 // the reason under it on hover, focus or tap, and as its description; a click connects nothing.
+// UX-SV-30: the reason is a tooltip: nothing after it moves, it stays inside the screen, the pointer may rest on it,
+// Escape closes it.
 async function runNoBle(ua, en, width, dark, want) {
   const tag = `no Bluetooth ${width}${en ? " en" : ""}${dark ? " dark" : ""}`;
   const page = await browser.newPage();
@@ -806,19 +808,34 @@ async function runNoBle(ua, en, width, dark, want) {
   const look = () => page.evaluate(() => {
     const b = document.getElementById("cc-connect-ble"), h = document.getElementById("cc-ble-why");
     return { has: "bluetooth" in navigator, shown: b.checkVisibility(), disabled: b.disabled, aria: b.getAttribute("aria-disabled"), desc: b.getAttribute("aria-describedby"),
-      hint: h.checkVisibility(), text: h.textContent, focused: document.activeElement === b };
+      hint: h.checkVisibility(), text: h.textContent, focused: document.activeElement === b,
+      below: Math.round(b.closest("p").nextElementSibling.getBoundingClientRect().top * 10) / 10,
+      left: Math.round(h.getBoundingClientRect().left), right: Math.round(h.getBoundingClientRect().right), screen: document.documentElement.clientWidth };
   });
   let r = await look();
+  const still = r.below;
   ok(!r.has && r.shown && !r.disabled && r.aria === "true" && r.desc === "cc-ble-why" && !r.hint && r.text === want, `${tag}: the button off, its reason as its description: ${JSON.stringify(r)}`);
   if (width < 500) await page.tap("#cc-connect-ble"); else await page.hover("#cc-connect-ble");
   r = await look();
   ok(r.hint, `${tag}: ${width < 500 ? "a tap" : "hover"} shows the reason`);
+  ok(r.below === still, `${tag}: the reason moves nothing below it: ${still} -> ${r.below} px`);
+  ok(r.left >= 0 && r.right <= r.screen, `${tag}: the reason stays inside the screen: ${r.left}..${r.right} of ${r.screen}`);
+  if (width >= 500) {
+    const h = await page.$eval("#cc-ble-why", (e) => { const q = e.getBoundingClientRect(); return { x: q.left + 10, y: q.top + q.height / 2 }; });
+    await page.mouse.move(h.x, h.y, { steps: 8 });
+    ok((await look()).hint, `${tag}: the pointer may move onto the reason and it stays`);
+    await page.keyboard.press("Escape");
+    ok(!(await look()).hint, `${tag}: Escape closes it`);
+    await page.mouse.move(0, 0);
+    await page.hover("#cc-connect-ble");
+  }
   if (shots) await page.screenshot({ path: join(shots, `cc-noble-${width}-${dark ? "dark" : "light"}.png`), clip: await page.$eval("#cc-connect-ble", (b) => { const f = b.closest("fieldset").getBoundingClientRect(); return { x: 0, y: f.top + scrollY, width: innerWidth, height: Math.min(f.height, 500) }; }) });
   if (width < 500) await page.tap("h1"); else await page.mouse.move(0, 0);
   ok(!(await look()).hint, `${tag}: and it goes again`);
   await page.focus("#cc-connect-ble");
   r = await look();
-  ok(r.focused && r.hint, `${tag}: focus shows the reason`);
+  ok(r.focused && r.hint && r.below === still, `${tag}: focus shows the reason, moving nothing`);
+  if (shots) await page.screenshot({ path: join(shots, `cc-noble-${width}-${dark ? "dark" : "light"}-focus.png`), clip: await page.$eval("#cc-connect-ble", (b) => { const f = b.closest("fieldset").getBoundingClientRect(); return { x: 0, y: f.top + scrollY, width: innerWidth, height: Math.min(f.height, 500) }; }) });
   await page.click("#cc-connect-ble");
   ok(!(await page.$eval("#cc-status", (e) => e.textContent)) && (await page.evaluate(() => window.__cc.probes.length)) === 0, `${tag}: a click connects nothing`);
   ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
