@@ -25,3 +25,6 @@
 
 <h2>Det du sänder över radio</h2>
 <p>Allt som sänds i nätet kan höras av alla inom räckhåll och spelas in av observatörer. Det gäller namn, position i adverts och meddelanden i Public och hashtag-kanaler. Se <a href="{{ with site.GetPage "/guider/kanaler" }}{{ .RelPermalink }}{{ end }}">Kanaler</a>.</p>
+
+<h2>Om din repeater är observatör</h2>
+<p>En repeater med Observer-firmware skickar varje paket den hör, och en statusrapport var femte minut, till de MQTT-servrar som är påslagna i den. Efter en ny installation är det två tjänster utanför den här sidan: LetsMesh Analyzer i USA (plats <code>mqtt1</code>) och i EU (plats <code>mqtt2</code>). Våra guider lägger kartans server i <code>mqtt1</code>; <code>mqtt2</code> rapporterar till LetsMesh tills du stänger av den med <code>set mqtt2.preset none</code>. <code>get mqtt2.preset</code> visar vad platsen står på. Se <a href="{{ with site.GetPage "/guider/visa-pa-kartan" }}{{ .RelPermalink }}{{ end }}#vart-observer-firmwaren-skickar">Vart Observer-firmwaren skickar</a>.</p>

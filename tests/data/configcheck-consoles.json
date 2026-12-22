@@ -1,5 +1,5 @@
 {
- "about": "Console answers for the config check's reader tests (CFG-3). loutest: SE-JKP-LOUTEST on lou-23rc2 asarrc observer, 2026-12-20; ver, region, region home, region default, get flood.advert.interval, get relay and get cmd are captured, the rest follow the firmware's formats (CommonCLI.cpp; get lat and get lon, CFG-23, a made-up place for LOUTEST). stock: a stock 1.19.0 repeater, from the firmware's formats. A value is the reply after '  -> '; for region, the tree as printed; null: the command prints nothing.",
+ "about": "Console answers for the config check's reader tests (CFG-3). loutest: SE-JKP-LOUTEST on lou-23rc2 asarrc observer, 2026-12-20; ver, region, region home, region default, get flood.advert.interval, get relay and get cmd are captured, the rest follow the firmware's formats (CommonCLI.cpp; get lat and get lon, CFG-23, a made-up place for LOUTEST; get mqttN.preset, CONTENT-SV-39, CommonCLI_Observer.cpp's format with made-up presets). stock: a stock 1.19.0 repeater, from the firmware's formats. A value is the reply after '  -> '; for region, the tree as printed; null: the command prints nothing.",
  "loutest": {
   "ver": "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-915d25df (Build: 20 Dec 2026)",
   "board": "Heltec V3",
@@ -25,6 +25,12 @@
   "get cmd.pubkey": "> 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0, set via usb",
   "get relay": "> any, forwarded 0, refused 0",
   "get mqtt.iata": "> JKG",
+  "get mqtt1.preset": "> meshat.se",
+  "get mqtt2.preset": "> none",
+  "get mqtt3.preset": "> mccontrol",
+  "get mqtt4.preset": "> none",
+  "get mqtt5.preset": "> none",
+  "get mqtt6.preset": "> none",
   "get ota.branch": "??: ota.branch"
  },
  "stock": {

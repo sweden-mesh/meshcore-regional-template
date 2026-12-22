@@ -25,3 +25,6 @@
 
 <h2>What you send over the radio</h2>
 <p>Everything sent on the network can be heard by anyone in range and recorded by observers. That includes names, the position in adverts, and messages in Public and hashtag channels. See <a href="{{ with site.GetPage "/guider/kanaler" }}{{ .RelPermalink }}{{ end }}">Channels</a>.</p>
+
+<h2>If your repeater is an observer</h2>
+<p>A repeater with Observer firmware sends every packet it hears, and a status report every five minutes, to the MQTT servers that are on in it. After a new install those are two services outside this site: LetsMesh Analyzer in the US (slot <code>mqtt1</code>) and in the EU (slot <code>mqtt2</code>). Our guides put the map's server in <code>mqtt1</code>; <code>mqtt2</code> reports to LetsMesh until you turn it off with <code>set mqtt2.preset none</code>. <code>get mqtt2.preset</code> shows what the slot is set to. See <a href="{{ with site.GetPage "/guider/visa-pa-kartan" }}{{ .RelPermalink }}{{ end }}#vart-observer-firmwaren-skickar">Where the Observer firmware sends it</a>.</p>

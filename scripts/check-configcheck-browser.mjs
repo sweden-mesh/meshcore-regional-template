@@ -65,7 +65,9 @@ function fakeSerial() {
       "get flood.advert.interval": `> ${dev.floodAdvert}`, "get advert.interval": "> 0", "get path.hash.mode": `> ${dev.pathHash}`, "get loop.detect": `> ${dev.loop}`,
       "region beacon": " beacon every 0 min (0: off)", "get cmd": "> on, counter 0, no slot", "get cmd.pubkey": `> ${OWNER}`,
       "get relay": `> ${dev.relay}, forwarded 0`, "get mqtt.iata": `> ${dev.iata}`, "region home": ` home is ${dev.home || "*"}`,
-      "region default": ` default scope is ${dev.def || "<null>"}`, advert: "OK - Advert sent", "region save": "OK", "region allowf *": "OK" };
+      "region default": ` default scope is ${dev.def || "<null>"}`, advert: "OK - Advert sent", "region save": "OK", "region allowf *": "OK",
+      // CONTENT-SV-39: a new Observer's slot 2, left on LetsMesh EU; the map's server in slot 1.
+      "get mqtt1.preset": "> meshat.se", "get mqtt2.preset": "> analyzer-eu", "get mqtt3.preset": "> none", "get mqtt4.preset": "> none", "get mqtt5.preset": "> none", "get mqtt6.preset": "> none" };
     if (cmd in gets) return { reply: gets[cmd] };
     if (cmd === "region") return { text: tree() };
     if (cmd === "neighbors") return { reply: "AABBCCDD:3600:24\nEE00FF11:20000:-10" };
@@ -349,6 +351,12 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
   const rr = await regionsRow();
   ok(rr.verdict === "advice" && /se-sth/.test(rr.tip) && /Utöver|Beyond/.test(rr.tip) && !/se-sth|Utöver|Beyond/.test(rr.notes),
     `${width}: regions missing and one beyond the guideline: advice, the extra one said in the tooltip, not the row: ${rr.verdict} "${rr.tip}" "${rr.notes}"`);
+  // CONTENT-SV-39: where the Observer reports; LetsMesh EU in slot 2 as advice, with the command to turn it off, never ticked.
+  const mq = await page.$eval('.cc-row[data-key="mqtt"]', (r) => ({ verdict: r.dataset.verdict, found: r.querySelector(".cc-found")?.textContent || "",
+    notes: [...r.querySelectorAll(".cc-note")].map((n) => n.textContent).join(" "), tip: r.querySelector(".cc-verdict .cc-tiptext")?.textContent || "",
+    tick: !!r.querySelector(".cc-control input") })).catch(() => null);
+  ok(mq && mq.verdict === "advice" && /1: meshat\.se/.test(mq.found) && /2: analyzer-eu/.test(mq.found) && !/3:/.test(mq.found) && /set mqtt2\.preset none/.test(mq.notes) && /LetsMesh/.test(mq.tip) && !mq.tick,
+    `${width}: the MQTT slots row: advice for slot 2, the command in the note, nothing to tick: ${JSON.stringify(mq)}`);
   // CFG-21, CFG-23: no home region, so the header's county is the county; the page has no picker of its own.
   const pre = await page.evaluate(() => ({ lan: document.documentElement.getAttribute("data-lan"), picker: !!document.getElementById("cc-county-select"), status: document.getElementById("cc-county-status").textContent,
     planned: document.getElementById("cc-commands").textContent, line: document.getElementById("cc-sitecounty").hidden }));

@@ -28,6 +28,16 @@ test("the Observer's fields are checked against the firmware's limits", () => {
   assert.deepEqual(fields({ iata: "JKGJKGJK" }), ["iata"]);
   assert.deepEqual(fields({ iata: "" }), ["iata"]);
 });
+test("CONTENT-SV-39: slot 2 is turned off only when the owner ticks it, after the map's server and before remote control", () => {
+  assert.ok(!repeaterCommands({ ...base, observer: obs }).commands.some((c) => c.startsWith("set mqtt2.")), "unticked: slot 2 left as it is");
+  const control = { key: "a".repeat(64), host: "mqtt-meshcore.louie.se", preset: "mqtt-meshcore.louie.se" };
+  const { commands: c, errors } = repeaterCommands({ ...base, observer: { ...obs, slot2Off: true }, control });
+  assert.deepEqual(errors, []);
+  const i = c.indexOf("set mqtt1.preset meshat.se");
+  assert.equal(c[i + 1], "set mqtt2.preset none");
+  assert.ok(c.indexOf("set mqtt2.preset none") < c.indexOf("set cmd on"), "a board without PSRAM can still give slot 2 to the command server");
+  assert.ok(!repeaterCommands({ ...base, control }).commands.some((x) => x.startsWith("set mqtt2.")), "no Observer section, no Observer command");
+});
 test("with the regional slot too, mqtt.iata is sent once", () => {
   const mqtt = { slot: 3, server: "wss://mqtt.example.se", port: 443, audience: "mqtt.example.se", iata: "JKG" };
   const c = repeaterCommands({ ...base, observer: obs, mqtt }).commands;

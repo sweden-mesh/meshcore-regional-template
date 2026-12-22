@@ -588,6 +588,10 @@ other = "Kartkod (IATA)"
 other = "Från platsen du valde:"
 [wz_obs_iata_none]
 other = "Fylls i från platsen du väljer på kartan."
+[wz_obs_slot2off]
+other = "Stäng av rapporten till LetsMesh i EU (plats mqtt2)"
+[wz_obs_slot2_help]
+other = "Observer-firmwaren rapporterar från början till LetsMesh Analyzer i USA (plats 1) och i EU (plats 2). Guiden lägger kartans server i plats 1. Bocka i för att också stänga av plats 2: guiden skickar då set mqtt2.preset none."
 [wzg_obs_why]
 other = "Kartan på startsidan visar det observatörerna hör. Har repeatern wifi där den står kan den bli en, och då ser du själv vad den når."
 [wz_f_wifi]
@@ -1639,6 +1643,8 @@ other = "Värde för {name}"
 other = "Använd {name}"
 [cc_extra]
 other = "Utöver riktlinjen: {list}. Det kan finnas ett skäl, så de ändras inte här."
+[cc_mqttoutside]
+other = "{list} rapporterar till en tjänst utanför den här sidan. Vill du inte det, skriv {cmd} i konsolen; platsen kopplar ner direkt."
 [cc_amplified]
 other = "En Heltec V4 sänder ungefär 6 dB mer än inställningen säger. På den är 16 högsta värdet."
 [cc_needcounty]
@@ -1855,6 +1861,8 @@ other = "Ägarnyckel"
 other = "Vidarebefordran (relay)"
 [cc_label_iata]
 other = "Observer-kod (IATA)"
+[cc_label_mqtt]
+other = "MQTT-platser (Observer)"
 [cc_label_name]
 other = "Namn"
 [cc_warn_radio]
@@ -1889,6 +1897,8 @@ other = "Mottagarförstärkningen gör att radiochippet hör svagare signaler. R
 other = "Kommandon till repeatern måste vara signerade med ägarens nyckel. Utan ägarnyckel kan ingen använda fjärrstyrningen."
 [cc_why_observer_iata]
 other = "Kartan sorterar observatörernas rapporter efter IATA-koden. Med en annan kod än länets hamnar repeaterns rapporter i ett annat område på kartan."
+[cc_why_mqtt_slots]
+other = "Observer-firmwaren har sex platser för MQTT-servrar. Efter en ny installation rapporterar plats 1 till LetsMesh Analyzer i USA och plats 2 till LetsMesh Analyzer i EU: varje paket repeatern hör, och en status var femte minut. Riktlinjen är att platserna står på kartans server, kommandoservern, en server du själv har valt (custom) eller none. Allt annat är en tjänst utanför den här sidan. Det är tillåtet, men det är ditt val. Platserna ändras aldrig här; bara namnet på varje plats läses, aldrig server, inloggning eller lösenord."
 [cc_why_name]
 other = "Namnet syns för alla och ska tala om var repeatern står: länets prefix och platsen. Håll det inom 23 byte, så får positionen plats i samma advert."
 [cc_why_comp_radio]

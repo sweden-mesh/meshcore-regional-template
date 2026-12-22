@@ -76,12 +76,16 @@ export const COMMANDS = [
   { key: "cmdKey", cmd: "get cmd.pubkey", group: "rc", flavour: "rc" },
   { key: "relay", cmd: "get relay", group: "rc", flavour: "rc" },
   { key: "iata", cmd: "get mqtt.iata", group: "ar", flavour: "ar" },
+  // CONTENT-SV-39: the Observer's six MQTT slots, the preset name only (CommonCLI_Observer.cpp `get mqttN.preset`);
+  // never a server, login, token or password. Observer builds only.
+  ...[1, 2, 3, 4, 5, 6].map((n) => ({ key: `mqtt${n}`, cmd: `get mqtt${n}.preset`, group: "observer", observer: true })),
 ];
+export const MQTT_SLOTS = 6;
 
 // Which commands this build gets: the core ones always, a flavour's when `ver` names it. The Observer's
 // map code also on an Observer build without auto-reply.
 export function commandsFor(ver) {
-  return COMMANDS.filter((c) => !c.flavour || ver.flavours.includes(c.flavour) || (c.key === "iata" && ver.observer));
+  return COMMANDS.filter((c) => (c.observer ? ver.observer : !c.flavour || ver.flavours.includes(c.flavour) || (c.key === "iata" && ver.observer)));
 }
 
 // What a reply holds: ok with a value, absent (not in this firmware), or unreadable (no answer, an error,
@@ -113,6 +117,11 @@ export function reading(c, reply) {
     // "> 57.78260" (StrHelper::ftoa); unset is 0.
     case "lat": case "lon": { const v = strip(reply); return ok(reply.startsWith(">") && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : null); }
     case "iata": return ok(reply.startsWith(">") ? strip(reply).toUpperCase() || null : null);
+    // "> analyzer-eu", "> none", "> custom" (a preset name has no spaces).
+    case "mqtt1": case "mqtt2": case "mqtt3": case "mqtt4": case "mqtt5": case "mqtt6": {
+      const v = strip(reply);
+      return ok(reply.startsWith(">") && /^[\w.-]+$/.test(v) ? v : null);
+    }
     default: return ok(reply.startsWith(">") ? strip(reply) || null : null);
   }
 }
@@ -135,6 +144,8 @@ export function toSettings(r) {
   if (v("floodAdvert") !== undefined) s.floodAdvertInterval = v("floodAdvert");
   if (v("loop") !== undefined) s.loopDetect = v("loop");
   if (v("rxgain") !== undefined) s.rxGain = v("rxgain");
+  const slots = Array.from({ length: MQTT_SLOTS }, (_, i) => v(`mqtt${i + 1}`) ?? null);
+  if (slots.some((x) => x != null)) s.mqttSlots = slots;
   if (v("cmd") !== undefined && (v("cmdKey") !== undefined || v("cmd") === "off")) s.remoteControl = { on: v("cmd") === "on", key: v("cmdKey")?.set ?? null };
   return s;
 }

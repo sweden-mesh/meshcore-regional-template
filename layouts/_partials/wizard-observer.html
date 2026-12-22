@@ -31,6 +31,8 @@
     <label for="{{ $id }}-iata">{{ T "wz_obs_iata" }}</label>
     <input id="{{ $id }}-iata" data-obs-iata type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" autocorrect="off" maxlength="7" value="{{ $ownCode }}" aria-describedby="{{ $id }}-iata-why">
     <p class="wz-status" id="{{ $id }}-iata-why" data-obs-iata-why aria-live="polite">{{ T "wz_obs_iata_none" }}</p>
+    <label class="wz-check"><input type="checkbox" data-obs-slot2off aria-describedby="{{ $id }}-slot2-help"> {{ T "wz_obs_slot2off" }}</label>
+    <p class="muted" id="{{ $id }}-slot2-help">{{ T "wz_obs_slot2_help" }}</p>
     {{ partial "wizard-mqtt.html" $page }}
   </div>
 </div>

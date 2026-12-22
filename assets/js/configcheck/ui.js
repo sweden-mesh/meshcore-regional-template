@@ -98,6 +98,7 @@ function init(root) {
       case "floodMax": return fill(t.hops, { n: v });
       case "pathHash": return fill(t.bytes, { n: v + 1 });
       case "cmd": return v.on ? (v.key === false ? t.rcNoKey : v.key ? t.rcKey : t.on) : t.off;
+      case "mqtt": return v.map((x) => `${x.n}: ${x.preset ?? "?"}`).join(" · ");
       case "position": return v ? `${coord(v.lat)}, ${coord(v.lon)}` : t.posUnset;
       default: return none(v);
     }
@@ -417,6 +418,9 @@ function init(root) {
     const out = [];
     if (row.note === "amplified") out.push(t.amplified);
     if (row.key === "cmd" && row.verdict === "advice") out.push(t.rcNoKeyNote);
+    if (row.key === "mqtt" && row.verdict === "advice") {
+      out.push(fill(t.mqttOutside, { list: row.extra.join(", "), cmd: row.extra.map((e) => `set ${e.split(" ")[0]}.preset none`).join(", ") }));
+    }
     if (row.key === "name" && row.verdict === "county") out.push(t.needCounty);
     if (row.key === "home" && row.verdict === "fault" && !state.picked) out.push(t.homeNote);
     return out.map((n) => el("p", { class: "muted cc-note", text: n }));
@@ -434,7 +438,7 @@ function init(root) {
     const face = sign ? [sign, el("span", { class: "cc-sr", text: word })] : [word];
     // CFG-18: a toggletip with the rule behind the verdict, shown on hover, keyboard focus and tap.
     // CFG-24: the regions beyond the guideline are said there, before the rule.
-    const extra = row.extra?.length ? [fill(t.extra, { list: row.extra.join(" ") })] : [];
+    const extra = row.key === "regions" && row.extra?.length ? [fill(t.extra, { list: row.extra.join(" ") })] : [];
     return tipped(face, [...extra, ...whyKeys(row).map((k) => t.why[k])].filter(Boolean).join(" "), `cc-why-${row.key}`);
   }
   function tipped(face, why, id) {
