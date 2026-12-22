@@ -490,7 +490,8 @@ header.site-header .brand-logo { width: var(--logo); height: var(--logo); }
 .nav-narrow [popover]:not(:is(:popover-open, .\:popover-open)) { display: none; }
 .nav-narrow [popover] a { padding: .6rem .75rem; border-radius: var(--radius-xs); }
 .nav-narrow [popover] a:hover { background: var(--surface); }
-@media (max-width: 40em) { .site-header .nav-wide { display: none; } .site-header .nav-narrow { display: block; } }
+/* Without script the wide menu folds below 40em; with it, menu.js measures the row instead (UX-SV-24). */
+@media (max-width: 40em) { .site-header:not(.js-nav) .nav-wide { display: none; } .site-header:not(.js-nav) .nav-narrow { display: block; } }
 /* A narrow phone or a zoomed one (B-341): the row tightens before it overflows and pushes ☰ off the
    screen, then the county button drops its label and keeps its pin (its aria-label keeps the name). Search
    and language live only in the header since UX-SV-21/22, so neither button ever goes: below 26em (416 px)
@@ -499,6 +500,7 @@ header.site-header .brand-logo { width: var(--logo); height: var(--logo); }
    that goes, so ☰ stays on the screen. */
 @media (max-width: 26em) {
   .site-header, .site-header:has(.lan-toggle) { gap: .25rem; }
+  header.site-header .theme-toggle:not([hidden]) ~ .cvd-toggle { margin-left: 0; } /* -1rem would overlap at this gap */
   .site-header .lan-toggle { min-width: 44px; justify-content: center; flex-shrink: 0; }
   .site-header .lan-toggle span { display: none; }
 }
@@ -507,14 +509,15 @@ header.site-header .brand-logo { width: var(--logo); height: var(--logo); }
   .site-header .brand { margin-right: auto; }
 }
 /* With script (menu.js) the wide menu folds when the row does not fit, measured instead of at a
-   fixed width: unfolded, nothing in the row may shrink or wrap, so an overflow is measurable. */
+   fixed width, at every width (UX-SV-24): unfolded, nothing in the row may shrink or wrap, so an
+   overflow is measurable. */
 .site-header.js-nav:not(.nav-collapsed) > :is(.brand, .nav-wide, .search-open, .lan-toggle) { flex-shrink: 0; white-space: nowrap; }
 .site-header.js-nav .nav-wide { flex-wrap: nowrap; }
 .site-header.nav-collapsed .nav-wide { display: none; }
 .site-header.nav-collapsed .nav-narrow { display: block; }
 /* A long county name ("Västra Götaland") would push ☰ off a phone's screen (320-460 px): with the
    menu folded, the county button is the one thing in the row that gives way, its name cut with "…". */
-@media (max-width: 40em) { .site-header > .lan-toggle, .site-header.js-nav:not(.nav-collapsed) > .lan-toggle { flex-shrink: 1; min-width: 0; } .site-header .lan-toggle span { min-width: 0; } }
+@media (max-width: 40em) { .site-header:not(.js-nav) > .lan-toggle { flex-shrink: 1; min-width: 0; } .site-header .lan-toggle span { min-width: 0; } }
 .site-header.nav-collapsed .lan-toggle { flex-shrink: 1; min-width: 0; }
 .site-header.nav-collapsed .lan-toggle span { min-width: 0; }
 /* The header's search (UX-SV-5): a field-shaped link while the menu is unfolded, an icon after. */

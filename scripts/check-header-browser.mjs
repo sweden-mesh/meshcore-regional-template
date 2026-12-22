@@ -5,6 +5,8 @@
 // And the opened ☰ menu from 320 px up (B-341): under the button, inside the viewport, focus in it.
 // National mode, nothing stored (B-343/B-344): no dialog opens by itself, and "Välj din region här!"
 // points at the county button from 245 px up, only at scroll position 0 and not while ☰ is open.
+// The menu rule (UX-SV-24) at 390, 768, 1024 and 1440 px, both languages, a long county name: ☰ only
+// when the unfolded row would not fit, unfolded at 1440, no sideways scroll; without script the 40em fold.
 // The sticky header (B-366) at 320, 390, 768, 1280 and 1600 px: at the top of the viewport after a
 // scroll, opaque and at least 24 px slimmer there with every item still shown and 36 px controls and clear at the top of the page, no sideways scroll, ☰ opens under its
 // button while scrolled, and a jump to a heading lands below the header.
@@ -134,6 +136,26 @@ const tipCase = async () => {
   return out;
 };
 
+// The menu rule (UX-SV-24) at the current width: folded exactly when the unfolded row reaches past
+// the header's content edge (measured here with the fold lifted for a moment), no sideways scroll.
+const foldCase = () => {
+  const h = document.querySelector(".site-header"), out = [];
+  if (!h.classList.contains("js-nav")) return ["menu.js did not run"];
+  const folded = h.classList.contains("nav-collapsed");
+  h.classList.remove("nav-collapsed");
+  const cs = getComputedStyle(h);
+  const edge = h.getBoundingClientRect().right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth) + 0.5;
+  const over = [...h.children].some((c) => c.getClientRects().length && !c.matches(".lan-tip") && c.getBoundingClientRect().right > edge);
+  h.classList.toggle("nav-collapsed", folded);
+  if (folded && !over) out.push("☰ is shown although the menu fits on the row");
+  if (!folded && over) out.push("the menu is unfolded although it does not fit");
+  const wide = h.querySelector(".nav-wide"), narrow = h.querySelector(".nav-narrow");
+  if (!!wide.getClientRects().length === folded) out.push(`the wide menu is ${folded ? "shown" : "hidden"} while ${folded ? "folded" : "unfolded"}`);
+  if (!!narrow.getClientRects().length !== folded) out.push(`☰ is ${folded ? "hidden" : "shown"} while ${folded ? "folded" : "unfolded"}`);
+  if (document.documentElement.scrollWidth > document.documentElement.clientWidth) out.push("the page scrolls sideways");
+  return { folded, out };
+};
+
 // The sticky header (B-366) at the current width, page scrolled: a list of findings.
 const stickyCase = async () => {
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -247,6 +269,48 @@ try {
       }
       console.log(`${sbad ? "FAIL" : "ok  "} sticky header ${root.replace(/.*\/(example\w+|[^/]+)\/public\/$/, "$1")} ${path}: 320–1600 px`);
       fail ||= sbad;
+    }
+    // The menu rule (UX-SV-24): both languages, and on a national site a long county name in the button.
+    const site = root.replace(/.*\/(example\w+|[^/]+)\/public\/$/, "$1");
+    for (const path of ["/", "/en/"]) {
+      if (!existsSync(join(ROOT, path, "index.html"))) continue;
+      for (const long of [false, true]) {
+        let fbad = 0, folds = [];
+        for (const w of [390, 768, 1024, 1440]) {
+          await page.setViewport({ width: w, height: 900 });
+          await page.goto(base + path, { waitUntil: "networkidle0" });
+          const hasLan = await page.evaluate((long) => {
+            for (const d of document.querySelectorAll("dialog[open]")) d.close();
+            const sp = document.querySelector(".lan-toggle span");
+            if (long && sp) sp.textContent = "Västra Götalands län";
+            return !!sp;
+          }, long);
+          if (long && !hasLan) break;
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          const { folded, out } = await page.evaluate(foldCase);
+          out.push(...(await page.evaluate(inspect)));
+          if (w === 1440 && folded) out.push("☰ at 1440 px");
+          folds.push(`${w}:${folded ? "☰" : "row"}`);
+          for (const f of out) { console.log(`FAIL ${site} ${path}${long ? " long county" : ""} ${w}px: ${f}`); fbad = 1; }
+        }
+        if (!folds.length) continue;
+        console.log(`${fbad ? "FAIL" : "ok  "} menu rule ${site} ${path}${long ? " long county" : ""}: ${folds.join(" ")}`);
+        fail ||= fbad;
+      }
+      // Without script: the fixed fold below 40em is the fallback.
+      const ctx = await browser.createBrowserContext();
+      const ns = await ctx.newPage();
+      await ns.setJavaScriptEnabled(false);
+      let nbad = 0;
+      for (const [w, want] of [[390, true], [1440, false]]) {
+        await ns.setViewport({ width: w, height: 900 });
+        await ns.goto(base + path, { waitUntil: "load" });
+        const folded = await ns.evaluate(() => !!document.querySelector(".nav-narrow").getClientRects().length && !document.querySelector(".nav-wide").getClientRects().length);
+        if (folded !== want) { console.log(`FAIL ${site} ${path} ${w}px without script: ${folded ? "folded" : "unfolded"}`); nbad = 1; }
+      }
+      await ctx.close();
+      console.log(`${nbad ? "FAIL" : "ok  "} menu without script ${site} ${path}: ☰ at 390, row at 1440`);
+      fail ||= nbad;
     }
   }
 } finally {

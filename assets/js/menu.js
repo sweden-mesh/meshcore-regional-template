@@ -22,8 +22,8 @@ if (menu) menu.addEventListener("toggle", (e) => {
 });
 
 // The wide menu folds into ☰ when the logo, the links and the theme button do not fit on one row,
-// measured rather than at a fixed width, so a region with more or longer menu items never wraps.
-// Without script the CSS media query does the same at a fixed width.
+// measured rather than at a fixed width, so a region with more or longer menu items never wraps and
+// a short menu stays unfolded on a phone (UX-SV-24). Without script the CSS folds it below 40em.
 const header = document.querySelector(".site-header");
 const wide = header?.querySelector(".nav-wide");
 if (header && wide && "ResizeObserver" in window) {
