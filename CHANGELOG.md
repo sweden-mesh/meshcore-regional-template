@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.99.3 — 2026-12-22
+
+- Footer: "Vill du hjälpa?" stands out in the caution yellow (amber in light mode, 4.9:1 on white) and bold, instead of the muted grey of the other credits (UX-SV-27).
+
 ## v0.99.2 — 2026-12-22
 
 - Node-owner tools guide: a section "Kolla din repeaters inställningar med Stafett" / "Check your repeater's settings with Stafett": Settings, Advanced, Show repeaters, the Repeaters tab, Log in as owner, the check and Fix; and the same check on Konfigkollen over USB or Bluetooth (NEWCOMER-APP-59).

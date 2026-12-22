@@ -542,6 +542,8 @@ header.site-header .brand-logo { width: var(--logo); height: var(--logo); }
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
 .site-footer a { color: var(--muted); }
 .site-footer a:hover { color: var(--fg); }
+.site-footer a.footer-help { color: var(--caution); font-weight: 600; }
+.site-footer a.footer-help:hover, .site-footer a.footer-help:focus-visible { color: var(--caution); text-decoration-thickness: 2px; }
 .motion-link { min-block-size: 24px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer; text-align: start; }
 .motion-link:hover { color: var(--fg); }
 .settings { margin: .75rem 0 0; padding-top: .75rem; border-top: 1px solid var(--line); display: grid; gap: .65rem; font-size: .92rem; }
