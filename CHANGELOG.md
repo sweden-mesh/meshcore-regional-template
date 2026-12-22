@@ -4,6 +4,14 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.98.1 — 2026-12-22
+
+- Footer: the county and its scope on two lines instead of one joined by " · " (UX-SV-25).
+- Footer: "Vill du hjälpa?" / "Want to help?" last under "Med bidrag från", linking to `params.lanData` (on meshcoresverige.se
+  its CONTRIBUTING.md); no item without `lanData` (UX-SV-17).
+- Header: the menu folds into ☰ only when its items do not fit on the row, measured by menu.js; the fixed 40em fold
+  stays only without script. At 390 px the theme and colour-blind buttons no longer overlap on a regional site (UX-SV-24).
+
 ## v0.98.0 — 2026-12-22
 
 - Config check: one page for a repeater or a companion, over USB or Bluetooth. Two buttons, "Anslut med USB" and
