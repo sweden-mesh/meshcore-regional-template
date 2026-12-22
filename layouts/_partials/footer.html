@@ -70,6 +70,7 @@
   {{- /* UX-SV-29: the template's version (its tag in the site's go.mod) and the site's
          short commit (read from the site's .git directory at build time; left out when there is none, e.g. in a git worktree). */}}
   {{- $ver := "" }}{{ if fileExists "go.mod" }}{{ with findRESubmatch `(?m)github\.com/sweden-mesh/meshcore-regional-template (v[0-9][^\s]*)` (os.ReadFile "go.mod") 1 }}{{ $ver = index (index . 0) 1 }}{{ end }}{{ end }}
+  {{- if eq $ver "v0.0.0" }}{{ $ver = "" }}{{ end }}{{/* a local replace (exampleSite) has no real version */}}
   {{- $sha := "" }}
   {{- if and (fileExists ".git") (os.Stat ".git").IsDir (fileExists ".git/HEAD") }}{{ $head := os.ReadFile ".git/HEAD" | strings.TrimSpace }}
     {{- if hasPrefix $head "ref: " }}{{ $ref := strings.TrimPrefix "ref: " $head }}
