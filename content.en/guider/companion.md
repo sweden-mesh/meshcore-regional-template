@@ -16,9 +16,13 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-A **companion** is your personal radio. You type in the MeshCore app, and the radio sends and
-receives over LoRa. It doesn't pass on other people's traffic; the repeaters do that. New to
-MeshCore? Read [What is MeshCore?](../vad-ar-meshcore/) first, and look up terms in the [glossary](../ordlista/).
+To get started: flash companion firmware, connect the MeshCore app on your phone or computer, set up
+the radio and send a test. A **companion** is your personal radio: you type in the app, and the
+radio sends and receives over LoRa. It doesn't pass on other people's traffic, the repeaters do
+that.
+
+New to MeshCore? Read [What is MeshCore?](../vad-ar-meshcore/) first, and look up terms in the
+[glossary](../ordlista/).
 
 ## 1. Flash companion firmware {#1-flasha-companion-firmware}
 

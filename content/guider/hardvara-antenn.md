@@ -13,9 +13,9 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-Antennen och var den sitter betyder mer för en repeater än kortet. Den lilla antennen som följer
-med kortet duger på bordet, inte på en mast. Hur antenner fungerar, vad vinsten betyder och hur du
-räknar på kabel står längre ned.
+Välj en antenn gjord för 868 MHz, med en kontakt som passar radion, och sätt den så högt och fritt
+som du kan. För en repeater betyder antennen och var den sitter mer än kortet. Den lilla antennen
+som följer med kortet duger på bordet, inte på en mast.
 
 ## Det här spelar roll, i den ordningen
 

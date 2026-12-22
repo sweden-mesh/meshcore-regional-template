@@ -9,9 +9,11 @@ date: 2026-11-16
 lastmod: 2026-11-18
 ---
 
-If you hold an amateur radio license, you already know most of what decides how far a LoRa node
-reaches: height, clear line of sight, antenna gain, cable losses. This page covers what is
-different. The other guides assume no radio experience; look up terms in the [glossary](../ordlista/).
+MeshCore transmits on 868 MHz in the band for short-range devices, which is free to use without a
+license, so your amateur radio license gives you no extra rights here. You already know most of what
+decides how far a LoRa node reaches: height, clear line of sight, antenna gain, cable losses. This
+page covers what is different; the other guides assume no radio experience, and the terms are in the
+[glossary](../ordlista/).
 
 ## This is not amateur radio {#det-här-är-inte-amatörradio}
 

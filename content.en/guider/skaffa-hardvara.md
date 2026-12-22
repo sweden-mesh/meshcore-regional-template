@@ -11,7 +11,8 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-MeshCore runs on cheap LoRa boards. The same board can usually become a companion or a repeater
+Buy a cheap LoRa board for 868 MHz: a companion if you want to send messages from your phone, a
+repeater if you want the mesh to reach further. The same board can usually become either one
 depending on the firmware you flash. [What is MeshCore?](../vad-ar-meshcore/) explains what a
 companion and a repeater are, and the [glossary](../ordlista/) covers the other terms.
 

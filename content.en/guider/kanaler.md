@@ -11,8 +11,10 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-A **channel** is a shared room: everyone who has the channel's key can read and write there. Besides
-channels, you can send direct messages to a contact.
+MeshCore has three kinds of channels: **Public**, which anyone can read, **hashtag channels**, which
+anyone who knows the name can read, and **private channels**, which only those with the key can
+read. A channel is a shared room where everyone who has the channel's key can read and write.
+Besides channels, you can send direct messages to a contact.
 
 ## Three kinds of channels {#tre-sorters-kanaler}
 

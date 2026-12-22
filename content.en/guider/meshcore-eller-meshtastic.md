@@ -11,15 +11,14 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-MeshCore and Meshtastic are two free systems for text messaging over LoRa. **They run on the same
-radios**, but they don't talk to each other: a MeshCore radio doesn't hear a Meshtastic radio. So
-you are choosing a network, not hardware. Reticulum is a third, different option. If you are new,
-start with [What is MeshCore?](../vad-ar-meshcore/).
+**Short answer:** choose the network that exists where you live. MeshCore and Meshtastic **run on
+the same radios** but don't talk to each other, so it is the network you choose. MeshCore is carried
+by fixed repeaters, reaches up to 64 hops and lets your own radio save battery; in Meshtastic every
+radio helps, 3 hops by default and at most 7, which suits a group moving together without repeaters.
 
-**Short answer:** choose the network that exists where you live. MeshCore is carried by fixed
-repeaters, reaches up to 64 hops and lets your own radio save battery. In Meshtastic every radio
-helps, 3 hops by default and at most 7, which suits a group moving together without repeaters. You
-can switch later: it is the same radio with other firmware.
+Both are free systems for text messaging over LoRa, and you can switch later: it is the same radio
+with other firmware. A MeshCore radio doesn't hear a Meshtastic radio. Reticulum is a third,
+different option. If you are new, start with [What is MeshCore?](../vad-ar-meshcore/).
 
 ## The big difference: who passes traffic on {#den-stora-skillnaden-vem-för-trafiken-vidare}
 

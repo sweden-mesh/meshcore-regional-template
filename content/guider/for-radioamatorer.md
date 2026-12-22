@@ -8,9 +8,11 @@ date: 2026-11-16
 lastmod: 2026-11-18
 ---
 
-Du som har amatörradiocertifikat kan redan det mesta som avgör hur långt en LoRa-nod når: höjd,
-fri sikt, antennvinst, kabelförluster. Den här sidan tar upp det som är annorlunda. De andra
-guiderna förutsätter ingen radiovana; slå upp orden i [ordlistan](../ordlista/).
+MeshCore sänder på 868 MHz i bandet för kortdistansradio, som är fritt att använda utan licens, så
+ditt amatörradiocertifikat ger inga extra rättigheter här. Det mesta som avgör hur långt en LoRa-nod
+når kan du redan: höjd, fri sikt, antennvinst, kabelförluster. Den här sidan tar upp det som är
+annorlunda; de andra guiderna förutsätter ingen radiovana, och orden finns i
+[ordlistan](../ordlista/).
 
 ## Det här är inte amatörradio
 

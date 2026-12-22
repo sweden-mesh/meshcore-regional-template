@@ -10,8 +10,10 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-En **kanal** är ett gemensamt rum: alla som har kanalens nyckel kan läsa och skriva där. Utöver
-kanaler kan du skicka direktmeddelanden till en kontakt.
+MeshCore har tre sorters kanaler: **Public**, som alla kan läsa, **hashtag-kanaler**, som alla som
+vet namnet kan läsa, och **privata kanaler**, som bara de med nyckeln kan läsa. En kanal är ett
+gemensamt rum där alla som har kanalens nyckel kan läsa och skriva. Utöver kanaler kan du skicka
+direktmeddelanden till en kontakt.
 
 ## Tre sorters kanaler
 

@@ -12,9 +12,9 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-For a repeater, the antenna and where it is mounted matter more than the board. The small antenna
-that comes with the board is fine on the desk, not on a mast. How antennas work, what gain means
-and how to work out cable losses is covered further down.
+Choose an antenna made for 868 MHz, with a connector that fits the radio, and mount it as high and
+clear as you can. For a repeater, the antenna and where it is mounted matter more than the board.
+The small antenna that comes with the board is fine on the desk, not on a mast.
 
 ## What matters, in this order {#det-här-spelar-roll-i-den-ordningen}
 

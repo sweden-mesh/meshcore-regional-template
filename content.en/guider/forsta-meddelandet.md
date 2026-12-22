@@ -9,9 +9,10 @@ date: 2026-11-16
 lastmod: 2026-11-18
 ---
 
-Your radio is flashed, the app is connected and the radio settings are right (if not: [Get started
-with a companion](../companion/)). Now it is time to put something on the air. This guide explains
-what happens when you send, and how to read what comes back.
+First send an advert from the app, so others can see you, then type `test` on the test channel or
+send a direct message to a contact. If no answer comes, that is usually normal, not a fault. This
+guide assumes your radio is flashed, the app is connected and the radio settings are right (if not:
+[Get started with a companion](../companion/)).
 
 ## 1. Send an advert {#1-skicka-en-advert}
 

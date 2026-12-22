@@ -14,7 +14,8 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-En repeaters namn syns för alla i listor och på kartan, så det ska tala om **var den står**.
+Ge repeatern ett namn som talar om **var den står**, efter regionens förslag, och håll det inom 23
+byte. Namnet syns för alla i listor och på kartan.
 
 {{< naming >}}
 

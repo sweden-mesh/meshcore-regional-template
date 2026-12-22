@@ -10,10 +10,10 @@ date: 2026-11-18
 lastmod: 2026-11-18
 ---
 
-A companion is the radio you carry with you. It connects to the app on your phone, usually over
-Bluetooth, and does not pass on other people's traffic. Almost any board will do; what differs is the
-case, battery, screen and GPS. Easiest is a ready-made device with a case and battery, which you flash
-from the browser without soldering.
+Easiest is a ready-made device with a case and battery, which you flash from the browser without
+soldering. Almost any board will do as a companion; what differs is the case, battery, screen and
+GPS. A companion is the radio you carry with you: it connects to the app on your phone, usually over
+Bluetooth, and does not pass on other people's traffic.
 
 {{< hw "companion" >}}
 

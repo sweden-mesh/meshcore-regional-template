@@ -10,9 +10,9 @@ date: 2026-11-18
 lastmod: 2026-11-18
 ---
 
-En repeater för trafiken vidare och gör nätet större. Den står still, högt upp, dygnet runt. Det
-som avgör valet är strömmen: på nätström duger ett billigt ESP32-kort, på batteri och sol behövs
-ett strömsnålt nRF52-kort eller en färdig solrepeater. Kontrollera i
+Vilken repeater du ska välja avgör strömmen: på nätström duger ett billigt ESP32-kort, på batteri
+och sol behövs ett strömsnålt nRF52-kort eller en färdig solrepeater. En repeater för trafiken
+vidare och gör nätet större, och den står still, högt upp, dygnet runt. Kontrollera i
 [webbflashern]({{< param "firmware.flasher" >}}) att din modell finns innan du köper.
 
 {{< hw "repeater" >}}

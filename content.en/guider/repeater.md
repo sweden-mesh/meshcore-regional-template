@@ -16,10 +16,12 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-A **repeater** receives traffic and sends it on. Every well-placed repeater lets more people
-reach each other, and that is how the network in {{< region "name" >}} grows. How repeaters,
-companions and observers fit together is explained in [What is MeshCore?](../vad-ar-meshcore/),
-and the terms in [the MeshCore glossary](../ordlista/).
+To set up a MeshCore repeater: choose a high site with a clear view, flash repeater firmware, set
+the radio, name, region and password with commands, and test that it is heard before you mount it. A
+**repeater** receives traffic and sends it on, and every well-placed repeater lets more people in
+{{< region "name" >}} reach each other. How repeaters, companions and observers fit together is
+explained in [What is MeshCore?](../vad-ar-meshcore/), and the terms in [the MeshCore
+glossary](../ordlista/).
 
 Prefer a form? Use [the quick guide](../../wizard/repeater-snabb/) or [the guided
 wizard](../../wizard/repeater-guidad/), which send the commands for you.

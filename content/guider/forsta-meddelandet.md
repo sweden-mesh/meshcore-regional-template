@@ -8,9 +8,10 @@ date: 2026-11-16
 lastmod: 2026-11-18
 ---
 
-Radion är flashad, appen är ansluten och radioinställningarna stämmer (annars: [Kom igång med en
-companion](../companion/)). Nu ska något ut i luften. Den här guiden säger vad som händer när du
-skickar, och hur du läser det som kommer tillbaka.
+Skicka först en advert från appen, så att andra ser dig, och skriv sedan `test` i testkanalen eller
+ett direktmeddelande till en kontakt. Kommer inget svar är det oftast normalt, inte ett fel. Guiden
+förutsätter att radion är flashad, appen ansluten och radioinställningarna rätt (annars: [Kom igång
+med en companion](../companion/)).
 
 ## 1. Skicka en advert
 

@@ -10,8 +10,9 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-MeshCore körs på billiga LoRa-kort. Samma kort kan oftast bli companion eller repeater beroende på
-vilken firmware du flashar. Vad en companion och en repeater är förklarar [Vad är
+Köp ett billigt LoRa-kort för 868 MHz: en companion om du vill skicka meddelanden från telefonen, en
+repeater om du vill att nätet ska nå längre. Samma kort kan oftast bli det ena eller det andra
+beroende på vilken firmware du flashar. Vad en companion och en repeater är förklarar [Vad är
 MeshCore?](../vad-ar-meshcore/), och [ordlistan](../ordlista/) de andra orden.
 
 > [!WARNING] 868 MHz

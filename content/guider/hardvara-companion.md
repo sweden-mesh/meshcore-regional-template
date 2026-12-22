@@ -10,10 +10,10 @@ date: 2026-11-18
 lastmod: 2026-11-18
 ---
 
-En companion är radion du bär med dig. Den kopplas till appen i telefonen, oftast via Bluetooth,
-och för inte vidare andras trafik. Nästan vilket kort som helst duger; det som skiljer är låda,
-batteri, skärm och GPS. Enklast är en färdig enhet med låda och batteri, som du flashar från
-webbläsaren utan att löda.
+Enklast är en färdig enhet med låda och batteri, som du flashar från webbläsaren utan att löda.
+Nästan vilket kort som helst duger som companion; det som skiljer är låda, batteri, skärm och GPS.
+En companion är radion du bär med dig: den kopplas till appen i telefonen, oftast via Bluetooth, och
+för inte vidare andras trafik.
 
 {{< hw "companion" >}}
 

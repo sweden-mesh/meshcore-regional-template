@@ -15,9 +15,12 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-En **companion** är din personliga radio. Du skriver i MeshCore-appen, och radion skickar och
-tar emot över LoRa. Den för inte vidare andras trafik; det gör repeatrarna. Ny med MeshCore? Läs
-[Vad är MeshCore?](../vad-ar-meshcore/) först, och slå upp orden i [ordlistan](../ordlista/).
+Så kommer du igång: flasha companion-firmware, anslut MeshCore-appen i telefonen eller datorn, ställ
+in radion och skicka ett test. En **companion** är din personliga radio: du skriver i appen, och
+radion skickar och tar emot över LoRa. Den för inte vidare andras trafik, det gör repeatrarna.
+
+Ny med MeshCore? Läs [Vad är MeshCore?](../vad-ar-meshcore/) först, och slå upp orden i
+[ordlistan](../ordlista/).
 
 ## 1. Flasha companion-firmware
 

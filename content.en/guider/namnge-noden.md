@@ -15,7 +15,8 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-A repeater's name is visible to everyone in lists and on the map, so it should tell people **where it is**.
+Give the repeater a name that tells people **where it is**, following the region's suggestion, and
+keep it within 23 bytes. The name is visible to everyone in lists and on the map.
 
 {{< naming >}}
 

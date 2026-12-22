@@ -15,10 +15,11 @@ checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-En **repeater** tar emot trafik och sänder den vidare. Varje välplacerad repeater gör att fler
-når varandra, och det är så nätet i {{< region "name" >}} växer. Hur repeatrar, companions och
-observatörer hänger ihop står i [Vad är MeshCore?](../vad-ar-meshcore/), och orden i
-[ordlistan för MeshCore](../ordlista/).
+Så sätter du upp en MeshCore-repeater: välj en hög plats med fri sikt, flasha repeater-firmware,
+ställ in radio, namn, region och lösenord med kommandon, och testa att den hörs innan du monterar.
+En **repeater** tar emot trafik och sänder den vidare, och varje välplacerad repeater gör att fler i
+{{< region "name" >}} når varandra. Hur repeatrar, companions och observatörer hänger ihop står i
+[Vad är MeshCore?](../vad-ar-meshcore/), och orden i [ordlistan för MeshCore](../ordlista/).
 
 Hellre ett formulär? Använd [snabbguiden](../../wizard/repeater-snabb/) eller [den guidade
 wizarden](../../wizard/repeater-guidad/), som skickar kommandona åt dig.

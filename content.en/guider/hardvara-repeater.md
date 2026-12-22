@@ -10,9 +10,9 @@ date: 2026-11-18
 lastmod: 2026-11-18
 ---
 
-A repeater passes traffic on and makes the mesh bigger. It stays in one place, up high, around the
-clock. What decides the choice is power: on mains power a cheap ESP32 board will do, on battery and
-solar you need a low-power nRF52 board or a ready-made solar repeater. Check in the
+Which repeater to choose comes down to power: on mains power a cheap ESP32 board will do, on battery
+and solar you need a low-power nRF52 board or a ready-made solar repeater. A repeater passes traffic
+on and makes the mesh bigger, and it stays in one place, up high, around the clock. Check in the
 [web flasher]({{< param "firmware.flasher" >}}) that your model is listed before you buy.
 
 {{< hw "repeater" >}}
