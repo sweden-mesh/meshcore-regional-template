@@ -43,7 +43,7 @@ it is on the radio's screen, otherwise it is often `123456`. When the app shows 
 messages you are connected. Then fill in the values below in the app's radio settings and save. They
 apply across the whole country; the region (scope) depends on your county.
 
-Step by step: [Get started with a companion](/guider/companion/).
+Step by step, with name and position: [Set up a MeshCore companion](/guider/companion/).
 
 {{< settings >}}
 

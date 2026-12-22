@@ -42,7 +42,7 @@ den på radions skärm, annars är den ofta `123456`. När appen visar kontakter
 meddelanden är du ansluten. Fyll sedan i värdena nedan i appens radioinställningar och spara. De
 gäller i hela landet; regionen (scope) beror på ditt län.
 
-Steg för steg: [Kom igång med en companion](/guider/companion/).
+Steg för steg, med namn och position: [Sätt upp en MeshCore companion](/guider/companion/).
 
 {{< settings >}}
 

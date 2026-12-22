@@ -1,6 +1,6 @@
 ---
-title: "Kom igång med en companion"
-seoTitle: "Kom igång med MeshCore: companion-guide"
+title: "Sätt upp en MeshCore companion"
+seoTitle: "MeshCore companion: sätt upp din radio och appen"
 description: "Din egen radio i nätet: flasha companion-firmware, anslut appen i telefonen eller datorn, ställ in radion och skicka ditt första test i testkanalen."
 weight: 20
 group: start
@@ -10,12 +10,12 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven och förkortad; flashningen i en egen guide; regionens inställningar från sidans parametrar; integritetsråd om position tillagt."
 date: 2026-11-12
-lastmod: 2026-12-19
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-Så kommer du igång: flasha companion-firmware, anslut MeshCore-appen i telefonen eller datorn, ställ
+Så sätter du upp en companion: flasha companion-firmware, anslut MeshCore-appen i telefonen eller datorn, ställ
 in radion och skicka ett test. En **companion** är din personliga radio: du skriver i appen, och
 radion skickar och tar emot över LoRa. Den för inte vidare andras trafik, det gör repeatrarna.
 

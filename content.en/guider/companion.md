@@ -1,6 +1,6 @@
 ---
-title: "Get started with a companion"
-seoTitle: "Get started with MeshCore: companion guide"
+title: "Set up a MeshCore companion"
+seoTitle: "MeshCore companion: set up your radio and the app"
 description: "Your own radio on the mesh: flash companion firmware, connect the app on your phone or computer, set up the radio and send your first test on the test channel."
 url: /en/guides/companion/
 weight: 20
@@ -11,12 +11,12 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten and shortened; flashing moved to a guide of its own; the region's settings from the page parameters; privacy advice on position added."
 date: 2026-11-12
-lastmod: 2026-12-19
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-To get started: flash companion firmware, connect the MeshCore app on your phone or computer, set up
+To set up a companion: flash companion firmware, connect the MeshCore app on your phone or computer, set up
 the radio and send a test. A **companion** is your personal radio: you type in the app, and the
 radio sends and receives over LoRa. It doesn't pass on other people's traffic, the repeaters do
 that.
