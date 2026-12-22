@@ -1,5 +1,5 @@
 ---
-title: "Välj en repeater"
+title: "Välj repeater-hårdvara för MeshCore"
 seoTitle: "Vilken repeater för MeshCore?"
 description: "Repeatrar för MeshCore: kort att bygga själv och färdiga solrepeatrar, med processor, ström, sändeffekt, för- och nackdelar, batteritid och priser i kronor."
 url: /guider/skaffa-hardvara/repeater/

@@ -29,6 +29,15 @@ wizard](../../wizard/repeater-guidad/), which send the commands for you.
 > [!CAUTION] Antenna first
 > Screw on the antenna before the radio gets power. A LoRa radio that transmits without an antenna can be damaged.
 
+## What you need {#det-här-behöver-du}
+
+- **A radio** that can run repeater firmware: see [Choose MeshCore repeater hardware](../skaffa-hardvara/repeater/).
+- **An antenna for 868 MHz**, made to be outdoors: see [Antennas](../skaffa-hardvara/antenn/).
+- **Power:** mains power, or a solar panel and a battery for winter: see [Power for a
+  repeater](../skaffa-hardvara/repeater/#ström-till-en-repeater) and [Solar nodes](../solnoder/).
+- **Mounting:** a fixed place up high, weatherproof if it is outdoors: see [Enclosure and
+  mounting](../skaffa-hardvara/repeater/#låda-och-montering).
+
 ## 1. Choose a site {#1-välj-plats}
 
 The site matters more than the transmit power. A good repeater site has:
@@ -36,6 +45,9 @@ The site matters more than the transmit power. A good repeater site has:
 - **height and a clear view**, ideally above rooftops and treetops,
 - **stable power**: mains power, or a solar panel and a battery sized for winter,
 - **a solid mount**, weatherproof if it is outdoors.
+
+The antenna goes at the top. Which one to choose and how to run the cable is in [Antenna for a
+repeater](../skaffa-hardvara/antenn/#antenn-till-en-repeater).
 
 A clear view is more than a line: radio waves need an area around the line that is free of
 obstacles, and it is wide over long distances. See [Antennas](../skaffa-hardvara/antenn/#fri-sikt-är-mer-än-en-linje).

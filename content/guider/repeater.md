@@ -27,6 +27,15 @@ wizarden](../../wizard/repeater-guidad/), som skickar kommandona åt dig.
 > [!CAUTION] Antennen först
 > Skruva fast antennen innan radion får ström. En LoRa-radio som sänder utan antenn kan gå sönder.
 
+## Det här behöver du
+
+- **En radio** som kan köra repeater-firmware: se [Välj repeater-hårdvara](../skaffa-hardvara/repeater/).
+- **En antenn för 868 MHz**, gjord för att sitta ute: se [Antenner](../skaffa-hardvara/antenn/).
+- **Ström:** nätström, eller solpanel och batteri för vintern: se [Ström till en
+  repeater](../skaffa-hardvara/repeater/#ström-till-en-repeater) och [Solnoder](../solnoder/).
+- **Montering:** en fast plats högt upp, väderskyddad om den står ute: se [Låda och
+  montering](../skaffa-hardvara/repeater/#låda-och-montering).
+
 ## 1. Välj plats
 
 Platsen betyder mer än sändeffekten. En bra repeaterplats har:
@@ -34,6 +43,9 @@ Platsen betyder mer än sändeffekten. En bra repeaterplats har:
 - **höjd och fri sikt**, gärna över hustak och trädtoppar,
 - **stabil ström**: nätström, eller solpanel och batteri dimensionerat för vintern,
 - **fast montering**, väderskyddad om den står ute.
+
+Antennen sitter högst upp. Vilken du väljer och hur kabeln dras står i [antenn till
+repeatern](../skaffa-hardvara/antenn/#antenn-till-en-repeater).
 
 Fri sikt är mer än en linje: radiovågorna behöver ett område runt linjen som är fritt från hinder,
 och det är brett på långa avstånd. Se [Antenner](../skaffa-hardvara/antenn/#fri-sikt-är-mer-än-en-linje).

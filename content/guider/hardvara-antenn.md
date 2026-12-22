@@ -1,5 +1,5 @@
 ---
-title: "Antenner"
+title: "Antenner för MeshCore på 868 MHz"
 seoTitle: "Antenner för MeshCore på 868 MHz"
 description: "Antenner för MeshCore på 868 MHz: vad som spelar roll, modeller med vinst och kontakt, vad dBi betyder, kabelförluster och var antennen ska sitta."
 url: /guider/skaffa-hardvara/antenn/
@@ -8,7 +8,7 @@ group: start
 cardSkip: true
 aliases: ["/guider/antenner/"]
 date: 2026-11-18
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -32,6 +32,16 @@ som följer med kortet duger på bordet, inte på en mast.
 
 > [!CAUTION] Antennen först
 > Skruva fast antennen innan radion får ström. En LoRa-radio som sänder utan antenn kan gå sönder.
+
+## Antenn till en repeater
+
+- **Vilken antenn:** en kollinjär rundstrålande antenn för 868 MHz, ofta 3–6 dBi, gjord för att
+  sitta ute. På en hög mast eller ett berg räcker ofta 3–5 dBi; se [Vad vinsten betyder](#vad-vinsten-betyder).
+- **Var på masten:** högst upp, lodrätt, en halvmeter från stolpen och andra antenner, med fri sikt
+  åt de håll nätet finns. Se [Placering](#placering).
+- **Kabel:** så kort som möjligt, och grov lågförlustkabel som LMR-400 om den måste vara lång. Ofta
+  är det bättre att sätta radion uppe vid antennen och dra ström dit. Täta kontakterna mot väta.
+  Se [Kabel](#kabel).
 
 ## Gjord för 868 MHz
 

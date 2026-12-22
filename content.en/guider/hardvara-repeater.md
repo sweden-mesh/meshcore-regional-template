@@ -1,6 +1,6 @@
 ---
-title: "Choose a repeater"
-seoTitle: "Which repeater for MeshCore?"
+title: "Choose MeshCore repeater hardware"
+seoTitle: "MeshCore repeater hardware: which board"
 description: "Repeaters for MeshCore: boards to build yourself and ready-made solar repeaters, with processor, power, TX power, pros and cons, battery life and prices in SEK."
 url: /en/guides/get-hardware/repeater/
 weight: 16

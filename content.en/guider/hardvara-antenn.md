@@ -1,5 +1,5 @@
 ---
-title: "Antennas"
+title: "Antennas for MeshCore on 868 MHz"
 seoTitle: "Antennas for MeshCore on 868 MHz"
 description: "Antennas for MeshCore on 868 MHz: what matters, models with gain and connector, what dBi means, cable losses and where to mount the antenna."
 url: /en/guides/get-hardware/antenna/
@@ -7,7 +7,7 @@ weight: 17
 group: start
 cardSkip: true
 date: 2026-11-18
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -31,6 +31,16 @@ The small antenna that comes with the board is fine on the desk, not on a mast.
 
 > [!CAUTION] Antenna first
 > Screw on the antenna before the radio gets power. A LoRa radio that transmits without an antenna can be damaged.
+
+## Antenna for a repeater {#antenn-till-en-repeater}
+
+- **Which antenna:** an omnidirectional collinear antenna for 868 MHz, often 3–6 dBi, made to be
+  outdoors. On a high mast or a hill 3–5 dBi is often enough; see [What gain means](#vad-vinsten-betyder).
+- **Where on the mast:** at the top, vertical, half a metre from the pole and other antennas, with a
+  clear view towards the mesh. See [Placement](#placering).
+- **Cable:** as short as you can, and thick low-loss cable such as LMR-400 if it has to be long. It is
+  often better to put the radio up by the antenna and run power to it. Seal the connectors against
+  water. See [Cable](#kabel).
 
 ## Made for 868 MHz {#gjord-för-868-mhz}
 
