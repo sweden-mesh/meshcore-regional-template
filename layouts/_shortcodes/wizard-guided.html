@@ -41,6 +41,7 @@
     {{ partial "wizard-neighbours.html" .Page }}
     <label class="wz-check"><input type="checkbox" id="wzg-offgrid"> <span>{{ T "wz_offgrid" | markdownify }}</span></label>
     <p class="muted">{{ T "wzg_edge_why" }}</p>
+    {{ partial "wizard-firmware.html" "wzg" }}
   </fieldset>
 
   <fieldset class="wz-step" data-step="observer">

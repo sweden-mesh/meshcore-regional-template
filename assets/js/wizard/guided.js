@@ -73,7 +73,7 @@ function init(form) {
   const settings = () => {
     const extra = nb.scopes();
     return { name: buildName(ds.pattern, q("#wzg-place").value, state.publicKey, q("#wzg-key").checked), lat: state.pos?.lat, lon: state.pos?.lon,
-      tx: q("#wzg-tx").value.trim(), password: q("#wzg-pass").value, guest: q("#wzg-guest").value, offgrid: q("#wzg-offgrid").checked, radio, scope: ds.scope, extraScopes: extra, observer: obs.get(), mqtt: regional(obs.get()), control: control() };
+      tx: q("#wzg-tx").value.trim(), password: q("#wzg-pass").value, guest: q("#wzg-guest").value, offgrid: q("#wzg-offgrid").checked, firmware: q('input[name="wzg-fw"]:checked')?.value, radio, scope: ds.scope, extraScopes: extra, observer: obs.get(), mqtt: regional(obs.get()), control: control() };
   };
 
   const update = () => {
@@ -120,6 +120,7 @@ function init(form) {
   for (const id of ["#wzg-place", "#wzg-pass", "#wzg-guest", "#wzg-tx"]) q(id).addEventListener("input", update);
   q("#wzg-key").checked = wantsKeySuffix(ds.pattern);
   for (const id of ["#wzg-offgrid", "#wzg-key"]) q(id).addEventListener("change", update);
+  for (const r of form.querySelectorAll('input[name="wzg-fw"]')) r.addEventListener("change", update);
 
   if (!("serial" in navigator)) {
     q("[data-connect]").disabled = true;

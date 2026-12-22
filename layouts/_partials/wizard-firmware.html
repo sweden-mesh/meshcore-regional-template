@@ -1,0 +1,8 @@
+{{- /* Which firmware the repeater runs (CONTENT-SV-34): only lou-22 or newer gets
+  region client-default se (commands.js). Context: the id prefix, "wz" or "wzg". */ -}}
+<fieldset class="wz-q"><legend class="sol-label">{{ T "wz_fw" }}</legend>
+{{- range slice (slice "stock" (T "wz_fw_stock")) (slice "lou" (T "wz_fw_lou")) (slice "unknown" (T "wz_fw_unknown")) }}
+<label class="wz-check"><input type="radio" name="{{ $ }}-fw" value="{{ index . 0 }}"{{ if eq (index . 0) "unknown" }} checked{{ end }}> <span>{{ index . 1 }}</span></label>
+{{- end }}
+</fieldset>
+<p class="muted">{{ T "wz_fw_help" | markdownify }}</p>

@@ -177,6 +177,9 @@ export function repeaterCommands(s) {
   if (s.scope && s.scope !== "se") c.push(`region home ${s.scope}`);
   c.push("region default se");
   c.push("region save");
+  // Auto-scope tells nearby companions to use se. Only lou-22 or newer knows the command; stock
+  // firmware answers an error, so it is sent only when the owner says the repeater runs lou.
+  if (s.firmware === "lou") c.push("region client-default se");
   // Flood adverts every 47 h, the firmware's default: the odd number spreads them over the day.
   c.push("set flood.advert.interval 47");
   // 3-byte path hashes in the repeater's own adverts, as the rest of Sweden (operator 2026-11-22).

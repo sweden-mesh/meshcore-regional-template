@@ -25,6 +25,7 @@
     <p class="muted">{{ T "wz_region_help" }} <code class="scope">se</code> + <code class="scope">{{ partial "r.html" (dict "page" .Page "key" "scope" "value" $r.scope) }}</code>.</p>
     {{ partial "wizard-neighbours.html" .Page }}
     <label class="wz-check"><input type="checkbox" id="wz-offgrid"> <span>{{ T "wz_offgrid" | markdownify }}</span></label>
+    {{ partial "wizard-firmware.html" "wz" }}
   </fieldset>
 
   <fieldset class="wz-step">

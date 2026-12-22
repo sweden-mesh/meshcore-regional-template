@@ -213,6 +213,16 @@ other = "Region"
 other = "Repeatern får regionerna"
 [wz_offgrid]
 other = "**Off-grid**: repeatern har reservkraft (sol eller batteri). Lägger till regionen offgrid och slår på strömsparläge."
+[wz_fw]
+other = "Vilken firmware kör repeatern?"
+[wz_fw_stock]
+other = "MeshCore (standard)"
+[wz_fw_lou]
+other = "lou-firmware 22 eller nyare"
+[wz_fw_unknown]
+other = "Vet inte"
+[wz_fw_help]
+other = "Med lou-22 eller nyare lägger guiden till `region client-default se`, så talar repeatern om regionen för companions i närheten. Annan firmware svarar med ett fel på det kommandot, så det skickas bara om du väljer lou."
 [wz_password]
 other = "Lösenord"
 [wz_password_label]

@@ -35,7 +35,7 @@ function init(form) {
   const settings = () => {
     const extra = nb.scopes();
     return { name: buildName(ds.pattern, $("wz-place").value, state.publicKey, $("wz-key").checked), lat: state.pos?.lat, lon: state.pos?.lon,
-      password: $("wz-pass").value, offgrid: $("wz-offgrid").checked, radio, scope: ds.scope, extraScopes: extra, observer: obs.get(), mqtt: regional(obs.get()), control: control() };
+      password: $("wz-pass").value, offgrid: $("wz-offgrid").checked, firmware: form.querySelector('input[name="wz-fw"]:checked')?.value, radio, scope: ds.scope, extraScopes: extra, observer: obs.get(), mqtt: regional(obs.get()), control: control() };
   };
 
   const update = () => {
@@ -66,6 +66,7 @@ function init(form) {
   for (const id of ["wz-place", "wz-pass"]) $(id).addEventListener("input", update);
   $("wz-key").checked = wantsKeySuffix(ds.pattern);
   for (const id of ["wz-offgrid", "wz-key"]) $(id).addEventListener("change", update);
+  for (const r of form.querySelectorAll('input[name="wz-fw"]')) r.addEventListener("change", update);
 
   if (!("serial" in navigator)) {
     $("wz-connect").disabled = true;

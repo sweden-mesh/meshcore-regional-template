@@ -126,3 +126,17 @@ test("the wizard rules: password required, offgrid under the county with power s
   assert.ok(!repeaterCommands(base).commands.some((x) => x.startsWith("powersaving")));
   assert.equal(regionDef("se-jkp", [], true), "region def eu|* europe|eu se se-jkp offgrid");
 });
+
+// CONTENT-SV-34a: region client-default se only for lou-22 or newer; stock firmware rejects it.
+test("client-default se only when the repeater runs lou, after region save", () => {
+  const plain = repeaterCommands(base).commands;
+  for (const firmware of ["stock", "unknown", undefined]) {
+    const cmds = repeaterCommands({ ...base, firmware }).commands;
+    assert.ok(!cmds.some((c) => c.includes("client-default")), `${firmware} must not get client-default`);
+    assert.deepEqual(cmds, plain);
+  }
+  const lou = repeaterCommands({ ...base, firmware: "lou" }).commands;
+  assert.equal(lou.filter((c) => c === "region client-default se").length, 1);
+  assert.equal(lou.indexOf("region client-default se"), lou.indexOf("region save") + 1);
+  assert.deepEqual(lou.filter((c) => c !== "region client-default se"), plain);
+});

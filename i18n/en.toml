@@ -216,6 +216,16 @@ other = "Region"
 other = "The repeater gets the regions"
 [wz_offgrid]
 other = "**Off-grid**: the repeater has backup power (solar or battery). Adds the region offgrid and turns on power saving."
+[wz_fw]
+other = "Which firmware does the repeater run?"
+[wz_fw_stock]
+other = "MeshCore (stock)"
+[wz_fw_lou]
+other = "lou firmware 22 or newer"
+[wz_fw_unknown]
+other = "Don't know"
+[wz_fw_help]
+other = "With lou-22 or newer the wizard adds `region client-default se`, so the repeater tells nearby companions the region. Other firmware answers that command with an error, so it is only sent if you choose lou."
 [wz_password]
 other = "Password"
 [wz_password_label]
