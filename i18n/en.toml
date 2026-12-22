@@ -1479,7 +1479,7 @@ other = "and"
 [cc_title]
 other = "Config check"
 [cc_desc]
-other = "Read a repeater or companion and compare its settings with the national guidelines. Mend what differs with one button."
+other = "Read your node and compare its settings with the national guidelines. Mend what differs with one button."
 [cc_intro]
 other = "Works with both repeaters and companions. Connect the node to the computer with a USB cable, or connect a companion with Bluetooth, and open this page in the browser. The page tells by itself which kind of node it is, reads its settings and compares them with the guidelines in [Repeater](/guider/repeater/), [Companion](/guider/companion/) and [Regions](/guider/regioner/), and with the county the node belongs to. Nothing goes out on the air while the page reads."
 [cc_step_connect]

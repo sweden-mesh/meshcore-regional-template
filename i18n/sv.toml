@@ -1477,7 +1477,7 @@ other = "och"
 [cc_title]
 other = "Konfigkoll"
 [cc_desc]
-other = "Läs av en repeater eller companion och jämför inställningarna med de nationella riktlinjerna. Rätta det som avviker med en knapp."
+other = "Läs av din nod och jämför inställningarna med de nationella riktlinjerna. Rätta det som avviker med en knapp."
 [cc_intro]
 other = "Fungerar med både repeatrar och companions. Koppla noden till datorn med en USB-kabel, eller anslut en companion med Bluetooth, och öppna sidan i webbläsaren. Sidan känner själv igen vilken sorts nod det är, läser inställningarna och jämför dem med riktlinjerna i [Repeater](/guider/repeater/), [Companion](/guider/companion/) och [Regioner](/guider/regioner/), och med länet noden hör till. Medan sidan läser sänds ingenting ut i luften."
 [cc_step_connect]
