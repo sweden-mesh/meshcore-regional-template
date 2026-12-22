@@ -186,7 +186,7 @@ function fakeSerial() {
     // answer (the fake repeater above, the `NN|` tag reflected) as a CLI message in the queue and the 83 push.
     // __ccDuring: a chat message that arrives with the first command.
     if (p[0] === 2 && p[1] === 1) {
-      let text = dec.decode(p.slice(13)), tagged = "";
+      let text = dec.decode(Uint8Array.from(p.slice(13))), tagged = "";   // over USB the payload is a plain array
       if (/^\d\d\|/.test(text)) { tagged = text.slice(0, 3); text = text.slice(3); }
       window.__cc.remote = (window.__cc.remote || 0) + 1;
       if (window.__ccDuring) { queue.push(window.__ccMsg(window.__ccDuring)); window.__ccDuring = null; }
@@ -754,6 +754,9 @@ async function runCompanion(road, en, variant = "") {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  // CFG-31e: a read over the mesh asks Beacon how the repeater is heard: answered here, never sent out.
+  await page.setRequestInterception(true);
+  page.on("request", (r) => (r.url().startsWith(BEACON) ? r.respond({ status: 404, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: '{"error":{"code":"not_found"}}' }) : r.continue()));
   await page.evaluateOnNewDocument((road, variant) => {
     if (road === "usb") window.__ccCompanion = true; else window.__ccBluetooth = true;
     if (variant === "boot") window.__ccBoot = 7000;
@@ -968,7 +971,8 @@ async function runCompanion(road, en, variant = "") {
     const k2 = await page.evaluate(() => window.__cc.remote);
     await page.type("#cc-login-pw", PW);
     await page.click("#cc-login-go");
-    await page.waitForFunction(() => /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 120000 });
+    // The status still says "logged out" from the first login until this one has sent something.
+    await page.waitForFunction((k) => window.__cc.remote > k && /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 120000 }, k2);
     const part = await page.evaluate((k) => ({ status: document.getElementById("cc-login-status").textContent, n: window.__cc.remote - k,
       rows: Object.fromEntries([...document.querySelectorAll("#cc-rows .cc-row")].map((x) => [x.dataset.key, { v: x.dataset.verdict, word: x.querySelector(".cc-verdict").textContent, note: x.querySelector(".cc-note")?.textContent || "", tick: !!x.querySelector("input[type=checkbox]") }])),
       rest: document.getElementById("cc-remote-rest-box").checkVisibility(), mend: document.getElementById("cc-mend-step").checkVisibility() }), k2);

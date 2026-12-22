@@ -198,3 +198,18 @@ test("CFG-31h: the blocker's texts, sv and en, say what, why and what to do, and
   assert.match(T.sv.cc_queuedo, /chattapp.*Försök igen/);
   assert.match(T.en.cc_heldintro, /close this tab/);
 });
+
+test("CFG-31h: after the read the queue is emptied: the last reply off a lou companion, a late message held", async () => {
+  for (const lou of [true, false]) {
+    const { link, mesh } = await open({ lou });
+    const remote = new RemoteLink(link, { minWaitMs: 60, pollMs: 10 });
+    await remote.login(KEY, "pw");
+    assert.equal(await remote.send("get tx"), "> ok");
+    if (lou) assert.equal(mesh.queue.length, 1, "lou: the reply stays until the next 0A");
+    mesh.queue.push(msgV3(FRIEND, 0, "sent", 3000), msgV3(PREFIX, 1, "07|> late", 3001));
+    await remote.settle(KEY.slice(0, 12));
+    assert.equal(mesh.queue.length, 0, `lou ${lou}: queue empty`);
+    assert.deepEqual(remote.others.map((m) => m.text), ["sent"], `lou ${lou}: the chat message held, the repeater's late reply dropped`);
+    assert.deepEqual(await peekQueue(link), { state: "empty" }, `lou ${lou}: the next check may start`);
+  }
+});

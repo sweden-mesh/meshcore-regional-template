@@ -129,6 +129,11 @@ export class RemoteLink {
 
   sendText(cmd) { return this.send(cmd); }
 
+  // CFG-31h: after the read, empty the queue. On a lou companion the last reply stays on the queue until the next
+  // 0A (the hand-over), so the chat app would get it and the next check would find a message waiting. Replies from
+  // `prefix` (the repeater, 12 hex) are dropped, anything else is kept in `others` as during the check.
+  async settle(prefix) { await this._drain(String(prefix).toUpperCase(), "\u0001"); }
+
   async logout() {
     if (!this.key) return false;
     const key = this.key;

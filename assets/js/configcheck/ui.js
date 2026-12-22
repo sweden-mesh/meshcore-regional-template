@@ -855,7 +855,8 @@ function init(root) {
     clock.textContent = "";
     const problem = passwordProblem(field.value);
     if (problem) { status.textContent = problem === "long" ? t.loginLong : t.loginEmpty; status.classList.add("cc-bad"); return; }
-    const radio = state.companionRadio || PRESET;
+    // The companion's preset as last read (its Mend may have changed it): a repeater it reaches shares it.
+    const radio = state.companion?.readings.self?.value?.radio || PRESET;
     const refused = guard.canLogin(pick.key, { flood: pick.hops < 0, hops: pick.hops, radio });
     if (refused) { status.textContent = guardText(refused); status.classList.add("cc-bad"); return; }
     try { if (!(await queueClear(link))) return; } catch { return; /* the link went away: onGone said so */ }
@@ -882,7 +883,11 @@ function init(root) {
             got = await read(guarded, from);
             state.readKey = pick.key;
             showRemoteRead(got);
-          } finally { stopped = got?.halted || guarded.stopped; drawAirtime(pick); }
+          } finally {
+            await state.remoteLink.settle(pick.key.slice(0, 12)).catch(() => {});
+            stopped = got?.halted || guarded.stopped;
+            drawAirtime(pick);
+          }
         } });
       password = null;
       const said = [loginText(r.result, t)];
@@ -910,7 +915,6 @@ function init(root) {
     const result = await readCompanion(link, { selfInfo: frame, onProgress: (key) => { $("cc-status").textContent = fill(t.reading, { cmd: STEP[key] }); } });
     state.companion = result;
     state.channels = result.readings.channels.value || [];
-    state.companionRadio = result.readings.self.value?.radio || null;
     drawCompanion(result);
     $("cc-companion-step").hidden = false;
     $("cc-status").textContent = t.compDone;
