@@ -8,7 +8,7 @@ lead: false
 build:
   list: never
 date: 2026-11-14
-lastmod: 2026-11-17
+lastmod: 2026-11-30
 ---
 
 This page describes the method behind [the solar calculator](/wizard/solcell/). It is written for
