@@ -19,6 +19,8 @@ export function releaseWhenIdle(link, ms, onRelease = () => {}, timers = { set: 
     try { return await send(command, extract); } finally { arm(); }
   };
   link.close = async () => { timers.clear(timer); return close(); };
+  // CFG-29c: the port goes on under another link (a companion found late on it): this one's wait ends.
+  link.stopIdle = () => timers.clear(timer);
   arm();
   return link;
 }

@@ -71,16 +71,95 @@ export function fakeBluetooth() {
   };
   const send = (bytes) => later(() => { const buf = new ArrayBuffer(bytes.length + 4); const v = new Uint8Array(buf, 2, bytes.length); v.set(bytes); notify?.({ target: { value: new DataView(buf, 2, bytes.length) } }); });
   const rx = { writeValueWithResponse: async (b) => { log.written.push(toHex(b)); if (b[0] === 1) { send(Uint8Array.of(0x80, 9)); send(SELF_INFO); } } };
+  const listeners = [];
   const device = {
     name: "MeshCore-Kompis",
+    addEventListener: (ev, fn) => { assert.equal(ev, "gattserverdisconnected"); listeners.push(fn); },
+    removeEventListener: (ev, fn) => { const i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); },
     gatt: {
       connected: false,
       async connect() { log.connects++; this.connected = true; return { getPrimaryService: async (uuid) => { assert.equal(uuid, NUS.service); return { getCharacteristic: async (c) => (c === NUS.rx ? rx : c === NUS.tx ? tx : assert.fail(c)) }; } }; },
-      disconnect() { log.disconnects++; this.connected = false; },
+      disconnect() { log.disconnects++; this.connected = false; for (const fn of [...listeners]) fn(); },
     },
   };
-  return { bluetooth: { requestDevice: async (opts) => { log.asked = opts; return device; } }, log };
+  // The device going away by itself: the browser fires gattserverdisconnected.
+  const drop = () => { device.gatt.connected = false; for (const fn of [...listeners]) fn(); };
+  return { bluetooth: { requestDevice: async (opts) => { log.asked = opts; return device; } }, log, rx, send, drop };
 }
 
 export const fast = { quietMs: 60, timeoutMs: 600, sleep: (ms) => new Promise((r) => setTimeout(r, Math.min(ms, 5))) };
 
+
+// CFG-29c: a companion's answers, byte for byte as examples/companion_radio/MyMesh.cpp builds them (the
+// lines are named in assets/js/configcheck/companion/reader.js). `opts`: stock (no state byte in the scope's
+// answer), old (no CMD_GET_DEFAULT_FLOOD_SCOPE: ERR unsupported), channels (a list of names, "" an empty
+// slot), scope (a name, "<auto>", or null), learning, maxChannels.
+const u32 = (n) => [n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, (n >>> 24) & 0xff];
+const padded = (text, n) => { const b = [...Buffer.from(text)].slice(0, n); return [...b, ...new Array(n - b.length).fill(0)]; };
+export const SECRET = Array.from({ length: 16 }, (_, i) => 0xa0 + i);   // a channel's secret: must never show
+export const PIN = 123456;                                               // the Bluetooth PIN: must never show
+export const SCOPE_KEY = Array.from({ length: 16 }, (_, i) => 0xc0 + i);
+export function companionFrames(opts = {}) {
+  const o = { name: "SE-JKP-Kompis", tx: 22, maxTx: 30, lat: 57.7826, lon: 14.1618, freq: 869.618, bw: 62.5, sf: 8, cr: 8,
+    model: "Heltec V4", version: "v1.19.0", build: "3 Dec 2026", maxChannels: 8, channels: ["Public", "#test-se-jkp"], scope: "se-jkp", learning: false, ...opts };
+  const int32 = (v) => u32(Math.round(v * 1e6) >>> 0);
+  return {
+    // MyMesh.cpp:1242-1271
+    selfInfo: () => Uint8Array.from([5, 1, o.tx, o.maxTx, ...KEY, ...int32(o.lat), ...int32(o.lon), 0, 0, 0, 0,
+      ...u32(Math.round(o.freq * 1000)), ...u32(Math.round(o.bw * 1000)), o.sf, o.cr, ...Buffer.from(o.name)]),
+    // MyMesh.cpp:1217-1231
+    deviceInfo: () => Uint8Array.from([13, 14, 175, o.maxChannels, ...u32(PIN), ...padded(o.build, 12), ...padded(o.model, 40), ...padded(o.version, 20), 0, 0]),
+    // MyMesh.cpp:1926-1939: every slot below the max, an unused one with an empty name and a zero secret
+    channel: (i) => (i >= o.maxChannels ? Uint8Array.of(1, 2)
+      : Uint8Array.from([18, i, ...padded(o.channels[i] ?? "", 32), ...(o.channels[i] ? SECRET : new Array(16).fill(0))])),
+    // MyMesh.cpp:2189-2201 (lou: the state byte), stock: without it, old: unsupported (MyMesh.cpp:2246-2247)
+    scope: () => (o.old ? Uint8Array.of(1, 1) : o.scope == null ? Uint8Array.of(28)
+      : Uint8Array.from([28, ...padded(o.scope, 31), ...(o.scope === "<auto>" ? new Array(16).fill(0) : SCOPE_KEY), ...(o.stock ? [] : [o.learning ? 1 : 0])])),
+  };
+}
+export function companionAnswer(payload, opts) {
+  const f = companionFrames(opts);
+  switch (payload[0]) {
+    case 1: return [Uint8Array.of(0x83), f.selfInfo()];   // a push first, as a waiting message would
+    case 22: return [f.deviceInfo()];
+    case 31: return [f.channel(payload[1])];
+    case 64: return [f.scope()];
+    default: return [Uint8Array.of(1, 1)];
+  }
+}
+
+// A companion on USB answering companionAnswer. `bootMs`: it restarted when the port opened and ignores
+// everything for that long, printing its boot log (an ESP32-S3 on native USB, CFG-29c).
+export function companionFirmware(opts = {}, frames = []) {
+  let buf = [];
+  const born = Date.now();
+  return (bytes, emit) => {
+    buf.push(...bytes);
+    while (buf.length >= 3) {
+      const s = buf.indexOf(0x3c);
+      if (s < 0) { buf = []; break; }
+      buf = buf.slice(s);
+      const len = buf[1] | (buf[2] << 8);
+      if (buf.length < 3 + len) break;
+      const payload = Uint8Array.from(buf.slice(3, 3 + len));
+      buf = buf.slice(3 + len);
+      frames.push(toHex(payload));
+      if (opts.bootMs && Date.now() - born < opts.bootMs) { emit(new TextEncoder().encode("ESP-ROM:esp32s3-20210327\r\n")); continue; }
+      for (const a of companionAnswer(payload, opts)) emit(framed(a));
+    }
+  };
+}
+
+// A Bluetooth companion answering companionAnswer; `dropAfter`: the device drops the link after that many
+// writes, and answers nothing more (switched off, out of range).
+export function fakeBluetoothCompanion(opts = {}) {
+  const f = fakeBluetooth();
+  const written = [];
+  let n = 0;
+  f.rx.writeValueWithResponse = async (b) => {
+    written.push(toHex(b));
+    if (opts.dropAfter != null && ++n > opts.dropAfter) { f.drop(); return; }
+    for (const a of companionAnswer(b, opts)) f.send(a);
+  };
+  return { ...f, written };
+}

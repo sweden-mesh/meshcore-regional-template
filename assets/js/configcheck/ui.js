@@ -6,7 +6,8 @@
 // county shapes (CFG-23) is kept for when the map library does not load.
 import { SerialLink } from "../wizard/serial.js";
 import { requestUsb, requestBluetooth, serialAvailable, bluetoothAvailable } from "./transport.js";
-import { detectUsb } from "./detect.js";
+import { detectUsb, probeAgain } from "./detect.js";
+import { readCompanion, rawFrames } from "./companion/reader.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules, countyFor } from "./judge.js";
@@ -536,11 +537,11 @@ function init(root) {
   // The raw log (CFG-14): every command any step sends, and what came back.
   let raw = [];
   const watch = (link) => { link.onExchange = (cmd, received, started) => {
-    raw.push({ started, text: rawEntry(cmd, received, t.rawHidden) });
+    raw.push({ started, text: link.kind === "companion" ? rawFrames(cmd, received, t.rawHidden) : rawEntry(cmd, received, t.rawHidden) });
     raw.sort((a, b) => a.started - b.started);
     $("cc-raw-log").textContent = raw.map((x) => x.text).join("\n");
     $("cc-raw").hidden = false;
-  }; return releaseWhenIdle(link, 2 * 60 * 1000, () => { $("cc-status").textContent = t.released; }); };
+  }; return releaseWhenIdle(link, 2 * 60 * 1000, () => { $("cc-status").textContent = link.kind === "companion" ? t.releasedCompanion : t.released; }); };
   $("cc-raw-copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("cc-raw-log").textContent); $("cc-raw-status").textContent = t.rawCopied; }
     catch { $("cc-raw-status").textContent = t.rawNoCopy; }
@@ -573,16 +574,69 @@ function init(root) {
     return r;
   }
 
-  // CFG-29b: what the page talks to, shown once known. A companion is not checked yet: the page says so and
-  // lets the device go.
+  // CFG-29b: what the page talks to, shown once known.
   function drawDevice(kind) {
     const box = $("cc-device");
     box.hidden = !kind;
     box.textContent = kind ? fill(t.device, { kind: kind === "companion" ? t.deviceCompanion : t.deviceRepeater }) : "";
   }
-  async function companionFound(link) {
-    try { await link.close(); } catch { /* already gone */ }
-    $("cc-status").textContent = t.companionSoon;
+
+  // CFG-29c: a companion is read and its readings shown as read, with no verdict: the guideline check for
+  // companions (CFG-29d) is still to come.
+  const STEP = { self: "CMD_APP_START", device: "CMD_DEVICE_QUERY", channels: "CMD_GET_CHANNEL", scope: "CMD_GET_DEFAULT_FLOOD_SCOPE" };
+  function companionRows(r) {
+    const self = r.self.value, dev = r.device.value;
+    const pos = self && self.lat != null && (self.lat !== 0 || self.lon !== 0) ? `${coord(self.lat)}, ${coord(self.lon)}` : t.posUnset;
+    const scope = (v) => (v.name == null ? t.none : v.name === "<auto>" ? t.compLearningNone : v.learning ? fill(t.compLearning, { name: v.name }) : v.name);
+    const firmware = dev && dev.version ? `${dev.version}${dev.build ? ` (${dev.build})` : ""}` : null;
+    return [
+      ["name", t.label.name, r.self, () => none(self.name)],
+      ["pubkey", t.compKey, r.self, () => `${self.publicKey.slice(0, 8)}…`],
+      ["firmware", t.firmware, firmware ? r.device : { state: "unreadable" }, () => firmware],
+      ["board", t.board, dev?.model ? r.device : { state: "unreadable" }, () => dev.model],
+      ["radio", t.label.radio, self?.radio ? r.self : { state: "unreadable" }, () => radioText(self.radio)],
+      ["tx", t.label.tx, r.self, () => fill(t.compTx, { n: self.tx, max: self.maxTx })],
+      ["position", t.group.position, self?.lat != null ? r.self : { state: "unreadable" }, () => pos],
+      ["channels", t.compChannels, r.channels, () => (r.channels.value.length ? r.channels.value.map((c) => c.name).join(", ") : t.none)],
+      ["scope", t.label.default, r.scope, () => scope(r.scope.value)],
+    ];
+  }
+  function drawCompanion(result) {
+    const answer = { ok: t.compRead, absent: t.compAbsent, unreadable: t.verdict.unreadable };
+    $("cc-companion-soon").textContent = t.companionSoon;
+    $("cc-companion-rows").replaceChildren(
+      el("div", { class: "cc-head", "aria-hidden": "true" }, ...[t.colSetting, t.compColFound, t.compColAnswer].map((h) => el("span", { text: h }))),
+      ...companionRows(result.readings).map(([key, label, rd, value]) => el("div", { class: "cc-row", "data-verdict": rd.state, "data-key": key },
+        el("span", { class: "cc-name", text: label }),
+        el("span", { class: "cc-found" }, ...(rd.state === "ok" ? [el("span", { class: "cc-sr", text: `${t.compColFound}: ` }), value()] : [])),
+        el("span", { class: "cc-verdict", text: answer[rd.state] || "" }))));
+  }
+  function companionGone() { $("cc-status").textContent = t.bleGone; $("cc-status").classList.add("cc-bad"); }
+  async function companionFound(link, frame) {
+    state.read = null;
+    state.link = watch(link);
+    link.onGone = () => { if (state.link === link) state.link = null; companionGone(); };
+    for (const id of ["cc-report-step", "cc-mend-step", "cc-after-step"]) $(id).hidden = true;
+    const result = await readCompanion(link, { selfInfo: frame, onProgress: (key) => { $("cc-status").textContent = fill(t.reading, { cmd: STEP[key] }); } });
+    drawCompanion(result);
+    $("cc-companion-step").hidden = false;
+    $("cc-status").textContent = t.compDone;
+    $("cc-companion-step").scrollIntoView({ block: "start" });
+  }
+  // CFG-29c: a USB device that comes back after a restart may be a new port (the same USB ids): opened, or null.
+  async function reopenUsb(old) {
+    const info = old.port.getInfo?.() || {};
+    try { await old.close(); } catch { /* already gone */ }
+    for (let i = 0; i < 20; i++) {
+      await sleep(500);
+      let ports = [];
+      try { ports = await navigator.serial.getPorts(); } catch { return null; }
+      for (const p of ports.filter((x) => { const y = x.getInfo?.() || {}; return y.usbVendorId === info.usbVendorId && y.usbProductId === info.usbProductId; })) {
+        const link = new SerialLink(p);
+        try { await link.open(); return link; } catch { /* not back yet */ }
+      }
+    }
+    return null;
   }
 
   const connect = (road) => async () => {
@@ -590,6 +644,7 @@ function init(root) {
     status.classList.remove("cc-bad");
     $("cc-nover").hidden = true;
     drawDevice(null);
+    $("cc-companion-step").hidden = true;
     if (!countyChosen()) { gate(); return; }
     try {
       // The county shapes, the site's own file, for the position (CFG-23); the check goes on without them.
@@ -604,10 +659,13 @@ function init(root) {
       if (road === "bluetooth") {
         status.textContent = t.pickBle;
         const link = await requestBluetooth();
+        raw = [];
+        $("cc-raw-log").textContent = "";
+        $("cc-raw-status").textContent = "";
         status.textContent = "";
         await link.open();
         drawDevice("companion");
-        await companionFound(link);
+        await companionFound(link, null);
         return;
       }
       if (navigator.serial) status.textContent = t.pickPort;
@@ -620,10 +678,18 @@ function init(root) {
       status.textContent = t.detecting;
       const found = await detectUsb(usbLink);
       drawDevice(found.kind);
-      if (found.kind === "companion") { await companionFound(found.link); return; }
+      if (found.kind === "companion") { await companionFound(found.link, found.frame); return; }
       state.link = watch(usbLink);
       state.read = await read();
-      if (state.read.stopped) { $("cc-nover").hidden = false; throw new Error(t.noAnswer); }
+      if (state.read.stopped) {
+        // CFG-29c: a companion that restarted when the port opened answers only now.
+        status.textContent = t.detectingAgain;
+        const again = await probeAgain(usbLink, { reopen: reopenUsb });
+        if (again.kind === "companion") { usbLink.stopIdle(); state.link = null; $("cc-progress").hidden = true; drawDevice("companion"); await companionFound(again.link, again.frame); return; }
+        state.link = again.link === usbLink ? usbLink : watch(again.link);
+        $("cc-nover").hidden = false;
+        throw new Error(t.noAnswer);
+      }
       state.choices = {};
       pickFromSite();
       $("cc-rules-date").textContent = fill(t.rulesDate, { date: String(state.rules.generated).slice(0, 10) });
@@ -638,7 +704,7 @@ function init(root) {
       $("cc-report-step").scrollIntoView({ block: "start" });
       heard();
     } catch (err) {
-      status.textContent = err.message === "no-web-serial" ? t.noSerial
+      status.textContent = err.message === "no-web-serial" ? t.noSerial : err.message === "disconnected" ? t.bleGone
         : err.name === "NotFoundError" ? (road === "bluetooth" ? t.noBle : t.noPort) : String(err.message || err);
       status.classList.add("cc-bad");
     }

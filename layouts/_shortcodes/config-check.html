@@ -15,6 +15,8 @@
   "posLat" "posLon" "posCounty" "posAbroad" "posUnset" "posUnsetNote" "posOutside" "posAbroadNote" "posMap" "posSweden" "posNoShapes" "released" -}}
 {{- /* CFG-29a/b: Bluetooth, and what the page found at the other end. */ -}}
 {{- $keys = $keys | append (slice "pickBle" "noBle" "detecting" "device" "deviceRepeater" "deviceCompanion" "companionSoon") -}}
+{{- /* CFG-29c: a companion's readings, shown without verdicts. */ -}}
+{{- $keys = $keys | append (slice "detectingAgain" "bleGone" "releasedCompanion" "compKey" "compTx" "compChannels" "compLearning" "compLearningNone" "compRead" "compAbsent" "compColFound" "compColAnswer" "compDone") -}}
 {{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}
 {{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp") -}}
 {{- $t := dict -}}
@@ -119,6 +121,12 @@
       <p class="wz-actions"><button type="button" class="button button-secondary" id="cc-heard-again" hidden>{{ T "cc_heard_again" }}</button></p>
     </section>
     {{- end }}
+  </fieldset>
+
+  <fieldset class="wz-step cc-companion" id="cc-companion-step" hidden>
+    <legend><span class="wz-num">2</span> {{ T "cc_step_companion" }}</legend>
+    <p class="muted" id="cc-companion-soon"></p>
+    <section class="cc-group" id="cc-companion-rows"></section>
   </fieldset>
 
   <a class="cc-jump" id="cc-jump" href="#cc-mend-step" hidden><span id="cc-jump-text"></span> <span aria-hidden="true">↓</span></a>

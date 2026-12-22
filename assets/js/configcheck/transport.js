@@ -13,7 +13,7 @@
 // SerialLink's port (its byte tap, `onBytes`), so the page can try the companion's frame on a port it opened
 // for the console and go on as a console when no frame answers (detect.js, CFG-29b), without opening twice.
 import { SerialLink } from "../wizard/serial.js";
-import { NUS, SERIAL_BAUD, serialDeframer, serialFrame, toHex } from "./companion/frames.js";
+import { NUS, SERIAL_BAUD, serialDeframer, serialFrame } from "./companion/frames.js";
 
 export const serialAvailable = (nav = globalThis.navigator) => Boolean(nav?.serial?.requestPort);
 export const bluetoothAvailable = (nav = globalThis.navigator) => Boolean(nav?.bluetooth?.requestDevice);
@@ -41,7 +41,15 @@ export class CompanionLink {
     Object.assign(this, { pipe, timeoutMs, timers, kind: "companion", road: pipe.road, busy: false, waiting: null });
   }
 
-  async open() { await this.pipe.open((frame) => this._frame(frame)); }
+  // CFG-29c: a pipe whose device goes away on its own (Bluetooth: out of range, switched off) calls `gone`: a
+  // command waiting fails at once with "disconnected", and onGone tells the page. A close by the page is not that.
+  async open() { this.closing = false; await this.pipe.open((frame) => this._frame(frame), () => this._gone()); }
+
+  _gone() {
+    if (this.closing) return;
+    this.fail?.(new Error("disconnected"));
+    this.onGone?.();
+  }
 
   // A frame that answers nothing waiting goes to onPush (an advert, a log line, a frame late for its command).
   _frame(frame) { if (!this.waiting?.(frame)) this.onPush?.(frame); }
@@ -56,24 +64,27 @@ export class CompanionLink {
     let got = null;
     try {
       got = await new Promise((resolve, reject) => {
-        const timer = this.timers.set(() => { this.waiting = null; reject(new Error("timeout")); }, timeoutMs);
+        const timer = this.timers.set(() => { this.waiting = null; this.fail = null; reject(new Error("timeout")); }, timeoutMs);
+        this.fail = (e) => { this.timers.clear(timer); this.waiting = null; this.fail = null; reject(e); };
         this.waiting = (frame) => {
           if (!accept(frame)) return false;
           this.timers.clear(timer);
           this.waiting = null;
+          this.fail = null;
           resolve(frame);
           return true;
         };
-        Promise.resolve().then(() => this.pipe.write(payload)).catch((e) => { this.timers.clear(timer); this.waiting = null; reject(e); });
+        Promise.resolve().then(() => this.pipe.write(payload)).catch((e) => this.fail?.(e));
       });
       return got;
     } finally {
       this.busy = false;
-      this.onExchange?.(toHex(payload), got ? toHex(got) : "", started);
+      // The bytes, sent and got (null: no answer); the page's raw log blanks the secrets (companion/reader.js).
+      this.onExchange?.(payload, got, started);
     }
   }
 
-  async close() { this.waiting = null; await this.pipe.close(); }
+  async close() { this.closing = true; this.waiting = null; this.fail = null; await this.pipe.close(); }
 }
 
 // A companion over USB on a SerialLink's port, framed at 115200. A SerialLink already open (the detection's)
@@ -96,11 +107,16 @@ export const companionSerial = (link, opts) => new CompanionLink(serialPipe(link
 
 // A companion over Bluetooth: one write or notification is one frame.
 export function bluetoothPipe(device) {
-  let rx = null, tx = null, listener = null;
+  let rx = null, tx = null, listener = null, lost = null;
+  const onLost = () => lost?.();
   return {
     road: "bluetooth",
     label: device.name || "",
-    async open(onFrame) {
+    async open(onFrame, gone) {
+      // CFG-29c: the device dropped the connection (gattserverdisconnected, also after our own disconnect).
+      lost = gone;
+      device.removeEventListener?.("gattserverdisconnected", onLost);
+      device.addEventListener?.("gattserverdisconnected", onLost);
       const server = await device.gatt.connect();
       const service = await server.getPrimaryService(NUS.service);
       rx = await service.getCharacteristic(NUS.rx);

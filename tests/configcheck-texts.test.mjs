@@ -105,3 +105,21 @@ test("CFG-29a/b: Bluetooth and the device found: texts sv and en, passed to the 
     assert.equal(T[lang].cc_devicecompanion, "Companion", lang);
   }
 });
+
+test("CFG-29c: a companion's texts, sv and en, passed to the page; no em dash; the step's heading in the layout", () => {
+  const keys = [...shortcode.matchAll(/\$keys = \$keys \| append \(slice ([^)]*)\)/g)].flatMap((m) => m[1].match(/"([A-Za-z]+)"/g).map((x) => x.slice(1, -1)));
+  for (const k of ["detectingAgain", "bleGone", "releasedCompanion", "compKey", "compTx", "compChannels", "compLearning", "compLearningNone", "compRead", "compAbsent", "compColFound", "compColAnswer", "compDone", "companionSoon"]) {
+    assert.ok(keys.includes(k), `the page does not pass ${k}`);
+    for (const lang of ["sv", "en"]) {
+      const v = T[lang][`cc_${k.toLowerCase()}`];
+      assert.ok(v, `${lang}: no text for ${k}`);
+      assert.doesNotMatch(v, /\u2014/, `${lang} ${k}`);
+    }
+  }
+  for (const lang of ["sv", "en"]) {
+    assert.ok(T[lang].cc_step_companion, lang);
+    assert.match(T[lang].cc_comptx, /\{n\}.*\{max\}/, lang);
+    assert.match(T[lang].cc_complearning, /\{name\}/, lang);
+  }
+  assert.match(shortcode, /id="cc-companion-step" hidden/);
+});

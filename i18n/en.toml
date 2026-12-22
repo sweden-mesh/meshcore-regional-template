@@ -1516,7 +1516,35 @@ other = "Repeater"
 [cc_devicecompanion]
 other = "Companion"
 [cc_companionsoon]
-other = "This is a companion. The page cannot check companions yet; that is coming. For now it checks repeaters only."
+other = "The check against the county guideline for companions is coming. Here is what the page read, not judged."
+[cc_compdone]
+other = "Done. The companion has been read."
+[cc_compcolanswer]
+other = "Answer"
+[cc_compcolfound]
+other = "The companion has"
+[cc_compabsent]
+other = "Not supported by the firmware"
+[cc_compread]
+other = "Read"
+[cc_complearningnone]
+other = "Learned from the repeaters, none yet"
+[cc_complearning]
+other = "{name}, learned from the repeaters"
+[cc_compchannels]
+other = "Channels"
+[cc_comptx]
+other = "{n} dBm (at most {max} dBm)"
+[cc_compkey]
+other = "Public key"
+[cc_releasedcompanion]
+other = "The connection is released so other apps can reach the companion."
+[cc_blegone]
+other = "The Bluetooth connection dropped. Make sure the companion is on and close to the computer, and connect again."
+[cc_detectingagain]
+other = "No answer yet. The page waits a few seconds more, in case the device is restarting."
+[cc_step_companion]
+other = "The companion's settings"
 [cc_reading]
 other = "Reading: {cmd}"
 [cc_readdone]

@@ -1514,7 +1514,35 @@ other = "Repeater"
 [cc_devicecompanion]
 other = "Companion"
 [cc_companionsoon]
-other = "Det här är en companion. Sidan kan inte kontrollera companions än, det kommer snart. Än så länge kontrollerar den bara repeatrar."
+other = "Kontrollen mot länets riktlinjer för companions kommer snart. Här är det sidan läste, utan bedömning."
+[cc_compdone]
+other = "Klart. Companionen är läst."
+[cc_compcolanswer]
+other = "Svar"
+[cc_compcolfound]
+other = "Companionen har"
+[cc_compabsent]
+other = "Stöds inte av firmwaren"
+[cc_compread]
+other = "Läst"
+[cc_complearningnone]
+other = "Lärs från repeatrarna, ingen än"
+[cc_complearning]
+other = "{name}, lärd från repeatrarna"
+[cc_compchannels]
+other = "Kanaler"
+[cc_comptx]
+other = "{n} dBm (högst {max} dBm)"
+[cc_compkey]
+other = "Publik nyckel"
+[cc_releasedcompanion]
+other = "Anslutningen är släppt så att andra appar når companionen."
+[cc_blegone]
+other = "Bluetooth-anslutningen bröts. Se till att companionen är på och nära datorn, och anslut igen."
+[cc_detectingagain]
+other = "Inget svar än. Sidan väntar några sekunder till, ifall enheten startar om."
+[cc_step_companion]
+other = "Companionens inställningar"
 [cc_reading]
 other = "Läser: {cmd}"
 [cc_readdone]
