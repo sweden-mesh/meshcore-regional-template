@@ -191,6 +191,8 @@ function fakeSerial() {
       window.__cc.remote = (window.__cc.remote || 0) + 1;
       if (window.__ccDuring) { queue.push(window.__ccMsg(window.__ccDuring)); window.__ccDuring = null; }
       const a = answer(text);
+      // CFG-31f: __ccLose: commands whose replies the mesh loses.
+      if (window.__ccLose?.includes(text)) return [Uint8Array.from([6, 0, 5, 6, 7, 8, ...u32(400)])];
       const reply = enc.encode(tagged + (a.text ?? a.reply ?? ""));
       queue.push(Uint8Array.from([0x10, 30, 0, 0, ...p.slice(7, 13), 1, 1, ...u32(Math.floor(Date.now() / 1000)), ...reply]));
       return [Uint8Array.from([6, 0, 5, 6, 7, 8, ...u32(400)]), Uint8Array.of(0x83)];
@@ -954,6 +956,42 @@ async function runCompanion(road, en, variant = "") {
     const r4 = await page.evaluate((k) => ({ status: document.getElementById("cc-login-status").textContent, sent: window.__cc.probes.length - k }), before4);
     ok(r4.sent === 0 && /(3 inloggningar|3 logins)/.test(r4.status), `${tag}: a fourth login refused, nothing sent: ${r4.status}`);
     await page.$eval("#cc-login-pw", (x) => { x.value = ""; });
+  }
+  if (road === "bluetooth" && !variant) {
+    // CFG-31f: a weak link: three replies in a row lost (each tried twice, 8 s a try) stop the read; the report shows
+    // what was read and "Not read over the mesh" for the rest; a region tree of 155 bytes or more is marked and
+    // offers no region change. Read the rest, with the link good again, asks only the commands not read.
+    await page.evaluate(() => {
+      window.__ccLose = ["get radio", "get tx", "get radio.rxgain"];
+      for (let i = 0; i < 20; i++) window.__cc.dev.regions.push({ name: `se-x${i}`, parent: null });
+    });
+    const k2 = await page.evaluate(() => window.__cc.remote);
+    await page.type("#cc-login-pw", PW);
+    await page.click("#cc-login-go");
+    await page.waitForFunction(() => /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 120000 });
+    const part = await page.evaluate((k) => ({ status: document.getElementById("cc-login-status").textContent, n: window.__cc.remote - k,
+      rows: Object.fromEntries([...document.querySelectorAll("#cc-rows .cc-row")].map((x) => [x.dataset.key, { v: x.dataset.verdict, word: x.querySelector(".cc-verdict").textContent, note: x.querySelector(".cc-note")?.textContent || "", tick: !!x.querySelector("input[type=checkbox]") }])),
+      rest: document.getElementById("cc-remote-rest-box").checkVisibility(), mend: document.getElementById("cc-mend-step").checkVisibility() }), k2);
+    const notRead = Object.entries(part.rows).filter(([, x]) => x.v === "notread").map(([k]) => k);
+    ok(/(Three commands in a row|Tre kommandon i rad)/.test(part.status) && /(Not read over the mesh|Inte läst via meshen)/.test(part.status) && part.n === 10 + 6,
+      `${tag}: three lost in a row: the read stops after ${part.n} sends: ${part.status}`);
+    ok(["radio", "tx", "rxgain", "af", "floodMax", "pathHash"].every((k) => notRead.includes(k)) && part.rows.radio.word === (en ? "Not read over the mesh" : "Inte läst via meshen") && part.rows.default.v !== "notread",
+      `${tag}: the report: what was read, "not read over the mesh" for the rest: ${notRead.join(" ")}`);
+    ok(/(may be incomplete|kan vara ofullständig)/.test(part.rows.regions.note) && !part.rows.regions.tick && !part.rows.home.tick && part.rest && !part.mend,
+      `${tag}: the cut region tree marked, no region tick; Read the rest offered, no Mend: ${JSON.stringify(part.rows.regions)}`);
+    await page.evaluate(() => { window.__ccLose = null; });
+    const k3 = await page.evaluate(() => window.__cc.remote);
+    const cli = await page.evaluate(() => window.__cc.log.length);
+    await page.click("#cc-remote-rest");
+    const askPw = await page.$eval("#cc-login-status", (e) => e.textContent);
+    ok(/(admin password again|adminlösenordet igen)/.test(askPw), `${tag}: Read the rest asks for the password again: ${askPw}`);
+    await page.type("#cc-login-pw", PW);
+    await page.click("#cc-remote-rest");
+    await page.waitForFunction((k) => window.__cc.remote > k && /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 60000 }, k3);
+    const rest = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), rest: document.getElementById("cc-remote-rest-box").checkVisibility(),
+      notread: document.querySelectorAll('#cc-rows .cc-row[data-verdict="notread"]').length, status: document.getElementById("cc-login-status").textContent }), cli);
+    ok(rest.asked[0] === "get radio" && rest.asked.length === 23 - 10 && !rest.asked.includes("ver") && !rest.rest && rest.notread === 0,
+      `${tag}: Read the rest: from the first not read, ${rest.asked.length} commands, the report whole: ${rest.asked.join(", ")} / ${rest.status}`);
   }
   if (shots) await page.screenshot({ path: `${shots}/remote-${road}${en ? "-en" : ""}${variant ? `-${variant}` : ""}.png`, fullPage: true });
   ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);

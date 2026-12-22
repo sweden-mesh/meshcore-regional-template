@@ -31,6 +31,8 @@
 {{- $keys = $keys | append (slice "queueWhat" "queueUnreadable" "queueDropped" "heldChannel") -}}
 {{- /* CFG-31e: the airtime guard. */ -}}
 {{- $keys = $keys | append (slice "guardLogins" "guardFloodWait" "guardFlooded" "guardNoPath" "guardBudget" "guardUsed" "remoteReadDone") -}}
+{{- /* CFG-31f: partial reads over a weak link. */ -}}
+{{- $keys = $keys | append (slice "remoteUnanswered" "remotePartial" "remoteRestPw" "regionsIncomplete") -}}
 {{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}
 {{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp") -}}
 {{- $t := dict -}}
@@ -39,7 +41,7 @@
 {{- $t = merge $t (dict "nameFit" (dict "ok" (T "nc_ok") "no-position" (T "nc_nopos") "too-long" (T "nc_long"))) -}}
 {{- $sub := dict -}}
 {{- range $group, $list := dict
-  "verdict" (slice "ok" "fault" "advice" "note" "absent" "unreadable" "info" "county")
+  "verdict" (slice "ok" "fault" "advice" "note" "absent" "unreadable" "info" "county" "notread")
   "group" (slice "regions" "radio" "airtime" "options" "name" "owner" "position")
   "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "loop" "beacon" "cmd" "cmdKey" "relay" "iata" "mqtt" "name" "owner")
   "warn" (slice "radio" "iata" "restart")
@@ -175,6 +177,10 @@
         <p class="cc-bad" id="cc-login-clock" role="status"></p>
         <p id="cc-login-status" role="status"></p>
         <p class="muted" id="cc-remote-airtime" role="status"></p>
+        <div id="cc-remote-rest-box" hidden>
+          <p class="wz-actions"><button type="button" class="button" id="cc-remote-rest" aria-describedby="cc-remote-rest-note">{{ T "cc_remoterest" }}</button></p>
+          <p class="muted" id="cc-remote-rest-note">{{ T "cc_remoterestnote" }}</p>
+        </div>
         <div id="cc-held" hidden>
           <p>{{ T "cc_heldintro" }}</p>
           <ul id="cc-held-list" class="cc-held-list"></ul>

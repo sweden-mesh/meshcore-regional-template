@@ -1698,6 +1698,21 @@ other = "Sidan stannade: nästa kommando skulle använda mer än repeaterns sän
 other = "Sändtid i meshen för {name}: ungefär {used} s av {budget} s."
 [cc_remotereaddone]
 other = "Läst via meshen: {n} inställningar, visade i rapporten nedan. Via meshen läser sidan bara än så länge: för att ändra en inställning, anslut repeatern med USB."
+# CFG-31f: delvisa läsningar över en svag länk.
+[cc_verdict_notread]
+other = "Inte läst via meshen"
+[cc_remoteunanswered]
+other = "Tre kommandon i rad fick inget svar, så sidan stannade."
+[cc_remotepartial]
+other = "Läst via meshen: {n} inställningar, visade i rapporten nedan. Resten är märkta Inte läst via meshen. Läs resten försöker igen från den första av dem."
+[cc_remoterest]
+other = "Läs resten"
+[cc_remoterestnote]
+other = "Loggar in igen med adminlösenordet i fältet ovan och läser bara det som är märkt Inte läst via meshen, inom sändtidsbudgeten."
+[cc_remoterestpw]
+other = "Skriv adminlösenordet igen och tryck sedan på Läs resten."
+[cc_regionsincomplete]
+other = "Regionlistan kan vara ofullständig: via meshen skickar repeatern högst 160 byte, och det här svaret fyllde nästan alla. Sidan föreslår därför ingen regionändring. Kontrollera regionerna via USB."
 [cc_reading]
 other = "Läser: {cmd}"
 [cc_readdone]

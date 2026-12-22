@@ -128,6 +128,9 @@ export function buildRows(rules, read, picked = null, place = {}) {
     rows.push({ key: "position", group: "position", found: pos, expected: "", verdict: p.verdict, place: p, fix: () => [], ticked: false, restart: false,
       warn: null, choices: null, choice: null, note: null, extra: [] });
   }
+  // CFG-31f: a region tree read over the mesh that may be cut (companion/remoteread.js): the region rows say so,
+  // and Mend offers no region change from it.
+  if (r.regions?.incomplete) for (const x of rows) if (x.group === "regions") Object.assign(x, { note: "incomplete", ticked: false, fix: () => [] });
   return rows;
 }
 

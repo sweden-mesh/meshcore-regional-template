@@ -1700,6 +1700,21 @@ other = "The page stopped: the next command would use more than this repeater's 
 other = "Airtime used on the mesh for {name}: about {used} s of {budget} s."
 [cc_remotereaddone]
 other = "Read over the mesh: {n} settings, shown in the report below. Over the mesh the page only reads for now: to change a setting, connect the repeater over USB."
+# CFG-31f: partial reads over a weak link.
+[cc_verdict_notread]
+other = "Not read over the mesh"
+[cc_remoteunanswered]
+other = "Three commands in a row got no answer, so the page stopped."
+[cc_remotepartial]
+other = "Read over the mesh: {n} settings, shown in the report below. The rest are marked Not read over the mesh. Read the rest tries again from the first of them."
+[cc_remoterest]
+other = "Read the rest"
+[cc_remoterestnote]
+other = "Logs in again with the admin password in the field above and reads only what is marked Not read over the mesh, within the airtime budget."
+[cc_remoterestpw]
+other = "Type the admin password again, then press Read the rest."
+[cc_regionsincomplete]
+other = "The region list may be incomplete: over the mesh the repeater sends at most 160 bytes, and this answer filled nearly all of them, so the page suggests no region change. Check the regions over USB."
 [cc_reading]
 other = "Reading: {cmd}"
 [cc_readdone]

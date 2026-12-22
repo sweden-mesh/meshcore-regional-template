@@ -12,6 +12,7 @@
 // more airtime. Nothing here sends: the guard counts and refuses, GuardedLink wraps the remote link.
 import { utf8Bytes } from "../../namecheck.js";
 import { COMMANDS } from "../reader.js";
+import { takesTag } from "./remote.js";
 
 export const LIMITS = Object.freeze({ budgetS: 180, logins: 3, floodGapMs: 5 * 60 * 1000, floodRelays: 30 });
 // The login request (the sender's key inside) and its reply, from the plan's table.
@@ -140,4 +141,8 @@ export class GuardedLink {
   }
 
   sendText(cmd) { return this.send(cmd); }
+
+  // CFG-31f: "Read the rest" does not ask `ver` again; the link is told what it said, so later commands are
+  // tagged as after a `ver` in this session.
+  resume(verReply) { this.remote.tagged = takesTag(verReply); }
 }
