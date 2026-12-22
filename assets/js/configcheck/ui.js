@@ -11,6 +11,8 @@ import { readCompanion, rawFrames } from "./companion/reader.js";
 import { judgeCompanion, companionWhy } from "./companion/judge.js";
 import { mendRows, mendCompanion } from "./companion/mend.js";
 import { readContacts, repeaterList, pathText, searchRepeaters } from "./companion/contacts.js";
+import { RemoteLink } from "./companion/remote.js";
+import { loginSession, passwordProblem, clockWarning, loginText } from "./companion/login.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules, countyFor } from "./judge.js";
@@ -569,11 +571,15 @@ function init(root) {
 
   // The raw log (CFG-14): every command any step sends, and what came back.
   let raw = [];
-  const watch = (link) => { link.onExchange = (cmd, received, started) => {
-    raw.push({ started, text: link.kind === "companion" ? rawFrames(cmd, received, t.rawHidden) : rawEntry(cmd, received, t.rawHidden) });
+  const addRaw = (started, text) => {
+    if (text == null) return;
+    raw.push({ started, text });
     raw.sort((a, b) => a.started - b.started);
     $("cc-raw-log").textContent = raw.map((x) => x.text).join("\n");
     $("cc-raw").hidden = false;
+  };
+  const watch = (link) => { link.onExchange = (cmd, received, started) => {
+    addRaw(started, link.kind === "companion" ? rawFrames(cmd, received, t.rawHidden) : rawEntry(cmd, received, t.rawHidden));
   }; return releaseWhenIdle(link, 2 * 60 * 1000, () => { $("cc-status").textContent = link.kind === "companion" ? t.releasedCompanion : t.released; }); };
   $("cc-raw-copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("cc-raw-log").textContent); $("cc-raw-status").textContent = t.rawCopied; }
@@ -712,7 +718,12 @@ function init(root) {
   const pathWords = { pathNone: t.remotePathNone, pathOne: t.remotePathOne, pathMany: t.remotePathMany };
   function resetRemote() {
     state.remote = null;
+    state.remoteLink = null;
     state.repeaters = [];
+    $("cc-login").hidden = true;
+    $("cc-login-pw").value = "";
+    $("cc-login-clock").textContent = "";
+    $("cc-login-status").textContent = "";
     $("cc-remote-body").hidden = true;
     $("cc-remote-search").value = "";
     $("cc-remote-list").replaceChildren();
@@ -722,7 +733,7 @@ function init(root) {
     const shown = searchRepeaters(state.repeaters, $("cc-remote-search").value);
     $("cc-remote-list").replaceChildren(...shown.map((r) => el("li", {},
       el("label", {}, el("input", { type: "radio", name: "cc-remote-pick", value: r.key, checked: state.remote?.key === r.key,
-        onchange: () => { state.remote = r; $("cc-remote-picked").textContent = fill(t.remotePicked, { name: r.name, key: r.short }); } }),
+        onchange: () => { state.remote = r; $("cc-remote-picked").textContent = fill(t.remotePicked, { name: r.name, key: r.short }); $("cc-login").hidden = false; } }),
       el("span", { class: "cc-remote-name", text: r.name }), " ", el("code", { text: r.short }), " ",
       el("span", { class: "cc-remote-path", text: pathText(r.hops, pathWords) })))));
     const empty = $("cc-remote-empty");
@@ -741,11 +752,42 @@ function init(root) {
       const r = await readContacts(link);
       if (r.state !== "ok") { status.textContent = t.remoteUnreadable; status.classList.add("cc-bad"); return; }
       state.repeaters = repeaterList(r.value);
-      if (state.remote && !state.repeaters.some((x) => x.key === state.remote.key)) { state.remote = null; $("cc-remote-picked").textContent = ""; }
+      if (state.remote && !state.repeaters.some((x) => x.key === state.remote.key)) { state.remote = null; $("cc-remote-picked").textContent = ""; $("cc-login").hidden = true; }
       status.textContent = "";
       $("cc-remote-body").hidden = false;
       drawRepeaters();
     } catch { /* the link went away: onGone said so */ } finally { $("cc-remote-open").disabled = false; }
+  });
+  // CFG-31d: the admin password and the login. The password is read from the field once, the field emptied
+  // before anything is sent, and the value kept in no variable beyond this handler: nothing is stored and the
+  // raw log gets "login → <result>" only. The page logs out at the end.
+  // CFG-31h: messages waiting on the companion block the login. Its check goes here, before the login:
+  // false stops the login (the blocker with "Try again" and "drop the messages" is shown by it).
+  const queueClear = async () => true;
+  $("cc-login-go").addEventListener("click", async () => {
+    const link = state.link, pick = state.remote;
+    const status = $("cc-login-status"), clock = $("cc-login-clock"), field = $("cc-login-pw");
+    if (!link || link.kind !== "companion" || link.busy || !pick) return;
+    status.classList.remove("cc-bad");
+    clock.textContent = "";
+    const problem = passwordProblem(field.value);
+    if (problem) { status.textContent = problem === "long" ? t.loginLong : t.loginEmpty; status.classList.add("cc-bad"); return; }
+    if (!(await queueClear(link))) return;
+    let password = field.value;
+    field.value = "";
+    $("cc-login-go").disabled = true;
+    status.textContent = fill(t.loginSending, { name: pick.name });
+    try {
+      state.remoteLink ??= new RemoteLink(link);
+      const r = await loginSession({ companion: link, remote: state.remoteLink, key: pick.key, password,
+        onClock: (secs, now) => { clock.textContent = clockWarning(secs, now, t); },
+        onRaw: (text) => addRaw(performance.now(), text) });   // `work`, the read while logged in as admin, comes with the read over the mesh
+      password = null;
+      const said = [loginText(r.result, t)];
+      if (r.result === "admin" || r.result === "guest") said.push(r.loggedOut ? t.loginLoggedOut : t.loginNoLogout);
+      status.textContent = said.join(" ");
+      if (r.result !== "admin") status.classList.add("cc-bad");
+    } catch { /* the link went away: onGone said so */ } finally { password = null; $("cc-login-go").disabled = false; }
   });
   function companionGone() { $("cc-status").textContent = t.bleGone; $("cc-status").classList.add("cc-bad"); }
   async function companionFound(link, frame) {

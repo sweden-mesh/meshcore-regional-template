@@ -1622,7 +1622,7 @@ other = "No repeater in the contacts matches."
 [cc_remotenone]
 other = "The companion has no repeater among its contacts."
 [cc_remotepicked]
-other = "Chosen: {name} ({key}). The login over the mesh comes in a later version of the page."
+other = "Chosen: {name} ({key})."
 [cc_remoteunreadable]
 other = "The companion did not give its contacts. Connect again and try once more."
 [cc_remotepathnone]
@@ -1631,6 +1631,39 @@ other = "no path: the login floods"
 other = "direct, {n} hop"
 [cc_remotepathmany]
 other = "direct, {n} hops"
+# CFG-31d: the admin password and the login over the mesh.
+[cc_loginacl]
+other = "When the login works, the repeater adds this companion's key to its access list and keeps it there, also after the page logs out."
+[cc_loginpw]
+other = "The repeater's admin password"
+[cc_loginpwnote]
+other = "At most 15 bytes. The page keeps the password only for this login: it is not saved, not put in the address and not written to the raw log, and the field is emptied when you press Log in."
+[cc_logingo]
+other = "Log in"
+[cc_loginempty]
+other = "Type the repeater's admin password."
+[cc_loginlong]
+other = "The password is longer than 15 bytes. The repeater reads only the first 15, so the page does not send it."
+[cc_loginsending]
+other = "Logging in to {name} over the mesh. This can take up to half a minute."
+[cc_loginclockbehind]
+other = "The companion's clock is {n} s behind this computer's. The repeater may take the login as a replay and not answer. Set the companion's clock in the MeshCore app and log in again."
+[cc_loginadmin]
+other = "Logged in as admin."
+[cc_loginguest]
+other = "This password is not the admin password: the check needs admin."
+[cc_loginfailed]
+other = "The login failed."
+[cc_loginsilent]
+other = "No answer: wrong password, or the radio did not reach it."
+[cc_loginnotcontact]
+other = "The companion does not have this repeater among its contacts. Read the contacts again."
+[cc_loginrefused]
+other = "The companion did not send the login. Connect again and try once more."
+[cc_loginloggedout]
+other = "The page has logged out."
+[cc_loginnologout]
+other = "The page could not log out."
 [cc_reading]
 other = "Reading: {cmd}"
 [cc_readdone]

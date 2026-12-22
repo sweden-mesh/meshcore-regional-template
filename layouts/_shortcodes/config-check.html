@@ -25,6 +25,8 @@
 {{- $keys = $keys | append (slice "compMend" "compMendHelp" "compSet" "compWarnRadio" "compWriting" "compChecking" "compOk" "compFailed" "compMended" "compNotMended") -}}
 {{- /* CFG-31c: the repeater to check over the mesh, from the companion's contacts. */ -}}
 {{- $keys = $keys | append (slice "remoteOpen" "remoteSearch" "remoteNoMatch" "remoteNone" "remotePicked" "remoteUnreadable" "remoteReading" "remotePathNone" "remotePathOne" "remotePathMany") -}}
+{{- /* CFG-31d: the admin password and the login. */ -}}
+{{- $keys = $keys | append (slice "loginEmpty" "loginLong" "loginSending" "loginClockBehind" "loginAdmin" "loginGuest" "loginFailed" "loginSilent" "loginNotContact" "loginRefused" "loginLoggedOut" "loginNoLogout") -}}
 {{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}
 {{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp") -}}
 {{- $t := dict -}}
@@ -151,6 +153,14 @@
         <p class="muted" id="cc-remote-missing">{{ T "cc_remotemissing" }}</p>
       </div>
       <p id="cc-remote-picked" role="status"></p>
+      <div id="cc-login" class="cc-login" hidden>
+        <p>{{ T "cc_loginacl" }}</p>
+        <label class="cc-login-pw">{{ T "cc_loginpw" }} <input type="password" id="cc-login-pw" autocomplete="off" spellcheck="false"></label>
+        <p class="muted">{{ T "cc_loginpwnote" }}</p>
+        <p class="wz-actions"><button type="button" class="button" id="cc-login-go">{{ T "cc_logingo" }}</button></p>
+        <p class="cc-bad" id="cc-login-clock" role="status"></p>
+        <p id="cc-login-status" role="status"></p>
+      </div>
     </section>
   </fieldset>
 

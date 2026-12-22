@@ -98,7 +98,10 @@ export function masked(frame) {
 }
 
 // One exchange for the raw log: `> ` the frame sent, `< ` the answer, in hex, every blanked run [hidden].
+// A login (1A: the key and the password) is left out, frame and answer alone: null. The page logs
+// "login → <result>" in its place (CFG-31d, companion/login.js rawLogin).
 export function rawFrames(sent, got, hidden = "hidden") {
+  if (sent?.[0] === 0x1a) return null;
   const hex = (list) => list.map((b) => (b == null ? null : b.toString(16).padStart(2, "0")))
     .reduce((s, b, i, a) => s + (b ?? (a[i - 1] === null ? "" : `[${hidden}]`)), "");
   return `> ${hex(Array.from(sent))}${got?.length ? `\n< ${hex(masked(got))}` : ""}`;

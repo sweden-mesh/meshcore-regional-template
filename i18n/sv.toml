@@ -1620,7 +1620,7 @@ other = "Ingen repeater bland kontakterna matchar."
 [cc_remotenone]
 other = "Companionen har ingen repeater bland sina kontakter."
 [cc_remotepicked]
-other = "Vald: {name} ({key}). Inloggningen över meshen kommer i en senare version av sidan."
+other = "Vald: {name} ({key})."
 [cc_remoteunreadable]
 other = "Companionen gav inte sina kontakter. Anslut igen och försök en gång till."
 [cc_remotepathnone]
@@ -1629,6 +1629,39 @@ other = "ingen väg: inloggningen floodas"
 other = "direkt, {n} hopp"
 [cc_remotepathmany]
 other = "direkt, {n} hopp"
+# CFG-31d: the admin password and the login over the mesh.
+[cc_loginacl]
+other = "När inloggningen lyckas lägger repeatern till companionens nyckel i sin åtkomstlista och behåller den där, också efter att sidan har loggat ut."
+[cc_loginpw]
+other = "Repeaterns adminlösenord"
+[cc_loginpwnote]
+other = "Högst 15 byte. Sidan har lösenordet bara för den här inloggningen: det sparas inte, hamnar inte i adressen och skrivs inte i loggen, och fältet töms när du trycker på Logga in."
+[cc_logingo]
+other = "Logga in"
+[cc_loginempty]
+other = "Skriv repeaterns adminlösenord."
+[cc_loginlong]
+other = "Lösenordet är längre än 15 byte. Repeatern läser bara de första 15, så sidan skickar det inte."
+[cc_loginsending]
+other = "Loggar in på {name} över meshen. Det kan ta upp till en halv minut."
+[cc_loginclockbehind]
+other = "Companionens klocka går {n} s efter datorns. Repeatern kan ta inloggningen för en upprepning och inte svara. Ställ companionens klocka i MeshCore-appen och logga in igen."
+[cc_loginadmin]
+other = "Inloggad som admin."
+[cc_loginguest]
+other = "Det här lösenordet är inte adminlösenordet: kontrollen behöver admin."
+[cc_loginfailed]
+other = "Inloggningen misslyckades."
+[cc_loginsilent]
+other = "Inget svar: fel lösenord, eller så nådde radion inte fram."
+[cc_loginnotcontact]
+other = "Companionen har inte den här repeatern bland sina kontakter. Läs kontakterna igen."
+[cc_loginrefused]
+other = "Companionen skickade inte inloggningen. Anslut igen och försök en gång till."
+[cc_loginloggedout]
+other = "Sidan har loggat ut."
+[cc_loginnologout]
+other = "Sidan kunde inte logga ut."
 [cc_reading]
 other = "Läser: {cmd}"
 [cc_readdone]

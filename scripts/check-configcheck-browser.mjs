@@ -162,6 +162,12 @@ function fakeSerial() {
     if (p[0] === 64) return [window.__ccScopeOld ? Uint8Array.of(1, 1) : Uint8Array.from([28, ...pad(comp.scope, 31), ...new Array(16).fill(0xcc), 0])];
     // CFG-31c: GET_CONTACTS: three repeaters (one with no path), a room server and a chat contact.
     if (p[0] === 4) return [Uint8Array.of(2, CONTACTS.length, 0, 0, 0), ...CONTACTS, Uint8Array.of(4, 0, 0, 0, 0)];
+    // CFG-31d: the clock (05 -> 09, __ccClockBehind seconds behind the browser's), the login (1A -> 06 SENT, then
+    // the 85 push for the key's first 6 bytes: admin; a picked key it does not hold: 01 02) and the logout (1D -> 00).
+    if (p[0] === 5) return [Uint8Array.from([9, ...u32(Math.floor(Date.now() / 1000) - (window.__ccClockBehind || 0))])];
+    if (p[0] === 0x1a) return CONTACTS.some((c) => c[0] === 3 && c[1] === p[1] && c[2] === p[2])
+      ? [Uint8Array.from([6, 1, 1, 2, 3, 4, ...u32(400)]), Uint8Array.from([0x85, 1, ...p.slice(1, 7), 0, 0, 0, 0])] : [Uint8Array.of(1, 2)];
+    if (p[0] === 0x1d) return [Uint8Array.of(0)];
     return [Uint8Array.of(1, 1)];
   }
   const framed = (p) => Uint8Array.from([0x3e, p.length & 0xff, p.length >> 8, ...p]);
@@ -723,6 +729,7 @@ async function runCompanion(road, en, variant = "") {
     if (variant === "boot") window.__ccBoot = 7000;
     if (variant === "drop") window.__ccBleDrop = 4;
     if (variant === "stock") { window.__ccScopeOld = true; window.__ccCompCr = 5; }
+    if (variant === "stock") window.__ccClockBehind = 300;
   }, road, variant);
   await page.evaluateOnNewDocument(fakeSerial);
   await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
@@ -793,15 +800,15 @@ async function runCompanion(road, en, variant = "") {
   await page.click("#cc-comp-tick-tx");
   await page.click("#cc-comp-send");
   await page.waitForFunction(() => document.getElementById("cc-comp-log").children.length, { timeout: 20000 });
-  const after = await page.evaluate(() => ({ written: window.__cc.comp.written.slice(), log: [...document.querySelectorAll("#cc-comp-log li")].map((li) => [li.className, li.textContent]),
+  const mended = await page.evaluate(() => ({ written: window.__cc.comp.written.slice(), log: [...document.querySelectorAll("#cc-comp-log li")].map((li) => [li.className, li.textContent]),
     bad: document.getElementById("cc-comp-status").classList.contains("cc-bad"), allRight: JSON.parse(document.getElementById("cc-texts").dataset.texts).allRight, summary: document.getElementById("cc-comp-summary").textContent,
     st: Object.fromEntries([...document.querySelectorAll("#cc-companion-rows .cc-row")].map((x) => [x.dataset.key, x.dataset.verdict])),
     tx: document.querySelector('#cc-companion-rows .cc-row[data-key="tx"] .cc-found').textContent }));
   const want = variant === "stock" ? ["0c10", "0bf2440d0024f400000808"] : ["0c10"];
-  ok(JSON.stringify(after.written.map((w) => w.slice(0, 22))) === JSON.stringify(want) && after.log.length === want.length && after.log.every(([c]) => c === "ok") && !after.bad,
-    `${tag}: Mend wrote ${JSON.stringify(after.written)} and read each back: ${JSON.stringify(after.log)}`);
-  ok(after.st.tx === "ok" && after.st.radio === "ok" && /16 dBm/.test(after.tx) && after.summary === after.allRight,
-    `${tag}: the table read back: ${JSON.stringify(after.st)} ${after.tx} / ${after.summary}`);
+  ok(JSON.stringify(mended.written.map((w) => w.slice(0, 22))) === JSON.stringify(want) && mended.log.length === want.length && mended.log.every(([c]) => c === "ok") && !mended.bad,
+    `${tag}: Mend wrote ${JSON.stringify(mended.written)} and read each back: ${JSON.stringify(mended.log)}`);
+  ok(mended.st.tx === "ok" && mended.st.radio === "ok" && /16 dBm/.test(mended.tx) && mended.summary === mended.allRight,
+    `${tag}: the table read back: ${JSON.stringify(mended.st)} ${mended.tx} / ${mended.summary}`);
   // CFG-31c: "Check a repeater over the mesh": the contacts read with 04 alone, the three repeaters listed by name
   // with key and path, search by name and key, the advice for one that is missing, a pick kept and nothing sent.
   await page.click("#cc-remote-open");
@@ -829,6 +836,31 @@ async function runCompanion(road, en, variant = "") {
   const sent = picked.probes.map((x) => x.replace(/^ble /, ""));
   ok(/^(Vald|Chosen): SE-JKG-LOUTEST \(F4F5F6F7\)/.test(picked.text), `${tag}: the pick is kept: ${picked.text}`);
   ok(sent.filter((x) => x === "04").length === 1 && !sent.some((x) => /^(1a|02|1d|0a)/.test(x)), `${tag}: contacts read once, no login, no message sent: ${sent.join(" ")}`);
+  // CFG-31d: before the login the page says the repeater keeps the companion's key; a password over 15 bytes is
+  // refused with nothing sent; a login sends 05, 1A, 1D, says admin and that it logged out, empties the field,
+  // and the raw log, the storage and the URL hold no password. The "stock" run's companion clock is 300 s behind.
+  const before = await page.evaluate(() => ({ shown: document.getElementById("cc-login").checkVisibility(), acl: document.querySelector("#cc-login > p").textContent, n: window.__cc.probes.length }));
+  ok(before.shown && /(åtkomstlista|access list)/.test(before.acl), `${tag}: before the login, the repeater keeps the companion's key: ${before.acl}`);
+  await page.type("#cc-login-pw", "x".repeat(16));
+  await page.click("#cc-login-go");
+  const long = await page.evaluate(() => ({ status: document.getElementById("cc-login-status").textContent, n: window.__cc.probes.length }));
+  ok(/15 (byte|bytes)/.test(long.status) && long.n === before.n, `${tag}: a password over 15 bytes refused, nothing sent: ${long.status}`);
+  const PW = "hemlig-7Q";
+  await page.$eval("#cc-login-pw", (x) => { x.value = ""; });
+  await page.type("#cc-login-pw", PW);
+  await page.click("#cc-login-go");
+  await page.waitForFunction(() => /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent), { timeout: 20000 });
+  const after = await page.evaluate(() => ({ status: document.getElementById("cc-login-status").textContent, clock: document.getElementById("cc-login-clock").textContent,
+    field: document.getElementById("cc-login-pw").value, raw: document.getElementById("cc-raw-log").textContent, url: location.href,
+    local: JSON.stringify(Object.entries(localStorage)), session: JSON.stringify(Object.entries(sessionStorage)), probes: window.__cc.probes.slice() }));
+  const pwHex = [...new TextEncoder().encode(PW)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const loginSent = after.probes.slice(before.n).map((x) => x.replace(/^ble /, "").slice(0, 2));
+  ok(/^(Inloggad som admin\.|Logged in as admin\.) (Sidan har loggat ut\.|The page has logged out\.)$/.test(after.status) && loginSent.join(" ") === "05 1a 1d",
+    `${tag}: logged in as admin and out again, 05 1A 1D sent: ${after.status} / ${loginSent.join(" ")}`);
+  ok(variant === "stock" ? /300 s/.test(after.clock) : after.clock === "", `${tag}: the clock warning ${variant === "stock" ? "for 300 s behind" : "absent"}: ${after.clock}`);
+  ok(after.field === "" && after.raw.includes("login → admin") && !after.raw.includes(PW) && !after.raw.includes(pwHex) && !/^> 1a/m.test(after.raw),
+    `${tag}: the field emptied; the raw log says login → admin, no password, no 1A frame`);
+  ok(![after.url, after.local, after.session].some((x) => x.includes(PW)), `${tag}: no password in the URL, localStorage or sessionStorage`);
   if (shots) await page.screenshot({ path: `${shots}/remote-${road}${en ? "-en" : ""}${variant ? `-${variant}` : ""}.png`, fullPage: true });
   ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
   await page.close();
