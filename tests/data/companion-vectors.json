@@ -23,6 +23,102 @@
   },
   "serialBaud": 115200,
   "maxFrame": 176,
+  "getContacts": "04",
+  "syncNext": "0a",
+  "login": [
+    {
+      "name": "a short password",
+      "key": "f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87",
+      "password": "test",
+      "hex": "1af4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a8774657374"
+    },
+    {
+      "name": "15 bytes, the most",
+      "key": "f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87",
+      "password": "abcdefghijklmno",
+      "hex": "1af4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a876162636465666768696a6b6c6d6e6f"
+    },
+    {
+      "name": "UTF-8, 15 bytes",
+      "key": "f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87",
+      "password": "ååååååå1",
+      "hex": "1af4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87c3a5c3a5c3a5c3a5c3a5c3a5c3a531"
+    },
+    {
+      "name": "16 bytes: refused",
+      "key": "f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87",
+      "password": "abcdefghijklmnop",
+      "throws": true
+    },
+    {
+      "name": "UTF-8, 16 bytes: refused",
+      "key": "f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87",
+      "password": "åååååååå",
+      "throws": true
+    },
+    {
+      "name": "empty: refused",
+      "key": "f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87",
+      "password": "",
+      "throws": true
+    },
+    {
+      "name": "a key prefix: refused",
+      "key": "f4010e1b2835",
+      "password": "test",
+      "throws": true
+    },
+    {
+      "name": "not hex: refused",
+      "key": "zz010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87",
+      "password": "test",
+      "throws": true
+    }
+  ],
+  "cli": [
+    {
+      "name": "ver, untagged",
+      "key": "f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87",
+      "text": "ver",
+      "ts": 1766400000,
+      "hex": "02010000204969f4010e1b2835766572"
+    },
+    {
+      "name": "a tagged read",
+      "key": "f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87",
+      "text": "07|get radio",
+      "ts": 1766400001,
+      "hex": "02010001204969f4010e1b283530377c67657420726164696f"
+    },
+    {
+      "name": "163 bytes, the most",
+      "key": "f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87",
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "ts": 0,
+      "hex": "02010000000000f4010e1b283578787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878"
+    },
+    {
+      "name": "164 bytes: refused",
+      "key": "f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87",
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "ts": 0,
+      "throws": true
+    },
+    {
+      "name": "empty: refused",
+      "key": "f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87",
+      "text": "",
+      "ts": 0,
+      "throws": true
+    },
+    {
+      "name": "a short key: refused",
+      "key": "f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a",
+      "text": "ver",
+      "ts": 0,
+      "throws": true
+    }
+  ],
   "parse": [
     {
       "hex": "05011616030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc000000000000000000000000000000000000000000004b6f6d70697300",
@@ -98,6 +194,265 @@
         "code": 5,
         "push": false,
         "kind": "other"
+      }
+    },
+    {
+      "hex": "020300000000",
+      "parsed": {
+        "code": 2,
+        "push": false,
+        "kind": "contactsStart",
+        "count": 3
+      }
+    },
+    {
+      "hex": "0203",
+      "parsed": {
+        "code": 2,
+        "push": false,
+        "kind": "contactsStart",
+        "count": null
+      }
+    },
+    {
+      "hex": "03f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a870200021111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111153452d4a4b472d4c4f555445535400000000000000000000000000000000000000204969000000000000000064204969",
+      "parsed": {
+        "code": 3,
+        "push": false,
+        "kind": "contact",
+        "publicKey": "F4010E1B2835424F5C697683909DAAB7C4D1DEEBF805121F2C394653606D7A87",
+        "type": 2,
+        "flags": 0,
+        "hops": 2,
+        "name": "SE-JKG-LOUTEST"
+      }
+    },
+    {
+      "hex": "03f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a870200ff1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111153452d4a4b472d53c3b66465720000000000000000000000000000000000000000204969000000000000000064204969",
+      "parsed": {
+        "code": 3,
+        "push": false,
+        "kind": "contact",
+        "publicKey": "F4010E1B2835424F5C697683909DAAB7C4D1DEEBF805121F2C394653606D7A87",
+        "type": 2,
+        "flags": 0,
+        "hops": -1,
+        "name": "SE-JKG-Söder"
+      }
+    },
+    {
+      "hex": "03f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a87010042111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111114b6f6d706973000000000000000000000000000000000000000000000000000000204969000000000000000064204969",
+      "parsed": {
+        "code": 3,
+        "push": false,
+        "kind": "contact",
+        "publicKey": "F4010E1B2835424F5C697683909DAAB7C4D1DEEBF805121F2C394653606D7A87",
+        "type": 1,
+        "flags": 0,
+        "hops": 2,
+        "name": "Kompis"
+      }
+    },
+    {
+      "hex": "03f4010e1b2835424f5c697683909daab7c4d1deebf805121f2c394653606d7a870200021111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111178000000000000000000000000000000000000000000000000000000000000",
+      "parsed": {
+        "code": 3,
+        "push": false,
+        "kind": "other"
+      }
+    },
+    {
+      "hex": "0464204969",
+      "parsed": {
+        "code": 4,
+        "push": false,
+        "kind": "contactsEnd"
+      }
+    },
+    {
+      "hex": "0601a1b2c3d4a0410000",
+      "parsed": {
+        "code": 6,
+        "push": false,
+        "kind": "sent",
+        "flood": true,
+        "tag": "A1B2C3D4",
+        "timeoutMs": 16800
+      }
+    },
+    {
+      "hex": "06000a0b0c0d98210000",
+      "parsed": {
+        "code": 6,
+        "push": false,
+        "kind": "sent",
+        "flood": false,
+        "tag": "0A0B0C0D",
+        "timeoutMs": 8600
+      }
+    },
+    {
+      "hex": "0601a1b2c3d4",
+      "parsed": {
+        "code": 6,
+        "push": false,
+        "kind": "other"
+      }
+    },
+    {
+      "hex": "83",
+      "parsed": {
+        "code": 131,
+        "push": true,
+        "kind": "msgWaiting"
+      }
+    },
+    {
+      "hex": "8503f4010e1b283500000000",
+      "parsed": {
+        "code": 133,
+        "push": true,
+        "kind": "loginSuccess",
+        "admin": true,
+        "prefix": "F4010E1B2835"
+      }
+    },
+    {
+      "hex": "8500f4010e1b283500000000",
+      "parsed": {
+        "code": 133,
+        "push": true,
+        "kind": "loginSuccess",
+        "admin": false,
+        "prefix": "F4010E1B2835"
+      }
+    },
+    {
+      "hex": "8501f4010e1b",
+      "parsed": {
+        "code": 133,
+        "push": true,
+        "kind": "push"
+      }
+    },
+    {
+      "hex": "8600f4010e1b2835",
+      "parsed": {
+        "code": 134,
+        "push": true,
+        "kind": "loginFail",
+        "prefix": "F4010E1B2835"
+      }
+    },
+    {
+      "hex": "86f4010e",
+      "parsed": {
+        "code": 134,
+        "push": true,
+        "kind": "push"
+      }
+    },
+    {
+      "hex": "0a",
+      "parsed": {
+        "code": 10,
+        "push": false,
+        "kind": "noMoreMessages"
+      }
+    },
+    {
+      "hex": "101c0000f4010e1b28350201c820496930377c20202d3e2076312e31312e302d6c6f7520284275696c643a2032322d4465632d3230323629",
+      "parsed": {
+        "code": 16,
+        "push": false,
+        "kind": "message",
+        "from": "F4010E1B2835",
+        "hops": 2,
+        "type": 1,
+        "ts": 1766400200,
+        "text": "07|  -> v1.11.0-lou (Build: 22-Dec-2026)"
+      }
+    },
+    {
+      "hex": "101c0000f4010e1b28350201c8204969526567696f6e206c6973743a202a2c2073652c2073652d6a6b70",
+      "parsed": {
+        "code": 16,
+        "push": false,
+        "kind": "message",
+        "from": "F4010E1B2835",
+        "hops": 2,
+        "type": 1,
+        "ts": 1766400200,
+        "text": "Region list: *, se, se-jkp"
+      }
+    },
+    {
+      "hex": "101c0000f4010e1b28350202c8204969deadbeef68656a",
+      "parsed": {
+        "code": 16,
+        "push": false,
+        "kind": "message",
+        "from": "F4010E1B2835",
+        "hops": 2,
+        "type": 2,
+        "ts": 1766400200,
+        "text": "hej"
+      }
+    },
+    {
+      "hex": "101c0000f4010e1b28350200c82049696b6f6d6d657220647520696b76c3a46c6c3f",
+      "parsed": {
+        "code": 16,
+        "push": false,
+        "kind": "message",
+        "from": "F4010E1B2835",
+        "hops": 2,
+        "type": 0,
+        "ts": 1766400200,
+        "text": "kommer du ikväll?"
+      }
+    },
+    {
+      "hex": "07f4010e1b2835ff01c820496976312e342e31",
+      "parsed": {
+        "code": 7,
+        "push": false,
+        "kind": "message",
+        "from": "F4010E1B2835",
+        "hops": -1,
+        "type": 1,
+        "ts": 1766400200,
+        "text": "v1.4.1"
+      }
+    },
+    {
+      "hex": "101c0000f4010e1b28350201010203",
+      "parsed": {
+        "code": 16,
+        "push": false,
+        "kind": "other"
+      }
+    },
+    {
+      "hex": "1120000003ff002c2149694b616e616c3a2068656a",
+      "parsed": {
+        "code": 17,
+        "push": false,
+        "kind": "channelMessage",
+        "channel": 3,
+        "ts": 1766400300,
+        "text": "Kanal: hej"
+      }
+    },
+    {
+      "hex": "0803ff002c21496968656a",
+      "parsed": {
+        "code": 8,
+        "push": false,
+        "kind": "channelMessage",
+        "channel": 3,
+        "ts": 1766400300,
+        "text": "hej"
       }
     }
   ],
