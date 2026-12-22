@@ -134,8 +134,12 @@ other = "Path hash"
 other = "3 bytes (at least 2, never 1)"
 [wz_rv_pathhash]
 other = "Path hash"
+[wz_rv_loopdetect]
+other = "Loop detection"
 [wzg_pathhash_why]
 other = "The path hash is the bytes of the repeater's key that are written into a packet's path. The firmware default is 1 byte, and then many repeaters share the same id and are mistaken for each other. 2 bytes is the least you should use, and 3 bytes is recommended:"
+[wzg_loop_why]
+other = "Loop detection drops a flood packet that has already passed through the repeater, so a badly set repeater cannot start a packet storm. We recommend the mode moderate. That is a judgement: strict can drop real packets when another repeater has the same 1-byte id, and minimal, the default from 1.18, lets a packet with 1-byte ids go round a loop four times. The command exists from firmware 1.14:"
 [set_scope]
 other = "Region (scope)"
 [set_iata]
@@ -1837,6 +1841,8 @@ other = "Flood advert interval"
 other = "Local advert interval"
 [cc_label_pathhash]
 other = "Path hash size"
+[cc_label_loop]
+other = "Loop detection"
 [cc_label_beacon]
 other = "Region beacon"
 [cc_label_cmd]
@@ -1873,6 +1879,8 @@ other = "The limit on how many hops traffic without a region may travel. It keep
 other = "A repeater sends a flood advert every 47 hours by default, and that is the recommended value. The firmware accepts 3 to 168 hours."
 [cc_why_path_hash_mode]
 other = "A 1-byte path id is not enough: many repeaters then share an id and are mixed up. The guideline is 3 bytes (mode 2), and 2 bytes is the least."
+[cc_why_loop_detect]
+other = "Loop detection drops a flood packet that has already passed through the repeater, so a loop does not become a packet storm. The guideline is moderate, a judgement: strict can drop real packets when another repeater has the same 1-byte id, and minimal lets a packet with 1-byte ids go round a loop four times. Firmware before 1.14 does not have the setting."
 [cc_why_remote_control]
 other = "Commands to the repeater must be signed with the owner's key. Without an owner key nobody can use remote control."
 [cc_why_observer_iata]

@@ -69,6 +69,10 @@ test("not in this firmware, and the shape each reply must have", () => {
   assert.deepEqual(reading(c("tx"), "??: tx"), { state: "absent", reply: "??: tx" });
   assert.equal(reading(c("tx"), "> lots").state, "unreadable");
   assert.equal(reading(c("tx"), null).state, "unreadable");
+  // CONTENT-SV-36: loop detection, one of the four modes; firmware before 1.14 answers "??".
+  assert.deepEqual(reading(c("loop"), "> moderate"), { state: "ok", reply: "> moderate", value: "moderate" });
+  assert.deepEqual(reading(c("loop"), "??: loop.detect"), { state: "absent", reply: "??: loop.detect" });
+  assert.equal(reading(c("loop"), "> sometimes").state, "unreadable");
   assert.deepEqual(reading(c("cmdKey"), C.loutest["get cmd.pubkey"]).value, { set: true }, "only whether a key is set");
   assert.deepEqual(reading(c("cmdKey"), "> (not set)").value, { set: false });
   assert.equal(reading(c("relay"), C.loutest["get relay"]).value, "any");
@@ -101,7 +105,7 @@ test("a whole read of LOUTEST: every setting, nothing written, the key not kept"
   assert.ok(!JSON.stringify(r).includes("0f1e2d3c"), "the key is dropped");
   assert.deepEqual(r.settings, {
     homeRegion: "se-jkp", defaultRegion: "se", allowedRegions: ["*", "eu", "se", "se-jkp", "europe"], name: "SE-JKP-LOUTEST", observerIata: "JKG",
-    radio: { freq: 869.618, bw: 62.5, sf: 8, cr: 8 }, pathHashMode: 2, floodMaxUnscoped: 16, txPower: 22, board: "Heltec V3", floodAdvertInterval: 47,
+    radio: { freq: 869.618, bw: 62.5, sf: 8, cr: 8 }, pathHashMode: 2, floodMaxUnscoped: 16, txPower: 22, board: "Heltec V3", floodAdvertInterval: 47, loopDetect: "moderate",
     remoteControl: { on: true, key: true } });
 });
 
@@ -113,7 +117,7 @@ test("a stock repeater: core groups only, the missing setting absent, none as nu
   assert.ok(!sent.includes("get mqtt.iata") && !sent.includes("get cmd"));
   assert.equal(r.readings.floodMax.state, "absent");
   assert.deepEqual(r.settings, { homeRegion: null, defaultRegion: null, allowedRegions: ["*"], name: "Torpa repeater",
-    radio: { freq: 869.525, bw: 250, sf: 11, cr: 5 }, pathHashMode: 0, txPower: 22, board: "Heltec V4.3 TFT", floodAdvertInterval: 12 });
+    radio: { freq: 869.525, bw: 250, sf: 11, cr: 5 }, pathHashMode: 0, txPower: 22, board: "Heltec V4.3 TFT", floodAdvertInterval: 12, loopDetect: "off" });
   assert.equal(toSettings({}).homeRegion, undefined);
 });
 
@@ -178,26 +182,26 @@ test("CFG-13: each skip only when its condition holds, and the counts before and
   assert.ok(!sent.includes("region home") && sent.includes("get cmd.pubkey") && sent.includes("get relay"));
   assert.deepEqual(r.readings.home, { state: "ok", reply: "", value: { region: "se-jkp" }, from: "regions" });
   assert.equal(r.settings.homeRegion, "se-jkp");
-  assert.equal(sent.length, 22);
+  assert.equal(sent.length, 23);
   // The tree without ^: region home is asked.
   ({ sent, r } = await run({ ...L, region: L.region.replace("^", "") }));
-  assert.ok(sent.includes("region home")); assert.equal(r.readings.home.from, undefined); assert.equal(sent.length, 23);
+  assert.ok(sent.includes("region home")); assert.equal(r.readings.home.from, undefined); assert.equal(sent.length, 24);
   // The wildcard marked: no home region, still not asked.
   ({ sent, r } = await run({ ...L, region: "*^ F\n se F\n" }));
   assert.ok(!sent.includes("region home")); assert.equal(r.settings.homeRegion, null);
   // Remote control off: neither the key nor the relay.
   ({ sent, r } = await run({ ...L, "get cmd": "> off, counter 0, no slot" }));
-  assert.ok(!sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 20);
+  assert.ok(!sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 21);
   assert.deepEqual(r.readings.relay, { state: "skipped", reply: "", from: "cmd" });
   assert.deepEqual(r.settings.remoteControl, { on: false, key: null });
   // On without a key: the key read, the relay not.
   ({ sent, r } = await run({ ...L, "get cmd.pubkey": "> (not set)" }));
-  assert.ok(sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 21);
+  assert.ok(sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 22);
   assert.equal(r.readings.relay.from, "cmdKey");
   // Remote control unreadable: nothing follows from it.
   ({ sent } = await run({ ...L, "get cmd": "garbled" }));
   assert.ok(sent.includes("get cmd.pubkey") && sent.includes("get relay"));
   // Stock: its tree has no ^, so 18 as before (with get lat and get lon, CFG-23); with ^, 17.
-  assert.equal((await run(C.stock)).sent.length, 18);
-  assert.equal((await run({ ...C.stock, region: "*^ F\n offgrid\n" })).sent.length, 17);
+  assert.equal((await run(C.stock)).sent.length, 19);
+  assert.equal((await run({ ...C.stock, region: "*^ F\n offgrid\n" })).sent.length, 18);
 });

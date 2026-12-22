@@ -10,7 +10,7 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven och förkortad; radio och region från sidans inställningar; grundvärdena och tabellen över sändfördröjningar återgivna med källa; test och checklista omskrivna."
 date: 2026-11-12
-lastmod: 2026-12-19
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -148,6 +148,32 @@ set path.hash.mode 2
 [^cli]. Längre id ger färre hopp i en väg, 64, 32 respektive 21, och i praktiken når ingen den
 gränsen [^faq]. Repeatrar med firmware 1.14 eller senare skickar vidare alla storlekar.
 
+### Slingskydd
+
+En repeater med trasig eller ändrad firmware kan sända vidare ett paket som redan har gått förbi.
+Då går paketet runt i en slinga, upp till 64 hopp, och blir en paketstorm som tar sändningstid
+från alla [^cli]. Slingskyddet slänger ett flood-paket när repeaterns eget id redan står i
+paketets väg. **Använd `moderate`.**
+
+```text {title="Slingskydd"}
+set loop.detect moderate
+```
+
+Lägena är `off`, `minimal`, `moderate` och `strict`. Hur många gånger repeaterns id får stå i
+vägen innan paketet slängs beror på väg-id:ts storlek [^cli]:
+
+| Läge | 1 byte | 2 byte | 3 byte |
+| --- | --- | --- | --- |
+| `minimal` | 4 | 2 | 1 |
+| `moderate` | 2 | 1 | 1 |
+| `strict` | 1 | 1 | 1 |
+
+`moderate` är en bedömning, inget uppmätt värde. Med väg-id på 1 byte kan `strict` slänga
+riktiga paket när en annan repeater på vägen har samma id, och `minimal` låter paketet gå fyra
+varv. Med 3 byte gör alla tre lägena samma sak. Kommandot finns från firmware 1.14, med `off` som
+standard. Från 1.18 är `minimal` standard, men bara på en ny installation [^src]: en uppgraderad
+repeater står ofta kvar på `off`. `get loop.detect` visar läget.
+
 ### Lösenord
 
 Administratörslösenordet är `password` från början [^cli]. Byt det, annars kan vem som helst
@@ -232,6 +258,7 @@ Gör det här med repeatern på bordet, eller där du lätt når den.
 - Radioinställningarna med `set radio`
 - Namn och position
 - `set path.hash.mode 2`: väg-id på 3 byte
+- `set loop.detect moderate`: slingskydd
 - `set dutycycle 10`
 - Nytt administratörslösenord
 - Regionerna, sparade med `region save`
@@ -251,6 +278,7 @@ Gör det här med repeatern på bordet, eller där du lätt når den.
 
 ## Källor
 
-[^cli]: MeshCore, [CLI-referensen](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`.
+[^cli]: MeshCore, [CLI-referensen](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `loop.detect`.
+[^src]: MeshCore, [repeaterns källkod](https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp): `loop.detect` är `minimal` för nya installationer från 1.18.
 [^faq]: MeshCore, [FAQ](https://github.com/meshcore-dev/MeshCore/blob/main/docs/faq.md): väg-id och hopp, flood-adverts.
 [^meshat]: meshat.se, [Sätt upp en egen MeshCore-repeater](https://meshat.se/meshcore/satt-upp-egen-repeater/), steg 5 (CC BY 4.0).

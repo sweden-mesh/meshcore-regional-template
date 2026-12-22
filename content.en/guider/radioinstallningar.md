@@ -6,7 +6,7 @@ url: /en/guides/radio-settings/
 weight: 104
 group: radio
 date: 2026-11-18
-lastmod: 2026-11-22
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -89,6 +89,9 @@ The firmware's own defaults are not the mesh's [^cli]:
   then share the same id. Set 3 bytes; 2 is the minimum. On a repeater: `set path.hash.mode 2`, see
   [Set up a repeater](../repeater/#väg-id). On a companion: **Experimental Settings** in the app,
   see [Get started with a companion](../companion/#väg-id-3-byte).
+- **Loop detection** exists from 1.14 and is off (`off`) until 1.18, and `minimal` only on a new install
+  from 1.18. On a repeater: `set loop.detect moderate`, see
+  [Set up a repeater](../repeater/#slingskydd).
 
 ## Old settings {#gamla-inställningar}
 

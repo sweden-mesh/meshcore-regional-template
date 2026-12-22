@@ -36,6 +36,14 @@ test("an older rule set without the CFG-1 values judges none of them", () => {
   assert.deepEqual(check(parseRules(old), { txPower: 30, floodAdvertInterval: 500, remoteControl: { on: true, key: false } }), []);
 });
 
+test("CONTENT-SV-36: a rule set without loop_detect leaves loop detection unjudged", () => {
+  const old = structuredClone(V.rules);
+  delete old.national.loop_detect; delete old.checks.loop_detect;
+  assert.deepEqual(check(parseRules(old), { loopDetect: "off" }), []);
+  assert.equal(check(rules, { loopDetect: "off" })[0].weight, "advice");
+  assert.equal(check(rules, { loopDetect: "moderate" })[0].weight, null);
+});
+
 test("helpers: county, board, name", () => {
   assert.equal(countyFor(rules, " SE-JKP ").scope, "se-jkp");
   assert.equal(countyFor(rules, ""), null);

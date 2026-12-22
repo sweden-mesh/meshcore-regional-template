@@ -11,7 +11,7 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten and shortened; radio and region from the site's settings; the base values and the table of transmit delays reproduced with source; test and checklist rewritten."
 date: 2026-11-12
-lastmod: 2026-12-19
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -151,6 +151,32 @@ set path.hash.mode 2
 3 bytes [^cli]. Longer ids allow fewer hops in a path, 64, 32 and 21 respectively, and in practice
 nobody reaches that limit [^faq]. Repeaters with firmware 1.14 or later pass on all sizes.
 
+### Loop detection {#slingskydd}
+
+A repeater with broken or modified firmware can pass on a packet that has already gone by. The
+packet then goes round a loop, up to 64 hops, and becomes a packet storm that takes airtime from
+everyone [^cli]. Loop detection drops a flood packet when the repeater's own id is already in the
+packet's path. **Use `moderate`.**
+
+```text {title="Loop detection"}
+set loop.detect moderate
+```
+
+The modes are `off`, `minimal`, `moderate` and `strict`. How many times the repeater's id may be
+in the path before the packet is dropped depends on the path hash size [^cli]:
+
+| Mode | 1 byte | 2 bytes | 3 bytes |
+| --- | --- | --- | --- |
+| `minimal` | 4 | 2 | 1 |
+| `moderate` | 2 | 1 | 1 |
+| `strict` | 1 | 1 | 1 |
+
+`moderate` is a judgement, not a measured value. With 1-byte path hashes, `strict` can drop real
+packets when another repeater on the path has the same id, and `minimal` lets the packet go round
+four times. With 3 bytes all three modes do the same. The command exists from firmware 1.14, with
+`off` as the default. From 1.18 `minimal` is the default, but only on a new install [^src]: an
+upgraded repeater is often still at `off`. `get loop.detect` shows the mode.
+
 ### Password {#lösenord}
 
 The admin password is `password` out of the box [^cli]. Change it, or anyone near the radio can
@@ -235,6 +261,7 @@ Do this with the repeater on the table, or wherever you can easily reach it.
 - Radio settings with `set radio`
 - Name and position
 - `set path.hash.mode 2`: 3-byte path hash
+- `set loop.detect moderate`: loop detection
 - `set dutycycle 10`
 - New admin password
 - The regions, saved with `region save`
@@ -254,6 +281,7 @@ Do this with the repeater on the table, or wherever you can easily reach it.
 
 ## Sources {#källor}
 
-[^cli]: MeshCore, [CLI reference](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`.
+[^cli]: MeshCore, [CLI reference](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `loop.detect`.
+[^src]: MeshCore, [the repeater's source code](https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp): `loop.detect` is `minimal` for new installs from 1.18.
 [^faq]: MeshCore, [FAQ](https://github.com/meshcore-dev/MeshCore/blob/main/docs/faq.md): path hash and hops, flood adverts.
 [^meshat]: meshat.se, [Sätt upp en egen MeshCore-repeater](https://meshat.se/meshcore/satt-upp-egen-repeater/) (in Swedish), step 5 (CC BY 4.0).

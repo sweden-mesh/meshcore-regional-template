@@ -2,7 +2,7 @@
 title: "MeshCore 1.18"
 description: "MeshCore 1.18 (15 oktober 2026) på svenska: kommandoraden för companions, fjärrstyrning av en companion, trafik utan region och fler ändringar."
 date: 2026-10-15
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 group: meshcore
 release: {product: meshcore, version: "1.18.0"}
 checkedFirmware: "1.18"
@@ -28,7 +28,8 @@ firmware](../../guider/flasha-firmware/).
   `flood.max.unscoped` och `region allowf *` gäller för; se [Regioner](../../guider/regioner/).
 - **Kvittenser som går direkt väntar nu enligt `direct.txdelay`**; förut väntade de inte alls
   [^blog]. Se [Finjustera](../../guider/repeater/#4-finjustera).
-- **Skydd mot slingor** i minsta läget är nu standard på repeatrar [^blog].
+- **Skydd mot slingor** i minsta läget är nu standard på repeatrar [^blog], men bara på en ny
+  installation. Vi rekommenderar läget `moderate`, se [Slingskydd](../../guider/repeater/#slingskydd).
 - **En repeater med adverts avstängda** syns inte heller när någon söker efter noder [^blog].
 - **Spärren vid låg batterispänning** när kortet startar är avstängd på de flesta nRF52-kort
   [^blog]. Det berör repeatrar på [sol](../../guider/solnoder/).

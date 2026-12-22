@@ -3,7 +3,7 @@ title: "MeshCore 1.18"
 description: "MeshCore 1.18 (October 15, 2026) for Sweden: the command line for companions, remote control of a companion, traffic without a region and more."
 url: /en/news/meshcore-1-18/
 date: 2026-10-15
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 group: meshcore
 release: {product: meshcore, version: "1.18.0"}
 checkedFirmware: "1.18"
@@ -29,7 +29,8 @@ firmware](../../guider/flasha-firmware/).
   `flood.max.unscoped` and `region allowf *` apply to; see [Regions](../../guider/regioner/).
 - **Acknowledgements sent direct now wait according to `direct.txdelay`**; before, they did not wait at all
   [^blog]. See [Fine-tune](../../guider/repeater/#4-finjustera).
-- **Loop protection** at its minimum level is now the default on repeaters [^blog].
+- **Loop protection** at its minimum level is now the default on repeaters [^blog], but only on a
+  new install. We recommend the mode `moderate`, see [Loop detection](../../guider/repeater/#slingskydd).
 - **A repeater with adverts turned off** also no longer shows when someone searches for nodes [^blog].
 - **The low-battery lockout** when the board starts is turned off on most nRF52 boards
   [^blog]. This affects repeaters on [solar](../../guider/solnoder/).

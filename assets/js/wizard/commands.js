@@ -184,6 +184,9 @@ export function repeaterCommands(s) {
   c.push("set flood.advert.interval 47");
   // 3-byte path hashes in the repeater's own adverts, as the rest of Sweden (operator 2026-11-22).
   c.push("set path.hash.mode 2");
+  // Loop detection (CONTENT-SV-36): moderate, a judgement between strict (drops real 1-byte paths that
+  // share an id) and minimal (lets a 1-byte loop run four times). Firmware 1.14 and later, as path.hash.mode.
+  c.push("set loop.detect moderate");
   // Off-grid repeaters save power; otherwise the repeater's own setting is left alone.
   if (s.offgrid) c.push("powersaving on");
   c.push(`set dutycycle ${s.dutycycle ?? 10}`);
@@ -217,6 +220,7 @@ export function repeaterReview(s, lang) {
     { key: "radio", value: r.freq ? `${sv(r.freq)} MHz · BW ${sv(r.bw)} kHz · SF${r.sf} · CR${r.cr}` : "" },
     { key: "regions", value: ["eu", "europe", "se", ...[s.scope, ...(s.offgrid ? ["offgrid"] : []), ...(s.extraScopes || [])].filter((x) => x && x !== "se")].join(", ") },
     { key: "pathhash", value: swedish ? "3 byte" : "3 bytes" },
+    { key: "loopdetect", value: "moderate" },
     { key: "dutycycle", value: `${s.dutycycle ?? 10} %` },
     { key: "password", value: s.password ? "•".repeat(s.password.length) : "" },
     ...(s.observer ? [{ key: "observer", value: `${s.observer.iata} · wifi ${s.observer.ssid}` }] : []),

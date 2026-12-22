@@ -46,7 +46,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 // breaks several guidelines. It answers as examples/simple_repeater/main.cpp does (echo, then "  -> reply";
 // bare `region` and `neighbors` print several lines, the first after the reply marker: "  -> * F").
 function fakeSerial() {
-  const dev = { name: window.__ccName || "Torpa repeater", radio: "869.525,250.0,11,5", tx: 22, pathHash: 0, floodAdvert: 12, floodMax: 8, home: null, def: null,
+  const dev = { name: window.__ccName || "Torpa repeater", radio: "869.525,250.0,11,5", tx: 22, pathHash: 0, floodAdvert: 12, floodMax: 8, loop: "off", home: null, def: null,
     regions: [{ name: "*", parent: null }, { name: "se-sth", parent: null }], iata: "GOT", relay: "own" };
   const log = [], wire = [], probes = [];
   const OWNER = "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"; // the owner key: must never show
@@ -62,7 +62,7 @@ function fakeSerial() {
     log.push(cmd);
     const gets = { ver: "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-915d25df (Build: 20 Dec 2026)", board: "Heltec V4.3 TFT", "get role": "> repeater",
       "get name": `> ${dev.name}`, "get lat": `> ${window.__ccPos?.lat ?? "0.0"}`, "get lon": `> ${window.__ccPos?.lon ?? "0.0"}`, "get public.key": "> F415473DD701A5B949A039991C672FCF119C564799F0ADE1E1B73150696F66A7", "get radio": `> ${dev.radio}`, "get tx": `> ${dev.tx}`, "get af": "> 1.0", "get flood.max.unscoped": `> ${dev.floodMax}`,
-      "get flood.advert.interval": `> ${dev.floodAdvert}`, "get advert.interval": "> 0", "get path.hash.mode": `> ${dev.pathHash}`,
+      "get flood.advert.interval": `> ${dev.floodAdvert}`, "get advert.interval": "> 0", "get path.hash.mode": `> ${dev.pathHash}`, "get loop.detect": `> ${dev.loop}`,
       "region beacon": " beacon every 0 min (0: off)", "get cmd": "> on, counter 0, no slot", "get cmd.pubkey": `> ${OWNER}`,
       "get relay": `> ${dev.relay}, forwarded 0`, "get mqtt.iata": `> ${dev.iata}`, "region home": ` home is ${dev.home || "*"}`,
       "region default": ` default scope is ${dev.def || "<null>"}`, advert: "OK - Advert sent", "region save": "OK", "region allowf *": "OK" };
@@ -74,7 +74,7 @@ function fakeSerial() {
     // CFG-26: the quick setup writes the position.
     if ((m = cmd.match(/^set (lat|lon) (-?\d+\.\d+)$/))) { window.__ccPos = { lat: "0.0", lon: "0.0", ...window.__ccPos, [m[1]]: m[2] }; return { reply: "OK" }; }
     if ((m = cmd.match(/^set (\S+) (.+)$/))) {
-      const k = { name: "name", radio: "radio", tx: "tx", "path.hash.mode": "pathHash", "flood.advert.interval": "floodAdvert", "flood.max.unscoped": "floodMax", "mqtt.iata": "iata", relay: "relay" }[m[1]];
+      const k = { name: "name", radio: "radio", tx: "tx", "path.hash.mode": "pathHash", "flood.advert.interval": "floodAdvert", "flood.max.unscoped": "floodMax", "loop.detect": "loop", "mqtt.iata": "iata", relay: "relay" }[m[1]];
       if (!k) return { reply: `unknown config: ${m[1]}` };
       dev[k] = /^\d+$/.test(m[2]) ? Number(m[2]) : m[2];
       return { reply: m[1] === "radio" ? "OK - reboot to apply" : "OK" };
