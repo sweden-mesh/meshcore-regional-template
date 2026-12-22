@@ -4,6 +4,17 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.98.0 — 2026-12-22
+
+- Config check: one page for a repeater or a companion, over USB or Bluetooth. Two buttons, "Anslut med USB" and
+  "Anslut med Bluetooth" (Bluetooth only in browsers that have it: Chrome and Edge on a computer, Android); the page
+  tells a repeater console from a companion by itself (CFG-29a, 29b).
+- A companion is read (name, key, radio, transmit power, position, firmware, board, channels, the default region;
+  the channel secret, the Bluetooth PIN and the region key are never read, and masked in the raw log), judged on the
+  radio preset, transmit power, name prefix and region with the repeater's rules, and mended with read-back, in
+  the same Report and Mend steps as a repeater (CFG-29c to 29f).
+- CI compares against v0.98.0.
+
 ## v0.97.4 — 2026-12-22
 
 - Config check: a repeater that looks new shows only the "Repeatern verkar inte vara konfigurerad" notice, the box
