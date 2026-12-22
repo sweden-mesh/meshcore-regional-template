@@ -6,8 +6,11 @@ url: /en/guides/own-broker/
 weight: 108
 group: regioner
 date: 2026-11-16
-lastmod: 2026-11-30
+lastmod: 2026-12-22
 ---
+
+Do you only want to connect your repeater to MQTT and the map? Read [MeshCore MQTT](../visa-pa-kartan/).
+This page is about when a region wants a broker of its own.
 
 **You don't need your own: the shared broker works.** The broker
 `{{< param "backend.host" >}}` accepts repeaters from every region. It passes signed

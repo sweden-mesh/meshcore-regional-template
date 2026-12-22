@@ -1,7 +1,7 @@
 ---
-title: "Kartan och observatörer"
-seoTitle: "MeshCore-kartan och observatörer (MQTT)"
-description: "Vad MeshCore-kartan visar och var datan kommer ifrån, vad en observatör skickar, tre sätt att bli observatör och IATA-koden för ditt län."
+title: "MeshCore till MQTT och kartan"
+seoTitle: "MeshCore till MQTT: observatör och kartan"
+description: "Så skickar en MeshCore-nod det den hör till MQTT och kartan: vad en observatör skickar, tre sätt att bli observatör och IATA-koden för ditt län."
 weight: 100
 group: repeater
 source:
@@ -15,8 +15,9 @@ checkedFirmware: "1.19"
 checkedOn: 2026-12-22
 ---
 
-En **observatör** är en repeater, eller en dator vid en radio, som skickar det den hör till en
-server, och kartan visar det. Meshnätet fungerar likadant utan observatörer. **Din repeater
+Med **MQTT** skickar en MeshCore-nod det den hör vidare till en server över internet, och därifrån
+får kartan sin data. En nod som gör det kallas **observatör**: en repeater med Observer-firmware,
+eller en dator vid en radio. Meshnätet fungerar likadant utan observatörer. **Din repeater
 behöver inte vara observatör för att synas på kartan:** det räcker att en observatör hör dess
 advert.
 
@@ -76,7 +77,7 @@ kommandoservern på ett kort utan PSRAM, om den står på `analyzer-eu` eller in
 | [Dator med repeater](#2-en-dator-med-repeatern-på-usb) | vilken repeater som helst | en dator eller Raspberry Pi, egen firmware | repeatern saknar wifi, till exempel nRF52 på sol |
 | [Dator med companion](#3-en-dator-med-en-companion) | en companion | en dator eller Raspberry Pi | du vill rapportera utan repeater |
 
-### 1. Observer-firmware
+### 1. Observer-firmware (MQTT direkt från repeatern) {#1-observer-firmware}
 
 1. Flasha Observer-firmware från [MeshCore Observer-projektets flasher](https://observer.gessaman.com/);
    se [Välj och flasha firmware](../flasha-firmware/#repeater). Den behöver ett kort med wifi.

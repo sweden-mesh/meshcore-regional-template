@@ -1,7 +1,7 @@
 ---
-title: "The map and observers"
-seoTitle: "The MeshCore map and observers (MQTT)"
-description: "What the MeshCore map shows and where its data comes from, what an observer sends, three ways to become an observer, and the IATA code for your county."
+title: "MeshCore MQTT and the map"
+seoTitle: "MeshCore MQTT: observer firmware and the map"
+description: "How a MeshCore node sends what it hears to MQTT and the map: what an observer sends, three ways to become an observer, and the IATA code for your county."
 url: /en/guides/map-and-observers/
 weight: 100
 group: repeater
@@ -16,8 +16,9 @@ checkedFirmware: "1.19"
 checkedOn: 2026-12-22
 ---
 
-An **observer** is a repeater, or a computer next to a radio, that sends what it hears to a
-server, and the map shows it. The mesh works just the same without observers. **Your repeater
+With **MQTT** a MeshCore node passes what it hears on to a server over the internet, and that is
+where the map gets its data. A node that does this is called an **observer**: a repeater running
+the Observer firmware, or a computer next to a radio. The mesh works just the same without observers. **Your repeater
 doesn't need to be an observer to show up on the map:** it is enough that an observer hears its
 advert.
 

@@ -6,7 +6,7 @@ url: /en/troubleshooting/observer-not-on-map/
 category: mqtt
 weight: 10
 date: 2026-11-13
-lastmod: 2026-11-16
+lastmod: 2026-12-22
 ---
 
 ## Likely causes {#troliga-orsaker}
@@ -32,8 +32,8 @@ get mqtt.iata
 
 1. Wi-Fi: `set wifi.ssid <name>` and `set wifi.pwd <password>`, then `reboot`.
 2. IATA: `set mqtt.iata {{< iata >}}`.
-3. The broker: run the MQTT step in the wizard again, or see [Your repeater on the
-   map](../../guider/visa-pa-kartan/).
+3. The broker: run the MQTT step in the wizard again, or see [MeshCore
+   MQTT](../../guider/visa-pa-kartan/).
 4. If `observer` is missing from `ver`: [flash](../../guider/flasha-firmware/) Observer firmware with
    *Update*.
 

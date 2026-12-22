@@ -9,7 +9,7 @@ source:
   license: "CC BY 4.0"
   changes: "Flashningsdelen omskriven som egen guide; val av firmware via firmwareväljaren; filer och adresser för ESP32; felsökning tillagd."
 date: 2026-11-12
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -46,7 +46,7 @@ Din egen radio, den du parar med appen:
 1. I [webbflashern]({{< param "firmware.flasher" >}}): välj din radio och **Repeater**.
 2. Ska repeatern också visa på kartan vad den hör, flasha **Observer**-firmware i stället, från
    [MeshCore Observer-projektets flasher](https://observer.gessaman.com/). Den behöver ett kort med
-   wifi; se [Kartan och observatörer](../visa-pa-kartan/).
+   wifi; se [MeshCore till MQTT](../visa-pa-kartan/).
 3. Webbflashern har ingen separat strömsnål firmware. Ska repeatern gå på batteri eller sol slår du på
    strömsparläget efter flashningen; se [Bygg en repeater](../bygg-en-repeater/#spara-ström).
 

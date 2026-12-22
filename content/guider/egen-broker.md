@@ -5,8 +5,11 @@ description: "Du behöver ingen egen broker: den gemensamma fungerar för alla r
 weight: 108
 group: regioner
 date: 2026-11-16
-lastmod: 2026-11-30
+lastmod: 2026-12-22
 ---
+
+Vill du bara ansluta din repeater till MQTT och kartan? Läs [MeshCore till MQTT](../visa-pa-kartan/).
+Den här sidan handlar om när en region vill ha en egen broker.
 
 **Du behöver ingen egen: den gemensamma brokern fungerar.** Brokern
 `{{< param "backend.host" >}}` tar emot repeatrar från alla regioner. Den skickar vidare

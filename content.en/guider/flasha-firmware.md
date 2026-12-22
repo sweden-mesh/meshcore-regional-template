@@ -10,7 +10,7 @@ source:
   license: "CC BY 4.0"
   changes: "Flashing section rewritten as a guide of its own; firmware choice via the firmware picker; files and addresses for ESP32; troubleshooting added."
 date: 2026-11-12
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -47,7 +47,7 @@ Your own radio, the one you pair with the app:
 1. In the [web flasher]({{< param "firmware.flasher" >}}): choose your radio and **Repeater**.
 2. If the repeater should also show on the map what it hears, flash **Observer** firmware instead,
    from the [MeshCore Observer project's flasher](https://observer.gessaman.com/). It needs a board
-   with Wi-Fi; see [The map and observers](../visa-pa-kartan/).
+   with Wi-Fi; see [MeshCore MQTT](../visa-pa-kartan/).
 3. The web flasher has no separate low-power firmware. If the repeater will run on battery or solar,
    turn on power saving after flashing; see [Build a repeater](../bygg-en-repeater/#spara-ström).
 
