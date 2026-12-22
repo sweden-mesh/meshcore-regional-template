@@ -11,7 +11,7 @@ check() { if grep -q "$2" "$P/$1"; then echo "ok   $3"; else echo "FAIL $3"; fai
 check index.html "<title>MeshCore i Sverige – karta" "strings: the front page's title names Sverige"
 check index.html "<h1>MeshCore i Sverige</h1>" "strings: the hero names Sverige"
 check guider/regioner/index.html "<title>Regioner (scope) – MeshCore Sverige</title>" "strings: a guide's title ends in MeshCore Sverige"
-check guider/regioner/index.html "<span data-r=name>Sverige</span> · Regionens scope: <code class=scope data-r=scope>se</code>" "strings: the footer holds the county spans, Sverige and se"
+check guider/regioner/index.html "<span data-r=name>Sverige</span><br>Regionens scope: <code class=scope data-r=scope>se</code>" "strings: the footer holds the county spans, Sverige and se"
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.

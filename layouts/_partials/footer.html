@@ -5,9 +5,9 @@
       {{- if site.Params.national }}
       {{- /* National: the page's county, or "Sverige" and se; the apply script fills the chosen county. */}}
       {{- $r := partialCached "region.html" . "region" }}{{ with partial "lan-page.html" . }}{{ $r = . }}{{ end }}
-      <p class="muted"><span data-r="name">{{ $r.name }}</span> · {{ T "network_scope" }} <code class="scope" data-r="scope">{{ $r.scope }}</code></p>
+      <p class="muted"><span data-r="name">{{ $r.name }}</span><br>{{ T "network_scope" }} <code class="scope" data-r="scope">{{ $r.scope }}</code></p>
       {{- else }}
-      <p class="muted">{{ with partialCached "region.html" . "region" }}{{ .name }} · {{ T "network_scope" }} <code class="scope">{{ .scope }}</code>{{ end }}</p>
+      <p class="muted">{{ with partialCached "region.html" . "region" }}{{ .name }}<br>{{ T "network_scope" }} <code class="scope">{{ .scope }}</code>{{ end }}</p>
       {{- end }}
       {{- /* The people behind the site, under the site's name (params.credits: name, url optional). */}}
       {{- with site.Params.credits }}
