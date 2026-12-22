@@ -10,7 +10,9 @@ fail=0
 check() { if grep -q "$2" "$P/$1"; then echo "ok   $3"; else echo "FAIL $3"; fail=1; fi; }
 check index.html "<title>MeshCore i Sverige – karta" "strings: the front page's title names Sverige"
 check index.html "<h1>MeshCore i Sverige</h1>" "strings: the hero names Sverige"
-check guider/regioner/index.html "<title>Regioner (scope) – MeshCore Sverige</title>" "strings: a guide's title ends in MeshCore Sverige"
+check guider/etikett/index.html "<title>Sändningstid är gemensam – MeshCore Sverige</title>" "strings: a guide's title ends in MeshCore Sverige"
+check guider/regioner/index.html "<title>MeshCore-regioner: så ställer du in region (scope)</title>" "strings: a seoTitle that names MeshCore keeps it (SEO-SV-40)"
+check lan/index.html ">MeshCore-regioner</a>" "/lan/ links the region guide by its search name (SEO-SV-40)"
 check guider/regioner/index.html "<span data-r=name>Sverige</span><br>Regionens scope: <code class=scope data-r=scope>se</code>" "strings: the footer holds the county spans, Sverige and se"
 check index.html '<li>Riksexemplet</li><li><a href=https://example.org/county-data class="ext footer-help" target=_blank rel=noopener>Vill du hjälpa?</a></li>' "footer: Vill du hjälpa? last under Med bidrag från (UX-SV-17)"
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.

@@ -12,6 +12,10 @@
       {{- end }}
       <li><a href="{{ "/" | relLangURL }}?lan=se" data-lan-pick="se">{{ T "lan_sweden" }}</a></li>
     </ul>
+    {{- /* SEO-SV-40: the region guide, linked by the name people search for. */}}
+    {{- with site.GetPage "/guider/regioner" }}
+    <p>{{ T "lan_regions_more" (dict "URL" .RelPermalink "Title" .LinkTitle) | markdownify }}</p>
+    {{- end }}
     {{- /* Areas that are not their own region (B-360): pages with an `area` (SCB code) in front matter. */}}
     {{- with sort (where site.RegularPages "Params.area" "!=" nil) "Title" }}
     <p>{{ T "lan_areas" }} {{ range $i, $p := . }}{{ if $i }}, {{ end }}<a href="{{ $p.RelPermalink }}">{{ $p.Params.areaName | default $p.Title }}</a>{{ end }}.</p>

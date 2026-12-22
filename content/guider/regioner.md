@@ -1,6 +1,8 @@
 ---
-title: "Regioner (scope)"
-description: "Vad en region (scope) är i MeshCore, vilken region som gäller här, hur du ställer in den på en repeater, och kommunregioner och offgrid."
+title: "MeshCore-regioner (scope)"
+linkTitle: "MeshCore-regioner"
+seoTitle: "MeshCore-regioner: så ställer du in region (scope)"
+description: "MeshCore-regioner i Sverige: vad en region (scope) är, vilken som gäller här och hur du ställer in den på en repeater, med kommunregioner och offgrid."
 weight: 30
 group: regioner
 source:
@@ -9,7 +11,7 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven efter den svenska tvånivåmodellen (se + länets namn, inga kommunkoder); regionsvärden från sidans inställningar; verktyget ersatt av färdiga kommandon."
 date: 2026-11-12
-lastmod: 2026-12-19
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---

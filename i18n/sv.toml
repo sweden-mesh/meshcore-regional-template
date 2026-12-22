@@ -1268,6 +1268,9 @@ other = "Repeatrar med lou-20 eller senare svarar på `test` här. Skicka ett `t
 other = "Chattkanalerna skiljer sig mellan länen. [Välj ditt län]({{ .URL }}) så visas länets kanaler och testkanal här."
 [lan_se_net_text]
 other = "I hela landet används regionen (scope) `se`, och varje län har dessutom sin egen region. Testkanalen för hela landet är `#test-se`; repeatrar med lou-20 eller senare svarar på `test` där. Skicka ett `test`, vänta två minuter och upprepa det inte. Kartan nedan visar repeatrarna och observatörerna som hörs i hela landet. [Välj ditt län]({{ .URL }}) för länets region och kanaler."
+[lan_regions_more]
+other = "Varje län har en egen region. Hur du ställer in den på en repeater står i [{{ .Title }}]({{ .URL }})."
+
 [lan_se_local_intro]
 other = "Sidorna här gäller hela landet: hur regionerna hänger ihop, vilka kanaler som finns och hur du skickar ditt första meddelande."
 [lan_se_national_tag]
