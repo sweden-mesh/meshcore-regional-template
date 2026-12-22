@@ -1471,7 +1471,7 @@ other = "Connect the repeater"
 [cc_connect_help]
 other = "The repeater must be on and connected with USB. Close other programs that use the port, such as a terminal or the flasher."
 [cc_connect]
-other = "Connect and read"
+other = "Connect with USB"
 [cc_lan_open]
 other = "Choose county"
 [cc_needlan]
@@ -1499,6 +1499,24 @@ other = "No port chosen. Press the button again and pick the repeater's port."
 
 [cc_released]
 other = "The port is released so other programs can reach the repeater. It opens again at the next step."
+[cc_connect_ble]
+other = "Connect with Bluetooth"
+[cc_ble_browsers]
+other = "Bluetooth works in Chrome and Edge on a computer and on Android, not on iPhone or iPad. A repeater connects with USB."
+[cc_pickble]
+other = "Pick the device in the box the browser opens."
+[cc_noble]
+other = "No device chosen. Press the button again and pick the device."
+[cc_detecting]
+other = "Finding out what is connected."
+[cc_device]
+other = "Connected device: {kind}"
+[cc_devicerepeater]
+other = "Repeater"
+[cc_devicecompanion]
+other = "Companion"
+[cc_companionsoon]
+other = "This is a companion. The page cannot check companions yet; that is coming. For now it checks repeaters only."
 [cc_reading]
 other = "Reading: {cmd}"
 [cc_readdone]

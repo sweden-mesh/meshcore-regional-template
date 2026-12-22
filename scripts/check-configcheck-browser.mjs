@@ -48,9 +48,9 @@ const base = `http://127.0.0.1:${server.address().port}`;
 function fakeSerial() {
   const dev = { name: window.__ccName || "Torpa repeater", radio: "869.525,250.0,11,5", tx: 22, pathHash: 0, floodAdvert: 12, floodMax: 8, home: null, def: null,
     regions: [{ name: "*", parent: null }, { name: "se-sth", parent: null }], iata: "GOT", relay: "own" };
-  const log = [], wire = [];
+  const log = [], wire = [], probes = [];
   const OWNER = "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"; // the owner key: must never show
-  window.__cc = { dev, log, wire, OWNER };
+  window.__cc = { dev, log, wire, OWNER, probes };
   const tree = () => {
     const out = [];
     const walk = (parent, depth) => { for (const r of dev.regions.filter((x) => x.parent === parent)) { out.push(`${" ".repeat(depth)}${r.name}${r.name === dev.home ? "^" : ""} F`); walk(r.name, depth + 1); } };
@@ -93,10 +93,22 @@ function fakeSerial() {
   const port = {
     getInfo: () => ({ usbVendorId: 0x303a, usbProductId: 0x1001 }),
     async open() {
-      let ctrl;
+      let ctrl, line = "";
       this.readable = new ReadableStream({ start(c) { ctrl = c; } });
       this.writable = new WritableStream({ write(chunk) {
-        const cmd = dec.decode(chunk).replace(/\r$/, "");
+        // CFG-29b: a companion on the port (__ccCompanion) answers the companion's frames and nothing else.
+        if (window.__ccCompanion) { companion(new Uint8Array(chunk), (b) => setTimeout(() => { try { ctrl.enqueue(b); } catch { /* closed */ } }, 5)); return; }
+        // A console keeps what it is sent until the line ends.
+        line += dec.decode(chunk);
+        if (!line.endsWith("\r")) return;
+        const cmd = line.replace(/\r$/, "");
+        line = "";
+        // CFG-29b: the page's companion probe (APP_START) ended by the page: kept apart, not a command of the read.
+        if (cmd.startsWith("<")) {
+          probes.push(cmd);
+          if (!window.__ccSilent) setTimeout(() => { try { ctrl.enqueue(enc.encode(cmd.replace(/[\x00-\x1f]/g, "") + "\r\n  -> Unknown command\r\n")); } catch { /* closed */ } }, 5);
+          return;
+        }
         if (window.__ccSilent) { log.push(cmd); return; } // a port held elsewhere, or a charge-only cable: no echo, no answer
         const a = answer(cmd);
         setTimeout(() => {
@@ -111,6 +123,30 @@ function fakeSerial() {
     },
     async close() {},
   };
+  // CFG-29b: a companion: '<' len payload in, '>' len payload out; APP_START gets SELF_INFO, after some boot text.
+  const SELF_INFO = Uint8Array.from([5, 1, 22, 22, ...Array.from({ length: 32 }, (_, i) => i + 1), ...new Array(22).fill(0), ...enc.encode("Kompis"), 0]);
+  const framed = (p) => Uint8Array.from([0x3e, p.length & 0xff, p.length >> 8, ...p]);
+  let cbuf = [];
+  function companion(bytes, emit) {
+    cbuf.push(...bytes);
+    for (;;) {
+      const s = cbuf.indexOf(0x3c);
+      if (s < 0) { cbuf = []; return; }
+      cbuf = cbuf.slice(s);
+      if (cbuf.length < 3 || cbuf.length < 3 + (cbuf[1] | (cbuf[2] << 8))) return;
+      const len = cbuf[1] | (cbuf[2] << 8), payload = cbuf.slice(3, 3 + len);
+      cbuf = cbuf.slice(3 + len);
+      probes.push(payload.map((b) => b.toString(16).padStart(2, "0")).join(""));
+      if (payload[0] === 1) { emit(enc.encode("boot > ok\r\n")); emit(framed(SELF_INFO)); }
+    }
+  }
+  // CFG-29a: a Bluetooth companion with the Nordic UART service, for the Bluetooth button.
+  const NUS = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+  let notify = null;
+  const tx = { addEventListener: (_, fn) => { notify = fn; }, removeEventListener: () => { notify = null; }, startNotifications: async () => {} };
+  const rx = { writeValueWithResponse: async (b) => { probes.push("ble " + [...b].map((x) => x.toString(16).padStart(2, "0")).join("")); if (b[0] === 1) setTimeout(() => notify?.({ target: { value: new DataView(SELF_INFO.slice().buffer) } }), 5); } };
+  const gatt = { connected: false, async connect() { this.connected = true; window.__cc.ble = (window.__cc.ble || 0) + 1; return { getPrimaryService: async () => ({ getCharacteristic: async (u) => (u === NUS.replace("0001", "0002") ? rx : tx) }) }; }, disconnect() { this.connected = false; window.__cc.bleGone = true; } };
+  if (window.__ccBluetooth) Object.defineProperty(navigator, "bluetooth", { value: { requestDevice: async () => ({ name: "MeshCore-Kompis", gatt }) } });
   Object.defineProperty(navigator, "serial", { value: { requestPort: async () => { if (window.__ccCancel) { window.__ccCancel = false; throw new DOMException("No port selected by the user.", "NotFoundError"); } return port; }, getPorts: async () => [port] } });
 }
 
@@ -217,6 +253,9 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
   await page.click("#cc-connect");
   await page.waitForFunction(() => !document.getElementById("cc-report-step").hidden && document.getElementById("cc-summary").textContent, { timeout: 30000 });
   ok(await page.$eval("#cc-nover", (e) => e.hidden), `${width}: the causes hidden once ver answers`);
+  // CFG-29b: each USB connect tried the companion's APP_START first, then read the console; the page says Repeater.
+  const probed = await page.evaluate(() => ({ probes: window.__cc.probes.length, device: document.getElementById("cc-device").textContent, shown: !document.getElementById("cc-device").hidden }));
+  ok(probed.probes === 2 && probed.shown && /Repeater$/.test(probed.device), `${width}: the companion probe once a connect, then the console; the page says Repeater: ${JSON.stringify(probed)}`);
   const first = await page.evaluate(() => window.__ccFirstList);
   ok(first?.[0] === "ok" && first.length > 10 && first.slice(1).every((x) => x === "waiting" || x === "sending") && first.filter((x) => x === "sending").length <= 1, `${width}: after ver, the commands listed and waiting: ${first?.length}`);
   const states = await page.evaluate(() => window.__ccStates);
@@ -609,7 +648,38 @@ async function runFresh(width, dark, en, noMap = false) {
   await page.close();
 }
 
+// CFG-29b: a companion, on USB and on Bluetooth: the page says Companion, that checking one is coming, sends no
+// console command, shows no report, and lets the device go.
+async function runCompanion(road, en) {
+  const tag = `companion ${road}${en ? " en" : ""}`;
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1440, height: 900 });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  await page.evaluateOnNewDocument((road) => { if (road === "usb") window.__ccCompanion = true; else window.__ccBluetooth = true; }, road);
+  await page.evaluateOnNewDocument(fakeSerial);
+  await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
+  await page.goto(base + (en ? "/en/wizard/config-check/" : "/wizard/konfigkoll/"), { waitUntil: "networkidle0" });
+  const ble = await page.$eval("#cc-connect-ble", (b) => ({ shown: b.checkVisibility(), disabled: b.disabled }));
+  if (road === "bluetooth") ok(ble.shown && !ble.disabled, `${tag}: Web Bluetooth: the Bluetooth button is offered`);
+  await page.click(road === "usb" ? "#cc-connect" : "#cc-connect-ble");
+  await page.waitForFunction(() => !document.getElementById("cc-device").hidden && document.getElementById("cc-status").textContent.length > 20, { timeout: 15000 });
+  const r = await page.evaluate(() => ({ device: document.getElementById("cc-device").textContent, status: document.getElementById("cc-status").textContent,
+    bad: document.getElementById("cc-status").classList.contains("cc-bad"), report: document.getElementById("cc-report-step").hidden, log: window.__cc.log.slice(),
+    probes: window.__cc.probes.slice(), gone: window.__cc.bleGone === true }));
+  ok(/Companion$/.test(r.device) && /companion/i.test(r.status) && !r.bad, `${tag}: the page says Companion and that checking one is coming: ${r.device} / ${r.status}`);
+  ok(r.report && r.log.length === 0, `${tag}: no console command, no report: ${JSON.stringify(r.log)}`);
+  ok(road === "usb" ? r.probes.length === 1 && r.probes[0].startsWith("0103") : r.gone && r.probes.length === 0, `${tag}: ${road === "usb" ? "one APP_START frame on the port" : "connected, then let go"}: ${JSON.stringify(r.probes)}`);
+  const bleNote = await page.evaluate(() => [...document.querySelectorAll("#config-check p.muted")].some((p) => /Chrome/.test(p.textContent) && /Android/.test(p.textContent)));
+  ok(bleNote, `${tag}: the page says which browsers have Bluetooth`);
+  ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
+  await page.close();
+}
+
 try {
+  await runCompanion("usb", false);
+  await runCompanion("bluetooth", true);
   await run("/wizard/konfigkoll/", 1440, true, false, "se", { lat: "57.78260", lon: "14.16180" });
   await run("/en/wizard/config-check/", 390, true, true, "14");
   await run("/wizard/konfigkoll/", 1440, false, false, "se", { lat: "57.78260", lon: "14.16180" }, true);

@@ -81,3 +81,27 @@ test("CFG-23: without a county in the header, the page asks for one with the hea
   assert.match(shortcode, /<button[^>]*id="cc-lan-open"[^>]*data-lan-open/, "the button is wired by the header's modal script");
   assert.doesNotMatch(shortcode, /cc-county-select|mappick/, "no county picker of the page's own");
 });
+
+test("CFG-29a/b: Bluetooth and the device found: texts sv and en, passed to the page; only the Bluetooth note names browsers", () => {
+  const keys = [...shortcode.matchAll(/\$keys = \$keys \| append \(slice ([^)]*)\)/g)].flatMap((m) => m[1].match(/"([A-Za-z]+)"/g).map((x) => x.slice(1, -1)));
+  for (const k of ["pickBle", "noBle", "detecting", "device", "deviceRepeater", "deviceCompanion", "companionSoon"]) {
+    assert.ok(keys.includes(k), `the page does not pass ${k}`);
+    for (const lang of ["sv", "en"]) {
+      const v = T[lang][`cc_${k.toLowerCase()}`];
+      assert.ok(v, `${lang}: no text for ${k}`);
+      assert.doesNotMatch(v, /\u2014/, `${lang} ${k}`);
+      assert.doesNotMatch(v, /Chrome|Edge|Firefox|Safari/, `${lang} ${k}`);
+    }
+  }
+  assert.match(shortcode, /id="cc-connect-ble" hidden/, "the Bluetooth button waits for the page to find Web Bluetooth");
+  for (const lang of ["sv", "en"]) {
+    assert.match(T[lang].cc_ble_browsers, /Chrome/, lang);
+    assert.match(T[lang].cc_ble_browsers, /Edge/, lang);
+    assert.match(T[lang].cc_ble_browsers, /Android/, lang);
+    assert.match(T[lang].cc_ble_browsers, /iPhone/, lang);
+    assert.doesNotMatch(T[lang].cc_connect_ble + T[lang].cc_ble_browsers, /\u2014/, lang);
+    assert.match(T[lang].cc_device, /\{kind\}/, lang);
+    assert.equal(T[lang].cc_devicerepeater, "Repeater", lang);
+    assert.equal(T[lang].cc_devicecompanion, "Companion", lang);
+  }
+});

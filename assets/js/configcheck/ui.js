@@ -5,6 +5,8 @@
 // position's map (CFG-25) is the front page's map, loaded once a position is read; the drawing from the
 // county shapes (CFG-23) is kept for when the map library does not load.
 import { SerialLink } from "../wizard/serial.js";
+import { requestUsb, requestBluetooth, serialAvailable, bluetoothAvailable } from "./transport.js";
+import { detectUsb } from "./detect.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules, countyFor } from "./judge.js";
@@ -44,11 +46,14 @@ function init(root) {
   const state = { link: null, rules: null, geo: null, read: null, rows: [], picked: null, choices: {}, before: null };
   const num = (x) => decimal(x);
 
-  if (!("serial" in navigator)) {
+  // CFG-29a: USB where the browser has Web Serial, Bluetooth where it has Web Bluetooth.
+  const usb = serialAvailable(), ble = bluetoothAvailable();
+  $("cc-connect-ble").hidden = !ble;
+  if (!usb) {
     $("cc-connect").disabled = true;
     $("cc-status").textContent = t.noSerial;
     $("cc-status").classList.add("cc-bad");
-    return;
+    if (!ble) return;
   }
 
   // Values as words.
@@ -499,7 +504,8 @@ function init(root) {
   const countyChosen = () => /^\d\d$/.test(siteLan());
   function gate() {
     $("cc-needlan").hidden = countyChosen();
-    $("cc-connect").disabled = !countyChosen();
+    $("cc-connect").disabled = !countyChosen() || !usb;
+    $("cc-connect-ble").disabled = !countyChosen();
   }
   gate();
   // The county to judge by when the home region gives none: the header's.
@@ -567,10 +573,23 @@ function init(root) {
     return r;
   }
 
-  $("cc-connect").addEventListener("click", async () => {
+  // CFG-29b: what the page talks to, shown once known. A companion is not checked yet: the page says so and
+  // lets the device go.
+  function drawDevice(kind) {
+    const box = $("cc-device");
+    box.hidden = !kind;
+    box.textContent = kind ? fill(t.device, { kind: kind === "companion" ? t.deviceCompanion : t.deviceRepeater }) : "";
+  }
+  async function companionFound(link) {
+    try { await link.close(); } catch { /* already gone */ }
+    $("cc-status").textContent = t.companionSoon;
+  }
+
+  const connect = (road) => async () => {
     const status = $("cc-status");
     status.classList.remove("cc-bad");
     $("cc-nover").hidden = true;
+    drawDevice(null);
     if (!countyChosen()) { gate(); return; }
     try {
       // The county shapes, the site's own file, for the position (CFG-23); the check goes on without them.
@@ -581,14 +600,28 @@ function init(root) {
         if (!state.rules) throw new Error(t.noRules);
       }
       if (geo) state.geo = await geo;
-      if (state.link) await state.link.close();
+      if (state.link) { const old = state.link; state.link = null; await old.close(); }
+      if (road === "bluetooth") {
+        status.textContent = t.pickBle;
+        const link = await requestBluetooth();
+        status.textContent = "";
+        await link.open();
+        drawDevice("companion");
+        await companionFound(link);
+        return;
+      }
       if (navigator.serial) status.textContent = t.pickPort;
-      state.link = watch(await SerialLink.request());
+      const usbLink = await requestUsb();
       raw = [];
       $("cc-raw-log").textContent = "";
       $("cc-raw-status").textContent = "";
       status.textContent = "";
-      await state.link.open();
+      await usbLink.open();
+      status.textContent = t.detecting;
+      const found = await detectUsb(usbLink);
+      drawDevice(found.kind);
+      if (found.kind === "companion") { await companionFound(found.link); return; }
+      state.link = watch(usbLink);
       state.read = await read();
       if (state.read.stopped) { $("cc-nover").hidden = false; throw new Error(t.noAnswer); }
       state.choices = {};
@@ -606,10 +639,12 @@ function init(root) {
       heard();
     } catch (err) {
       status.textContent = err.message === "no-web-serial" ? t.noSerial
-        : err.name === "NotFoundError" ? t.noPort : String(err.message || err);
+        : err.name === "NotFoundError" ? (road === "bluetooth" ? t.noBle : t.noPort) : String(err.message || err);
       status.classList.add("cc-bad");
     }
-  });
+  };
+  $("cc-connect").addEventListener("click", connect("usb"));
+  $("cc-connect-ble").addEventListener("click", connect("bluetooth"));
 
   // How the repeater is heard (CFG-9): asked of the site's Beacon after a read, with the public key only.
   const when = new Intl.DateTimeFormat(document.documentElement.lang || "sv", { dateStyle: "medium", timeStyle: "short" });
