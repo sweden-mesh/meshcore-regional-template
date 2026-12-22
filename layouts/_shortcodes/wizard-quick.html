@@ -18,6 +18,7 @@
     <div class="wz-name-row"><span class="wz-prefix" id="wz-prefix"></span><input id="wz-place" type="text" autocomplete="off" spellcheck="false" autocorrect="off" placeholder="{{ T "wz_place_ph" (dict "Place" site.Params.naming.place) }}" aria-describedby="wz-name"></div>
     <label class="wz-check"><input type="checkbox" id="wz-key"> {{ T "wz_key_suffix" }}</label>
     <p class="wz-status" id="wz-name"></p>
+    {{ partial "wizard-owner.html" "wz" }}
   </fieldset>
 
   <fieldset class="wz-step">
@@ -58,7 +59,7 @@
     </details>
   </fieldset>
 </form>
-<div id="wz-texts" hidden data-texts="{{ dict "noSerial" (T "wz_no_serial") "connected" (T "wz_connected") "fix" (T "wz_fix") "fields" (dict "name" (T "wz_f_name") "lat" (T "wz_f_lat") "lon" (T "wz_f_lon") "password" (T "wz_f_password") "tx" (T "wz_f_tx") "radio" (T "wz_f_radio") "scope" (T "wz_f_scope") "extraScopes" (T "wz_f_extraScopes") "mqtt" (T "wz_f_mqtt") "control" (T "wz_f_control") "wifi" (T "wz_f_wifi") "wifiPwd" (T "wz_f_wifiPwd") "iata" (T "wz_f_iata")) "done" (T "wz_done") "failed" (T "wz_failed") "copied" (T "wz_copied") "posSet" (T "wz_pos_set") "bytes" (T "wz_bytes") "tooLong" (T "wz_too_long") "noPos" (T "wz_no_room") "suffix" (T "wz_suffix") "review" (dict "name" (T "wz_rv_name") "position" (T "wz_rv_position") "radio" (T "set_radio") "regions" (T "wz_rv_regions") "pathhash" (T "wz_rv_pathhash") "loopdetect" (T "wz_rv_loopdetect") "rxgain" (T "wz_rv_rxgain") "dutycycle" (T "wz_rv_dutycycle") "observer" (T "wz_obs") "mqtt" (T "wz_rv_mqtt") "control" (T "wz_rv_control") "password" (T "wz_rv_password") "none" (T "wz_rv_none")) | jsonify }}"></div>
+<div id="wz-texts" hidden data-texts="{{ dict "noSerial" (T "wz_no_serial") "connected" (T "wz_connected") "fix" (T "wz_fix") "fields" (dict "name" (T "wz_f_name") "lat" (T "wz_f_lat") "lon" (T "wz_f_lon") "password" (T "wz_f_password") "tx" (T "wz_f_tx") "radio" (T "wz_f_radio") "scope" (T "wz_f_scope") "extraScopes" (T "wz_f_extraScopes") "mqtt" (T "wz_f_mqtt") "control" (T "wz_f_control") "wifi" (T "wz_f_wifi") "wifiPwd" (T "wz_f_wifiPwd") "iata" (T "wz_f_iata") "owner" (T "wz_f_owner")) "done" (T "wz_done") "failed" (T "wz_failed") "copied" (T "wz_copied") "posSet" (T "wz_pos_set") "bytes" (T "wz_bytes") "tooLong" (T "wz_too_long") "noPos" (T "wz_no_room") "suffix" (T "wz_suffix") "review" (dict "name" (T "wz_rv_name") "owner" (T "wz_rv_owner") "position" (T "wz_rv_position") "radio" (T "set_radio") "regions" (T "wz_rv_regions") "pathhash" (T "wz_rv_pathhash") "loopdetect" (T "wz_rv_loopdetect") "rxgain" (T "wz_rv_rxgain") "dutycycle" (T "wz_rv_dutycycle") "observer" (T "wz_obs") "mqtt" (T "wz_rv_mqtt") "control" (T "wz_rv_control") "password" (T "wz_rv_password") "none" (T "wz_rv_none")) | jsonify }}"></div>
 {{- with resources.Get "js/wizard/quick.js" | js.Build (dict "minify" true "format" "esm" "target" "es2020") | fingerprint }}
 <script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
 {{- end }}

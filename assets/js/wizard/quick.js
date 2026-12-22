@@ -2,7 +2,7 @@
 // Web Serial (or copy the commands). Command building, the serial link and the
 // map pick are their own tested modules.
 import { createPicker } from "./mappick.js";
-import { repeaterCommands, repeaterReview } from "./commands.js";
+import { repeaterCommands, repeaterReview, LIMITS } from "./commands.js";
 import { initNeighbours } from "./neighbours.js";
 import { initMqtt } from "./mqtt.js";
 import { initControl } from "./control.js";
@@ -22,6 +22,8 @@ function init(form) {
   const $ = (id) => document.getElementById(id);
   const state = { pos: null, publicKey: null, link: null };
   const bytes = (s) => new TextEncoder().encode(s).length;
+  // CONTENT-SV-37: the contact text's byte count, against the firmware's 119.
+  const ownerText = (o) => { const b = bytes(o.trim()); return b ? `${b}/${LIMITS.ownerBytes} ${t.bytes}${b > LIMITS.ownerBytes ? ` · ${t.tooLong}` : ""}` : ""; };
   $("wz-prefix").textContent = namePrefix(ds.pattern);
   // Nothing is submitted; Enter in a field must not reload the page.
   form.addEventListener("submit", (e) => e.preventDefault());
@@ -34,7 +36,7 @@ function init(form) {
   const regional = (o) => { const m = o && mqtt(); return m && { ...m, iata: o.iata || m.iata }; };
   const settings = () => {
     const extra = nb.scopes();
-    return { name: buildName(ds.pattern, $("wz-place").value, state.publicKey, $("wz-key").checked), lat: state.pos?.lat, lon: state.pos?.lon,
+    return { name: buildName(ds.pattern, $("wz-place").value, state.publicKey, $("wz-key").checked), owner: $("wz-owner").value, lat: state.pos?.lat, lon: state.pos?.lon,
       password: $("wz-pass").value, offgrid: $("wz-offgrid").checked, firmware: form.querySelector('input[name="wz-fw"]:checked')?.value, radio, scope: ds.scope, extraScopes: extra, observer: obs.get(), mqtt: regional(obs.get()), control: control() };
   };
 
@@ -45,6 +47,7 @@ function init(form) {
     if (b > 31) msg += ` · ${t.tooLong}`; else if (b > 23) msg += ` · ${t.noPos}`;
     if (s.name && $("wz-key").checked && !state.publicKey) msg += ` · ${t.suffix}`;
     $("wz-name").textContent = msg;
+    $("wz-owner-out").textContent = ownerText(s.owner);
     $("wz-review").replaceChildren(...repeaterReview(s).map(({ key, value }) => {
       const row = document.createElement("div");
       const dt = document.createElement("dt"); dt.textContent = t.review[key];
@@ -63,7 +66,7 @@ function init(form) {
     state.pos = p; $("wz-pos").textContent = `${t.posSet} ${p.lat}, ${p.lon}`; nb.setPosition(p.lat, p.lon); obs.setPosition(p.lat, p.lon);
   } }).catch(() => {});
 
-  for (const id of ["wz-place", "wz-pass"]) $(id).addEventListener("input", update);
+  for (const id of ["wz-place", "wz-owner", "wz-pass"]) $(id).addEventListener("input", update);
   $("wz-key").checked = wantsKeySuffix(ds.pattern);
   for (const id of ["wz-offgrid", "wz-key"]) $(id).addEventListener("change", update);
   for (const r of form.querySelectorAll('input[name="wz-fw"]')) r.addEventListener("change", update);
@@ -94,7 +97,7 @@ function init(form) {
     if (errors.length) {
       // Say what to fix and go to the first field that has it; nothing is sent.
       $("wz-device").textContent = $("wz-cmds").textContent;
-      const el = { name: $("wz-place"), password: $("wz-pass"),
+      const el = { name: $("wz-place"), owner: $("wz-owner"), password: $("wz-pass"),
         wifi: form.querySelector("[data-obs-ssid]"), wifiPwd: form.querySelector("[data-obs-pwd]"), iata: form.querySelector("[data-obs-iata]") }[errors[0].field];
       el?.focus();
       return;

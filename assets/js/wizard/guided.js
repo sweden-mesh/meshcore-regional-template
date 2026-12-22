@@ -2,7 +2,7 @@
 // a time with the reason for each value, a review of what changes on the
 // device, and a test before mounting. Shares the tested modules.
 import { createPicker } from "./mappick.js";
-import { repeaterCommands } from "./commands.js";
+import { repeaterCommands, LIMITS } from "./commands.js";
 import { initNeighbours } from "./neighbours.js";
 import { initMqtt } from "./mqtt.js";
 import { initControl } from "./control.js";
@@ -23,6 +23,8 @@ function init(form) {
   const steps = [...form.querySelectorAll(".wz-step")];
   const state = { pos: null, publicKey: null, link: null, device: null, step: 0 };
   const bytes = (s) => new TextEncoder().encode(s).length;
+  // CONTENT-SV-37: the contact text's byte count, against the firmware's 119.
+  const ownerText = (o) => { const b = bytes(o.trim()); return b ? `${b}/${LIMITS.ownerBytes} ${t.bytes}${b > LIMITS.ownerBytes ? ` · ${t.tooLong}` : ""}` : ""; };
   q("[data-prefix]").textContent = namePrefix(ds.pattern);
   // Nothing is submitted; Enter in a field must not reload the page.
   form.addEventListener("submit", (e) => e.preventDefault());
@@ -72,7 +74,7 @@ function init(form) {
   const regional = (o) => { const m = o && mqtt(); return m && { ...m, iata: o.iata || m.iata }; };
   const settings = () => {
     const extra = nb.scopes();
-    return { name: buildName(ds.pattern, q("#wzg-place").value, state.publicKey, q("#wzg-key").checked), lat: state.pos?.lat, lon: state.pos?.lon,
+    return { name: buildName(ds.pattern, q("#wzg-place").value, state.publicKey, q("#wzg-key").checked), owner: q("#wzg-owner").value, lat: state.pos?.lat, lon: state.pos?.lon,
       tx: q("#wzg-tx").value.trim(), password: q("#wzg-pass").value, guest: q("#wzg-guest").value, offgrid: q("#wzg-offgrid").checked, firmware: q('input[name="wzg-fw"]:checked')?.value, radio, scope: ds.scope, extraScopes: extra, observer: obs.get(), mqtt: regional(obs.get()), control: control() };
   };
 
@@ -83,6 +85,7 @@ function init(form) {
     if (b > 31) msg += ` · ${t.tooLong}`; else if (b > 23) msg += ` · ${t.noPos}`;
     if (s.name && q("#wzg-key").checked && !state.publicKey) msg += ` · ${t.suffix}`;
     q('[data-out="name"]').textContent = msg;
+    q("#wzg-owner-out").textContent = ownerText(s.owner);
     const { commands, errors } = repeaterCommands(s);
     q("[data-cmds]").textContent = errors.length ? `${t.fix}: ${[...new Set(errors.map((e) => t.fields?.[e.field] || e.field))].join(", ")}` : commands.join("\n");
     q("[data-send]").disabled = !state.link;
@@ -117,7 +120,7 @@ function init(form) {
     state.pos = p; q('[data-out="pos"]').textContent = `${t.posSet} ${p.lat}, ${p.lon}`; nb.setPosition(p.lat, p.lon); obs.setPosition(p.lat, p.lon);
   } }).then((pk) => { picker = pk; }).catch(() => {});
 
-  for (const id of ["#wzg-place", "#wzg-pass", "#wzg-guest", "#wzg-tx"]) q(id).addEventListener("input", update);
+  for (const id of ["#wzg-place", "#wzg-owner", "#wzg-pass", "#wzg-guest", "#wzg-tx"]) q(id).addEventListener("input", update);
   q("#wzg-key").checked = wantsKeySuffix(ds.pattern);
   for (const id of ["#wzg-offgrid", "#wzg-key"]) q(id).addEventListener("change", update);
   for (const r of form.querySelectorAll('input[name="wzg-fw"]')) r.addEventListener("change", update);
@@ -151,7 +154,7 @@ function init(form) {
     if (errors.length) {
       // Say what to fix and go to the first field that has it; nothing is sent.
       q('[data-out="device"]').textContent = q("[data-cmds]").textContent;
-      const el = { name: q("#wzg-place"), password: q("#wzg-pass"), guest: q("#wzg-guest"), tx: q("#wzg-tx"),
+      const el = { name: q("#wzg-place"), owner: q("#wzg-owner"), password: q("#wzg-pass"), guest: q("#wzg-guest"), tx: q("#wzg-tx"),
         wifi: q("[data-obs-ssid]"), wifiPwd: q("[data-obs-pwd]"), iata: q("[data-obs-iata]") }[errors[0].field];
       if (el) { show(steps.indexOf(el.closest(".wz-step"))); el.focus(); }
       return;

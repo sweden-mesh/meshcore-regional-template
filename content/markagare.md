@@ -42,7 +42,8 @@ Det blir högst runt 9 kWh om året, några tior kronor. Med solpanel kostar den
 ## Vem äger och vem ansvarar?
 
 - **Utrustningen ägs av den som sätter upp den**, inte av dig. Skriv gärna ner vem det är och hur
-  du når personen.
+  du når personen. Ägaren kan också lägga in en kontaktuppgift i själva repeatern, som andra i
+  nätet kan läsa.
 - **Kom överens om ansvaret** för skador på utrustningen och för skador den skulle kunna orsaka.
   Den som äger repeatern kan kontrollera vad den egna hemförsäkringen täcker. Du kan fråga ditt
   försäkringsbolag om det gäller ditt tak eller din mast.

@@ -53,6 +53,14 @@ test("CONTENT-SV-38: a rule set without rx_gain leaves receive gain unjudged; th
   assert.equal(check(rules, { rxGain: "on", board: "Station G20" })[0].weight, null, "a prefix alone is not the board");
 });
 
+test("CONTENT-SV-37: a rule set without owner_info leaves the contact text unjudged", () => {
+  const old = structuredClone(V.rules);
+  delete old.checks.owner_info;
+  assert.deepEqual(check(parseRules(old), { ownerInfo: "" }), []);
+  assert.equal(check(rules, { ownerInfo: "" })[0].weight, "advice");
+  assert.deepEqual(check(rules, { ownerInfo: "" })[0].fix, []);
+});
+
 test("helpers: county, board, name", () => {
   assert.equal(countyFor(rules, " SE-JKP ").scope, "se-jkp");
   assert.equal(countyFor(rules, ""), null);

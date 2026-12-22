@@ -3,9 +3,10 @@
 // in the firmware's docs/cli_commands.md (set radio, set tx, set name,
 // set lat/lon, region def/allowf/save, set dutycycle, password, advert, reboot).
 // Limits from the firmware: name 31 bytes (22 leaves room for a position in
-// the advert), admin password 15 characters (char password[16]).
+// the advert), admin password 15 characters (char password[16]), owner contact text 119 bytes
+// (char owner_info[120], CommonCLI.h; `set owner.info` copies bytes up to it and turns `|` into a new line).
 
-export const LIMITS = { nameBytes: 31, nameBytesWithPosition: 22, password: 15 };
+export const LIMITS = { nameBytes: 31, nameBytesWithPosition: 22, password: 15, ownerBytes: 119 };
 
 const bytes = (s) => new TextEncoder().encode(s).length;
 const num = (x) => (typeof x === "number" ? x : Number(String(x).replace(",", ".")));
@@ -17,6 +18,10 @@ export function validateRepeater(s) {
   else if (bytes(name) > LIMITS.nameBytes) errors.push({ field: "name", code: "too-long" });
   else if (s.lat != null && bytes(name) > LIMITS.nameBytesWithPosition) warnings.push({ field: "name", code: "no-room-for-position" });
   if (/[\r\n]/.test(name)) errors.push({ field: "name", code: "newline" });
+  // Optional contact text (CONTENT-SV-37): one console line, so no line break; `|` is the firmware's new line.
+  const owner = (s.owner || "").trim();
+  if (bytes(owner) > LIMITS.ownerBytes) errors.push({ field: "owner", code: "too-long" });
+  if (/[\r\n]/.test(owner)) errors.push({ field: "owner", code: "newline" });
   const hasPos = s.lat != null || s.lon != null;
   if (hasPos) {
     const lat = num(s.lat), lon = num(s.lon);
@@ -169,6 +174,9 @@ export function repeaterCommands(s) {
     c.push(`set lat ${num(s.lat).toFixed(4)}`);
     c.push(`set lon ${num(s.lon).toFixed(4)}`);
   }
+  // The owner's contact text (CONTENT-SV-37), only when filled in: an empty field leaves the repeater's own.
+  // Firmware 1.12 and later; older answers "unknown config", which apply.js skips.
+  if ((s.owner || "").trim()) c.push(`set owner.info ${s.owner.trim()}`);
   c.push("set flood.max.unscoped 16");
   c.push("region allowf *");
   c.push(regionDef(s.scope, s.extraScopes, s.offgrid));
@@ -219,6 +227,7 @@ export function repeaterReview(s, lang) {
   const swedish = (lang || globalThis.document?.documentElement.lang || "sv").startsWith("sv");
   return [
     { key: "name", value: (s.name || "").trim() },
+    { key: "owner", value: (s.owner || "").trim() },
     { key: "position", value: hasPos ? `${num(s.lat).toFixed(4)}, ${num(s.lon).toFixed(4)}` : "" },
     { key: "radio", value: r.freq ? `${sv(r.freq)} MHz · BW ${sv(r.bw)} kHz · SF${r.sf} · CR${r.cr}` : "" },
     { key: "regions", value: ["eu", "europe", "se", ...[s.scope, ...(s.offgrid ? ["offgrid"] : []), ...(s.extraScopes || [])].filter((x) => x && x !== "se")].join(", ") },

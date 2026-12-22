@@ -46,7 +46,8 @@ Observer-repeatrar, ett [relä](../firmware-lou/#reläet).
 
 [Snabbkonfigurationen](/wizard/repeater-snabb/) och den [guidade installationen](/wizard/repeater-guidad/)
 ställer in en repeater från webbläsaren över USB, med regionens värden ifyllda. Snabbt om du vet vad
-du vill, guidat om du vill veta varför.
+du vill, guidat om du vill veta varför. Båda har ett fält för din
+[kontaktuppgift](../repeater/#kontaktuppgift), så att andra kan höra av sig om repeatern.
 
 ## Kolla din repeaters inställningar med Stafett
 

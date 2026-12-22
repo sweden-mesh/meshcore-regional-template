@@ -197,6 +197,10 @@ other = "Namn"
 other = "Namnförslag för repeatrar i regionen:"
 [wz_place_name]
 other = "Platsens namn"
+[wz_owner_label]
+other = "Kontaktuppgift (valfritt)"
+[wz_owner_help]
+other = "Din e-post eller ditt Discord-namn på [sweden-mesh Discord](https://discord.gg/RkfWGgFHG8), eller något annat du själv väljer, högst 119 byte. Ett `|` blir en ny rad. Lämna fältet tomt så ändras inget."
 [naming_ascii_example]
 other = " (<code>{{ .Ascii }}</code> i stället för <code>{{ .Accented }}</code>)"
 [legacy_test_named]
@@ -287,6 +291,8 @@ other = "Tillbaka"
 other = "Nästa"
 [wzg_name_why]
 other = "Namnet är det andra ser i sina listor och på kartan. Ett platsnamn säger var repeatern står, så att andra förstår vilka delar av nätet den knyter ihop."
+[wzg_owner_why]
+other = "Kontaktuppgiften är en kort text om hur man når dig som äger repeatern. Den skickas inte i adverts, men den som når repeatern kan fråga efter den utan att logga in. Då kan någon som undrar över repeatern, eller ser att den har slutat fungera, höra av sig."
 [wzg_radio]
 other = "Radio"
 [wzg_radio_why]
@@ -367,6 +373,8 @@ other = "Sökningen behöver JavaScript."
 other = "Det här ställs in"
 [wz_rv_name]
 other = "Namn"
+[wz_rv_owner]
+other = "Kontaktuppgift"
 [wz_rv_position]
 other = "Position"
 [wz_rv_regions]
@@ -596,6 +604,8 @@ other = "wifi-namn"
 other = "wifi-lösenord"
 [wz_f_iata]
 other = "kartkod"
+[wz_f_owner]
+other = "kontaktuppgift"
 [wzg_guest_label]
 other = "Gästlösenord (valfritt)"
 [wzg_guest_why]
@@ -1821,6 +1831,8 @@ other = "Sändningar"
 other = "Inställningar som är specifika för lou-firmware"
 [cc_group_name]
 other = "Namn"
+[cc_group_owner]
+other = "Ägare"
 [cc_label_home]
 other = "Hemregion"
 [cc_label_regions]
@@ -1857,6 +1869,8 @@ other = "Vidarebefordran (relay)"
 other = "Observer-kod (IATA)"
 [cc_label_name]
 other = "Namn"
+[cc_label_owner]
+other = "Kontaktuppgift"
 [cc_warn_radio]
 other = "Radioinställningen ändras. Efter omstart hör repeatern bara noder på den nya inställningen."
 [cc_warn_iata]
@@ -1891,6 +1905,8 @@ other = "Kommandon till repeatern måste vara signerade med ägarens nyckel. Uta
 other = "Kartan sorterar observatörernas rapporter efter IATA-koden. Med en annan kod än länets hamnar repeaterns rapporter i ett annat område på kartan."
 [cc_why_name]
 other = "Namnet syns för alla och ska tala om var repeatern står: länets prefix och platsen. Håll det inom 23 byte, så får positionen plats i samma advert."
+[cc_why_owner_info]
+other = "Kontaktuppgiften är en valfri text som du väljer själv, till exempel din e-post eller ditt Discord-namn på sweden-mesh Discord. Den som når repeatern kan fråga efter den och höra av sig till dig. Är den tom får du ett råd. Skriv in den med set owner.info och din text; Konfigkollen skriver den aldrig åt dig. Firmware före 1.12 saknar inställningen."
 [cc_why_comp_radio]
 other = "Alla i nätet använder samma radioinställning. En companion på en annan inställning hör repeatrarna sämre eller inte alls, och de hör inte den."
 [cc_why_comp_name]

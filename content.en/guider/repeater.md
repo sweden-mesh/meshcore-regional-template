@@ -99,6 +99,20 @@ set lon 14.1618
 
 A repeater's position is good to share: it stays put, and it shows where the network reaches.
 
+### Contact {#kontaktuppgift}
+
+A short text on how to reach you as the repeater's owner, for example your email or your Discord
+name on the [sweden-mesh Discord](https://discord.gg/RkfWGgFHG8). It is optional, and you choose what it says.
+
+```text {title="Contact"}
+set owner.info Discord: your-name
+```
+
+The text can be at most 119 bytes, and a `|` becomes a new line [^cli]. It is not sent in adverts.
+Anyone who reaches the repeater directly can ask for it without logging in, and then gets the
+repeater's name and the text [^own]. `get owner.info` shows the text. The command exists from
+firmware 1.12.
+
 ### Region {#region}
 
 The repeater needs the regions for Europe, all of Sweden and the county, with the county as the home
@@ -280,6 +294,7 @@ Do this with the repeater on the table, or wherever you can easily reach it.
 - Antenna attached, before power
 - Radio settings with `set radio`
 - Name and position
+- `set owner.info`: contact, if you want
 - `set path.hash.mode 2`: 3-byte path hash
 - `set loop.detect moderate`: loop detection
 - `set radio.rxgain on`: receive gain
@@ -302,7 +317,8 @@ Do this with the repeater on the table, or wherever you can easily reach it.
 
 ## Sources {#källor}
 
-[^cli]: MeshCore, [CLI reference](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `loop.detect`, `radio.rxgain`.
+[^cli]: MeshCore, [CLI reference](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `loop.detect`, `radio.rxgain`, `owner.info`.
+[^own]: MeshCore, [the repeater's source code](https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp): `ANON_REQ_TYPE_OWNER` answers without a login with the repeater's name and `owner.info`.
 [^rx]: MeshCore, [CommonCLI.cpp](https://github.com/meshcore-dev/MeshCore/blob/main/src/helpers/CommonCLI.cpp): `rx_boosted_gain` moved from byte 79 to the end of the settings file in 1.15, so that an upgrade keeps the default.
 [^g2]: MeshCore, [the Station G2 build file](https://github.com/meshcore-dev/MeshCore/blob/main/variants/station_g2/platformio.ini): `SX126X_RX_BOOSTED_GAIN=0`, "Must be OFF for the Station G2"; the same for the Station G3.
 [^src]: MeshCore, [the repeater's source code](https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp): `loop.detect` is `minimal` for new installs from 1.18.

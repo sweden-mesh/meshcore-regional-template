@@ -97,6 +97,19 @@ set lon 14.1618
 
 En repeaters position är bra att dela: den står still och den visar var nätet når.
 
+### Kontaktuppgift
+
+En kort text om hur man når dig som äger repeatern, till exempel din e-post eller ditt
+Discord-namn på [sweden-mesh Discord](https://discord.gg/RkfWGgFHG8). Den är valfri, och du väljer själv vad som står där.
+
+```text {title="Kontaktuppgift"}
+set owner.info Discord: ditt-namn
+```
+
+Texten får vara högst 119 byte, och ett `|` blir en ny rad [^cli]. Den skickas inte i adverts.
+Den som når repeatern direkt kan fråga efter den utan att logga in, och får då repeaterns namn och
+texten [^own]. `get owner.info` visar texten. Kommandot finns från firmware 1.12.
+
 ### Region
 
 Repeatern behöver regionerna för Europa, hela Sverige och länet, med länet som hemregion och
@@ -277,6 +290,7 @@ Gör det här med repeatern på bordet, eller där du lätt når den.
 - Antennen sitter i, innan ström
 - Radioinställningarna med `set radio`
 - Namn och position
+- `set owner.info`: kontaktuppgift, om du vill
 - `set path.hash.mode 2`: väg-id på 3 byte
 - `set loop.detect moderate`: slingskydd
 - `set radio.rxgain on`: mottagarförstärkning
@@ -299,7 +313,8 @@ Gör det här med repeatern på bordet, eller där du lätt når den.
 
 ## Källor
 
-[^cli]: MeshCore, [CLI-referensen](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `loop.detect`, `radio.rxgain`.
+[^cli]: MeshCore, [CLI-referensen](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `loop.detect`, `radio.rxgain`, `owner.info`.
+[^own]: MeshCore, [repeaterns källkod](https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp): `ANON_REQ_TYPE_OWNER` svarar utan inloggning med repeaterns namn och `owner.info`.
 [^rx]: MeshCore, [CommonCLI.cpp](https://github.com/meshcore-dev/MeshCore/blob/main/src/helpers/CommonCLI.cpp): `rx_boosted_gain` flyttad från byte 79 till slutet av inställningsfilen i 1.15, så att en uppgradering behåller standardvärdet.
 [^g2]: MeshCore, [Station G2:s byggfil](https://github.com/meshcore-dev/MeshCore/blob/main/variants/station_g2/platformio.ini): `SX126X_RX_BOOSTED_GAIN=0`, "Must be OFF for the Station G2"; samma för Station G3.
 [^src]: MeshCore, [repeaterns källkod](https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp): `loop.detect` är `minimal` för nya installationer från 1.18.

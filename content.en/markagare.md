@@ -43,7 +43,8 @@ That comes to at most around 9 kWh a year, a few tens of kronor. With a solar pa
 ## Who owns it and who is responsible? {#vem-äger-och-vem-ansvarar}
 
 - **The equipment is owned by whoever sets it up**, not by you. It is a good idea to write down who that is and how
-  to reach them.
+  to reach them. The owner can also put a contact in the repeater itself, which others on the
+  network can read.
 - **Agree on responsibility** for damage to the equipment and for damage it could cause.
   The repeater's owner can check what their own home insurance covers. You can ask your
   insurance company whether it covers your roof or your mast.

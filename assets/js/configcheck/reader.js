@@ -71,6 +71,7 @@ export const COMMANDS = [
   { key: "advert", cmd: "get advert.interval", group: "airtime" },
   { key: "pathHash", cmd: "get path.hash.mode", group: "airtime" },
   { key: "loop", cmd: "get loop.detect", group: "airtime" },
+  { key: "owner", cmd: "get owner.info", group: "owner" },
   { key: "beacon", cmd: "region beacon", group: "as", flavour: "as" },
   { key: "cmd", cmd: "get cmd", group: "rc", flavour: "rc" },
   { key: "cmdKey", cmd: "get cmd.pubkey", group: "rc", flavour: "rc" },
@@ -106,6 +107,8 @@ export function reading(c, reply) {
     // CONTENT-SV-38: "> on" or "> off" (1.14.1 and later). Before 1.14.1, and up to 1.16 on a radio without
     // boosted gain, the command falls through to `get radio` and answers "> 869.618,62.5,8,8": not in this firmware.
     case "rxgain": { const v = strip(reply); return /^[\d.]+,/.test(v) ? { state: "absent", reply } : ok(reply.startsWith(">") && /^(on|off)$/.test(v) ? v : null); }
+    // CONTENT-SV-37: "> text" with each new line as `|`, "> " when empty (1.12 and later); older answers "??: owner.info".
+    case "owner": return reply.startsWith(">") ? { state: "ok", reply, value: strip(reply) } : { state: "unreadable", reply };
     case "loop": { const v = strip(reply); return ok(reply.startsWith(">") && LOOP_MODES.includes(v) ? v : null); }
     case "beacon": { const m = reply.match(/beacon every (\d+)/); return ok(m ? Number(m[1]) : null); }
     // The public key (CFG-9): asked of the site's Beacon after the read, never shown or sent elsewhere.
@@ -135,6 +138,7 @@ export function toSettings(r) {
   if (v("floodAdvert") !== undefined) s.floodAdvertInterval = v("floodAdvert");
   if (v("loop") !== undefined) s.loopDetect = v("loop");
   if (v("rxgain") !== undefined) s.rxGain = v("rxgain");
+  if (v("owner") !== undefined) s.ownerInfo = v("owner");
   if (v("cmd") !== undefined && (v("cmdKey") !== undefined || v("cmd") === "off")) s.remoteControl = { on: v("cmd") === "on", key: v("cmdKey")?.set ?? null };
   return s;
 }

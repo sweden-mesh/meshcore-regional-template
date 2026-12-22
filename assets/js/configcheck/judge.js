@@ -8,7 +8,8 @@
 //
 // Settings: a key that is absent was not read; null is "none" (region home `*`, region default <null>).
 //   radio {freq, bw, sf, cr}, pathHashMode, defaultRegion, floodMaxUnscoped, homeRegion, allowedRegions [],
-//   name, observerIata, txPower, board, floodAdvertInterval, loopDetect, rxGain, remoteControl {on, key}
+//   name, observerIata, txPower, board, floodAdvertInterval, loopDetect, rxGain, remoteControl {on, key},
+//   ownerInfo ("" when empty)
 // A finding: {setting, weight: "fault"|"advice"|null, fix: [lines], restart, expected, extra: []}.
 
 const SCOPE = /^se[0-9a-z-]*$/;
@@ -183,6 +184,11 @@ export function check(rules, s, { radioFix = false } = {}) {
   // The owner key itself is never read or written here: no fix.
   if (s.remoteControl != null && has(rules, "remote_control")) {
     out.push(finding("remote_control", { weight: s.remoteControl.on && !s.remoteControl.key ? weightOf(rules, "remote_control", "no_key") : null }));
+  }
+  // CONTENT-SV-37: the owner's contact text, free text the owner chooses. Empty is the warning; never a fix,
+  // since only the owner knows what to write.
+  if (s.ownerInfo != null && has(rules, "owner_info")) {
+    out.push(finding("owner_info", { weight: s.ownerInfo.trim() ? null : weightOf(rules, "owner_info", "empty") }));
   }
   return out;
 }

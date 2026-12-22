@@ -1,0 +1,6 @@
+{{- /* The owner's contact text (CONTENT-SV-37), optional: `set owner.info` only when filled in (commands.js).
+  Context: the id prefix, "wz" or "wzg". */ -}}
+<label for="{{ . }}-owner">{{ T "wz_owner_label" }}</label>
+<input id="{{ . }}-owner" type="text" autocomplete="off" spellcheck="false" maxlength="119" aria-describedby="{{ . }}-owner-help {{ . }}-owner-out">
+<p class="muted" id="{{ . }}-owner-help">{{ T "wz_owner_help" | markdownify }}</p>
+<p class="wz-status" id="{{ . }}-owner-out"></p>

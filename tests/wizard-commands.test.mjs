@@ -25,6 +25,20 @@ test("every command verb exists in the firmware's CLI docs", () => {
   }
 });
 
+test("CONTENT-SV-37: the owner contact text is sent only when filled in, trimmed, after the name; at most 119 bytes, one line", () => {
+  assert.ok(!repeaterCommands(base).commands.some((c) => c.startsWith("set owner.info")), "empty: the repeater's own is left alone");
+  assert.ok(!repeaterCommands({ ...base, owner: "   " }).commands.some((c) => c.startsWith("set owner.info")));
+  const c = repeaterCommands({ ...base, owner: " repeater@example.se|Discord: torpa " }).commands;
+  assert.ok(c.includes("set owner.info repeater@example.se|Discord: torpa"));
+  assert.equal(c.indexOf("set owner.info repeater@example.se|Discord: torpa"), c.indexOf("set lon 14.1335") + 1);
+  assert.deepEqual(repeaterCommands({ ...base, owner: "å".repeat(59) + "a" }).errors, [], "119 bytes fits");
+  assert.deepEqual(repeaterCommands({ ...base, owner: "å".repeat(60) }).errors, [{ field: "owner", code: "too-long" }]);
+  assert.deepEqual(repeaterCommands({ ...base, owner: "a\nb" }).errors, [{ field: "owner", code: "newline" }]);
+  const docs = readFileSync(new URL("./data/cli_commands_verbs.txt", import.meta.url), "utf8");
+  assert.ok(docs.includes("`set owner.info"));
+  assert.equal(Object.fromEntries(repeaterReview({ ...base, owner: " Discord: torpa " }).map((x) => [x.key, x.value])).owner, "Discord: torpa");
+});
+
 test("every repeater setup defines eu (B-323): county, Sverige, none, edge, off-grid", () => {
   for (const v of [{}, { scope: "se" }, { scope: "" }, { extraScopes: ["se-ost"] }, { offgrid: true }, { offgrid: true, extraScopes: ["se-ost", "se-kal"] }]) {
     const def = repeaterCommands({ ...base, ...v }).commands.filter((c) => c.startsWith("region def "));

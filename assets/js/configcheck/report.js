@@ -13,7 +13,7 @@ import { regionDef, LIMITS } from "../wizard/commands.js";
 
 const bytes = (s) => new TextEncoder().encode(s).length;
 
-const NEVER = /prv\.key|password|^set (lat|lon)\b|wifi|^set mqtt\d|^set role|^set cmd|cmd\.pubkey|erase|^advert|^reboot/i;
+const NEVER = /prv\.key|password|^set (lat|lon)\b|wifi|^set mqtt\d|^set role|^set cmd|cmd\.pubkey|owner\.info|erase|^advert|^reboot/i;
 const WRITABLE = [
   /^set radio [\d.]+,[\d.]+,\d+,\d+$/, /^set tx \d{1,2}$/, /^set path\.hash\.mode [0-3]$/,
   /^region (allowf \*|def [a-z0-9|* -]+|home [a-z0-9-]+|default [a-z0-9-]+|save)$/,
@@ -27,7 +27,7 @@ export function writable(line) {
   return !line.startsWith("set name ") || bytes(line.slice(9).trim()) <= LIMITS.nameBytes;
 }
 
-export const GROUPS = ["regions", "radio", "airtime", "options", "name", "position"];
+export const GROUPS = ["regions", "radio", "airtime", "options", "name", "owner", "position"];
 
 // The rows. read: readNode()'s result; county: the one picked on the page when the home region gives
 // none (the county-bound rows are then judged as if the home region were its region). place: the county
@@ -113,6 +113,9 @@ export function buildRows(rules, read, picked = null, place = {}) {
     return { found: v, expected: fd?.expected ?? "", finding: county ? fd : null, choice: v, suggestion: fd ? fd.fix[0].slice("set name ".length) : null, fix: (c) => [`set name ${String(c).trim()}`] };
   } });
 
+  // CONTENT-SV-37: shown and judged (empty is the warning), never mended: only the owner knows the text.
+  row("owner", "owner", { make: (v) => ({ found: v, finding: f("owner_info"), fixable: false }) });
+
   // CFG-23: no answer counts as unset. Never mended: the page does not write the position.
   if (r.lat || r.lon) {
     const pos = positionOf(r);
@@ -128,7 +131,7 @@ export function buildRows(rules, read, picked = null, place = {}) {
 export const RULE_OF = {
   home: "home_region", regions: "regions", default: "default_region", radio: "radio", tx: "tx_power",
   floodMax: "flood_max_unscoped", floodAdvert: "flood_advert_interval", pathHash: "path_hash_mode", loop: "loop_detect", rxgain: "rx_gain",
-  cmd: "remote_control", iata: "observer_iata", name: "name", position: "position",
+  cmd: "remote_control", iata: "observer_iata", name: "name", owner: "owner_info", position: "position",
 };
 export function whyKeys(row) {
   if (row.verdict === "info") return row.key === "position" ? [] : ["info"];

@@ -200,6 +200,10 @@ other = "Name"
 other = "Suggested repeater names in the region:"
 [wz_place_name]
 other = "Name of the place"
+[wz_owner_label]
+other = "Contact (optional)"
+[wz_owner_help]
+other = "Your email or your Discord name on the [sweden-mesh Discord](https://discord.gg/RkfWGgFHG8), or anything else you choose, at most 119 bytes. A `|` becomes a new line. Leave the field empty to change nothing."
 [naming_ascii_example]
 other = " (<code>{{ .Ascii }}</code> instead of <code>{{ .Accented }}</code>)"
 [legacy_test_named]
@@ -290,6 +294,8 @@ other = "Back"
 other = "Next"
 [wzg_name_why]
 other = "The name is what others see in their lists and on the map. A place name says where the repeater stands, so others understand which parts of the mesh it joins."
+[wzg_owner_why]
+other = "The contact is a short text on how to reach you as the repeater's owner. It is not sent in adverts, but anyone who reaches the repeater can ask for it without logging in. Then someone who wonders about the repeater, or sees that it has stopped working, can get in touch."
 [wzg_radio]
 other = "Radio"
 [wzg_radio_why]
@@ -370,6 +376,8 @@ other = "Search needs JavaScript."
 other = "What will be set"
 [wz_rv_name]
 other = "Name"
+[wz_rv_owner]
+other = "Contact"
 [wz_rv_position]
 other = "Position"
 [wz_rv_regions]
@@ -599,6 +607,8 @@ other = "wifi name"
 other = "wifi password"
 [wz_f_iata]
 other = "map code"
+[wz_f_owner]
+other = "contact"
 [wzg_guest_label]
 other = "Guest password (optional)"
 [wzg_guest_why]
@@ -1823,6 +1833,8 @@ other = "Airtime"
 other = "Settings specific to lou firmware"
 [cc_group_name]
 other = "Name"
+[cc_group_owner]
+other = "Owner"
 [cc_label_home]
 other = "Home region"
 [cc_label_regions]
@@ -1859,6 +1871,8 @@ other = "Relay"
 other = "Observer code (IATA)"
 [cc_label_name]
 other = "Name"
+[cc_label_owner]
+other = "Contact"
 [cc_warn_radio]
 other = "The radio settings change. After the restart the repeater hears only nodes on the new settings."
 [cc_warn_iata]
@@ -1893,6 +1907,8 @@ other = "Commands to the repeater must be signed with the owner's key. Without a
 other = "The map sorts the observers' reports by the IATA code. With another code than the county's, the repeater's reports land in another area of the map."
 [cc_why_name]
 other = "The name is shown to everyone and should tell where the repeater stands: the county's prefix and the place. Keep it within 23 bytes, so the position fits in the same advert."
+[cc_why_owner_info]
+other = "The contact is optional text you choose yourself, for example your email or your Discord name on the sweden-mesh Discord. Anyone who reaches the repeater can ask for it and get in touch with you. When it is empty you get advice. Enter it with set owner.info and your text; the config check never writes it for you. Firmware before 1.12 does not have the setting."
 [cc_why_comp_radio]
 other = "Everyone on the mesh uses the same radio setting. A companion on another setting hears the repeaters worse or not at all, and they do not hear it."
 [cc_why_comp_name]

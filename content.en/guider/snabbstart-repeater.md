@@ -41,7 +41,7 @@ Read more: [Flash firmware](../flasha-firmware/).
 ## 3. Set it up with the wizard {#3-ställ-in-den-med-guiden}
 
 [Quick repeater setup](/wizard/repeater-snabb/) sends all the settings to the radio over USB, from
-the same browser: the radio values, a 3-byte path hash, loop detection, receive gain, your county's regions, name, position, a new admin password and
+the same browser: the radio values, a 3-byte path hash, loop detection, receive gain, your county's regions, name, position, a contact if you want, a new admin password and
 duty cycle. You choose the location and the name. Name the repeater following your county's
 pattern:
 

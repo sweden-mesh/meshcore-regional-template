@@ -46,7 +46,8 @@ through one of your Observer repeaters, a [relay](../firmware-lou/#reläet).
 
 The [quick setup](/wizard/repeater-snabb/) and the [guided setup](/wizard/repeater-guidad/)
 configure a repeater from the browser over USB, with the region's values filled in. Quick if you know what
-you want, guided if you want to know why.
+you want, guided if you want to know why. Both have a field for your
+[contact](../repeater/#kontaktuppgift), so others can get in touch about the repeater.
 
 ## Check your repeater's settings with Stafett {#kolla-din-repeaters-inställningar-med-stafett}
 

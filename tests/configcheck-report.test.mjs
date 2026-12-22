@@ -76,6 +76,19 @@ test("CONTENT-SV-38: receive gain off is advice, mended to on on request; on is 
   assert.deepEqual(whyKeys(r.rxgain), ["rx_gain"]);
 });
 
+test("CONTENT-SV-37: an empty owner contact text is advice and never mended; a text is ok; old firmware has no row to judge", () => {
+  const empty = by(buildRows(rules, readOf({ ...C.stock, "get owner.info": "> " }))).owner;
+  assert.equal(empty.verdict, "advice"); assert.equal(empty.ticked, false); assert.equal(empty.group, "owner");
+  assert.deepEqual(empty.fix(), []);
+  assert.deepEqual(mendPlan([empty], { owner: { ticked: true } }).commands, [], "Mend never writes the text");
+  assert.deepEqual(whyKeys(empty), ["owner_info"]);
+  const set = by(buildRows(rules, readOf({ ...C.stock, "get owner.info": "> repeater@example.se|Discord: torpa" }))).owner;
+  assert.equal(set.verdict, "ok"); assert.equal(set.found, "repeater@example.se|Discord: torpa");
+  assert.equal(by(buildRows(rules, readOf(C.stock))).owner.verdict, "absent");
+  assert.equal(writable("set owner.info Discord: torpa"), false);
+  assert.equal(never("set owner.info x"), true);
+});
+
 test("with the county picked, the home region and the rest follow it; region lines come first with one save", () => {
   const rows = buildRows(rules, readOf(C.stock), rules.counties["06"]);
   const r = by(rows);

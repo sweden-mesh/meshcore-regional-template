@@ -62,7 +62,7 @@ function fakeSerial() {
     log.push(cmd);
     const gets = { ver: "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-915d25df (Build: 20 Dec 2026)", board: "Heltec V4.3 TFT", "get role": "> repeater",
       "get name": `> ${dev.name}`, "get lat": `> ${window.__ccPos?.lat ?? "0.0"}`, "get lon": `> ${window.__ccPos?.lon ?? "0.0"}`, "get public.key": "> F415473DD701A5B949A039991C672FCF119C564799F0ADE1E1B73150696F66A7", "get radio": `> ${dev.radio}`, "get tx": `> ${dev.tx}`, "get af": "> 1.0", "get flood.max.unscoped": `> ${dev.floodMax}`,
-      "get flood.advert.interval": `> ${dev.floodAdvert}`, "get advert.interval": "> 0", "get path.hash.mode": `> ${dev.pathHash}`, "get loop.detect": `> ${dev.loop}`,
+      "get flood.advert.interval": `> ${dev.floodAdvert}`, "get advert.interval": "> 0", "get path.hash.mode": `> ${dev.pathHash}`, "get loop.detect": `> ${dev.loop}`, "get owner.info": "> ",
       "region beacon": " beacon every 0 min (0: off)", "get cmd": "> on, counter 0, no slot", "get cmd.pubkey": `> ${OWNER}`,
       "get relay": `> ${dev.relay}, forwarded 0`, "get mqtt.iata": `> ${dev.iata}`, "region home": ` home is ${dev.home || "*"}`,
       "region default": ` default scope is ${dev.def || "<null>"}`, advert: "OK - Advert sent", "region save": "OK", "region allowf *": "OK" };
@@ -340,6 +340,9 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
     hasCurrent: [...sel.options].some((o) => o.value === sel.dataset.current) })));
   const dd = await dropdowns();
   ok(dd.length > 0 && dd.every((x) => x.selectedOk && x.currentOff), `${width}: no dropdown starts on, or offers, the value the repeater has: ${JSON.stringify(dd.map((x) => [x.key, x.current]))}`);
+  // CONTENT-SV-37: an empty owner contact text is advice, under its own heading, and has no Mend control.
+  const owner = await page.$eval('.cc-row[data-key="owner"]', (r) => ({ verdict: r.dataset.verdict, control: !!r.querySelector(".cc-control") }));
+  ok(owner.verdict === "advice" && !owner.control, `${width}: the empty owner contact text is advice and never mended: ${JSON.stringify(owner)}`);
   ok(/: \*/.test(await page.$eval('.cc-row[data-key="regions"]', (e) => e.textContent)), `${width}: the root region * is read from the tree's first line`);
   // CFG-24: what the regions row says about a region beyond the guideline (se-sth): in the tooltip, not in the row.
   const regionsRow = () => page.$eval('.cc-row[data-key="regions"]', (r) => ({ verdict: r.dataset.verdict, info: r.querySelector('.cc-verdict .cc-sign.cc-info[aria-hidden="true"]')?.textContent || "",
