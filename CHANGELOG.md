@@ -4,6 +4,16 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.100.0 — 2026-12-23
+
+The website block of Sprint F20, released together:
+- Loop detection (`set loop.detect`, recommended moderate) in the repeater guide, the transmits-too-much troubleshooting page, radio defaults, quick start and the 1.18 news; both config generators send it; Konfigkollen reads, advises and mends it (CONTENT-SV-36).
+- Receive gain (`set radio.rxgain`, on; Station G2/G3 off) in the guides and the short-range troubleshooting page (1.14.1 left it off after an upgrade without erase, 1.15 fixed it); generators send it; Konfigkollen reads, advises and mends it (CONTENT-SV-38).
+- The Observer's MQTT slots: a fresh Observer reports to LetsMesh US and EU in slots 1 and 2; the map and privacy pages say so and how to switch each slot; the observer step can empty slot 2; Konfigkollen shows the slots and advises on outside hosts (CONTENT-SV-39).
+- Owner contact text (`set owner.info`): a contact field in both generators (help text with the sweden-mesh Discord link, 119-byte counter); Konfigkollen shows it and advises when empty, never sets it (CONTENT-SV-37).
+- Konfigkollen: the disabled Bluetooth button's reason in a floating tooltip, no layout shift (UX-SV-30); its description and link preview neutral, "Läs av din nod…" (UX-SV-31).
+- Answer-first openings on the 11 most-visited guides that did not already answer first (CONTENT-SV-22).
+
 ## v0.99.6 — 2026-12-22
 
 - The footer's version line is left out where the site pins the template as v0.0.0 (a local replace, as in exampleSite), so those builds no longer depend on how the repository is checked out; v0.99.5 failed CI's regional-unchanged check on this (UX-SV-29).
