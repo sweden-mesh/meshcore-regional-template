@@ -232,3 +232,13 @@ test("CFG-13: each skip only when its condition holds, and the counts before and
   assert.equal((await run(C.stock)).sent.length, 20);
   assert.equal((await run({ ...C.stock, region: "*^ F\n offgrid\n" })).sent.length, 19);
 });
+
+test("CFG-31k: the optional reads (MQTT slots 3-6) come last in every build's list", () => {
+  assert.deepEqual(COMMANDS.filter((c) => c.optional).map((c) => c.key), ["mqtt3", "mqtt4", "mqtt5", "mqtt6"]);
+  for (const v of [C.loutest.ver, C.stock.ver, "v1.19.0-observer-1a2b3c4 (Build: 3 Dec 2026)", "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-915d25df"]) {
+    const list = commandsFor(parseVer(v));
+    const first = list.findIndex((c) => c.optional);
+    if (first < 0) continue;
+    assert.ok(list.slice(first).every((c) => c.optional), `${v}: nothing after the first optional read is required: ${list.map((c) => c.key).join(" ")}`);
+  }
+});

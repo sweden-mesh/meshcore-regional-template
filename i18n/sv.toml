@@ -1705,6 +1705,9 @@ other = "Inte läst via meshen"
 other = "Tre kommandon i rad fick inget svar, så sidan stannade."
 [cc_remotepartial]
 other = "Läst via meshen: {n} inställningar, visade i rapporten nedan. Resten är märkta Inte läst via meshen. Läs resten försöker igen från den första av dem."
+# CFG-31l: no login or airtime left for Read the rest.
+[cc_remotepartialend]
+other = "Läst via meshen: {n} inställningar, visade i rapporten nedan. Resten är märkta Inte läst via meshen. Sidan kan inte läsa dem nu: inloggningarna eller sändtiden är slut. Kontrollera dem via USB."
 [cc_remoterest]
 other = "Läs resten"
 [cc_remoterestnote]

@@ -78,15 +78,18 @@ export const COMMANDS = [
   { key: "relay", cmd: "get relay", group: "rc", flavour: "rc" },
   { key: "iata", cmd: "get mqtt.iata", group: "ar", flavour: "ar" },
   // CONTENT-SV-39: the Observer's six MQTT slots, the preset name only (CommonCLI_Observer.cpp `get mqttN.preset`);
-  // never a server, login, token or password. Observer builds only.
-  ...[1, 2, 3, 4, 5, 6].map((n) => ({ key: `mqtt${n}`, cmd: `get mqtt${n}.preset`, group: "observer", observer: true })),
+  // never a server, login, token or password. Observer builds only. Slots 3-6 are `optional` (CFG-31k): the
+  // report shows them only when they hold something, so they are read last.
+  ...[1, 2, 3, 4, 5, 6].map((n) => ({ key: `mqtt${n}`, cmd: `get mqtt${n}.preset`, group: "observer", observer: true, ...(n > 2 ? { optional: true } : {}) })),
 ];
 export const MQTT_SLOTS = 6;
 
 // Which commands this build gets: the core ones always, a flavour's when `ver` names it. The Observer's
-// map code also on an Observer build without auto-reply.
+// map code also on an Observer build without auto-reply. The optional reads come last (CFG-31k), so a read
+// over the mesh that meets the airtime budget has read every other row first.
 export function commandsFor(ver) {
-  return COMMANDS.filter((c) => (c.observer ? ver.observer : !c.flavour || ver.flavours.includes(c.flavour) || (c.key === "iata" && ver.observer)));
+  const list = COMMANDS.filter((c) => (c.observer ? ver.observer : !c.flavour || ver.flavours.includes(c.flavour) || (c.key === "iata" && ver.observer)));
+  return [...list.filter((c) => !c.optional), ...list.filter((c) => c.optional)];
 }
 
 // What a reply holds: ok with a value, absent (not in this firmware), or unreadable (no answer, an error,

@@ -32,7 +32,7 @@
 {{- /* CFG-31e: the airtime guard. */ -}}
 {{- $keys = $keys | append (slice "guardLogins" "guardFloodWait" "guardFlooded" "guardNoPath" "guardBudget" "guardUsed" "remoteReadDone") -}}
 {{- /* CFG-31f: partial reads over a weak link. */ -}}
-{{- $keys = $keys | append (slice "remoteUnanswered" "remotePartial" "remoteRestPw" "regionsIncomplete") -}}
+{{- $keys = $keys | append (slice "remoteUnanswered" "remotePartial" "remotePartialEnd" "remoteRestPw" "regionsIncomplete") -}}
 {{- /* CFG-31g: Mend over the mesh. */ -}}
 {{- $keys = $keys | append (slice "meshUsb" "meshMendPw" "meshMendDone" "meshRefused" "meshTxFailed" "meshRowOk" "meshRowFailed" "meshNotMended" "meshOtherRepeater") -}}
 {{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}

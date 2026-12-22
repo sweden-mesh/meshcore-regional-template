@@ -996,13 +996,21 @@ async function runCompanion(road, en, variant = "") {
     await page.click("#cc-remote-rest");
     await page.waitForFunction((k) => window.__cc.remote > k && /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 60000 }, k3);
     const rest = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), rest: document.getElementById("cc-remote-rest-box").checkVisibility(),
-      notread: document.querySelectorAll('#cc-rows .cc-row[data-verdict="notread"]').length, status: document.getElementById("cc-login-status").textContent }), cli);
-    // With main's 8 new reads (loop, owner, 6 MQTT slots) an Observer build is 31 commands: after the weak-link read and a
-    // new flooded login, Read the rest meets the 180 s budget one command short (get mqtt6.preset). The guard wins; Read the rest stays offered, and
-    // the MQTT slots row shows the five slots read, so no row is marked not read.
-    ok(rest.asked[0] === "get radio" && rest.asked.length === 31 - 10 - 1 && !rest.asked.includes("ver") && rest.rest && rest.notread === 0
-      && /(sändtidsbudget|airtime budget)/.test(rest.status),
-      `${tag}: Read the rest: from the first not read, ${rest.asked.length} commands, stopped at the budget: ${rest.asked.join(", ")} / ${rest.status} / rest ${rest.rest} notread ${rest.notread}`);
+      notread: document.querySelectorAll('#cc-rows .cc-row[data-verdict="notread"]').length, status: document.getElementById("cc-login-status").textContent,
+      mqtt: document.querySelector('#cc-rows .cc-row[data-key="mqtt"] .cc-found')?.textContent || "", air: document.getElementById("cc-remote-airtime").textContent }), cli);
+    // An Observer build is 31 commands: after the weak-link read and a new flooded login, Read the rest meets the 180 s
+    // budget at the optional reads (CFG-31k: MQTT slots 3-6, read last), here one short (get mqtt6.preset). Every other row
+    // is read. CFG-31l: the slot left is shown as not read, and Read the rest is gone: the page's 3 logins are used.
+    const optional = ["get mqtt3.preset", "get mqtt4.preset", "get mqtt5.preset", "get mqtt6.preset"];
+    const required = ["get radio", "get tx", "get radio.rxgain", "get af", "get flood.max.unscoped", "get flood.advert.interval", "get advert.interval",
+      "get path.hash.mode", "get loop.detect", "get owner.info", "region beacon", "get cmd", "get cmd.pubkey", "get relay", "get mqtt.iata", "get mqtt1.preset", "get mqtt2.preset"];
+    const unreadSlots = optional.filter((c) => !rest.asked.includes(c)).map((c) => c.match(/mqtt(\d)/)[1]);
+    ok(rest.asked[0] === "get radio" && required.every((c) => rest.asked.includes(c)) && !rest.asked.includes("ver") && rest.asked.length < 31 - 10
+      && rest.asked.slice(required.length).every((c) => optional.includes(c)) && rest.notread === 0 && /(sändtidsbudget|airtime budget)/.test(rest.status),
+      `${tag}: Read the rest: from the first not read, every required row, stopped at the budget in the optional slots: ${rest.asked.join(", ")} / ${rest.status}`);
+    ok(unreadSlots.length > 0 && unreadSlots.every((n) => rest.mqtt.includes(`${n}: ${en ? "Not read over the mesh" : "Inte läst via meshen"}`)),
+      `${tag}: slot ${unreadSlots.join(" ")} shown as not read: ${rest.mqtt}`);
+    ok(!rest.rest && /(cannot read them now|kan inte läsa dem nu)/.test(rest.status), `${tag}: Read the rest hidden, no login left: rest ${rest.rest} / ${rest.air}`);
   }
   if (variant === "mend") {
     // CFG-31g: Mend over the mesh. The radio and path hash faults say "change this over USB" and have no box; the

@@ -176,3 +176,12 @@ test("CFG-24: regions beyond the guideline and some missing stay advice, the ext
   assert.deepEqual(r.extra, ["se-sth"]);
   assert.deepEqual(summary(rows), { faults: 0, advice: 1 });
 });
+
+test("CFG-31l: an MQTT slot not read over the mesh is listed as not read", () => {
+  const read = readOf(C.loutest);
+  read.readings.mqtt6 = { state: "notread", reply: "" };
+  read.settings = toSettings(read.readings);
+  const r = by(buildRows(rules, read));
+  assert.deepEqual(r.mqtt.found.at(-1), { n: 6, preset: null, notread: true });
+  assert.ok(!r.mqtt.found.slice(0, -1).some((x) => x.notread), "the slots read are not marked");
+});

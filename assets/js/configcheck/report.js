@@ -119,8 +119,10 @@ export function buildRows(rules, read, picked = null, place = {}) {
     fix: () => (county ? [`set mqtt.iata ${county.iata}`] : []) }) });
 
   // CONTENT-SV-39: where an Observer reports, slots 1 and 2 always, the others when they hold something. Never mended.
+  // CFG-31l: a slot not read over the mesh is listed as such.
   row("mqtt", "options", { reading: "mqtt1", make: () => ({
-    found: (s.mqttSlots || []).map((p, i) => ({ n: i + 1, preset: p })).filter((x) => x.n <= 2 || (x.preset && x.preset !== "none")),
+    found: (s.mqttSlots || []).map((p, i) => ({ n: i + 1, preset: p, ...(r[`mqtt${i + 1}`]?.state === "notread" ? { notread: true } : {}) }))
+      .filter((x) => x.n <= 2 || x.notread || (x.preset && x.preset !== "none")),
     finding: rules.observerPresets?.length ? f("mqtt_slots") : undefined, fixable: false }) });
 
   row("name", "name", { make: (v) => {

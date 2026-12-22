@@ -1707,6 +1707,9 @@ other = "Not read over the mesh"
 other = "Three commands in a row got no answer, so the page stopped."
 [cc_remotepartial]
 other = "Read over the mesh: {n} settings, shown in the report below. The rest are marked Not read over the mesh. Read the rest tries again from the first of them."
+# CFG-31l: no login or airtime left for Read the rest.
+[cc_remotepartialend]
+other = "Read over the mesh: {n} settings, shown in the report below. The rest are marked Not read over the mesh. The page cannot read them now: its logins or its airtime are used up. Check them over USB."
 [cc_remoterest]
 other = "Read the rest"
 [cc_remoterestnote]

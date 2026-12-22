@@ -160,3 +160,30 @@ test("CFG-31f: the texts, sv and en", () => {
   assert.match(T.en.cc_regionsincomplete, /may be incomplete/);
   assert.equal(T.en.cc_remoterest, "Read the rest");
 });
+
+// CFG-31k: an Observer build over the mesh, the slot presets with it; a build without the Observer asks none.
+const OBSERVER = { ...REPLIES, ver: "v1.19.0-lou-23-observer-1a2b3c4d (Build: 20 Dec 2026)", "get mqtt.iata": "> JKG",
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`get mqtt${n}.preset`, n === 1 ? "> meshat.se" : "> none"])) };
+
+test("CFG-31k: over the mesh the MQTT slots are read on an Observer build only", async () => {
+  const plain = fakeRemote();
+  await readOverMesh(guarded(plain));
+  assert.ok(!plain.sent.some((c) => /^get mqtt\d\.preset$/.test(c)), `no slot without the Observer: ${plain.sent.join(", ")}`);
+  const obs = fakeRemote({ replies: OBSERVER });
+  const r = await readOverMesh(guarded(obs));
+  assert.deepEqual(obs.sent.filter((c) => /^get mqtt\d\.preset$/.test(c)), [1, 2, 3, 4, 5, 6].map((n) => `get mqtt${n}.preset`));
+  assert.deepEqual(r.unread, []);
+});
+
+test("CFG-31k: a budget stop over the mesh leaves only optional reads not read", async () => {
+  // A guard with room for every read but the last three: what it refuses must be optional.
+  const all = new AirtimeGuard();
+  await readOverMesh(guarded(fakeRemote({ replies: OBSERVER }), all));
+  const tight = new AirtimeGuard({ limits: { budgetS: all.usedS(KEY) - 0.5 } });
+  const remote = fakeRemote({ replies: OBSERVER });
+  const r = await readOverMesh(guarded(remote, tight));
+  assert.equal(r.halted, "budget");
+  assert.ok(r.unread.length >= 1, "the budget stopped the read");
+  assert.ok(r.unread.every((k) => ["mqtt3", "mqtt4", "mqtt5", "mqtt6"].includes(k)), `only optional slots unread: ${r.unread.join(" ")}`);
+  assert.equal(remote.sent.at(-1).startsWith("get mqtt"), true);
+});

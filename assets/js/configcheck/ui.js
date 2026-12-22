@@ -105,7 +105,7 @@ function init(root) {
       case "floodMax": return fill(t.hops, { n: v });
       case "pathHash": return fill(t.bytes, { n: v + 1 });
       case "cmd": return v.on ? (v.key === false ? t.rcNoKey : v.key ? t.rcKey : t.on) : t.off;
-      case "mqtt": return v.map((x) => `${x.n}: ${x.preset ?? "?"}`).join(" · ");
+      case "mqtt": return v.map((x) => `${x.n}: ${x.notread ? t.verdict.notread : x.preset ?? "?"}`).join(" · ");
       case "position": return v ? `${coord(v.lat)}, ${coord(v.lon)}` : t.posUnset;
       default: return none(v);
     }
@@ -853,7 +853,13 @@ function init(root) {
     heard();
   }
   // CFG-31f: "Read the rest" logs in again and reads only what the last read over the mesh left not read.
-  const restable = () => Boolean(state.overMesh && state.read && !state.read.stopped && state.read.unread?.length && state.readKey === state.remote?.key);
+  // CFG-31l: not offered when the guard has no login left for it (3 logins, or the budget spent).
+  const restLeft = () => {
+    const pick = state.remote, radio = state.companion?.readings.self?.value?.radio || PRESET;
+    const why = pick && guard.canLogin(pick.key, { flood: pick.hops < 0, hops: pick.hops, radio })?.why;
+    return why !== "logins" && why !== "budget";
+  };
+  const restable = () => Boolean(state.overMesh && state.read && !state.read.stopped && state.read.unread?.length && state.readKey === state.remote?.key && restLeft());
   const drawRest = () => { $("cc-remote-rest-box").hidden = !restable(); };
   $("cc-login-go").addEventListener("click", () => login(null));
   // CFG-31g: Mend over the mesh logs in again with the password in the field, writes, reads back what it changed.
@@ -926,7 +932,7 @@ function init(root) {
       if (stopped) said.push(stopped === "unanswered" ? t.remoteUnanswered : guardText({ why: stopped }));
       const n = got && Object.values(got.readings).filter((x) => x.state === "ok").length;
       if (got && mend) said.push(t.meshMendDone);
-      else if (got && !got.stopped) said.push(fill(got.unread.length ? t.remotePartial : t.remoteReadDone, { n }));
+      else if (got && !got.stopped) said.push(fill(!got.unread.length ? t.remoteReadDone : restable() ? t.remotePartial : t.remotePartialEnd, { n }));
       else if (got) said.push(t.noAnswer);
       if (r.result === "admin" || r.result === "guest") said.push(r.loggedOut ? t.loginLoggedOut : t.loginNoLogout);
       status.textContent = said.join(" ");
