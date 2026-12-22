@@ -8,7 +8,7 @@
 //
 // Settings: a key that is absent was not read; null is "none" (region home `*`, region default <null>).
 //   radio {freq, bw, sf, cr}, pathHashMode, defaultRegion, floodMaxUnscoped, homeRegion, allowedRegions [],
-//   name, observerIata, txPower, board, floodAdvertInterval, remoteControl {on, key}
+//   name, observerIata, txPower, board, floodAdvertInterval, loopDetect, remoteControl {on, key}
 // A finding: {setting, weight: "fault"|"advice"|null, fix: [lines], restart, expected, extra: []}.
 
 const SCOPE = /^se[0-9a-z-]*$/;
@@ -50,6 +50,7 @@ export function parseRules(json) {
       amplifiedBoards: n.amplified_boards || {},
       floodAdvertInterval: Number.isFinite(n.flood_advert_interval) ? n.flood_advert_interval : null,
       floodAdvertRange: Array.isArray(n.flood_advert_interval_range) ? n.flood_advert_interval_range : null,
+      loopDetect: typeof n.loop_detect === "string" ? n.loop_detect : null,
       checks: json.checks || {},
       neverChecked: json.never_checked || [],
       counties,
@@ -164,6 +165,11 @@ export function check(rules, s, { radioFix = false } = {}) {
     const h = s.floodAdvertInterval, [lo, hi] = rules.floodAdvertRange || [h, h];
     out.push(finding("flood_advert_interval", { weight: h < lo || h > hi ? weightOf(rules, "flood_advert_interval", "outside") : h !== rules.floodAdvertInterval ? weightOf(rules, "flood_advert_interval", "differs") : null,
       fix: [`set flood.advert.interval ${rules.floodAdvertInterval}`], expected: String(rules.floodAdvertInterval) }));
+  }
+  // CONTENT-SV-36: loop detection, any other mode than the guideline's is advice.
+  if (s.loopDetect != null && rules.loopDetect != null && has(rules, "loop_detect")) {
+    out.push(finding("loop_detect", { weight: s.loopDetect === rules.loopDetect ? null : weightOf(rules, "loop_detect", "differs"),
+      fix: [`set loop.detect ${rules.loopDetect}`], expected: rules.loopDetect }));
   }
   // The owner key itself is never read or written here: no fix.
   if (s.remoteControl != null && has(rules, "remote_control")) {

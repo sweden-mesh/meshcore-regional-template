@@ -51,6 +51,18 @@ test("a stock repeater: faults ticked, advice not, the county-bound rows wait fo
   assert.deepEqual(plan.warn, ["radio"]); assert.equal(plan.restart, true);
 });
 
+test("CONTENT-SV-36: loop detection off is advice, mended to moderate on request; older firmware shows it absent", () => {
+  const r = by(buildRows(rules, readOf(C.stock)));
+  assert.equal(r.loop.verdict, "advice"); assert.equal(r.loop.ticked, false); assert.equal(r.loop.expected, "moderate");
+  assert.equal(r.loop.group, "airtime");
+  assert.deepEqual(mendPlan([r.loop], { loop: { ticked: true } }).commands, ["set loop.detect moderate"]);
+  assert.equal(writable("set loop.detect moderate"), true);
+  assert.equal(writable("set loop.detect sometimes"), false);
+  const old = { ...C.stock }; delete old["get loop.detect"];
+  assert.equal(by(buildRows(rules, readOf(old))).loop.verdict, "absent");
+  assert.equal(by(buildRows(rules, readOf(C.loutest))).loop.verdict, "ok");
+});
+
 test("with the county picked, the home region and the rest follow it; region lines come first with one save", () => {
   const rows = buildRows(rules, readOf(C.stock), rules.counties["06"]);
   const r = by(rows);

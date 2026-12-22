@@ -19,6 +19,7 @@
   "get flood.advert.interval": "> 47",
   "get advert.interval": "> 0",
   "get path.hash.mode": "> 2",
+  "get loop.detect": "> moderate",
   "region beacon": " beacon every 0 min (0: off)",
   "get cmd": "> on, counter 12, slot 3 connected, jwt, /cmd subscribed, last verified none yet",
   "get cmd.pubkey": "> 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0, set via usb",
@@ -44,6 +45,7 @@
   "get flood.max.unscoped": "??: flood.max.unscoped",
   "get flood.advert.interval": "> 12",
   "get advert.interval": "> 0",
-  "get path.hash.mode": "> 0"
+  "get path.hash.mode": "> 0",
+  "get loop.detect": "> off"
  }
 }

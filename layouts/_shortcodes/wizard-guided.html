@@ -22,6 +22,8 @@
     {{ partial "settings.html" . }}
     <p>{{ T "wzg_pathhash_why" }}</p>
     <pre class="wz-inline">set path.hash.mode 2</pre>
+    <p>{{ T "wzg_loop_why" }}</p>
+    <pre class="wz-inline">set loop.detect moderate</pre>
     <label for="wzg-tx">{{ T "wzg_tx" }}</label>
     <input id="wzg-tx" type="text" inputmode="numeric" autocomplete="off" placeholder="22" aria-describedby="wzg-tx-help">
     <p class="muted" id="wzg-tx-help">{{ T "wzg_tx_why" }}</p>
