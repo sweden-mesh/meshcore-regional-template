@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.102.1 — 2026-12-23
+
+- Konfigkollen over the mesh: MQTT slots 3-6 are optional and read last, so on a weak link every required setting fits the airtime budget; a slot the budget left unread says "Inte läst via meshen", and "Read the rest" is hidden when no logins or airtime remain.
+
 ## v0.102.0 — 2026-12-23
 
 - Konfigkollen reads a repeater over the mesh: connect your own companion by Bluetooth, log in to the repeater as admin, and the same checks run on what it answers. Every request is direct, at most one flooded login, and the page keeps the reads inside a 180-second airtime budget and says when it stops. Tested live: a companion logged in to a repeater and read 28 commands in 54 seconds.
