@@ -93,6 +93,8 @@ other = "Meny"
 other = "Kontakt"
 [footer_credits]
 other = "Med bidrag från"
+[footer_help]
+other = "Vill du hjälpa?"
 [footer_about]
 other = "Om sidan"
 [footer_beacon]

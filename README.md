@@ -161,7 +161,7 @@ visitor's region (on the national site the chosen county; Sverige: common + nati
   `source`, `group`: a local region a group adds beside the county's, noted on Kom igång). Name, scope and its decision, neighbours and the county's shape come from the region
   list and `se-lan.geojson` (`layouts/_partials/lan.html`).
 - `params.region` for the "Sverige" state (name and short "Sverige", scope `se`, every map area in
-  `iatas` for the national map), and `params.lanData`, the county-data guide's URL.
+  `iatas` for the national map), and `params.lanData`, the county-data guide's URL (also the footer's "Vill du hjälpa?", last under `params.credits`).
 
 **What the template builds:**
 - A front page at `/<slug>/` for every county without its own site, with its values in the HTML,

@@ -31,6 +31,9 @@ enableRobotsTXT = true
   script = "/p/s.js"
   api = "/p/event"
 
+[[params.credits]]
+  name = "Exempelgruppen"
+
 [[params.chats]]
   name = "Rikschatten"
   url = "https://example.org/chat"

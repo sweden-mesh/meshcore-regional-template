@@ -96,6 +96,8 @@ other = "Menu"
 other = "Contact"
 [footer_credits]
 other = "With contributions from"
+[footer_help]
+other = "Want to help?"
 [footer_about]
 other = "About this site"
 [footer_beacon]

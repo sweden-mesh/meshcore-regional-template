@@ -16,6 +16,10 @@
         {{- range . }}
         <li>{{ with .url }}<a href="{{ . }}" class="ext" target="_blank" rel="noopener">{{ end }}{{ .name }}{{ with .url }}</a>{{ end }}</li>
         {{- end }}
+        {{- /* UX-SV-17: last, how to contribute to the site (the county-data guide). */}}
+        {{- with site.Params.lanData }}
+        <li><a href="{{ . }}" class="ext" target="_blank" rel="noopener">{{ T "footer_help" }}</a></li>
+        {{- end }}
       </ul>
       {{- end }}
     </div>
