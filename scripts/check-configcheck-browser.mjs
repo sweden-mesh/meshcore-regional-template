@@ -142,6 +142,10 @@ function fakeSerial() {
   const selfInfo = () => Uint8Array.from([5, 1, comp.tx, 30, ...Array.from({ length: 32 }, (_, i) => i + 1), ...u32(57782600), ...u32(14161800), 0, 0, 0, 0,
     ...u32(comp.freq), ...u32(comp.bw), comp.sf, comp.cr, ...enc.encode(comp.name)]);
   const text = (b) => new TextDecoder().decode(Uint8Array.from(b.slice(0, b.indexOf(0) < 0 ? b.length : b.indexOf(0))));
+  const contact = (first, type, plen, name) => Uint8Array.from([3, ...Array.from({ length: 32 }, (_, i) => (first + i) & 0xff), type, 0, plen,
+    ...new Array(64).fill(0), ...pad(name, 32), ...new Array(16).fill(0)]);
+  const CONTACTS = [contact(0x7d, 2, 2, "SE-JKG-Lekeryd-7D75"), contact(0xaa, 1, 0, "SE-JKG-LouHome-AA04"), contact(0xf4, 2, 0xff, "SE-JKG-LOUTEST"),
+    contact(0x30, 3, 1, "Rabbitwalker BBS"), contact(0x01, 2, 1, "se-jkg-gräshagen")];
   function companionAnswer(p) {
     if (p[0] === 1) return [Uint8Array.of(0x83), selfInfo()];
     if ([8, 11, 12, 63].includes(p[0])) {
@@ -156,6 +160,8 @@ function fakeSerial() {
     if (p[0] === 22) return [Uint8Array.from([13, 14, 175, 8, ...PIN, ...pad("3 Dec 2026", 12), ...pad("Heltec V4", 40), ...pad("v1.19.0", 20), 0, 0])];
     if (p[0] === 31) return [p[1] >= 8 ? Uint8Array.of(1, 2) : Uint8Array.from([18, p[1], ...pad(CHANNELS[p[1]] || "", 32), ...(CHANNELS[p[1]] ? SECRET : new Array(16).fill(0))])];
     if (p[0] === 64) return [window.__ccScopeOld ? Uint8Array.of(1, 1) : Uint8Array.from([28, ...pad(comp.scope, 31), ...new Array(16).fill(0xcc), 0])];
+    // CFG-31c: GET_CONTACTS: three repeaters (one with no path), a room server and a chat contact.
+    if (p[0] === 4) return [Uint8Array.of(2, CONTACTS.length, 0, 0, 0), ...CONTACTS, Uint8Array.of(4, 0, 0, 0, 0)];
     return [Uint8Array.of(1, 1)];
   }
   const framed = (p) => Uint8Array.from([0x3e, p.length & 0xff, p.length >> 8, ...p]);
@@ -796,6 +802,34 @@ async function runCompanion(road, en, variant = "") {
     `${tag}: Mend wrote ${JSON.stringify(after.written)} and read each back: ${JSON.stringify(after.log)}`);
   ok(after.st.tx === "ok" && after.st.radio === "ok" && /16 dBm/.test(after.tx) && after.summary === after.allRight,
     `${tag}: the table read back: ${JSON.stringify(after.st)} ${after.tx} / ${after.summary}`);
+  // CFG-31c: "Check a repeater over the mesh": the contacts read with 04 alone, the three repeaters listed by name
+  // with key and path, search by name and key, the advice for one that is missing, a pick kept and nothing sent.
+  await page.click("#cc-remote-open");
+  await page.waitForFunction(() => !document.getElementById("cc-remote-body").hidden, { timeout: 15000 });
+  const items = () => [...document.querySelectorAll("#cc-remote-list li")].map((li) => li.textContent.replace(/\s+/g, " ").trim());
+  const listed = await page.evaluate(items);
+  const sv = !en;
+  ok(listed.length === 3 && /^se-jkg-gräshagen 01020304 (direkt|direct), 1 (hopp|hop)$/.test(listed[0]) && /^SE-JKG-Lekeryd-7D75 7D7E7F80 (direkt, 2 hopp|direct, 2 hops)$/.test(listed[1])
+    && (sv ? /^SE-JKG-LOUTEST F4F5F6F7 ingen väg: inloggningen floodas$/ : /^SE-JKG-LOUTEST F4F5F6F7 no path: the login floods$/).test(listed[2]),
+    `${tag}: the three repeaters, by name, key and path; no room, no chat: ${JSON.stringify(listed)}`);
+  const missing = await page.$eval("#cc-remote-missing", (x) => ({ text: x.textContent, shown: x.checkVisibility() }));
+  ok(missing.shown && /advert/.test(missing.text) && /(MeshCore-appen|MeshCore app)/.test(missing.text), `${tag}: what to do when the repeater is missing: ${missing.text}`);
+  await page.type("#cc-remote-search", "lekeryd");
+  const byName = await page.evaluate(items);
+  await page.$eval("#cc-remote-search", (x) => { x.value = ""; });
+  await page.type("#cc-remote-search", "f4f5");
+  const byKey = await page.evaluate(items);
+  await page.type("#cc-remote-search", "zz");
+  const none = await page.evaluate(() => ({ n: document.querySelectorAll("#cc-remote-list li").length, empty: document.getElementById("cc-remote-empty").textContent, shown: !document.getElementById("cc-remote-empty").hidden }));
+  ok(byName.length === 1 && byName[0].startsWith("SE-JKG-Lekeryd") && byKey.length === 1 && byKey[0].startsWith("SE-JKG-LOUTEST") && none.n === 0 && none.shown && none.empty.length > 5,
+    `${tag}: search by name, by key, and no match: ${JSON.stringify([byName, byKey, none])}`);
+  await page.$eval("#cc-remote-search", (x) => { x.value = ""; x.dispatchEvent(new Event("input")); });
+  await page.click("#cc-remote-list li:nth-child(3) input");
+  const picked = await page.evaluate(() => ({ text: document.getElementById("cc-remote-picked").textContent, probes: window.__cc.probes.slice() }));
+  const sent = picked.probes.map((x) => x.replace(/^ble /, ""));
+  ok(/^(Vald|Chosen): SE-JKG-LOUTEST \(F4F5F6F7\)/.test(picked.text), `${tag}: the pick is kept: ${picked.text}`);
+  ok(sent.filter((x) => x === "04").length === 1 && !sent.some((x) => /^(1a|02|1d|0a)/.test(x)), `${tag}: contacts read once, no login, no message sent: ${sent.join(" ")}`);
+  if (shots) await page.screenshot({ path: `${shots}/remote-${road}${en ? "-en" : ""}${variant ? `-${variant}` : ""}.png`, fullPage: true });
   ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
   await page.close();
 }

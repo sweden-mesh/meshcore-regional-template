@@ -1606,6 +1606,31 @@ other = "The connection is released so other apps can reach the companion."
 other = "The Bluetooth connection dropped. Make sure the companion is on and close to the computer, and connect again."
 [cc_detectingagain]
 other = "No answer yet. The page waits a few seconds more, in case the device is restarting."
+# CFG-31c: the repeater to check over the mesh, from the companion's contacts.
+[cc_remote_title]
+other = "A repeater over the mesh"
+[cc_remoteopen]
+other = "Check a repeater over the mesh"
+[cc_remotereading]
+other = "Reading the companion's contacts."
+[cc_remotesearch]
+other = "Search by name or key"
+[cc_remotemissing]
+other = "Is the repeater missing? The companion lists only repeaters it has heard an advert from. Wait for the repeater's next advert, or add it in the MeshCore app, then press the button again. The page adds nothing to the companion."
+[cc_remotenomatch]
+other = "No repeater in the contacts matches."
+[cc_remotenone]
+other = "The companion has no repeater among its contacts."
+[cc_remotepicked]
+other = "Chosen: {name} ({key}). The login over the mesh comes in a later version of the page."
+[cc_remoteunreadable]
+other = "The companion did not give its contacts. Connect again and try once more."
+[cc_remotepathnone]
+other = "no path: the login floods"
+[cc_remotepathone]
+other = "direct, {n} hop"
+[cc_remotepathmany]
+other = "direct, {n} hops"
 [cc_reading]
 other = "Reading: {cmd}"
 [cc_readdone]

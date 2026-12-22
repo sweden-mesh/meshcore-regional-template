@@ -1604,6 +1604,31 @@ other = "Anslutningen är släppt så att andra appar når companionen."
 other = "Bluetooth-anslutningen bröts. Se till att companionen är på och nära datorn, och anslut igen."
 [cc_detectingagain]
 other = "Inget svar än. Sidan väntar några sekunder till, ifall enheten startar om."
+# CFG-31c: the repeater to check over the mesh, from the companion's contacts.
+[cc_remote_title]
+other = "En repeater över meshen"
+[cc_remoteopen]
+other = "Kontrollera en repeater över meshen"
+[cc_remotereading]
+other = "Läser companionens kontakter."
+[cc_remotesearch]
+other = "Sök på namn eller nyckel"
+[cc_remotemissing]
+other = "Saknas repeatern? Companionen listar bara repeatrar den har hört en advert från. Vänta på repeaterns nästa advert, eller lägg till den i MeshCore-appen, och tryck sedan på knappen igen. Sidan lägger inte till något i companionen."
+[cc_remotenomatch]
+other = "Ingen repeater bland kontakterna matchar."
+[cc_remotenone]
+other = "Companionen har ingen repeater bland sina kontakter."
+[cc_remotepicked]
+other = "Vald: {name} ({key}). Inloggningen över meshen kommer i en senare version av sidan."
+[cc_remoteunreadable]
+other = "Companionen gav inte sina kontakter. Anslut igen och försök en gång till."
+[cc_remotepathnone]
+other = "ingen väg: inloggningen floodas"
+[cc_remotepathone]
+other = "direkt, {n} hopp"
+[cc_remotepathmany]
+other = "direkt, {n} hopp"
 [cc_reading]
 other = "Läser: {cmd}"
 [cc_readdone]

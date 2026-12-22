@@ -23,6 +23,8 @@
 {{- $keys = $keys | append (slice "detectingAgain" "bleGone" "releasedCompanion" "compKey" "compTx" "compChannels" "compLearning" "compLearningNone" "compRead" "compAbsent" "compColFound" "compColAnswer" "compDone") -}}
 {{- /* CFG-29e: Mend for a companion (companion/mend.js). */ -}}
 {{- $keys = $keys | append (slice "compMend" "compMendHelp" "compSet" "compWarnRadio" "compWriting" "compChecking" "compOk" "compFailed" "compMended" "compNotMended") -}}
+{{- /* CFG-31c: the repeater to check over the mesh, from the companion's contacts. */ -}}
+{{- $keys = $keys | append (slice "remoteOpen" "remoteSearch" "remoteNoMatch" "remoteNone" "remotePicked" "remoteUnreadable" "remoteReading" "remotePathNone" "remotePathOne" "remotePathMany") -}}
 {{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}
 {{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp") -}}
 {{- $t := dict -}}
@@ -139,6 +141,17 @@
     <p class="muted" id="cc-comp-rules-date"></p>
     <p class="muted" id="cc-companion-soon"></p>
     <section class="cc-group" id="cc-companion-rows"></section>
+    <section class="cc-remote" id="cc-remote">
+      <h3>{{ T "cc_remote_title" }}</h3>
+      <p class="wz-actions"><button type="button" class="button button-secondary" id="cc-remote-open">{{ T "cc_remoteopen" }}</button></p>
+      <div id="cc-remote-body" hidden>
+        <label class="cc-remote-search">{{ T "cc_remotesearch" }} <input type="search" id="cc-remote-search" autocomplete="off" spellcheck="false"></label>
+        <ul class="cc-remote-list" id="cc-remote-list"></ul>
+        <p class="muted" id="cc-remote-empty" hidden></p>
+        <p class="muted" id="cc-remote-missing">{{ T "cc_remotemissing" }}</p>
+      </div>
+      <p id="cc-remote-picked" role="status"></p>
+    </section>
   </fieldset>
 
   <fieldset class="wz-step cc-companion" id="cc-comp-mend" hidden>

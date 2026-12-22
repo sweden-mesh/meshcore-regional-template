@@ -10,6 +10,7 @@ import { detectUsb, probeAgain } from "./detect.js";
 import { readCompanion, rawFrames } from "./companion/reader.js";
 import { judgeCompanion, companionWhy } from "./companion/judge.js";
 import { mendRows, mendCompanion } from "./companion/mend.js";
+import { readContacts, repeaterList, pathText, searchRepeaters } from "./companion/contacts.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules, countyFor } from "./judge.js";
@@ -706,6 +707,46 @@ function init(root) {
     $("cc-comp-status").textContent = good ? t.compMended : t.compNotMended;
     $("cc-comp-status").classList.toggle("cc-bad", !good);
   });
+  // CFG-31c: the repeater to check over the mesh, from the companion's contacts (a read: nothing goes on the air,
+  // nothing is added). The choice is kept for the login (CFG-31d); nothing logs in here.
+  const pathWords = { pathNone: t.remotePathNone, pathOne: t.remotePathOne, pathMany: t.remotePathMany };
+  function resetRemote() {
+    state.remote = null;
+    state.repeaters = [];
+    $("cc-remote-body").hidden = true;
+    $("cc-remote-search").value = "";
+    $("cc-remote-list").replaceChildren();
+    $("cc-remote-picked").textContent = "";
+  }
+  function drawRepeaters() {
+    const shown = searchRepeaters(state.repeaters, $("cc-remote-search").value);
+    $("cc-remote-list").replaceChildren(...shown.map((r) => el("li", {},
+      el("label", {}, el("input", { type: "radio", name: "cc-remote-pick", value: r.key, checked: state.remote?.key === r.key,
+        onchange: () => { state.remote = r; $("cc-remote-picked").textContent = fill(t.remotePicked, { name: r.name, key: r.short }); } }),
+      el("span", { class: "cc-remote-name", text: r.name }), " ", el("code", { text: r.short }), " ",
+      el("span", { class: "cc-remote-path", text: pathText(r.hops, pathWords) })))));
+    const empty = $("cc-remote-empty");
+    empty.hidden = shown.length > 0;
+    empty.textContent = state.repeaters.length ? t.remoteNoMatch : t.remoteNone;
+  }
+  $("cc-remote-search").addEventListener("input", drawRepeaters);
+  $("cc-remote-open").addEventListener("click", async () => {
+    const link = state.link;
+    if (!link || link.kind !== "companion" || link.busy) return;
+    const status = $("cc-status");
+    status.classList.remove("cc-bad");
+    status.textContent = t.remoteReading;
+    $("cc-remote-open").disabled = true;
+    try {
+      const r = await readContacts(link);
+      if (r.state !== "ok") { status.textContent = t.remoteUnreadable; status.classList.add("cc-bad"); return; }
+      state.repeaters = repeaterList(r.value);
+      if (state.remote && !state.repeaters.some((x) => x.key === state.remote.key)) { state.remote = null; $("cc-remote-picked").textContent = ""; }
+      status.textContent = "";
+      $("cc-remote-body").hidden = false;
+      drawRepeaters();
+    } catch { /* the link went away: onGone said so */ } finally { $("cc-remote-open").disabled = false; }
+  });
   function companionGone() { $("cc-status").textContent = t.bleGone; $("cc-status").classList.add("cc-bad"); }
   async function companionFound(link, frame) {
     state.read = null;
@@ -716,6 +757,7 @@ function init(root) {
     state.link = watch(link);
     link.onGone = () => { if (state.link === link) state.link = null; companionGone(); };
     for (const id of ["cc-report-step", "cc-mend-step", "cc-after-step", "cc-comp-mend"]) $(id).hidden = true;
+    resetRemote();
     const result = await readCompanion(link, { selfInfo: frame, onProgress: (key) => { $("cc-status").textContent = fill(t.reading, { cmd: STEP[key] }); } });
     state.companion = result;
     drawCompanion(result);

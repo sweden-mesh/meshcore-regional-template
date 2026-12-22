@@ -677,6 +677,12 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-row[data-verdict="fault"] .cc-verdict { color: var(--danger); font-weight: 600; }
 .cc-row[data-verdict="advice"] .cc-verdict { color: var(--warn); font-weight: 600; }
 .cc-row[data-verdict="absent"] .cc-verdict, .cc-row[data-verdict="info"] .cc-verdict, .cc-row[data-verdict="unreadable"] .cc-verdict, .cc-row[data-verdict="county"] .cc-verdict, .cc-row[data-verdict="skipped"] .cc-verdict { color: var(--muted); }
+.cc-remote h3 { margin: 1.5rem 0 .25rem; font-size: 1.05rem; }
+.cc-remote-search input { display: block; width: min(100%, 24rem); margin-top: .25rem; }
+.cc-remote-list { list-style: none; margin: .75rem 0; padding: 0; }
+.cc-remote-list li { padding: .4rem 0; border-top: 1px solid var(--line); }
+.cc-remote-list label { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: baseline; cursor: pointer; }
+.cc-remote-path { color: var(--muted); }
 .cc-control { display: grid; gap: .3rem; justify-items: start; }
 .cc-namebox { border-top: 1px solid var(--line); padding: .6rem .6rem .2rem; }
 .cc-name-facts { margin: 0 0 .5rem; padding-top: 0; border-top: 0; }
