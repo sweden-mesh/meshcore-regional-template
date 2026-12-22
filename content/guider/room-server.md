@@ -1,11 +1,11 @@
 ---
-title: "Room server"
+title: "Room server i MeshCore"
 seoTitle: "Room server i MeshCore: så fungerar det"
 description: "Vad en room server i MeshCore är, när den är rätt val, hur du flashar och loggar in, vilka begränsningar den har i dag och vilka alternativ som finns."
 weight: 85
 group: regioner
 date: 2026-11-18
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---

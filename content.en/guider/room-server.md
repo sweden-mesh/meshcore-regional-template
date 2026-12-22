@@ -1,12 +1,12 @@
 ---
-title: "Room server"
+title: "MeshCore room server"
 seoTitle: "MeshCore room server: how it works"
 description: "What a MeshCore room server is, when it is the right choice, how to flash it and log in, its current limitations and the alternatives."
 url: /en/guides/room-server/
 weight: 85
 group: regioner
 date: 2026-11-18
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
