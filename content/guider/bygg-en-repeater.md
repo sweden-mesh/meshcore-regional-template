@@ -1,11 +1,11 @@
 ---
-title: "Bygg en repeater"
+title: "Bygg en MeshCore-repeater"
 seoTitle: "Bygg en MeshCore-repeater: Wio, Heltec V4"
 description: "Två repeaterbyggen för MeshCore: ett strömsnålt Seeed XIAO med Wio-SX1262 för batteri och sol, och ett Heltec V4 med wifi. Delar, flashning och låda."
 weight: 48
 group: repeater
 date: 2026-11-16
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 wideTables: true
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
@@ -131,7 +131,7 @@ En repeater på nätström behöver den inte.
 
 ## När den är byggd
 
-1. Ställ in radio, namn, position och region: följ [Sätt upp en repeater](../repeater/) eller
+1. Ställ in radio, namn, position och region: [sätt upp repeatern](../repeater/) med guiden eller
    wizarden för repeatrar. Byt administratörslösenordet; ett fabriksinställt lösenord kan vem som
    helst gissa.
 2. Prova den där du lätt når den, och se att den hörs.

@@ -1,5 +1,5 @@
 ---
-title: "Set up a repeater"
+title: "Set up a MeshCore repeater"
 seoTitle: "MeshCore repeater: set up your own"
 description: "A MeshCore repeater in Sweden: site, flashing, radio settings, name, region, duty cycle and password, delays, testing before mounting, and a checklist."
 url: /en/guides/repeater/
@@ -57,7 +57,7 @@ Follow [Choose and flash firmware](../flasha-firmware/#repeater) and choose **Re
 official web flasher. If you also want the repeater to show up on the map and report traffic,
 choose an *Observer* firmware; it needs Wi-Fi. Building your own: [Build a repeater](../bygg-en-repeater/).
 
-## 3. Configure with commands {#3-ställ-in-med-kommandon}
+## 3. Settings: radio, name, region and password {#3-ställ-in-med-kommandon}
 
 Type the commands one at a time in a serial console, for example *Console* in
 [MeshCore Flasher]({{< param "firmware.flasher" >}}), with the radio connected over USB. Wait for

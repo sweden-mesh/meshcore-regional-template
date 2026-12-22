@@ -1,12 +1,12 @@
 ---
-title: "Build a repeater"
+title: "Build a MeshCore repeater"
 seoTitle: "Build a MeshCore repeater: Wio, Heltec V4"
 description: "Two MeshCore repeater builds: a low-power Seeed XIAO with Wio-SX1262 for battery and solar, and a Heltec V4 with Wi-Fi. Parts, flashing and enclosure."
 url: /en/guides/build-a-repeater/
 weight: 48
 group: repeater
 date: 2026-11-16
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 wideTables: true
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
@@ -132,7 +132,7 @@ A repeater on mains power does not need it.
 
 ## When it is built {#när-den-är-byggd}
 
-1. Set the radio, name, position and region: follow [Set up a repeater](../repeater/) or
+1. Set the radio, name, position and region: [set up the repeater](../repeater/) with the guide or
    the repeater wizard. Change the administrator password; a factory default password anyone
    can guess.
 2. Try it where you can easily reach it, and check that it can be heard.

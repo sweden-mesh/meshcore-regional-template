@@ -7,8 +7,10 @@ weight: 16
 group: start
 cardSkip: true
 date: 2026-11-18
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 ---
+
+Har du redan en radio och vill sätta upp den? Följ [Sätt upp en MeshCore-repeater](../../repeater/).
 
 Vilken repeater du ska välja avgör strömmen: på nätström duger ett billigt ESP32-kort, på batteri
 och sol behövs ett strömsnålt nRF52-kort eller en färdig solrepeater. En repeater för trafiken

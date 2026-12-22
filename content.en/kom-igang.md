@@ -4,7 +4,7 @@ seoTitle: "Get started with MeshCore in Sweden: five steps"
 description: "Get started with MeshCore: learn the basics, get a radio, flash firmware, connect the app and send your first message. Five steps, with your county's settings."
 url: /en/get-started/
 date: 2026-11-18
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 ---
 
 You need three things: a LoRa radio, MeshCore firmware on it and the app on your phone. Then it is
@@ -51,5 +51,5 @@ See [First message](/guider/forsta-meddelandet/).
 
 > [!TIP]- Would you rather build the network?
 > A repeater high up makes the network bigger for everyone around you. Start with [Choose a
-> repeater](/guider/skaffa-hardvara/repeater/) and [Set up a repeater](/guider/repeater/), or
+> repeater](/guider/skaffa-hardvara/repeater/), then set up your [MeshCore repeater](/guider/repeater/), or
 > [host a node](/bli-nodvard/) if you have a good site but no radio.

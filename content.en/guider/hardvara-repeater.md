@@ -7,8 +7,10 @@ weight: 16
 group: start
 cardSkip: true
 date: 2026-11-18
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 ---
+
+Do you already have a radio and want to set it up? Follow [Set up a MeshCore repeater](../../repeater/).
 
 Which repeater to choose comes down to power: on mains power a cheap ESP32 board will do, on battery
 and solar you need a low-power nRF52 board or a ready-made solar repeater. A repeater passes traffic

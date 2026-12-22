@@ -3,7 +3,7 @@ title: "Kom igång med MeshCore"
 seoTitle: "Kom igång med MeshCore: fem steg"
 description: "Kom igång med MeshCore: förstå grunderna, skaffa en radio, flasha firmware, anslut appen och skicka ditt första meddelande. Fem steg, med länets inställningar."
 date: 2026-11-18
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 ---
 
 Du behöver tre saker: en LoRa-radio, MeshCore-firmware på den och appen i telefonen. Sedan är det
@@ -50,5 +50,5 @@ Se [Första meddelandet](/guider/forsta-meddelandet/).
 
 > [!TIP]- Vill du bygga nätet i stället?
 > En repeater högt upp gör nätet större för alla omkring dig. Börja med [Välj en
-> repeater](/guider/skaffa-hardvara/repeater/) och [Sätt upp en repeater](/guider/repeater/), eller
+> repeater](/guider/skaffa-hardvara/repeater/) och sätt sedan upp din [MeshCore-repeater](/guider/repeater/), eller
 > [bli nodvärd](/bli-nodvard/) om du har en bra plats men ingen radio.

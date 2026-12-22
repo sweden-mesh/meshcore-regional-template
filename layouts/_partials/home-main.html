@@ -150,7 +150,8 @@
     <section class="about-meshcore prose">
       <h2>{{ T "about_meshcore_title" }}</h2>
       {{- $guide := "" }}{{ with site.GetPage "/guider/vad-ar-meshcore" }}{{ $guide = .RelPermalink }}{{ end }}
-      {{ partial "scopes.html" (T "about_meshcore" (dict "Guide" $guide) | markdownify) }}
+      {{- $rep := "" }}{{ with site.GetPage "/guider/repeater" }}{{ $rep = .RelPermalink }}{{ end }}
+      {{ partial "scopes.html" (T "about_meshcore" (dict "Guide" $guide "Repeater" $rep) | markdownify) }}
     </section>
     {{- range $parts }}
     <section class="about-region prose">{{ partial "scopes.html" . }}</section>

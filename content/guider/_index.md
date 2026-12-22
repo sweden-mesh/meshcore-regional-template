@@ -15,8 +15,8 @@ groups:   # the H2 groups on this page (layouts/section.html); each guide names 
   - {key: sol, title: "Sol och ström"}
 outputs: ["html"]   # no RSS feed (SEO-T22)
 date: 2026-11-12
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 ---
 
 Bråttom? Snabbstarten nedan är tre korta guider: en egen radio, första meddelandet och en repeater
-i fönstret. Ny här? Börja med [Kom igång med MeshCore](../kom-igang/), fem steg till första meddelandet, och [Vad är MeshCore?](vad-ar-meshcore/). Radioamatör? Läs [För radioamatörer](for-radioamatorer/). Vill du bygga? Se [Bygg en repeater](bygg-en-repeater/). Krånglar något? Se [Felsökning](../felsokning/).
+i fönstret. Ny här? Börja med [Kom igång med MeshCore](../kom-igang/), fem steg till första meddelandet, och [Vad är MeshCore?](vad-ar-meshcore/). Radioamatör? Läs [För radioamatörer](for-radioamatorer/). Vill du bygga? Se [Bygg en repeater](bygg-en-repeater/), och sätt sedan upp din [MeshCore-repeater](repeater/). Krånglar något? Se [Felsökning](../felsokning/).
