@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.99.1 — 2026-12-22
+
+- Config check: where the browser has no Web Bluetooth (Firefox, Safari, every browser on iPhone and iPad) the "Anslut med Bluetooth" button is shown disabled instead of hidden, with the reason under it on hover, focus or tap ("Firefox kan inte ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android."); Bluetooth off or blocked says so (UX-SV-26).
+
 ## v0.99.0 — 2026-12-22
 
 - Repeater wizards (quick and guided): a question "Vilken firmware kör repeatern?" in the region step (MeshCore standard / lou-firmware 22 eller nyare / Vet inte, default Vet inte). Only lou adds `region client-default se` after `region save`, with a note why; stock firmware rejects the command (CONTENT-SV-34a).
