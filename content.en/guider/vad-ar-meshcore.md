@@ -1,7 +1,7 @@
 ---
 title: "What is MeshCore?"
 seoTitle: "What is MeshCore? A guide for Sweden"
-description: "What MeshCore is, what you can and cannot use it for, key facts, the roles of the nodes and how a message finds its way through the mesh."
+description: "What MeshCore is: a mesh of LoRa radios that works without internet or a mobile network, what it can be used for and how a message finds its way."
 url: /en/guides/what-is-meshcore/
 weight: 10
 group: start
@@ -11,7 +11,7 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten and shortened for the regional sites; the observer role, flooding and paths added; the map links replaced by the map on the home page."
 date: 2026-11-12
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -19,6 +19,14 @@ checkedOn: 2026-11-18
 MeshCore sends text messages between small LoRa radios. The messages go from radio to radio,
 with no cell network, Wi-Fi or internet. When many radios work together to pass the traffic on,
 they form a **mesh network**, and each radio in the mesh is called a **node**.
+
+## Works without internet or a mobile network {#fungerar-utan-internet-och-mobilnät}
+
+MeshCore needs neither internet nor a mobile network. Messages go from radio to radio and through
+repeaters. The phone is only a screen and keyboard for your radio, over Bluetooth.
+
+Internet is only needed for things outside the mesh: the map on this site, the app's map tiles and
+observers that send what they hear to a server over [MQTT](../visa-pa-kartan/).
 
 ## What can you use it for? {#vad-kan-du-använda-det-till}
 
