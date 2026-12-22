@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.99.5 — 2026-12-22
+
+- The footer shows the site's version, small and faint in the bottom right corner: the template tag read from the site's go.mod and the site's short commit read from its .git at build time; only the tag where the commit is unknown, nothing on sites without the template line in go.mod (UX-SV-29).
+
 ## v0.99.4 — 2026-12-22
 
 - Konfigkollen's texts say it works with both repeaters and companions, or name the node neutrally: the heading "Anslut noden", the intro, the meta and card texts, the port prompts, the Bluetooth note (Bluetooth for companions, USB for repeaters), the no-answer line; the wizard index and the node-owner guide's sentence too, in Swedish and English (UX-SV-28).
