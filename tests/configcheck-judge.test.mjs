@@ -44,6 +44,15 @@ test("CONTENT-SV-36: a rule set without loop_detect leaves loop detection unjudg
   assert.equal(check(rules, { loopDetect: "moderate" })[0].weight, null);
 });
 
+test("CONTENT-SV-38: a rule set without rx_gain leaves receive gain unjudged; the off boards by name and variant", () => {
+  const old = structuredClone(V.rules);
+  delete old.national.rx_gain; delete old.checks.rx_gain;
+  assert.deepEqual(check(parseRules(old), { rxGain: "off" }), []);
+  assert.equal(check(rules, { rxGain: "off" })[0].weight, "advice");
+  assert.equal(check(rules, { rxGain: "on", board: "Station G2" })[0].expected, "off");
+  assert.equal(check(rules, { rxGain: "on", board: "Station G20" })[0].weight, null, "a prefix alone is not the board");
+});
+
 test("helpers: county, board, name", () => {
   assert.equal(countyFor(rules, " SE-JKP ").scope, "se-jkp");
   assert.equal(countyFor(rules, ""), null);

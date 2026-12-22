@@ -133,10 +133,14 @@ other = "3 byte (minst 2, aldrig 1)"
 other = "Väg-id (path hash)"
 [wz_rv_loopdetect]
 other = "Slingskydd"
+[wz_rv_rxgain]
+other = "Mottagarförstärkning"
 [wzg_pathhash_why]
 other = "Väg-id (path hash) är de byte av repeaterns nyckel som skrivs in i ett pakets väg. Firmwarens standard är 1 byte, och då delar många repeatrar samma id och förväxlas med varandra. 2 byte är det minsta du bör använda, och 3 byte rekommenderas:"
 [wzg_loop_why]
 other = "Slingskyddet slänger ett flood-paket som redan har gått genom repeatern, så att en felinställd repeater inte kan starta en paketstorm. Vi rekommenderar läget moderate. Det är en bedömning: strict kan slänga riktiga paket när en annan repeater har samma id på 1 byte, och minimal, standard från 1.18, låter ett paket med id på 1 byte gå fyra varv i en slinga. Kommandot finns från firmware 1.14:"
+[wzg_rxgain_why]
+other = "Mottagarförstärkningen gör att radiochippet hör svagare signaler. Den är på som standard från firmware 1.14.1, men 1.14.1 kunde lämna den av efter en uppgradering utan att flashminnet raderades. Slå på den. En radio som saknar den svarar Error: unsupported, och guiden går vidare. På en Station G2 eller G3 ska den vara av, enligt tillverkaren: skicka set radio.rxgain off efteråt där."
 [set_scope]
 other = "Region (scope)"
 [set_iata]
@@ -1879,6 +1883,8 @@ other = "En repeater skickar en flood-advert var 47:e timme som standard, och de
 other = "Väg-id på 1 byte räcker inte: många repeatrar delar då samma id och förväxlas. Riktlinjen är 3 byte (läge 2), och 2 byte är det minsta."
 [cc_why_loop_detect]
 other = "Slingskyddet slänger ett flood-paket som redan har gått genom repeatern, så att en slinga inte blir en paketstorm. Riktlinjen är moderate, en bedömning: strict kan slänga riktiga paket när en annan repeater har samma id på 1 byte, och minimal låter ett paket med id på 1 byte gå fyra varv i en slinga. Firmware före 1.14 saknar inställningen."
+[cc_why_rx_gain]
+other = "Mottagarförstärkningen gör att radiochippet hör svagare signaler. Riktlinjen är på, som firmwarens standard från 1.14.1, utom på Station G2 och G3, där tillverkaren vill ha den av. 1.14.1 kunde lämna den av efter en uppgradering utan radering. En radio utan förstärkningen svarar Error: unsupported när den slås på; det är inget fel."
 [cc_why_remote_control]
 other = "Kommandon till repeatern måste vara signerade med ägarens nyckel. Utan ägarnyckel kan ingen använda fjärrstyrningen."
 [cc_why_observer_iata]

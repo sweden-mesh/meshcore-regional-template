@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseRules } from "../assets/js/configcheck/judge.js";
 import { COMMANDS, reading, toSettings, parseVer, commandsFor } from "../assets/js/configcheck/reader.js";
-import { buildRows, mendPlan, writable, never, summary, parseNeighbours, GROUPS, tickedCount } from "../assets/js/configcheck/report.js";
+import { buildRows, mendPlan, writable, never, summary, parseNeighbours, GROUPS, tickedCount, whyKeys } from "../assets/js/configcheck/report.js";
 
 const C = JSON.parse(readFileSync(new URL("./data/configcheck-consoles.json", import.meta.url), "utf8"));
 const V = JSON.parse(readFileSync(new URL("./data/node-rules-vectors.json", import.meta.url), "utf8"));
@@ -61,6 +61,19 @@ test("CONTENT-SV-36: loop detection off is advice, mended to moderate on request
   const old = { ...C.stock }; delete old["get loop.detect"];
   assert.equal(by(buildRows(rules, readOf(old))).loop.verdict, "absent");
   assert.equal(by(buildRows(rules, readOf(C.loutest))).loop.verdict, "ok");
+});
+
+test("CONTENT-SV-38: receive gain off is advice, mended to on on request; on is ok; the radio line is absent", () => {
+  const off = { ...C.stock, "get radio.rxgain": "> off" };
+  const r = by(buildRows(rules, readOf(off)));
+  assert.equal(r.rxgain.verdict, "advice"); assert.equal(r.rxgain.ticked, false); assert.equal(r.rxgain.expected, "on");
+  assert.equal(r.rxgain.group, "radio");
+  assert.deepEqual(mendPlan([r.rxgain], { rxgain: { ticked: true } }).commands, ["set radio.rxgain on"]);
+  assert.equal(writable("set radio.rxgain off"), true);
+  assert.equal(writable("set radio.rxgain max"), false);
+  assert.equal(by(buildRows(rules, readOf(C.stock))).rxgain.verdict, "ok");
+  assert.equal(by(buildRows(rules, readOf({ ...C.stock, "get radio.rxgain": "> 869.525,250.0,11,5" }))).rxgain.verdict, "absent");
+  assert.deepEqual(whyKeys(r.rxgain), ["rx_gain"]);
 });
 
 test("with the county picked, the home region and the rest follow it; region lines come first with one save", () => {

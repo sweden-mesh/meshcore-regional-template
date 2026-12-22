@@ -177,6 +177,26 @@ four times. With 3 bytes all three modes do the same. The command exists from fi
 `off` as the default. From 1.18 `minimal` is the default, but only on a new install [^src]: an
 upgraded repeater is often still at `off`. `get loop.detect` shows the mode.
 
+### Receive gain {#mottagarförstärkning}
+
+The radio chip can receive with boosted sensitivity (*boosted gain*). The repeater then hears
+weaker signals. **Turn it on.**
+
+```text {title="Receive gain"}
+set radio.rxgain on
+```
+
+The command exists from firmware 1.14.1, with `on` as the default [^cli]. In 1.14.1 the setting sat
+at a place in the settings file that older firmware left empty, so a repeater upgraded to 1.14.1
+without erasing the flash got it off. From 1.15 it is at the end of the file, and an upgraded
+repeater gets the default again [^rx]. If you turned it off yourself, it stays `off`.
+`get radio.rxgain` shows the state.
+
+The SX1262, SX1268 and LR1110 radio chips have the gain. A radio without it, for example with an
+SX1276, answers `Error: unsupported` or `unknown config`. That is not a fault: there is nothing to
+turn on. The Station G2 and G3 are the exception. There the maker wants it off, and the firmware
+is built with `off` [^g2].
+
 ### Password {#lösenord}
 
 The admin password is `password` out of the box [^cli]. Change it, or anyone near the radio can
@@ -262,6 +282,7 @@ Do this with the repeater on the table, or wherever you can easily reach it.
 - Name and position
 - `set path.hash.mode 2`: 3-byte path hash
 - `set loop.detect moderate`: loop detection
+- `set radio.rxgain on`: receive gain
 - `set dutycycle 10`
 - New admin password
 - The regions, saved with `region save`
@@ -281,7 +302,9 @@ Do this with the repeater on the table, or wherever you can easily reach it.
 
 ## Sources {#källor}
 
-[^cli]: MeshCore, [CLI reference](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `loop.detect`.
+[^cli]: MeshCore, [CLI reference](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `loop.detect`, `radio.rxgain`.
+[^rx]: MeshCore, [CommonCLI.cpp](https://github.com/meshcore-dev/MeshCore/blob/main/src/helpers/CommonCLI.cpp): `rx_boosted_gain` moved from byte 79 to the end of the settings file in 1.15, so that an upgrade keeps the default.
+[^g2]: MeshCore, [the Station G2 build file](https://github.com/meshcore-dev/MeshCore/blob/main/variants/station_g2/platformio.ini): `SX126X_RX_BOOSTED_GAIN=0`, "Must be OFF for the Station G2"; the same for the Station G3.
 [^src]: MeshCore, [the repeater's source code](https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp): `loop.detect` is `minimal` for new installs from 1.18.
 [^faq]: MeshCore, [FAQ](https://github.com/meshcore-dev/MeshCore/blob/main/docs/faq.md): path hash and hops, flood adverts.
 [^meshat]: meshat.se, [Sätt upp en egen MeshCore-repeater](https://meshat.se/meshcore/satt-upp-egen-repeater/) (in Swedish), step 5 (CC BY 4.0).

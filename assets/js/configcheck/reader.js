@@ -103,6 +103,9 @@ export function reading(c, reply) {
     case "cmdKey": return reply.startsWith(">") ? { state: "ok", reply: "", value: { set: !/\(not set\)/.test(reply) && strip(reply) !== "" } } : { state: "unreadable", reply: "" };
     case "relay": { const v = strip(reply).split(",")[0].trim(); return ok(reply.startsWith(">") && v ? v : null); }
     // "> moderate" (CommonCLI, 1.14 and later); older firmware answers "??: loop.detect".
+    // CONTENT-SV-38: "> on" or "> off" (1.14.1 and later). Before 1.14.1, and up to 1.16 on a radio without
+    // boosted gain, the command falls through to `get radio` and answers "> 869.618,62.5,8,8": not in this firmware.
+    case "rxgain": { const v = strip(reply); return /^[\d.]+,/.test(v) ? { state: "absent", reply } : ok(reply.startsWith(">") && /^(on|off)$/.test(v) ? v : null); }
     case "loop": { const v = strip(reply); return ok(reply.startsWith(">") && LOOP_MODES.includes(v) ? v : null); }
     case "beacon": { const m = reply.match(/beacon every (\d+)/); return ok(m ? Number(m[1]) : null); }
     // The public key (CFG-9): asked of the site's Beacon after the read, never shown or sent elsewhere.
@@ -131,6 +134,7 @@ export function toSettings(r) {
   if (v("board") !== undefined) s.board = v("board");
   if (v("floodAdvert") !== undefined) s.floodAdvertInterval = v("floodAdvert");
   if (v("loop") !== undefined) s.loopDetect = v("loop");
+  if (v("rxgain") !== undefined) s.rxGain = v("rxgain");
   if (v("cmd") !== undefined && (v("cmdKey") !== undefined || v("cmd") === "off")) s.remoteControl = { on: v("cmd") === "on", key: v("cmdKey")?.set ?? null };
   return s;
 }

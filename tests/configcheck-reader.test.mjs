@@ -73,6 +73,10 @@ test("not in this firmware, and the shape each reply must have", () => {
   assert.deepEqual(reading(c("loop"), "> moderate"), { state: "ok", reply: "> moderate", value: "moderate" });
   assert.deepEqual(reading(c("loop"), "??: loop.detect"), { state: "absent", reply: "??: loop.detect" });
   assert.equal(reading(c("loop"), "> sometimes").state, "unreadable");
+  // CONTENT-SV-38: on or off; before 1.14.1 (and to 1.16 on a radio without it) `get radio` answers instead.
+  assert.deepEqual(reading(c("rxgain"), "> off"), { state: "ok", reply: "> off", value: "off" });
+  assert.equal(reading(c("rxgain"), "> 869.618,62.5,8,8").state, "absent");
+  assert.equal(reading(c("rxgain"), "> maybe").state, "unreadable");
   assert.deepEqual(reading(c("cmdKey"), C.loutest["get cmd.pubkey"]).value, { set: true }, "only whether a key is set");
   assert.deepEqual(reading(c("cmdKey"), "> (not set)").value, { set: false });
   assert.equal(reading(c("relay"), C.loutest["get relay"]).value, "any");
@@ -117,7 +121,7 @@ test("a stock repeater: core groups only, the missing setting absent, none as nu
   assert.ok(!sent.includes("get mqtt.iata") && !sent.includes("get cmd"));
   assert.equal(r.readings.floodMax.state, "absent");
   assert.deepEqual(r.settings, { homeRegion: null, defaultRegion: null, allowedRegions: ["*"], name: "Torpa repeater",
-    radio: { freq: 869.525, bw: 250, sf: 11, cr: 5 }, pathHashMode: 0, txPower: 22, board: "Heltec V4.3 TFT", floodAdvertInterval: 12, loopDetect: "off" });
+    radio: { freq: 869.525, bw: 250, sf: 11, cr: 5 }, pathHashMode: 0, txPower: 22, board: "Heltec V4.3 TFT", floodAdvertInterval: 12, loopDetect: "off", rxGain: "on" });
   assert.equal(toSettings({}).homeRegion, undefined);
 });
 

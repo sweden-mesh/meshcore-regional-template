@@ -53,6 +53,20 @@ test("apply stops at the first error and reboot is not waited for", async () => 
   assert.equal(r2.results.at(-1).command, "reboot");
 });
 
+test("CONTENT-SV-38: a radio without boosted gain skips set radio.rxgain, and the rest is still sent", async () => {
+  const sent = [];
+  const link = new SerialLink(fakePort((c) => { sent.push(c); return c.startsWith("set radio.rxgain") ? "Error: unsupported" : "OK"; }), fast);
+  await link.open();
+  const r = await applyCommands(link, ["set loop.detect moderate", "set radio.rxgain on", "set dutycycle 10"]);
+  assert.equal(r.ok, true);
+  assert.deepEqual(sent, ["set loop.detect moderate", "set radio.rxgain on", "set dutycycle 10"]);
+  assert.equal(r.results[1].skipped, true);
+  // Any other error still stops the list.
+  const link2 = new SerialLink(fakePort((c) => (c.startsWith("set loop") ? "unknown config: loop.detect" : "OK")), fast);
+  await link2.open();
+  assert.equal((await applyCommands(link2, ["set loop.detect moderate", "set dutycycle 10"])).ok, false);
+});
+
 test("readBack parses get replies", async () => {
   const answers = { "get name": "> SE-JKP-Test", "get radio": "> 869.618,62.5,8,8", "get lat": "> 57.78", "get lon": "> 14.16", "region": "* se se-jkp", "get public.key": "> " + "AB12".repeat(16) };
   const link = new SerialLink(fakePort((c) => answers[c] || ""), fast);

@@ -174,6 +174,26 @@ varv. Med 3 byte gör alla tre lägena samma sak. Kommandot finns från firmware
 standard. Från 1.18 är `minimal` standard, men bara på en ny installation [^src]: en uppgraderad
 repeater står ofta kvar på `off`. `get loop.detect` visar läget.
 
+### Mottagarförstärkning
+
+Radiochippet kan ta emot med förstärkt känslighet (*boosted gain*). Då hör repeatern svagare
+signaler. **Slå på den.**
+
+```text {title="Mottagarförstärkning"}
+set radio.rxgain on
+```
+
+Kommandot finns från firmware 1.14.1, med `on` som standard [^cli]. I 1.14.1 låg inställningen på
+en plats i inställningsfilen som äldre firmware lämnade tom, så en repeater som uppgraderades till
+1.14.1 utan att flashminnet raderades fick den av. Från 1.15 ligger den sist i filen, och en
+uppgraderad repeater får standardvärdet igen [^rx]. Har du stängt av den själv står den kvar på
+`off`. `get radio.rxgain` visar läget.
+
+Radiochippen SX1262, SX1268 och LR1110 har förstärkningen. En radio utan den, till exempel med
+SX1276, svarar `Error: unsupported` eller `unknown config`. Det är inget fel: där finns inget att
+slå på. Station G2 och G3 är undantaget. Där vill tillverkaren ha den av, och firmwaren byggs
+med `off` [^g2].
+
 ### Lösenord
 
 Administratörslösenordet är `password` från början [^cli]. Byt det, annars kan vem som helst
@@ -259,6 +279,7 @@ Gör det här med repeatern på bordet, eller där du lätt når den.
 - Namn och position
 - `set path.hash.mode 2`: väg-id på 3 byte
 - `set loop.detect moderate`: slingskydd
+- `set radio.rxgain on`: mottagarförstärkning
 - `set dutycycle 10`
 - Nytt administratörslösenord
 - Regionerna, sparade med `region save`
@@ -278,7 +299,9 @@ Gör det här med repeatern på bordet, eller där du lätt når den.
 
 ## Källor
 
-[^cli]: MeshCore, [CLI-referensen](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `loop.detect`.
+[^cli]: MeshCore, [CLI-referensen](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `loop.detect`, `radio.rxgain`.
+[^rx]: MeshCore, [CommonCLI.cpp](https://github.com/meshcore-dev/MeshCore/blob/main/src/helpers/CommonCLI.cpp): `rx_boosted_gain` flyttad från byte 79 till slutet av inställningsfilen i 1.15, så att en uppgradering behåller standardvärdet.
+[^g2]: MeshCore, [Station G2:s byggfil](https://github.com/meshcore-dev/MeshCore/blob/main/variants/station_g2/platformio.ini): `SX126X_RX_BOOSTED_GAIN=0`, "Must be OFF for the Station G2"; samma för Station G3.
 [^src]: MeshCore, [repeaterns källkod](https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp): `loop.detect` är `minimal` för nya installationer från 1.18.
 [^faq]: MeshCore, [FAQ](https://github.com/meshcore-dev/MeshCore/blob/main/docs/faq.md): väg-id och hopp, flood-adverts.
 [^meshat]: meshat.se, [Sätt upp en egen MeshCore-repeater](https://meshat.se/meshcore/satt-upp-egen-repeater/), steg 5 (CC BY 4.0).

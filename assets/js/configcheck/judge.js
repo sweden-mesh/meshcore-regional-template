@@ -8,7 +8,7 @@
 //
 // Settings: a key that is absent was not read; null is "none" (region home `*`, region default <null>).
 //   radio {freq, bw, sf, cr}, pathHashMode, defaultRegion, floodMaxUnscoped, homeRegion, allowedRegions [],
-//   name, observerIata, txPower, board, floodAdvertInterval, loopDetect, remoteControl {on, key}
+//   name, observerIata, txPower, board, floodAdvertInterval, loopDetect, rxGain, remoteControl {on, key}
 // A finding: {setting, weight: "fault"|"advice"|null, fix: [lines], restart, expected, extra: []}.
 
 const SCOPE = /^se[0-9a-z-]*$/;
@@ -51,6 +51,8 @@ export function parseRules(json) {
       floodAdvertInterval: Number.isFinite(n.flood_advert_interval) ? n.flood_advert_interval : null,
       floodAdvertRange: Array.isArray(n.flood_advert_interval_range) ? n.flood_advert_interval_range : null,
       loopDetect: typeof n.loop_detect === "string" ? n.loop_detect : null,
+      rxGain: typeof n.rx_gain === "string" ? n.rx_gain : null,
+      rxGainOffBoards: Array.isArray(n.rx_gain_off_boards) ? n.rx_gain_off_boards.map(String) : [],
       checks: json.checks || {},
       neverChecked: json.never_checked || [],
       counties,
@@ -111,14 +113,15 @@ function regions(rules, county, have) {
   });
 }
 
+// Whether [board] (the `board` reply) is the rule set's [name] or a variant of it ("Heltec V4.3", "Station G3 ESP32").
+function boardIs(name, board) {
+  const b = String(board || "").trim().toLowerCase(), n = String(name).toLowerCase();
+  return b !== "" && (b === n || (b.startsWith(n) && /[\s.]/.test(b[n.length])));
+}
+
 // The `set tx` that stays inside the limit on [board], if its amplifier is in the rule set.
 export function boardLimit(rules, board) {
-  const b = String(board || "").trim().toLowerCase();
-  if (!b) return null;
-  for (const [name, tx] of Object.entries(rules.amplifiedBoards)) {
-    const n = name.toLowerCase();
-    if (b === n || (b.startsWith(n) && /[\s.]/.test(b[n.length]))) return tx;
-  }
+  for (const [name, tx] of Object.entries(rules.amplifiedBoards)) if (boardIs(name, board)) return tx;
   return null;
 }
 
@@ -170,6 +173,12 @@ export function check(rules, s, { radioFix = false } = {}) {
   if (s.loopDetect != null && rules.loopDetect != null && has(rules, "loop_detect")) {
     out.push(finding("loop_detect", { weight: s.loopDetect === rules.loopDetect ? null : weightOf(rules, "loop_detect", "differs"),
       fix: [`set loop.detect ${rules.loopDetect}`], expected: rules.loopDetect }));
+  }
+  // CONTENT-SV-38: receive gain on, off on the boards whose maker wants it off; the other value is advice.
+  if (s.rxGain != null && rules.rxGain != null && has(rules, "rx_gain")) {
+    const want = rules.rxGainOffBoards.some((b) => boardIs(b, s.board)) ? "off" : rules.rxGain;
+    out.push(finding("rx_gain", { weight: s.rxGain === want ? null : weightOf(rules, "rx_gain", "differs"),
+      fix: [`set radio.rxgain ${want}`], expected: want }));
   }
   // The owner key itself is never read or written here: no fix.
   if (s.remoteControl != null && has(rules, "remote_control")) {

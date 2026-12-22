@@ -187,6 +187,9 @@ export function repeaterCommands(s) {
   // Loop detection (CONTENT-SV-36): moderate, a judgement between strict (drops real 1-byte paths that
   // share an id) and minimal (lets a 1-byte loop run four times). Firmware 1.14 and later, as path.hash.mode.
   c.push("set loop.detect moderate");
+  // Receive gain (CONTENT-SV-38): boosted, the firmware's default on SX126x since 1.14.1, which 1.14.1 left off
+  // after an upgrade without erase. A radio without it answers "Error: unsupported", which apply.js skips.
+  c.push("set radio.rxgain on");
   // Off-grid repeaters save power; otherwise the repeater's own setting is left alone.
   if (s.offgrid) c.push("powersaving on");
   c.push(`set dutycycle ${s.dutycycle ?? 10}`);
@@ -221,6 +224,7 @@ export function repeaterReview(s, lang) {
     { key: "regions", value: ["eu", "europe", "se", ...[s.scope, ...(s.offgrid ? ["offgrid"] : []), ...(s.extraScopes || [])].filter((x) => x && x !== "se")].join(", ") },
     { key: "pathhash", value: swedish ? "3 byte" : "3 bytes" },
     { key: "loopdetect", value: "moderate" },
+    { key: "rxgain", value: "on" },
     { key: "dutycycle", value: `${s.dutycycle ?? 10} %` },
     { key: "password", value: s.password ? "•".repeat(s.password.length) : "" },
     ...(s.observer ? [{ key: "observer", value: `${s.observer.iata} · wifi ${s.observer.ssid}` }] : []),

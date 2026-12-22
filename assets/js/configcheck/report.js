@@ -17,7 +17,7 @@ const NEVER = /prv\.key|password|^set (lat|lon)\b|wifi|^set mqtt\d|^set role|^se
 const WRITABLE = [
   /^set radio [\d.]+,[\d.]+,\d+,\d+$/, /^set tx \d{1,2}$/, /^set path\.hash\.mode [0-3]$/,
   /^region (allowf \*|def [a-z0-9|* -]+|home [a-z0-9-]+|default [a-z0-9-]+|save)$/,
-  /^set flood\.max\.unscoped \d+$/, /^set flood\.advert\.interval \d+$/, /^set loop\.detect (off|minimal|moderate|strict)$/, /^set mqtt\.iata [A-Z0-9]{2,7}$/,
+  /^set flood\.max\.unscoped \d+$/, /^set flood\.advert\.interval \d+$/, /^set loop\.detect (off|minimal|moderate|strict)$/, /^set radio\.rxgain (on|off)$/, /^set mqtt\.iata [A-Z0-9]{2,7}$/,
   /^set name [^\r\n]+$/, /^set relay (off|own|any)$/,
 ];
 // Two gates, each enough alone: the never-list, and the writable list.
@@ -86,7 +86,8 @@ export function buildRows(rules, read, picked = null, place = {}) {
     return { found: v, expected: fd?.expected ?? "", finding: fd, choices, choice: choices[0], fix: (c) => [`set tx ${c}`],
       note: limit == null && Object.keys(rules.amplifiedBoards).length ? "amplified" : null };
   } });
-  row("rxgain", "radio", { make: (v) => ({ found: v }) });
+  row("rxgain", "radio", { make: (v) => ({ found: v, expected: f("rx_gain")?.expected ?? rules.rxGain ?? "", finding: rules.rxGain == null ? undefined : f("rx_gain"),
+    fix: () => f("rx_gain")?.fix ?? [] }) });
 
   row("af", "airtime", { make: (v) => ({ found: v }) });
   row("floodMax", "airtime", { make: (v) => ({ found: v, expected: rules.floodMaxUnscoped, finding: f("flood_max_unscoped"), fix: () => f("flood_max_unscoped").fix }) });
@@ -126,7 +127,7 @@ export function buildRows(rules, read, picked = null, place = {}) {
 // the cc_why_<rule> strings. The regions row adds the `*` sentence when `*` is what is missing.
 export const RULE_OF = {
   home: "home_region", regions: "regions", default: "default_region", radio: "radio", tx: "tx_power",
-  floodMax: "flood_max_unscoped", floodAdvert: "flood_advert_interval", pathHash: "path_hash_mode", loop: "loop_detect",
+  floodMax: "flood_max_unscoped", floodAdvert: "flood_advert_interval", pathHash: "path_hash_mode", loop: "loop_detect", rxgain: "rx_gain",
   cmd: "remote_control", iata: "observer_iata", name: "name", position: "position",
 };
 export function whyKeys(row) {

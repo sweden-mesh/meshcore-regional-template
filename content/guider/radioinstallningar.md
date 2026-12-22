@@ -89,6 +89,9 @@ Firmwarens egna standardvärden är inte nätets [^cli]:
 - **Slingskyddet** finns från 1.14 och är av (`off`) fram till 1.18, och `minimal` bara på en ny installation
   från 1.18. På en repeater: `set loop.detect moderate`, se
   [Sätt upp en repeater](../repeater/#slingskydd).
+- **Mottagarförstärkningen** (`radio.rxgain`) är på från 1.14.1, men 1.14.1 kunde lämna den av efter
+  en uppgradering utan att flashminnet raderades. En radio med den av hör svagare signaler sämre.
+  På en repeater: `set radio.rxgain on`, se [Sätt upp en repeater](../repeater/#mottagarförstärkning).
 
 ## Gamla inställningar
 
