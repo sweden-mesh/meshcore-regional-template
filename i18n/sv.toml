@@ -1662,6 +1662,27 @@ other = "Companionen skickade inte inloggningen. Anslut igen och försök en gå
 other = "Sidan har loggat ut."
 [cc_loginnologout]
 other = "Sidan kunde inte logga ut."
+# CFG-31h: ägarens meddelanden i companionens kö.
+[cc_queuewhat]
+other = "Det väntar meddelanden i din radio, så sidan startar inte kollen."
+[cc_queuewhy]
+other = "Varför: för att läsa repeatern via radion måste sidan först ta de väntande meddelandena från din radio. Då får din chattapp aldrig dem."
+[cc_queuedo]
+other = "Gör så här: öppna din chattapp och låt den hämta meddelandena. Tryck sedan på Försök igen."
+[cc_queueretry]
+other = "Försök igen"
+[cc_queuedrop]
+other = "Släng meddelandena"
+[cc_queuedropnote]
+other = "Släng meddelandena tar bort de väntande meddelandena från din radio utan att visa dem. De är borta för gott: varken den här sidan eller din chattapp kan få tillbaka dem."
+[cc_queueunreadable]
+other = "Sidan kunde inte fråga din radio om det väntar meddelanden. Tryck på Försök igen."
+[cc_queuedropped]
+other = "De väntande meddelandena är borttagna."
+[cc_heldintro]
+other = "Sidan tog de här meddelandena från din radio medan den använde den, så din chattapp får dem kanske inte. De visas bara här, sparas ingenstans och är borta när du stänger fliken."
+[cc_heldchannel]
+other = "kanal {n}"
 [cc_reading]
 other = "Läser: {cmd}"
 [cc_readdone]

@@ -1664,6 +1664,27 @@ other = "The companion did not send the login. Connect again and try once more."
 other = "The page has logged out."
 [cc_loginnologout]
 other = "The page could not log out."
+# CFG-31h: the owner's messages on the companion's queue.
+[cc_queuewhat]
+other = "Messages are waiting on your radio, so the page does not start the check."
+[cc_queuewhy]
+other = "Why: to read the repeater over the radio, the page has to take the waiting messages off your radio first. Your chat app would then never get them."
+[cc_queuedo]
+other = "What to do: open your chat app and let it collect the messages. Then press Try again."
+[cc_queueretry]
+other = "Try again"
+[cc_queuedrop]
+other = "Drop the messages"
+[cc_queuedropnote]
+other = "Drop the messages deletes the waiting messages from your radio without showing them. They are lost for good: neither this page nor your chat app can get them back."
+[cc_queueunreadable]
+other = "The page could not ask your radio whether messages are waiting. Press Try again."
+[cc_queuedropped]
+other = "The waiting messages are deleted."
+[cc_heldintro]
+other = "The page took these messages off your radio while it used it, so your chat app may not get them. They are shown only here, are not saved anywhere and are gone when you close this tab."
+[cc_heldchannel]
+other = "channel {n}"
 [cc_reading]
 other = "Reading: {cmd}"
 [cc_readdone]

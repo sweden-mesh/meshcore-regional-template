@@ -146,8 +146,13 @@ function fakeSerial() {
     ...new Array(64).fill(0), ...pad(name, 32), ...new Array(16).fill(0)]);
   const CONTACTS = [contact(0x7d, 2, 2, "SE-JKG-Lekeryd-7D75"), contact(0xaa, 1, 0, "SE-JKG-LouHome-AA04"), contact(0xf4, 2, 0xff, "SE-JKG-LOUTEST"),
     contact(0x30, 3, 1, "Rabbitwalker BBS"), contact(0x01, 2, 1, "se-jkg-gräshagen")];
+  // CFG-31h: the companion's queue, kept as the lou fork keeps it: a message leaves only when the app asks for the
+  // next one, and APP_START starts that afresh. __ccMsg(text): a message from the chat contact LouHome.
+  const queue = window.__ccQueue = [];
+  let handed = false;
+  window.__ccMsg = (text) => Uint8Array.from([0x10, 20, 0, 0, ...Array.from({ length: 6 }, (_, i) => 0xaa + i), 2, 0, ...u32(Math.floor(Date.now() / 1000)), ...enc.encode(text)]);
   function companionAnswer(p) {
-    if (p[0] === 1) return [Uint8Array.of(0x83), selfInfo()];
+    if (p[0] === 1) { handed = false; return [Uint8Array.of(0x83), selfInfo()]; }
     if ([8, 11, 12, 63].includes(p[0])) {
       comp.written.push([...p].map((b) => b.toString(16).padStart(2, "0")).join(""));
       const v = new DataView(Uint8Array.from(p).buffer);
@@ -156,6 +161,11 @@ function fakeSerial() {
       if (p[0] === 11) Object.assign(comp, { freq: v.getUint32(1, true), bw: v.getUint32(5, true), sf: p[9], cr: p[10] });
       if (p[0] === 63) comp.scope = text([...p].slice(1, 32));
       return [Uint8Array.of(0)];
+    }
+    if (p[0] === 0x0a) {
+      if (handed) { queue.shift(); handed = false; }
+      if (queue.length) { handed = true; return [queue[0]]; }
+      return [Uint8Array.of(0x0a)];
     }
     if (p[0] === 22) return [Uint8Array.from([13, 14, 175, 8, ...PIN, ...pad("3 Dec 2026", 12), ...pad("Heltec V4", 40), ...pad("v1.19.0", 20), 0, 0])];
     if (p[0] === 31) return [p[1] >= 8 ? Uint8Array.of(1, 2) : Uint8Array.from([18, p[1], ...pad(CHANNELS[p[1]] || "", 32), ...(CHANNELS[p[1]] ? SECRET : new Array(16).fill(0))])];
@@ -848,19 +858,52 @@ async function runCompanion(road, en, variant = "") {
   const PW = "hemlig-7Q";
   await page.$eval("#cc-login-pw", (x) => { x.value = ""; });
   await page.type("#cc-login-pw", PW);
+  // CFG-31h: a message waiting on the companion: the blocker says what, why and what to do, with Try again and
+  // Drop the messages; no login is sent. Try again with the message still there: the blocker again. Then the chat
+  // app collects it (the default runs: the queue emptied, Try again starts) or the owner drops it (the "stock" run).
+  const MSG = "middag kl 6? /Kalle";
+  await page.evaluate((m) => window.__ccQueue.push(window.__ccMsg(m)), MSG);
   await page.click("#cc-login-go");
+  await page.waitForFunction(() => document.getElementById("cc-queue").checkVisibility(), { timeout: 10000 });
+  const blocker = () => page.evaluate(() => ({ what: document.getElementById("cc-queue-what").textContent, why: document.getElementById("cc-queue-why").checkVisibility() && document.getElementById("cc-queue-why").textContent,
+    todo: document.getElementById("cc-queue-do").checkVisibility() && document.getElementById("cc-queue-do").textContent, retry: document.getElementById("cc-queue-retry").textContent.trim(),
+    drop: document.getElementById("cc-queue-drop").textContent.trim(), note: document.getElementById("cc-queue-dropnote").textContent, field: document.getElementById("cc-login-pw").value,
+    sent: window.__cc.probes.map((x) => x.replace(/^ble /, "").slice(0, 2)), queued: window.__ccQueue.length, raw: document.getElementById("cc-raw-log").textContent }));
+  const b1 = await blocker();
+  ok((sv ? /väntar meddelanden/ : /Messages are waiting/).test(b1.what) && (sv ? /chattapp aldrig/ : /chat app would then never/).test(b1.why) && (sv ? /chattapp.*Försök igen/ : /chat app.*Try again/).test(b1.todo),
+    `${tag}: the blocker says what, why and what to do: ${b1.what} / ${b1.why} / ${b1.todo}`);
+  ok(b1.retry === (sv ? "Försök igen" : "Try again") && b1.drop === (sv ? "Släng meddelandena" : "Drop the messages") && (sv ? /borta för gott/ : /lost for good/).test(b1.note),
+    `${tag}: Try again and Drop the messages, and dropping is for good: ${b1.retry} / ${b1.drop} / ${b1.note}`);
+  ok(!b1.sent.includes("1a") && b1.queued === 1 && b1.field === PW && !b1.raw.includes(MSG) && !b1.raw.includes("6d6964646167"),
+    `${tag}: no login sent, the message still on the radio, the password kept for Try again, the message not in the raw log: ${b1.sent.join(" ")}`);
+  await page.click("#cc-queue-retry");
+  await page.waitForFunction(() => window.__cc.probes.filter((x) => x.replace(/^ble /, "").startsWith("0a")).length === 2, { timeout: 10000 });
+  const b2 = await blocker();
+  ok(b2.sent.filter((x) => x === "0a").length === 2 && !b2.sent.includes("1a") && b2.queued === 1 && await page.$eval("#cc-queue", (e) => e.checkVisibility()),
+    `${tag}: Try again with the message still there: asked again, the blocker again, nothing taken: ${b2.sent.join(" ")}`);
+  const dropping = variant === "stock";
+  if (!dropping) await page.evaluate(() => { window.__ccQueue.length = 0; });
+  await page.click(dropping ? "#cc-queue-drop" : "#cc-queue-retry");
   await page.waitForFunction(() => /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent), { timeout: 20000 });
   const after = await page.evaluate(() => ({ status: document.getElementById("cc-login-status").textContent, clock: document.getElementById("cc-login-clock").textContent,
     field: document.getElementById("cc-login-pw").value, raw: document.getElementById("cc-raw-log").textContent, url: location.href,
     local: JSON.stringify(Object.entries(localStorage)), session: JSON.stringify(Object.entries(sessionStorage)), probes: window.__cc.probes.slice() }));
   const pwHex = [...new TextEncoder().encode(PW)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  const loginSent = after.probes.slice(before.n).map((x) => x.replace(/^ble /, "").slice(0, 2));
-  ok(/^(Inloggad som admin\.|Logged in as admin\.) (Sidan har loggat ut\.|The page has logged out\.)$/.test(after.status) && loginSent.join(" ") === "05 1a 1d",
+  const loginSent = after.probes.slice(b2.sent.length).map((x) => x.replace(/^ble /, "").slice(0, 2));
+  const queueSent = dropping ? "01 0a 0a 01 0a" : "01 0a";
+  ok(/^(Inloggad som admin\.|Logged in as admin\.) (Sidan har loggat ut\.|The page has logged out\.)$/.test(after.status) && loginSent.join(" ") === `${queueSent} 05 1a 1d`,
     `${tag}: logged in as admin and out again, 05 1A 1D sent: ${after.status} / ${loginSent.join(" ")}`);
   ok(variant === "stock" ? /300 s/.test(after.clock) : after.clock === "", `${tag}: the clock warning ${variant === "stock" ? "for 300 s behind" : "absent"}: ${after.clock}`);
   ok(after.field === "" && after.raw.includes("login → admin") && !after.raw.includes(PW) && !after.raw.includes(pwHex) && !/^> 1a/m.test(after.raw),
     `${tag}: the field emptied; the raw log says login → admin, no password, no 1A frame`);
   ok(![after.url, after.local, after.session].some((x) => x.includes(PW)), `${tag}: no password in the URL, localStorage or sessionStorage`);
+  // CFG-31h: dropped, the message is gone and not shown; collected by the chat app, the page still lists the one
+  // its peek saw (upstream firmware takes it off with the peek), on the page only.
+  const held = await page.evaluate(() => ({ shown: document.getElementById("cc-held").checkVisibility(), list: [...document.querySelectorAll("#cc-held-list li")].map((li) => li.textContent),
+    queued: window.__ccQueue.length, blocker: document.getElementById("cc-queue").checkVisibility(), status: document.getElementById("cc-queue-done").textContent }));
+  ok(!held.blocker && held.queued === 0 && (dropping ? !held.shown && !held.list.length && /(borttagna|deleted)/.test(held.status) : held.shown && held.list.join() === `SE-JKG-LouHome-AA04: ${MSG}`),
+    `${tag}: ${dropping ? "dropped: not shown, the queue empty" : "the peeked message listed at the end"}: ${JSON.stringify(held)}`);
+  ok(![after.raw, after.url, after.local, after.session].some((x) => x.includes(MSG)), `${tag}: the message in no raw log, URL or storage`);
   if (shots) await page.screenshot({ path: `${shots}/remote-${road}${en ? "-en" : ""}${variant ? `-${variant}` : ""}.png`, fullPage: true });
   ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
   await page.close();

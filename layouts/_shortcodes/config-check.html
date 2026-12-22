@@ -27,6 +27,8 @@
 {{- $keys = $keys | append (slice "remoteOpen" "remoteSearch" "remoteNoMatch" "remoteNone" "remotePicked" "remoteUnreadable" "remoteReading" "remotePathNone" "remotePathOne" "remotePathMany") -}}
 {{- /* CFG-31d: the admin password and the login. */ -}}
 {{- $keys = $keys | append (slice "loginEmpty" "loginLong" "loginSending" "loginClockBehind" "loginAdmin" "loginGuest" "loginFailed" "loginSilent" "loginNotContact" "loginRefused" "loginLoggedOut" "loginNoLogout") -}}
+{{- /* CFG-31h: the owner's messages on the companion's queue. */ -}}
+{{- $keys = $keys | append (slice "queueWhat" "queueUnreadable" "queueDropped" "heldChannel") -}}
 {{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}
 {{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp") -}}
 {{- $t := dict -}}
@@ -158,8 +160,22 @@
         <label class="cc-login-pw">{{ T "cc_loginpw" }} <input type="password" id="cc-login-pw" autocomplete="off" spellcheck="false"></label>
         <p class="muted">{{ T "cc_loginpwnote" }}</p>
         <p class="wz-actions"><button type="button" class="button" id="cc-login-go">{{ T "cc_logingo" }}</button></p>
+        <div id="cc-queue" class="cc-queue" role="alert" hidden>
+          <p id="cc-queue-what"></p>
+          <p id="cc-queue-why">{{ T "cc_queuewhy" }}</p>
+          <p id="cc-queue-do">{{ T "cc_queuedo" }}</p>
+          <p class="wz-actions"><button type="button" class="button" id="cc-queue-retry">{{ T "cc_queueretry" }}</button>
+            <button type="button" class="button" id="cc-queue-drop" aria-describedby="cc-queue-dropnote">{{ T "cc_queuedrop" }}</button></p>
+          <p class="muted" id="cc-queue-dropnote">{{ T "cc_queuedropnote" }}</p>
+          <p id="cc-queue-status" role="status"></p>
+        </div>
+        <p id="cc-queue-done" role="status"></p>
         <p class="cc-bad" id="cc-login-clock" role="status"></p>
         <p id="cc-login-status" role="status"></p>
+        <div id="cc-held" hidden>
+          <p>{{ T "cc_heldintro" }}</p>
+          <ul id="cc-held-list" class="cc-held-list"></ul>
+        </div>
       </div>
     </section>
   </fieldset>

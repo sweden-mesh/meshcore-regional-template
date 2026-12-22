@@ -88,9 +88,13 @@ export function parseFloodScope(frame) {
 
 // A frame with its secrets blanked, for the raw log: the channel secret in CHANNEL_INFO, the PIN in
 // DEVICE_INFO, the scope's key in DEFAULT_FLOOD_SCOPE. Blanked bytes stay null in the list.
+// CFG-31h: a message from the companion's queue (07, 08, 10, 11) is blanked after its code, sender and text
+// alike: the owner's messages are never logged, and a repeater's reply is logged as text by the page.
+export const MESSAGE_CODES = [7, 8, 16, 17];
 export function masked(frame) {
   const f = Array.from(frame);
   const blank = (from, to) => { for (let i = from; i < Math.min(to, f.length); i++) f[i] = null; };
+  if (MESSAGE_CODES.includes(f[0])) blank(1, f.length);
   if (f[0] === RESP.CHANNEL_INFO) blank(34, 50);
   if (f[0] === RESP.DEVICE_INFO && f[1] >= 3) blank(4, 8);
   if (f[0] === RESP.DEFAULT_FLOOD_SCOPE) blank(32, 48);

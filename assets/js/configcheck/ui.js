@@ -13,6 +13,7 @@ import { mendRows, mendCompanion } from "./companion/mend.js";
 import { readContacts, repeaterList, pathText, searchRepeaters } from "./companion/contacts.js";
 import { RemoteLink } from "./companion/remote.js";
 import { loginSession, passwordProblem, clockWarning, loginText } from "./companion/login.js";
+import { peekQueue, dropQueue, hold, heldLines } from "./companion/queue.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules, countyFor } from "./judge.js";
@@ -724,6 +725,9 @@ function init(root) {
     $("cc-login-pw").value = "";
     $("cc-login-clock").textContent = "";
     $("cc-login-status").textContent = "";
+    $("cc-queue").hidden = true;
+    $("cc-queue-done").textContent = "";
+    state.waiting = [];
     $("cc-remote-body").hidden = true;
     $("cc-remote-search").value = "";
     $("cc-remote-list").replaceChildren();
@@ -751,6 +755,7 @@ function init(root) {
     try {
       const r = await readContacts(link);
       if (r.state !== "ok") { status.textContent = t.remoteUnreadable; status.classList.add("cc-bad"); return; }
+      state.contacts = r.value;
       state.repeaters = repeaterList(r.value);
       if (state.remote && !state.repeaters.some((x) => x.key === state.remote.key)) { state.remote = null; $("cc-remote-picked").textContent = ""; $("cc-login").hidden = true; }
       status.textContent = "";
@@ -761,9 +766,50 @@ function init(root) {
   // CFG-31d: the admin password and the login. The password is read from the field once, the field emptied
   // before anything is sent, and the value kept in no variable beyond this handler: nothing is stored and the
   // raw log gets "login → <result>" only. The page logs out at the end.
-  // CFG-31h: messages waiting on the companion block the login. Its check goes here, before the login:
-  // false stops the login (the blocker with "Try again" and "drop the messages" is shown by it).
-  const queueClear = async () => true;
+  // CFG-31h: messages waiting on the companion block the login (operator 2026-12-22): false stops it and shows the
+  // blocker, with "Try again" (the login again, which asks the queue again) and "Drop the messages". A message the
+  // peek took is kept aside in state.waiting: on upstream firmware the peek takes it off the radio. It joins the
+  // held list when the check starts and is thrown away by "Drop the messages". Tab memory only.
+  state.held = [];
+  state.waiting = [];
+  const queueClear = async (link) => {
+    $("cc-queue-status").textContent = "";
+    const r = await peekQueue(link);
+    if (r.state === "empty") {
+      $("cc-queue").hidden = true;
+      for (const m of state.waiting.splice(0)) hold(state.held, m);
+      return true;
+    }
+    if (r.message) hold(state.waiting, r.message);
+    $("cc-queue-done").textContent = "";
+    $("cc-queue-what").textContent = r.state === "waiting" ? t.queueWhat : t.queueUnreadable;
+    for (const id of ["cc-queue-why", "cc-queue-do"]) $(id).hidden = r.state !== "waiting";
+    $("cc-queue").hidden = false;
+    $("cc-queue-retry").focus();
+    return false;
+  };
+  $("cc-queue-retry").addEventListener("click", () => $("cc-login-go").click());
+  $("cc-queue-drop").addEventListener("click", async () => {
+    const link = state.link;
+    if (!link || link.kind !== "companion" || link.busy) return;
+    const buttons = [$("cc-queue-retry"), $("cc-queue-drop")];
+    for (const b of buttons) b.disabled = true;
+    try {
+      state.waiting = [];
+      const r = await dropQueue(link);
+      if (r.state !== "empty") { $("cc-queue-status").textContent = t.queueUnreadable; return; }
+      $("cc-queue-done").textContent = t.queueDropped;
+    } catch { return; /* the link went away: onGone said so */ } finally { for (const b of buttons) b.disabled = false; }
+    $("cc-login-go").click();
+  });
+  // The messages held at the end of a check: who sent each and its text, on the page only.
+  function drawHeld() {
+    for (const m of state.remoteLink?.others.splice(0) ?? []) hold(state.held, m);
+    const names = Object.fromEntries((state.contacts || []).map((c) => [c.publicKey.slice(0, 12), c.name]));
+    const channels = Object.fromEntries((state.channels || []).map((c) => [c.index, c.name]));
+    $("cc-held").hidden = !state.held.length;
+    $("cc-held-list").replaceChildren(...heldLines(state.held, t, names, channels).map((m) => el("li", {}, el("strong", { text: m.who }), `: ${m.text}`)));
+  }
   $("cc-login-go").addEventListener("click", async () => {
     const link = state.link, pick = state.remote;
     const status = $("cc-login-status"), clock = $("cc-login-clock"), field = $("cc-login-pw");
@@ -772,7 +818,7 @@ function init(root) {
     clock.textContent = "";
     const problem = passwordProblem(field.value);
     if (problem) { status.textContent = problem === "long" ? t.loginLong : t.loginEmpty; status.classList.add("cc-bad"); return; }
-    if (!(await queueClear(link))) return;
+    try { if (!(await queueClear(link))) return; } catch { return; /* the link went away: onGone said so */ }
     let password = field.value;
     field.value = "";
     $("cc-login-go").disabled = true;
@@ -787,7 +833,7 @@ function init(root) {
       if (r.result === "admin" || r.result === "guest") said.push(r.loggedOut ? t.loginLoggedOut : t.loginNoLogout);
       status.textContent = said.join(" ");
       if (r.result !== "admin") status.classList.add("cc-bad");
-    } catch { /* the link went away: onGone said so */ } finally { password = null; $("cc-login-go").disabled = false; }
+    } catch { /* the link went away: onGone said so */ } finally { password = null; $("cc-login-go").disabled = false; drawHeld(); }
   });
   function companionGone() { $("cc-status").textContent = t.bleGone; $("cc-status").classList.add("cc-bad"); }
   async function companionFound(link, frame) {
@@ -802,6 +848,7 @@ function init(root) {
     resetRemote();
     const result = await readCompanion(link, { selfInfo: frame, onProgress: (key) => { $("cc-status").textContent = fill(t.reading, { cmd: STEP[key] }); } });
     state.companion = result;
+    state.channels = result.readings.channels.value || [];
     drawCompanion(result);
     $("cc-companion-step").hidden = false;
     $("cc-status").textContent = t.compDone;
