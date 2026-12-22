@@ -654,7 +654,10 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 /* Box at the first line of a long label; only the label's lead word is bold (operator 2026-11-14). */
 .wz-check { display: flex !important; gap: .5rem; align-items: flex-start; font-weight: 400 !important; }
 .wz-check input { flex: none; margin-top: .3em; }
-.cc-ble-why { margin: .4rem 0 0; font-size: .92rem; }
+/* UX-SV-30: the Bluetooth button's reason, a tooltip under it that moves nothing; the ::before bridges the gap for the pointer. */
+.cc-ble-wrap { position: relative; display: inline-flex; }
+.cc-ble-why { position: absolute; z-index: 5; top: calc(100% + .4rem); left: 0; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); padding: .5rem .65rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); box-shadow: 0 4px 14px rgb(0 0 0 / .14); font-size: .85rem; line-height: 1.45; }
+.cc-ble-why::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: calc(.4rem + 1px); }
 .wz-status { font-size: .92rem; color: var(--accent-2); min-height: 1.3em; }
 .wz-actions { display: flex; gap: .75rem; flex-wrap: wrap; }
 .wz-actions .button:is([disabled], [aria-disabled="true"]) { opacity: .45; cursor: not-allowed; }

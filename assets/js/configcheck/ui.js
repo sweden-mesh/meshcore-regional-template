@@ -51,14 +51,23 @@ function init(root) {
 
   // CFG-29a: USB where the browser has Web Serial, Bluetooth where it has Web Bluetooth.
   const usb = serialAvailable(), ble = bluetoothAvailable();
-  // UX-SV-26: without Bluetooth the button stays, off but focusable, with the reason under it on hover,
+  // UX-SV-26: without Bluetooth the button stays, off but focusable, with the reason on hover,
   // focus or tap, and as its description for a screen reader.
-  const bleBtn = $("cc-connect-ble"), bleHint = $("cc-ble-why");
+  // UX-SV-30: the reason floats under the button as a tooltip, moving nothing; the pointer may rest on it,
+  // Escape closes it, and it is pulled left to stay inside a narrow screen.
+  const bleBtn = $("cc-connect-ble"), bleHint = $("cc-ble-why"), bleWrap = $("cc-ble-wrap");
   let bleOff = false;
   bleBtn.hidden = false;
-  const bleShow = (on) => { bleHint.hidden = !(on && bleOff); };
-  for (const [ev, on] of [["mouseenter", true], ["focus", true], ["click", true], ["mouseleave", false], ["blur", false]]) bleBtn.addEventListener(ev, () => bleShow(on));
-  document.addEventListener("click", (e) => { if (!bleBtn.contains(e.target)) bleShow(false); });
+  const bleShow = (on) => {
+    bleHint.hidden = !(on && bleOff);
+    if (bleHint.hidden) return;
+    bleHint.style.left = "";
+    const r = bleHint.getBoundingClientRect(), room = document.documentElement.clientWidth - 8;
+    if (r.right > room) bleHint.style.left = `${-Math.min(r.right - room, r.left - 8)}px`;
+  };
+  for (const [node, ev, on] of [[bleWrap, "mouseenter", true], [bleWrap, "mouseleave", false], [bleBtn, "focus", true], [bleBtn, "click", true], [bleBtn, "blur", false]]) node.addEventListener(ev, () => bleShow(on));
+  document.addEventListener("click", (e) => { if (!bleWrap.contains(e.target)) bleShow(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") bleShow(false); });
   bluetoothBlocked().then((reason) => {
     if (!reason) return;
     bleOff = true;
