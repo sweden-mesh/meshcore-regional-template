@@ -32,7 +32,7 @@
   "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "beacon" "cmd" "cmdKey" "relay" "iata" "name")
   "warn" (slice "radio" "iata" "restart")
   "relay" (slice "own" "any" "off")
-  "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "path_hash_mode" "remote_control" "observer_iata" "name" "position" "info") -}}
+  "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "path_hash_mode" "remote_control" "observer_iata" "name" "position" "info" "comp_radio" "comp_name" "comp_scope") -}}
   {{- $m := dict }}{{ range $list }}{{ $m = merge $m (dict . (T (printf "cc_%s_%s" $group (lower .)))) }}{{ end -}}
   {{- $sub = merge $sub (dict $group $m) -}}
 {{- end -}}
@@ -125,17 +125,24 @@
     {{- end }}
   </fieldset>
 
+  {{- /* CFG-29f: a companion's report and Mend in the repeater's layout: the same headings, the device lines,
+    the summary, the guidelines' date, the table with a box per row, and Mend as step 3. */}}
   <fieldset class="wz-step cc-companion" id="cc-companion-step" hidden>
-    <legend><span class="wz-num">2</span> {{ T "cc_step_companion" }}</legend>
+    <legend><span class="wz-num">2</span> {{ T "cc_step_report" }}</legend>
+    <dl class="settings cc-identity" id="cc-comp-identity"></dl>
+    <p class="wz-status cc-summary" id="cc-comp-summary" aria-live="polite"></p>
+    <p class="muted" id="cc-comp-rules-date"></p>
     <p class="muted" id="cc-companion-soon"></p>
     <section class="cc-group" id="cc-companion-rows"></section>
-    <div id="cc-comp-mend" hidden>
-      <p class="muted" id="cc-comp-mend-help"></p>
-      <ul class="cc-warn" id="cc-comp-warn"></ul>
-      <p class="wz-actions"><button type="button" class="button" id="cc-comp-send" disabled></button></p>
-      <p class="wz-status" id="cc-comp-status" aria-live="polite"></p>
-      <ul class="wz-log" id="cc-comp-log"></ul>
-    </div>
+  </fieldset>
+
+  <fieldset class="wz-step cc-companion" id="cc-comp-mend" hidden>
+    <legend><span class="wz-num">3</span> {{ T "cc_step_mend" }}</legend>
+    <p class="muted" id="cc-comp-mend-help"></p>
+    <ul class="cc-warn" id="cc-comp-warn"></ul>
+    <p class="wz-actions"><button type="button" class="button" id="cc-comp-send" disabled></button></p>
+    <p class="wz-status" id="cc-comp-status" aria-live="polite"></p>
+    <ul class="wz-log" id="cc-comp-log"></ul>
   </fieldset>
 
   <a class="cc-jump" id="cc-jump" href="#cc-mend-step" hidden><span id="cc-jump-text"></span> <span aria-hidden="true">↓</span></a>

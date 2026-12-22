@@ -39,3 +39,12 @@ export function judgeCompanion(rules, readings, picked = null) {
   }
   return out;
 }
+
+// CFG-29f: the tooltip texts (cc_why_<key>) for a companion row, in a companion's words; the power's text names
+// no device and is the repeater's. A judged row gets its rule's text, also when shown not judged (a scope still
+// learning); a row only shown gets the "not judged" text; a row not read gets none.
+export const WHY = Object.freeze({ radio: "comp_radio", tx: "tx_power", name: "comp_name", scope: "comp_scope" });
+export function companionWhy(key, verdict) {
+  if (WHY[key]) return ["ok", "fault", "advice", "info"].includes(verdict) ? [WHY[key]] : [];
+  return verdict === "info" ? ["info"] : [];
+}

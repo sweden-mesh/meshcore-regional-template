@@ -133,13 +133,27 @@ function fakeSerial() {
   const SECRET = Array.from({ length: 16 }, (_, i) => 0xa0 + i), PIN = u32(123456);
   window.__cc.secrets = { channel: SECRET.map((b) => b.toString(16)).join(""), pin: PIN.map((b) => b.toString(16).padStart(2, "0")).join("") };
   const CHANNELS = ["Public", "#test-se-jkp", "", "#wardriving"];
-  const SELF_INFO = Uint8Array.from([5, 1, 22, 30, ...Array.from({ length: 32 }, (_, i) => i + 1), ...u32(57782600), ...u32(14161800), 0, 0, 0, 0,
-    ...u32(869618), ...u32(62500), 8, 8, ...enc.encode("SE-JKP-Kompis")]);
+  // CFG-29f: the settings it keeps (window.__cc.comp), changed by the writes Mend sends (companion/mend.js), as
+  // MyMesh.cpp applies them to _prefs at once; __ccCompCr: it starts on another coding rate (a fault).
+  const comp = { tx: 22, name: "SE-JKP-Kompis", freq: 869618, bw: 62500, sf: 8, cr: window.__ccCompCr || 8, scope: "se-jkp", written: [] };
+  window.__cc.comp = comp;
+  const selfInfo = () => Uint8Array.from([5, 1, comp.tx, 30, ...Array.from({ length: 32 }, (_, i) => i + 1), ...u32(57782600), ...u32(14161800), 0, 0, 0, 0,
+    ...u32(comp.freq), ...u32(comp.bw), comp.sf, comp.cr, ...enc.encode(comp.name)]);
+  const text = (b) => new TextDecoder().decode(Uint8Array.from(b.slice(0, b.indexOf(0) < 0 ? b.length : b.indexOf(0))));
   function companionAnswer(p) {
-    if (p[0] === 1) return [Uint8Array.of(0x83), SELF_INFO];
+    if (p[0] === 1) return [Uint8Array.of(0x83), selfInfo()];
+    if ([8, 11, 12, 63].includes(p[0])) {
+      comp.written.push([...p].map((b) => b.toString(16).padStart(2, "0")).join(""));
+      const v = new DataView(Uint8Array.from(p).buffer);
+      if (p[0] === 8) comp.name = text([...p].slice(1));
+      if (p[0] === 12) comp.tx = p[1];
+      if (p[0] === 11) Object.assign(comp, { freq: v.getUint32(1, true), bw: v.getUint32(5, true), sf: p[9], cr: p[10] });
+      if (p[0] === 63) comp.scope = text([...p].slice(1, 32));
+      return [Uint8Array.of(0)];
+    }
     if (p[0] === 22) return [Uint8Array.from([13, 14, 175, 8, ...PIN, ...pad("3 Dec 2026", 12), ...pad("Heltec V4", 40), ...pad("v1.19.0", 20), 0, 0])];
     if (p[0] === 31) return [p[1] >= 8 ? Uint8Array.of(1, 2) : Uint8Array.from([18, p[1], ...pad(CHANNELS[p[1]] || "", 32), ...(CHANNELS[p[1]] ? SECRET : new Array(16).fill(0))])];
-    if (p[0] === 64) return [window.__ccScopeOld ? Uint8Array.of(1, 1) : Uint8Array.from([28, ...pad("se-jkp", 31), ...new Array(16).fill(0xcc), 0])];
+    if (p[0] === 64) return [window.__ccScopeOld ? Uint8Array.of(1, 1) : Uint8Array.from([28, ...pad(comp.scope, 31), ...new Array(16).fill(0xcc), 0])];
     return [Uint8Array.of(1, 1)];
   }
   const framed = (p) => Uint8Array.from([0x3e, p.length & 0xff, p.length >> 8, ...p]);
@@ -691,7 +705,7 @@ async function runCompanion(road, en, variant = "") {
     if (road === "usb") window.__ccCompanion = true; else window.__ccBluetooth = true;
     if (variant === "boot") window.__ccBoot = 7000;
     if (variant === "drop") window.__ccBleDrop = 4;
-    if (variant === "stock") window.__ccScopeOld = true;
+    if (variant === "stock") { window.__ccScopeOld = true; window.__ccCompCr = 5; }
   }, road, variant);
   await page.evaluateOnNewDocument(fakeSerial);
   await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
@@ -715,6 +729,11 @@ async function runCompanion(road, en, variant = "") {
     return { device: document.getElementById("cc-device").textContent, status: document.getElementById("cc-status").textContent,
       bad: document.getElementById("cc-status").classList.contains("cc-bad"), soon: document.getElementById("cc-companion-soon").textContent,
       hidden: ["cc-report-step", "cc-mend-step", "cc-after-step"].every((id) => document.getElementById(id).hidden),
+      identity: Object.fromEntries([...document.querySelectorAll("#cc-comp-identity > div")].map((d) => [d.querySelector("dt").textContent, d.querySelector("dd").textContent])),
+      legends: ["cc-report-step", "cc-companion-step", "cc-mend-step", "cc-comp-mend"].map((id) => document.querySelector(`#${id} > legend`).textContent),
+      summary: document.getElementById("cc-comp-summary").textContent, date: document.getElementById("cc-comp-rules-date").textContent,
+      cols: [document.querySelector("#cc-companion-rows .cc-head"), document.querySelector("#cc-companion-rows .cc-row")].map((x) => getComputedStyle(x).gridTemplateColumns.split(" ").length),
+      tips: Object.fromEntries([...document.querySelectorAll("#cc-companion-rows .cc-row")].map((x) => [x.dataset.key, x.querySelector(".cc-verdict .cc-tip + .cc-tiptext[role=tooltip]")?.textContent || ""])),
       log: window.__cc.log.slice(), probes: window.__cc.probes.slice(), raw: document.getElementById("cc-raw-log").textContent, secrets: window.__cc.secrets, rows,
       head: document.querySelector("#cc-companion-rows .cc-head")?.textContent || "" };
   });
@@ -722,23 +741,50 @@ async function runCompanion(road, en, variant = "") {
   ok(/(riktlinjer|guideline)/.test(r.soon), `${tag}: a line that four settings are held against the county guideline: ${r.soon}`);
   ok(r.hidden && r.log.length === 0, `${tag}: no console command, no repeater report, no Mend: ${JSON.stringify(r.log)}`);
   const f = (k) => r.rows[k]?.found || "";
-  ok(f("name") === "SE-JKP-Kompis" && /^01020304…$/.test(f("pubkey")) && f("firmware") === "v1.19.0 (3 Dec 2026)" && f("board") === "Heltec V4",
-    `${tag}: name, key, firmware and board read: ${JSON.stringify([f("name"), f("pubkey"), f("firmware"), f("board")])}`);
-  ok(/869[.,]618 MHz · BW 62[.,]5 kHz · SF8 · CR8/.test(f("radio")) && /^22 dBm .*30 dBm\)$/.test(f("tx")) && /57[.,]7826, 14[.,]1618/.test(f("position")),
+  const id = Object.values(r.identity);
+  ok(f("name") === "SE-JKP-Kompis" && id[0] === "v1.19.0 (3 Dec 2026)" && id[1] === "Heltec V4" && /^01020304…$/.test(id[2]),
+    `${tag}: name read; firmware, board and key above the table, as for a repeater: ${JSON.stringify([f("name"), r.identity])}`);
+  // CFG-29f: the repeater's layout: step 2 Report, step 3 Mend, the summary, the guidelines' date, five columns.
+  ok(r.legends[0] === r.legends[1] && r.legends[2] === r.legends[3] && r.legends[0] !== r.legends[2] && /\d{4}-\d\d-\d\d/.test(r.date) && r.cols[0] === 5 && r.cols[1] === 5
+    && r.summary === (variant === "stock" ? (en ? "Faults: 1. Advice: 1." : "Fel: 1. Råd: 1.") : (en ? "Faults: 0. Advice: 1." : "Fel: 0. Råd: 1.")),
+    `${tag}: the steps, summary, date and columns as for a repeater: ${JSON.stringify([r.legends, r.summary, r.date, r.cols])}`);
+  ok(/869[.,]618 MHz · BW 62[.,]5 kHz · SF8 · CR(8|5)/.test(f("radio")) && /^22 dBm .*30 dBm\)$/.test(f("tx")) && /57[.,]7826, 14[.,]1618/.test(f("position")),
     `${tag}: radio, power and position read: ${JSON.stringify([f("radio"), f("tx"), f("position")])}`);
   ok(f("channels") === "Public, #test-se-jkp, #wardriving", `${tag}: the channels by name, the empty slot left out: ${f("channels")}`);
   ok(variant === "stock" ? r.rows.scope.state === "absent" && /(Stöds inte|Not supported)/.test(r.rows.scope.answer) && !f("scope") : f("scope") === "se-jkp",
     `${tag}: the default scope: ${JSON.stringify(r.rows.scope)}`);
-  ok(Object.values(r.rows).every((x) => x.shown) && Object.keys(r.rows).length === 9 && /(Bedömning|Verdict)/.test(r.head), `${tag}: nine rows and a verdict column: ${r.head}`);
+  ok(Object.values(r.rows).every((x) => x.shown) && Object.keys(r.rows).length === 6 && /(Bedömning|Verdict)/.test(r.head), `${tag}: six rows and a verdict column: ${r.head}`);
   // CFG-29d: the fake is on the guideline but for 22 dBm on a Heltec V4 (an amplified board: advice); the rest shown, not judged.
   const st = Object.fromEntries(Object.entries(r.rows).map(([k, x]) => [k, x.state]));
-  ok(st.radio === "ok" && st.tx === "advice" && st.name === "ok" && st.scope === (variant === "stock" ? "absent" : "ok")
-    && ["pubkey", "firmware", "board", "position", "channels"].every((k) => st[k] === "info") && /16/.test(r.rows.tx.expected), `${tag}: radio, power, name and region judged: ${JSON.stringify(st)} / ${r.rows.tx.expected}`);
+  ok(st.radio === (variant === "stock" ? "fault" : "ok") && st.tx === "advice" && st.name === "ok" && st.scope === (variant === "stock" ? "absent" : "ok")
+    && ["position", "channels"].every((k) => st[k] === "info") && /16/.test(r.rows.tx.expected), `${tag}: radio, power, name and region judged: ${JSON.stringify(st)} / ${r.rows.tx.expected}`);
   const bytes = r.probes.map((p) => p.replace(/^ble /, ""));
   ok(bytes.filter((p) => p.startsWith("1f")).length === 8 && bytes.some((p) => p === "1603") && bytes.some((p) => p === "40"), `${tag}: DEVICE_QUERY, 8 GET_CHANNEL, GET_DEFAULT_FLOOD_SCOPE sent: ${bytes.join(" ")}`);
   ok(variant === "boot" ? bytes.filter((p) => p.startsWith("0103")).length >= 2 : bytes.filter((p) => p.startsWith("0103")).length === 1,
     `${tag}: APP_START ${variant === "boot" ? "again after `ver` got no answer" : "once"}: ${bytes.filter((p) => p.startsWith("0103")).length}`);
   ok(r.raw.includes("> 1f01") && !r.raw.includes(r.secrets.channel) && !r.raw.includes(r.secrets.pin) && /\[(dold|hidden)\]/.test(r.raw), `${tag}: the raw log has every frame, no channel secret, no PIN`);
+  // CFG-29f: a tip on every row read, in a companion's words; none on the row the firmware does not support.
+  ok(["radio", "tx", "name", "position", "channels"].every((k) => r.tips[k].length > 20) && (variant === "stock" ? !r.tips.scope : /(companion|Companion)/.test(r.tips.scope))
+    && /companion/.test(r.tips.radio + r.tips.name) && !Object.values(r.tips).some((x) => /repeatern|repeater (has|is|stands|hears)/.test(x)),
+    `${tag}: the tips in a companion's words: ${JSON.stringify(r.tips)}`);
+  // CFG-29e/f: Mend in step 3. The fake's power (22 dBm on a Heltec V4) is advice: not ticked; the stock one's CR5 is
+  // a fault: ticked, with the radio warning. Tick the power, write, and the companion is read back.
+  const pre = await page.evaluate(() => ({ shown: !document.getElementById("cc-comp-mend").hidden, warn: document.getElementById("cc-comp-warn").textContent,
+    boxes: Object.fromEntries([...document.querySelectorAll("#cc-companion-rows .cc-row input[type=checkbox]")].map((b) => [b.closest(".cc-row").dataset.key, b.checked])) }));
+  ok(pre.shown && pre.boxes.tx === false && (variant === "stock" ? pre.boxes.radio === true && pre.warn.length > 10 : !("radio" in pre.boxes) && !pre.warn)
+    && Object.keys(pre.boxes).length === (variant === "stock" ? 2 : 1), `${tag}: Mend offers ${JSON.stringify(pre)}`);
+  await page.click("#cc-comp-tick-tx");
+  await page.click("#cc-comp-send");
+  await page.waitForFunction(() => document.getElementById("cc-comp-log").children.length, { timeout: 20000 });
+  const after = await page.evaluate(() => ({ written: window.__cc.comp.written.slice(), log: [...document.querySelectorAll("#cc-comp-log li")].map((li) => [li.className, li.textContent]),
+    bad: document.getElementById("cc-comp-status").classList.contains("cc-bad"), allRight: JSON.parse(document.getElementById("cc-texts").dataset.texts).allRight, summary: document.getElementById("cc-comp-summary").textContent,
+    st: Object.fromEntries([...document.querySelectorAll("#cc-companion-rows .cc-row")].map((x) => [x.dataset.key, x.dataset.verdict])),
+    tx: document.querySelector('#cc-companion-rows .cc-row[data-key="tx"] .cc-found').textContent }));
+  const want = variant === "stock" ? ["0c10", "0bf2440d0024f400000808"] : ["0c10"];
+  ok(JSON.stringify(after.written.map((w) => w.slice(0, 22))) === JSON.stringify(want) && after.log.length === want.length && after.log.every(([c]) => c === "ok") && !after.bad,
+    `${tag}: Mend wrote ${JSON.stringify(after.written)} and read each back: ${JSON.stringify(after.log)}`);
+  ok(after.st.tx === "ok" && after.st.radio === "ok" && /16 dBm/.test(after.tx) && after.summary === after.allRight,
+    `${tag}: the table read back: ${JSON.stringify(after.st)} ${after.tx} / ${after.summary}`);
   ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
   await page.close();
 }

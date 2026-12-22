@@ -1561,8 +1561,6 @@ other = "Anslutningen är släppt så att andra appar når companionen."
 other = "Bluetooth-anslutningen bröts. Se till att companionen är på och nära datorn, och anslut igen."
 [cc_detectingagain]
 other = "Inget svar än. Sidan väntar några sekunder till, ifall enheten startar om."
-[cc_step_companion]
-other = "Companionens inställningar"
 [cc_reading]
 other = "Läser: {cmd}"
 [cc_readdone]
@@ -1859,6 +1857,12 @@ other = "Kommandon till repeatern måste vara signerade med ägarens nyckel. Uta
 other = "Kartan sorterar observatörernas rapporter efter IATA-koden. Med en annan kod än länets hamnar repeaterns rapporter i ett annat område på kartan."
 [cc_why_name]
 other = "Namnet syns för alla och ska tala om var repeatern står: länets prefix och platsen. Håll det inom 23 byte, så får positionen plats i samma advert."
+[cc_why_comp_radio]
+other = "Alla i nätet använder samma radioinställning. En companion på en annan inställning hör repeatrarna sämre eller inte alls, och de hör inte den."
+[cc_why_comp_name]
+other = "Namnet syns för alla som får companionens adverts och meddelanden. Riktlinjen är att det börjar med länets prefix."
+[cc_why_comp_scope]
+other = "Regionen (scope) är den som companionens meddelanden skickas med. Riktlinjen är länets region, så att länets repeatrar skickar dem vidare."
 [cc_why_info]
 other = "Ingen guide ger ett värde för den här inställningen, så den visas men bedöms inte."
 [cc_group_position]

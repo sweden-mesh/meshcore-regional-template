@@ -666,9 +666,6 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-row[data-verdict="fault"] .cc-verdict { color: var(--danger); font-weight: 600; }
 .cc-row[data-verdict="advice"] .cc-verdict { color: var(--warn); font-weight: 600; }
 .cc-row[data-verdict="absent"] .cc-verdict, .cc-row[data-verdict="info"] .cc-verdict, .cc-row[data-verdict="unreadable"] .cc-verdict, .cc-row[data-verdict="county"] .cc-verdict, .cc-row[data-verdict="skipped"] .cc-verdict { color: var(--muted); }
-/* CFG-29c/d/e: a companion's readings: setting, value, the guideline, the verdict; Mend's box under a row. */
-.cc-companion .cc-head, .cc-companion .cc-row { grid-template-columns: minmax(9rem, 1.1fr) minmax(0, 1.6fr) minmax(0, 1.3fr) minmax(7rem, .8fr); }
-.cc-companion .cc-row > .cc-control { grid-column: 1 / -1; }
 .cc-control { display: grid; gap: .3rem; justify-items: start; }
 .cc-namebox { border-top: 1px solid var(--line); padding: .6rem .6rem .2rem; }
 .cc-name-facts { margin: 0 0 .5rem; padding-top: 0; border-top: 0; }
@@ -782,7 +779,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-heard-list { margin: 0; padding-left: 1.25rem; font-size: .92rem; }
 @media (max-width: 760px) {
   .cc-head { display: none; }
-  .cc-row, .cc-companion .cc-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .cc-row { grid-template-columns: minmax(0, 1fr) auto; }
   .cc-name { grid-column: 1; }
   .cc-verdict { grid-column: 2; grid-row: 1; text-align: right; }
   .cc-tiptext { left: auto; right: 0; }

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseRules } from "../assets/js/configcheck/judge.js";
-import { judgeCompanion, companionSettings } from "../assets/js/configcheck/companion/judge.js";
+import { judgeCompanion, companionSettings, companionWhy } from "../assets/js/configcheck/companion/judge.js";
 import { parseSelfInfo, parseDeviceInfo, parseFloodScope } from "../assets/js/configcheck/companion/reader.js";
 import { companionFrames } from "./configcheck-fakes.mjs";
 
@@ -71,4 +71,15 @@ test("CFG-29d: the advert interval and the flood limits are never judged on a co
   assert.deepEqual(Object.keys(judge()).sort(), ["name", "radio", "scope", "tx"]);
   const s = companionSettings(readings());
   for (const k of ["floodAdvertInterval", "floodMaxUnscoped", "defaultRegion", "pathHashMode", "allowedRegions"]) assert.ok(!(k in s), k);
+});
+
+test("CFG-29f: a companion row's tooltip: its rule when judged, the not-judged text when only shown, none when not read", () => {
+  assert.deepEqual(companionWhy("radio", "fault"), ["comp_radio"]);
+  assert.deepEqual(companionWhy("tx", "advice"), ["tx_power"]);
+  assert.deepEqual(companionWhy("name", "ok"), ["comp_name"]);
+  assert.deepEqual(companionWhy("scope", "info"), ["comp_scope"], "a scope still learning: the region's text");
+  assert.deepEqual(companionWhy("channels", "info"), ["info"]);
+  assert.deepEqual(companionWhy("scope", "absent"), []);
+  assert.deepEqual(companionWhy("name", "county"), []);
+  assert.deepEqual(companionWhy("position", "unreadable"), []);
 });

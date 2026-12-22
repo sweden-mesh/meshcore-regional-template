@@ -1563,8 +1563,6 @@ other = "The connection is released so other apps can reach the companion."
 other = "The Bluetooth connection dropped. Make sure the companion is on and close to the computer, and connect again."
 [cc_detectingagain]
 other = "No answer yet. The page waits a few seconds more, in case the device is restarting."
-[cc_step_companion]
-other = "The companion's settings"
 [cc_reading]
 other = "Reading: {cmd}"
 [cc_readdone]
@@ -1861,6 +1859,12 @@ other = "Commands to the repeater must be signed with the owner's key. Without a
 other = "The map sorts the observers' reports by the IATA code. With another code than the county's, the repeater's reports land in another area of the map."
 [cc_why_name]
 other = "The name is shown to everyone and should tell where the repeater stands: the county's prefix and the place. Keep it within 23 bytes, so the position fits in the same advert."
+[cc_why_comp_radio]
+other = "Everyone on the mesh uses the same radio setting. A companion on another setting hears the repeaters worse or not at all, and they do not hear it."
+[cc_why_comp_name]
+other = "The name is shown to everyone who gets the companion's adverts and messages. The guideline is that it starts with the county's prefix."
+[cc_why_comp_scope]
+other = "The region (scope) is the one the companion's messages are sent with. The guideline is the county's region, so the county's repeaters forward them."
 [cc_why_info]
 other = "No guide gives a value for this setting, so it is shown but not judged."
 [cc_group_position]

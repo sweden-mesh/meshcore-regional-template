@@ -19,6 +19,7 @@ test("CFG-15: no browser named in the connect texts, any browser with serial is 
 });
 
 import { RULE_OF, whyKeys } from "../assets/js/configcheck/report.js";
+import { companionWhy } from "../assets/js/configcheck/companion/judge.js";
 const V = JSON.parse(readFileSync(new URL("./data/node-rules-vectors.json", import.meta.url), "utf8"));
 const shortcode = readFileSync(new URL("../layouts/_shortcodes/config-check.html", import.meta.url), "utf8");
 const whyList = shortcode.match(/"why" \(slice ([^)]*)\)/)[1].match(/"([a-z_]+)"/g).map((s) => s.slice(1, -1));
@@ -117,9 +118,26 @@ test("CFG-29c: a companion's texts, sv and en, passed to the page; no em dash; t
     }
   }
   for (const lang of ["sv", "en"]) {
-    assert.ok(T[lang].cc_step_companion, lang);
     assert.match(T[lang].cc_comptx, /\{n\}.*\{max\}/, lang);
     assert.match(T[lang].cc_complearning, /\{name\}/, lang);
   }
   assert.match(shortcode, /id="cc-companion-step" hidden/);
+});
+
+test("CFG-29f: a companion's tooltips in a companion's words, sv and en; its report and Mend under the repeater's headings", () => {
+  for (const [key, verdict] of [["radio", "fault"], ["tx", "advice"], ["name", "ok"], ["scope", "info"], ["channels", "info"]]) {
+    for (const k of companionWhy(key, verdict)) {
+      assert.ok(whyList.includes(k), `the page does not pass the text for ${k}`);
+      for (const lang of ["sv", "en"]) {
+        const v = T[lang][`cc_why_${k}`];
+        assert.ok(v?.length > 20, `${lang}: no tooltip text for ${k}`);
+        assert.doesNotMatch(v, /repeatern|repeater (has|is|stands|hears)|\u2014/, `${lang} ${k}: ${v}`);
+      }
+    }
+  }
+  const step = (id) => shortcode.match(new RegExp(`id="${id}" hidden>\\s*<legend><span class="wz-num">(\\d)</span> \\{\\{ T "([a-z_]+)" \\}\\}`))?.slice(1);
+  assert.deepEqual(step("cc-report-step"), ["2", "cc_step_report"]);
+  assert.deepEqual(step("cc-mend-step"), ["3", "cc_step_mend"]);
+  assert.deepEqual(step("cc-companion-step"), step("cc-report-step"));
+  assert.deepEqual(step("cc-comp-mend"), step("cc-mend-step"));
 });

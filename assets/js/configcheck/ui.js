@@ -8,7 +8,7 @@ import { SerialLink } from "../wizard/serial.js";
 import { requestUsb, requestBluetooth, serialAvailable, bluetoothAvailable } from "./transport.js";
 import { detectUsb, probeAgain } from "./detect.js";
 import { readCompanion, rawFrames } from "./companion/reader.js";
-import { judgeCompanion } from "./companion/judge.js";
+import { judgeCompanion, companionWhy } from "./companion/judge.js";
 import { mendRows, mendCompanion } from "./companion/mend.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
@@ -411,9 +411,10 @@ function init(root) {
     // CFG-18: a toggletip with the rule behind the verdict, shown on hover, keyboard focus and tap.
     // CFG-24: the regions beyond the guideline are said there, before the rule.
     const extra = row.extra?.length ? [fill(t.extra, { list: row.extra.join(" ") })] : [];
-    const why = [...extra, ...whyKeys(row).map((k) => t.why[k])].filter(Boolean).join(" ");
+    return tipped(face, [...extra, ...whyKeys(row).map((k) => t.why[k])].filter(Boolean).join(" "), `cc-why-${row.key}`);
+  }
+  function tipped(face, why, id) {
     if (!why) return face;
-    const id = `cc-why-${row.key}`;
     const button = el("button", { type: "button", class: "cc-tip", "aria-expanded": "false", "aria-controls": id }, ...face);
     return [button, el("span", { class: "cc-tiptext", id, role: "tooltip", text: why })];
   }
@@ -589,15 +590,11 @@ function init(root) {
   // rows are shown, not judged.
   const STEP = { self: "CMD_APP_START", device: "CMD_DEVICE_QUERY", channels: "CMD_GET_CHANNEL", scope: "CMD_GET_DEFAULT_FLOOD_SCOPE" };
   function companionRows(r) {
-    const self = r.self.value, dev = r.device.value;
+    const self = r.self.value;
     const pos = self && self.lat != null && (self.lat !== 0 || self.lon !== 0) ? `${coord(self.lat)}, ${coord(self.lon)}` : t.posUnset;
     const scope = (v) => (v.name == null ? t.none : v.name === "<auto>" ? t.compLearningNone : v.learning ? fill(t.compLearning, { name: v.name }) : v.name);
-    const firmware = dev && dev.version ? `${dev.version}${dev.build ? ` (${dev.build})` : ""}` : null;
     return [
       ["name", t.label.name, r.self, () => none(self.name)],
-      ["pubkey", t.compKey, r.self, () => `${self.publicKey.slice(0, 8)}…`],
-      ["firmware", t.firmware, firmware ? r.device : { state: "unreadable" }, () => firmware],
-      ["board", t.board, dev?.model ? r.device : { state: "unreadable" }, () => dev.model],
       ["radio", t.label.radio, self?.radio ? r.self : { state: "unreadable" }, () => radioText(self.radio)],
       ["tx", t.label.tx, r.self, () => fill(t.compTx, { n: self.tx, max: self.maxTx })],
       ["position", t.group.position, self?.lat != null ? r.self : { state: "unreadable" }, () => pos],
@@ -605,15 +602,27 @@ function init(root) {
       ["scope", t.label.default, r.scope, () => scope(r.scope.value)],
     ];
   }
+  // CFG-29f: firmware, board and key above the table, as drawIdentity does for a repeater.
+  function drawCompIdentity(r) {
+    const self = r.self.state === "ok" ? r.self.value : null, dev = r.device.state === "ok" ? r.device.value : null;
+    const items = [[t.firmware, dev?.version ? `${dev.version}${dev.build ? ` (${dev.build})` : ""}` : t.verdict.unreadable]];
+    if (dev?.model) items.push([t.board, dev.model]);
+    if (self) items.push([t.compKey, `${self.publicKey.slice(0, 8)}…`]);
+    $("cc-comp-identity").replaceChildren(...items.map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v }))));
+  }
   function drawCompanion(result) {
     const answer = { ok: t.verdict.info, absent: t.compAbsent, unreadable: t.verdict.unreadable };
     const judged = judgeCompanion(state.rules, result.readings, siteCounty());
     const rows = mendRows(state.rules, result.readings, siteCounty());
     const expected = (key, e) => (!e ? "" : key === "radio" ? `${state.rules.radioName ? state.rules.radioName + ": " : ""}${radioText(e)}` : key === "tx" ? fill(t.atMost, { n: e }) : String(e));
     const word = (v) => (v === "absent" ? t.compAbsent : t.verdict[v] || "");
+    drawCompIdentity(result.readings);
     $("cc-companion-soon").textContent = t.companionSoon;
+    $("cc-comp-rules-date").textContent = fill(t.rulesDate, { date: String(state.rules.generated).slice(0, 10) });
+    const s = summary(Object.values(judged));
+    $("cc-comp-summary").textContent = s.faults + s.advice ? fill(t.summary, s) : t.allRight;
     $("cc-companion-rows").replaceChildren(
-      el("div", { class: "cc-head", "aria-hidden": "true" }, ...[t.colSetting, t.compColFound, t.colExpected, t.colVerdict].map((h) => el("span", { text: h }))),
+      el("div", { class: "cc-head", "aria-hidden": "true" }, ...[t.colSetting, t.compColFound, t.colExpected, t.colVerdict, ""].map((h) => el("span", { text: h }))),
       ...companionRows(result.readings).map(([key, label, rd, value]) => {
         const j = judged[key];
         const v = j ? j.verdict : rd.state === "ok" ? "info" : rd.state;
@@ -623,7 +632,8 @@ function init(root) {
           el("span", { class: "cc-name", text: label }),
           el("span", { class: "cc-found" }, ...(rd.state === "ok" ? [el("span", { class: "cc-sr", text: `${t.compColFound}: ` }), value()] : [])),
           el("span", { class: "cc-expected" }, e ? el("span", { class: "cc-sr", text: `${t.colExpected}: ` }) : null, e),
-          el("span", { class: "cc-verdict" }, ...(j ? (sign ? [sign, el("span", { class: "cc-sr", text: word(v) })] : [word(v)]) : [answer[rd.state] || ""])),
+          el("span", { class: "cc-verdict" }, ...tipped(j ? (sign ? [sign, el("span", { class: "cc-sr", text: word(v) })] : [word(v)]) : [answer[rd.state] || ""],
+            companionWhy(key, v).map((k) => t.why[k]).join(" "), `cc-comp-why-${key}`)),
           compControl(rows.find((m) => m.key === key), label));
       }));
     drawCompMend(rows);
@@ -677,7 +687,7 @@ function init(root) {
     $("cc-comp-status").textContent = "";
     state.link = watch(link);
     link.onGone = () => { if (state.link === link) state.link = null; companionGone(); };
-    for (const id of ["cc-report-step", "cc-mend-step", "cc-after-step"]) $(id).hidden = true;
+    for (const id of ["cc-report-step", "cc-mend-step", "cc-after-step", "cc-comp-mend"]) $(id).hidden = true;
     const result = await readCompanion(link, { selfInfo: frame, onProgress: (key) => { $("cc-status").textContent = fill(t.reading, { cmd: STEP[key] }); } });
     state.companion = result;
     drawCompanion(result);
@@ -707,6 +717,7 @@ function init(root) {
     $("cc-nover").hidden = true;
     drawDevice(null);
     $("cc-companion-step").hidden = true;
+    $("cc-comp-mend").hidden = true;
     state.companion = null;
     if (!countyChosen()) { gate(); return; }
     try {
