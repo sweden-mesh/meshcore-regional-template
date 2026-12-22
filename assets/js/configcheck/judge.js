@@ -9,6 +9,7 @@
 // Settings: a key that is absent was not read; null is "none" (region home `*`, region default <null>).
 //   radio {freq, bw, sf, cr}, pathHashMode, defaultRegion, floodMaxUnscoped, homeRegion, allowedRegions [],
 //   name, observerIata, txPower, board, floodAdvertInterval, loopDetect, rxGain, remoteControl {on, key},
+//   mqttSlots [the preset of mqtt1..mqtt6, null where not read]
 //   ownerInfo ("" when empty)
 // A finding: {setting, weight: "fault"|"advice"|null, fix: [lines], restart, expected, extra: []}.
 
@@ -54,6 +55,7 @@ export function parseRules(json) {
       loopDetect: typeof n.loop_detect === "string" ? n.loop_detect : null,
       rxGain: typeof n.rx_gain === "string" ? n.rx_gain : null,
       rxGainOffBoards: Array.isArray(n.rx_gain_off_boards) ? n.rx_gain_off_boards.map(String) : [],
+      observerPresets: Array.isArray(n.observer_presets) ? n.observer_presets.map((x) => String(x).toLowerCase()) : [],
       checks: json.checks || {},
       neverChecked: json.never_checked || [],
       counties,
@@ -180,6 +182,16 @@ export function check(rules, s, { radioFix = false } = {}) {
     const want = rules.rxGainOffBoards.some((b) => boardIs(b, s.board)) ? "off" : rules.rxGain;
     out.push(finding("rx_gain", { weight: s.rxGain === want ? null : weightOf(rules, "rx_gain", "differs"),
       fix: [`set radio.rxgain ${want}`], expected: want }));
+  }
+  // CONTENT-SV-39: an Observer's MQTT slots. A preset that is not none, not custom (a server the owner typed in) and
+  // not one of the site's own (the map's and the command plane's) reports to an outside service: advice, never a fix,
+  // since the slots are not written here. `extra` names those slots, "mqtt2 analyzer-eu".
+  if (s.mqttSlots != null && rules.observerPresets.length && has(rules, "mqtt_slots")) {
+    const outside = s.mqttSlots.flatMap((p, i) => {
+      const name = String(p ?? "").toLowerCase();
+      return name && name !== "none" && name !== "custom" && !rules.observerPresets.includes(name) ? [`mqtt${i + 1} ${name}`] : [];
+    });
+    out.push(finding("mqtt_slots", { weight: outside.length ? weightOf(rules, "mqtt_slots", "outside") : null, extra: outside }));
   }
   // The owner key itself is never read or written here: no fix.
   if (s.remoteControl != null && has(rules, "remote_control")) {

@@ -599,6 +599,10 @@ other = "Map code (IATA)"
 other = "From the place you picked:"
 [wz_obs_iata_none]
 other = "Filled in from the place you pick on the map."
+[wz_obs_slot2off]
+other = "Turn off the reports to LetsMesh in the EU (slot mqtt2)"
+[wz_obs_slot2_help]
+other = "The Observer firmware reports to LetsMesh Analyzer in the US (slot 1) and in the EU (slot 2) from the start. The guide puts the map's server in slot 1. Tick to turn off slot 2 as well: the guide then sends set mqtt2.preset none."
 [wzg_obs_why]
 other = "The map on the home page shows what the Observers hear. If the repeater has wifi where it stands it can be one, and you can see for yourself what it reaches."
 [wz_f_wifi]
@@ -1651,6 +1655,8 @@ other = "Value for {name}"
 other = "Use {name}"
 [cc_extra]
 other = "Beyond the guideline: {list}. There may be a reason, so they are not changed here."
+[cc_mqttoutside]
+other = "{list} reports to a service outside this site. If you don't want that, type {cmd} in the console; the slot disconnects at once."
 [cc_amplified]
 other = "A Heltec V4 sends about 6 dB more than the setting says. On it, 16 is the highest value."
 [cc_needcounty]
@@ -1869,6 +1875,8 @@ other = "Owner key"
 other = "Relay"
 [cc_label_iata]
 other = "Observer code (IATA)"
+[cc_label_mqtt]
+other = "MQTT slots (Observer)"
 [cc_label_name]
 other = "Name"
 [cc_label_owner]
@@ -1905,6 +1913,8 @@ other = "Receive gain lets the radio chip hear weaker signals. The guideline is 
 other = "Commands to the repeater must be signed with the owner's key. Without an owner key nobody can use remote control."
 [cc_why_observer_iata]
 other = "The map sorts the observers' reports by the IATA code. With another code than the county's, the repeater's reports land in another area of the map."
+[cc_why_mqtt_slots]
+other = "The Observer firmware has six slots for MQTT servers. After a new install slot 1 reports to LetsMesh Analyzer in the US and slot 2 to LetsMesh Analyzer in the EU: every packet the repeater hears, and a status every five minutes. The guideline is that the slots hold the map's server, the command server, a server you chose yourself (custom) or none. Anything else is a service outside this site. That is allowed, but it is your choice. The slots are never changed here; only each slot's name is read, never the server, login or password."
 [cc_why_name]
 other = "The name is shown to everyone and should tell where the repeater stands: the county's prefix and the place. Keep it within 23 bytes, so the position fits in the same advert."
 [cc_why_owner_info]

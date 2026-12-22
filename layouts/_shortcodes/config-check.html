@@ -13,6 +13,8 @@
   "heardDirect" "heardVia" "heardNoSnr" "heardNoObservers" "rawHidden" "rawCopied" "rawNoCopy" "keySet" "keyNotSet" "progressDone" "followsFrom"
   "nameBytes" "newName" "jumpOne" "jumpMany" "siteCounty" "countyFromSite"
   "posLat" "posLon" "posCounty" "posAbroad" "posUnset" "posUnsetNote" "posOutside" "posAbroadNote" "posMap" "posSweden" "posNoShapes" "released" -}}
+{{- /* CONTENT-SV-39: an Observer slot that reports to an outside service. */ -}}
+{{- $keys = $keys | append (slice "mqttOutside") -}}
 {{- /* CFG-29a/b: Bluetooth, and what the page found at the other end. */ -}}
 {{- $keys = $keys | append (slice "pickBle" "noBle" "detecting" "device" "deviceRepeater" "deviceCompanion" "companionSoon") -}}
 {{- /* UX-SV-26: why the Bluetooth button is off (transport.js bluetoothWhy). */ -}}
@@ -31,10 +33,10 @@
 {{- range $group, $list := dict
   "verdict" (slice "ok" "fault" "advice" "note" "absent" "unreadable" "info" "county")
   "group" (slice "regions" "radio" "airtime" "options" "name" "owner" "position")
-  "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "loop" "beacon" "cmd" "cmdKey" "relay" "iata" "name" "owner")
+  "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "loop" "beacon" "cmd" "cmdKey" "relay" "iata" "mqtt" "name" "owner")
   "warn" (slice "radio" "iata" "restart")
   "relay" (slice "own" "any" "off")
-  "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "path_hash_mode" "loop_detect" "rx_gain" "remote_control" "observer_iata" "name" "owner_info" "position" "info" "comp_radio" "comp_name" "comp_scope") -}}
+  "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "path_hash_mode" "loop_detect" "rx_gain" "remote_control" "observer_iata" "mqtt_slots" "name" "owner_info" "position" "info" "comp_radio" "comp_name" "comp_scope") -}}
   {{- $m := dict }}{{ range $list }}{{ $m = merge $m (dict . (T (printf "cc_%s_%s" $group (lower .)))) }}{{ end -}}
   {{- $sub = merge $sub (dict $group $m) -}}
 {{- end -}}

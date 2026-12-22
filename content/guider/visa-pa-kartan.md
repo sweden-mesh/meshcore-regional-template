@@ -10,9 +10,9 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven; tre sätt med egna steg; regionens IATA och förinställning från sidans parametrar; IATA-tabellen ur länsfilerna."
 date: 2026-11-12
-lastmod: 2026-11-18
-checkedFirmware: "1.18"
-checkedOn: 2026-11-18
+lastmod: 2026-12-22
+checkedFirmware: "1.19"
+checkedOn: 2026-12-22
 ---
 
 En **observatör** är en repeater, eller en dator vid en radio, som skickar det den hör till en
@@ -37,6 +37,36 @@ repeatrar.
 - Varje paket den hör, med signalstyrka och tid.
 - Text i Public och hashtag-kanaler, som alla som vet kanalens namn redan kan läsa [^cp].
 - Inte innehållet i direktmeddelanden och privata kanaler: de förblir krypterade.
+- En statusrapport var femte minut: modell, firmwareversion, radioinställningar, batterispänning
+  och drifttid [^obs].
+
+### Vart Observer-firmwaren skickar
+
+Observer-firmwaren har sex platser för MQTT-servrar, `mqtt1` till `mqtt6`. Ett kort utan PSRAM kör
+två av dem samtidigt, ett med PSRAM fem. Efter en ny installation är två platser redan på, och båda
+pekar på en tjänst utanför den här sidan [^obs]:
+
+| Plats | Från början | Skickar till |
+| --- | --- | --- |
+| `mqtt1` | `analyzer-us` | LetsMesh Analyzer i USA (`mqtt-us-v1.letsmesh.net`) |
+| `mqtt2` | `analyzer-eu` | LetsMesh Analyzer i EU (`mqtt-eu-v1.letsmesh.net`) |
+| `mqtt3` till `mqtt6` | `none` | ingenting |
+
+Varje plats som är på får allt i listan ovan. Inget skickas förrän wifi och `mqtt.iata` är
+inställda. Stegen nedan lägger kartans server i `mqtt1`, men **`mqtt2` fortsätter att rapportera
+till LetsMesh i EU** tills du stänger av den. Det är inget fel, men det är en tjänst med egna regler
+för vad den sparar och visar. Så ser och ändrar du platserna:
+
+```text {title="Se och ändra platserna"}
+get mqtt1.preset
+get mqtt2.preset
+set mqtt2.preset none
+```
+
+`get mqtt.presets` listar de färdiga servrarna, `get mqtt2.diag` visar om platsen är ansluten,
+och `set mqtt2.preset analyzer-eu` slår på den igen. [Konfigkollen](https://meshcoresverige.se/wizard/konfigkoll/)
+visar också platserna. På lou-firmware med fjärrstyrning tar `set cmd on` plats 2 till
+kommandoservern på ett kort utan PSRAM, om den står på `analyzer-eu` eller ingenting.
 
 ## Välj sätt
 
@@ -68,6 +98,12 @@ set mqtt1.preset {{< param "observer.preset" >}}
 
 `{{< iata >}}` är koden kartan i {{< region "name" >}} filtrerar på; se [IATA-koden för ditt
 län](#iata-koden-för-ditt-län).
+
+```text {title="Valfritt: ingen rapport till LetsMesh i EU"}
+set mqtt2.preset none
+```
+
+Se [Vart Observer-firmwaren skickar](#vart-observer-firmwaren-skickar).
 
 
 ### 2. En dator med repeatern på USB
@@ -123,4 +159,5 @@ Vill du ha en egen server för rapporterna: [En egen broker för regionen](../eg
 [^cp]: MeshCore, [companion-protokollet](https://github.com/meshcore-dev/MeshCore/blob/main/docs/companion_protocol.md), kanaltyper.
 [^m2mqtt]: [meshcoretomqtt](https://github.com/Cisien/meshcoretomqtt), README.
 [^pktcap]: [meshcore-packet-capture](https://github.com/agessaman/meshcore-packet-capture), README.
+[^obs]: MeshCore Observer, [källkoden](https://github.com/agessaman/MeshCore/tree/observer-firmware): `src/helpers/MQTTDefaults.h` (platsernas start), `MQTTPresets.h` (servrarna), `CommonCLI_Observer.cpp` (kommandona) och `MQTTPayloadBuilder.cpp` (statusrapporten), version 1.19.
 [^faq]: MeshCore, [FAQ](https://github.com/meshcore-dev/MeshCore/blob/main/docs/faq.md), 1.2.

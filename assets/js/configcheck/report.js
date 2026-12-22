@@ -108,6 +108,11 @@ export function buildRows(rules, read, picked = null, place = {}) {
   row("iata", "options", { make: (v) => ({ found: v, expected: county?.iata ?? "", finding: county ? f("observer_iata") : null, fixable: Boolean(county), warn: "iata",
     fix: () => (county ? [`set mqtt.iata ${county.iata}`] : []) }) });
 
+  // CONTENT-SV-39: where an Observer reports, slots 1 and 2 always, the others when they hold something. Never mended.
+  row("mqtt", "options", { reading: "mqtt1", make: () => ({
+    found: (s.mqttSlots || []).map((p, i) => ({ n: i + 1, preset: p })).filter((x) => x.n <= 2 || (x.preset && x.preset !== "none")),
+    finding: rules.observerPresets?.length ? f("mqtt_slots") : undefined, fixable: false }) });
+
   row("name", "name", { make: (v) => {
     const fd = f("name");
     return { found: v, expected: fd?.expected ?? "", finding: county ? fd : null, choice: v, suggestion: fd ? fd.fix[0].slice("set name ".length) : null, fix: (c) => [`set name ${String(c).trim()}`] };
@@ -131,7 +136,7 @@ export function buildRows(rules, read, picked = null, place = {}) {
 export const RULE_OF = {
   home: "home_region", regions: "regions", default: "default_region", radio: "radio", tx: "tx_power",
   floodMax: "flood_max_unscoped", floodAdvert: "flood_advert_interval", pathHash: "path_hash_mode", loop: "loop_detect", rxgain: "rx_gain",
-  cmd: "remote_control", iata: "observer_iata", name: "name", owner: "owner_info", position: "position",
+  cmd: "remote_control", iata: "observer_iata", mqtt: "mqtt_slots", name: "name", owner: "owner_info", position: "position",
 };
 export function whyKeys(row) {
   if (row.verdict === "info") return row.key === "position" ? [] : ["info"];

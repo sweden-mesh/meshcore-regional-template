@@ -51,6 +51,23 @@ test("a stock repeater: faults ticked, advice not, the county-bound rows wait fo
   assert.deepEqual(plan.warn, ["radio"]); assert.equal(plan.restart, true);
 });
 
+test("CONTENT-SV-39: where an Observer reports, LetsMesh in slot 2 as advice that Mend never touches; no row without the Observer", () => {
+  const rows = buildRows(rules, readOf({ ...C.loutest, "get mqtt2.preset": "> analyzer-eu" }));
+  const r = by(rows);
+  assert.equal(r.mqtt.group, "options");
+  assert.deepEqual(r.mqtt.found, [{ n: 1, preset: "meshat.se" }, { n: 2, preset: "analyzer-eu" }, { n: 3, preset: "mccontrol" }], "slots 1 and 2, then those in use");
+  assert.equal(r.mqtt.verdict, "advice"); assert.equal(r.mqtt.ticked, false);
+  assert.deepEqual(r.mqtt.extra, ["mqtt2 analyzer-eu"]);
+  assert.deepEqual(whyKeys(r.mqtt), ["mqtt_slots"]);
+  assert.deepEqual(summary(rows), { faults: 0, advice: 1 });
+  assert.deepEqual(mendPlan(rows, { mqtt: { ticked: true } }).commands, [], "a slot is never written");
+  assert.equal(writable("set mqtt2.preset none"), false);
+  assert.equal(by(buildRows(rules, readOf(C.loutest))).mqtt.verdict, "ok");
+  assert.equal(by(buildRows(rules, readOf(C.stock))).mqtt, undefined, "no row on firmware without the Observer");
+  const old = parseRules({ ...V.rules, national: { ...V.rules.national, observer_presets: undefined } });
+  assert.equal(by(buildRows(old, readOf({ ...C.loutest, "get mqtt2.preset": "> analyzer-eu" }))).mqtt.verdict, "info", "a rule set without the site's presets: shown, not judged");
+});
+
 test("CONTENT-SV-36: loop detection off is advice, mended to moderate on request; older firmware shows it absent", () => {
   const r = by(buildRows(rules, readOf(C.stock)));
   assert.equal(r.loop.verdict, "advice"); assert.equal(r.loop.ticked, false); assert.equal(r.loop.expected, "moderate");

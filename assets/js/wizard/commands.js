@@ -135,7 +135,10 @@ export function controlCommands(c) {
 // Commands from the Observer firmware (CommonCLI_Observer.cpp): wifi.ssid (up to 31
 // bytes) and wifi.pwd (up to 63) take the rest of the line, so spaces are fine; mqtt.iata
 // up to 7 characters; mqtt1.preset the server the region's map reads. An empty wifi
-// password (an open network) is not sent.
+// password (an open network) is not sent. slot2Off (CONTENT-SV-39): `set mqtt2.preset none`, for the
+// second slot, which a new install points at LetsMesh Analyzer EU (MQTTDefaults.h); only sent when the
+// owner ticks it, and only in this section, which is only for Observer builds. Before the control
+// commands, so a lou board without PSRAM that takes slot 2 for `set cmd on` still gets it.
 export const OBSERVER_LIMITS = { ssid: 31, pwd: 63, iata: 7 };
 
 export function validateObserver(o) {
@@ -153,6 +156,7 @@ export function observerCommands(o) {
   const c = [`set wifi.ssid ${o.ssid}`];
   if (o.pwd) c.push(`set wifi.pwd ${o.pwd}`);
   c.push(`set mqtt.iata ${o.iata}`, `set mqtt1.preset ${o.preset}`);
+  if (o.slot2Off) c.push("set mqtt2.preset none");
   return c;
 }
 
@@ -236,7 +240,7 @@ export function repeaterReview(s, lang) {
     { key: "rxgain", value: "on" },
     { key: "dutycycle", value: `${s.dutycycle ?? 10} %` },
     { key: "password", value: s.password ? "•".repeat(s.password.length) : "" },
-    ...(s.observer ? [{ key: "observer", value: `${s.observer.iata} · wifi ${s.observer.ssid}` }] : []),
+    ...(s.observer ? [{ key: "observer", value: `${s.observer.iata} · wifi ${s.observer.ssid}${s.observer.slot2Off ? " · mqtt2 none" : ""}` }] : []),
     ...(s.mqtt ? [{ key: "mqtt", value: `${s.mqtt.server} (${s.mqtt.slot})` }] : []),
     ...(s.control ? [{ key: "control", value: s.control.meshOnly ? (swedish ? "över meshen" : "over the mesh") : s.control.host }] : []),
   ];

@@ -99,6 +99,23 @@ test("the flavours choose the groups", () => {
   assert.deepEqual(keys("x-v1.19.0-lou-22-asrc-1a2b3c4d").filter((k) => ["beacon", "cmd", "iata"].includes(k)), ["beacon", "cmd"]);
 });
 
+test("CONTENT-SV-39: the MQTT slots on an Observer build only, the preset name only", () => {
+  const keys = (ver) => commandsFor(parseVer(ver)).map((c) => c.key);
+  const slots = ["mqtt1", "mqtt2", "mqtt3", "mqtt4", "mqtt5", "mqtt6"];
+  assert.deepEqual(keys(C.loutest.ver).filter((k) => k.startsWith("mqtt")), slots);
+  assert.deepEqual(keys("v1.19.0-observer-1a2b3c4 (Build: 3 Dec 2026)").filter((k) => k.startsWith("mqtt")), slots, "a stock Observer build (build.sh's -observer)");
+  assert.deepEqual(keys(C.stock.ver).filter((k) => k.startsWith("mqtt")), []);
+  assert.deepEqual(keys("x-v1.19.0-lou-22-asrc-1a2b3c4d").filter((k) => k.startsWith("mqtt")), [], "a lou build without the Observer");
+  const c = (k) => COMMANDS.find((x) => x.key === k);
+  assert.equal(c("mqtt2").cmd, "get mqtt2.preset");
+  assert.deepEqual(reading(c("mqtt2"), "> analyzer-eu"), { state: "ok", reply: "> analyzer-eu", value: "analyzer-eu" });
+  assert.equal(reading(c("mqtt2"), "??: mqtt2.preset").state, "absent");
+  assert.equal(reading(c("mqtt2"), "> two words").state, "unreadable");
+  const ok = (v) => ({ state: "ok", reply: "", value: v });
+  assert.deepEqual(toSettings({ mqtt1: ok("meshat.se"), mqtt2: { state: "unreadable", reply: "" } }).mqttSlots, ["meshat.se", null, null, null, null, null]);
+  assert.equal(toSettings({ mqtt1: { state: "absent", reply: "" } }).mqttSlots, undefined, "nothing read, no slots");
+});
+
 test("extractText: what followed the echo, once quiet", () => {
   assert.equal(extractText("region\r\n* F\r\n se F\r\n", true), "* F\n se F\n");
   assert.equal(extractText("region\r\n* F", false), undefined);
@@ -116,7 +133,7 @@ test("a whole read of LOUTEST: every setting, nothing written, the key not kept"
   assert.deepEqual(r.settings, {
     homeRegion: "se-jkp", defaultRegion: "se", allowedRegions: ["*", "eu", "se", "se-jkp", "europe"], name: "SE-JKP-LOUTEST", observerIata: "JKG",
     radio: { freq: 869.618, bw: 62.5, sf: 8, cr: 8 }, pathHashMode: 2, floodMaxUnscoped: 16, txPower: 22, board: "Heltec V3", floodAdvertInterval: 47, loopDetect: "moderate",
-    remoteControl: { on: true, key: true } });
+    remoteControl: { on: true, key: true }, mqttSlots: ["meshat.se", "none", "mccontrol", "none", "none", "none"] });
 });
 
 test("a stock repeater: core groups only, the missing setting absent, none as null", async () => {
@@ -124,7 +141,7 @@ test("a stock repeater: core groups only, the missing setting absent, none as nu
   const link = new SerialLink(fakePort(C.stock, sent), fast);
   await link.open();
   const r = await readNode(link);
-  assert.ok(!sent.includes("get mqtt.iata") && !sent.includes("get cmd"));
+  assert.ok(!sent.includes("get mqtt.iata") && !sent.includes("get cmd") && !sent.some((c) => /^get mqtt\d/.test(c)), "no Observer slot on a build without the Observer");
   assert.equal(r.readings.floodMax.state, "absent");
   assert.deepEqual(r.settings, { homeRegion: null, defaultRegion: null, allowedRegions: ["*"], name: "Torpa repeater",
     radio: { freq: 869.525, bw: 250, sf: 11, cr: 5 }, pathHashMode: 0, txPower: 22, board: "Heltec V4.3 TFT", floodAdvertInterval: 12, loopDetect: "off", rxGain: "on" });
@@ -187,26 +204,26 @@ test("CFG-13: each skip only when its condition holds, and the counts before and
     return { sent, r: await readNode(link) };
   };
   const L = C.loutest;
-  // LOUTEST: the tree marks se-jkp, remote control on with a key.
+  // LOUTEST: the tree marks se-jkp, remote control on with a key. An Observer build: its six MQTT slots too (CONTENT-SV-39).
   let { sent, r } = await run(L);
   assert.ok(!sent.includes("region home") && sent.includes("get cmd.pubkey") && sent.includes("get relay"));
   assert.deepEqual(r.readings.home, { state: "ok", reply: "", value: { region: "se-jkp" }, from: "regions" });
   assert.equal(r.settings.homeRegion, "se-jkp");
-  assert.equal(sent.length, 24);
+  assert.equal(sent.length, 30);
   // The tree without ^: region home is asked.
   ({ sent, r } = await run({ ...L, region: L.region.replace("^", "") }));
-  assert.ok(sent.includes("region home")); assert.equal(r.readings.home.from, undefined); assert.equal(sent.length, 25);
+  assert.ok(sent.includes("region home")); assert.equal(r.readings.home.from, undefined); assert.equal(sent.length, 31);
   // The wildcard marked: no home region, still not asked.
   ({ sent, r } = await run({ ...L, region: "*^ F\n se F\n" }));
   assert.ok(!sent.includes("region home")); assert.equal(r.settings.homeRegion, null);
   // Remote control off: neither the key nor the relay.
   ({ sent, r } = await run({ ...L, "get cmd": "> off, counter 0, no slot" }));
-  assert.ok(!sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 22);
+  assert.ok(!sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 28);
   assert.deepEqual(r.readings.relay, { state: "skipped", reply: "", from: "cmd" });
   assert.deepEqual(r.settings.remoteControl, { on: false, key: null });
   // On without a key: the key read, the relay not.
   ({ sent, r } = await run({ ...L, "get cmd.pubkey": "> (not set)" }));
-  assert.ok(sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 23);
+  assert.ok(sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 29);
   assert.equal(r.readings.relay.from, "cmdKey");
   // Remote control unreadable: nothing follows from it.
   ({ sent } = await run({ ...L, "get cmd": "garbled" }));

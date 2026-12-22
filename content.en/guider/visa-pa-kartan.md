@@ -11,9 +11,9 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten; three ways with their own steps; the region's IATA and preset from the page parameters; the IATA table from the county files."
 date: 2026-11-12
-lastmod: 2026-11-18
-checkedFirmware: "1.18"
-checkedOn: 2026-11-18
+lastmod: 2026-12-22
+checkedFirmware: "1.19"
+checkedOn: 2026-12-22
 ---
 
 An **observer** is a repeater, or a computer next to a radio, that sends what it hears to a
@@ -38,6 +38,37 @@ repeaters are needed.
 - Every packet it hears, with signal strength and time.
 - Text in Public and hashtag channels, which anyone who knows the channel's name can already read [^cp].
 - Not the content of direct messages and private channels: they stay encrypted.
+- A status report every five minutes: model, firmware version, radio settings, battery voltage and
+  uptime [^obs].
+
+### Where the Observer firmware sends it {#vart-observer-firmwaren-skickar}
+
+The Observer firmware has six slots for MQTT servers, `mqtt1` to `mqtt6`. A board without PSRAM runs
+two of them at once, one with PSRAM five. After a new install two slots are already on, and both
+point to a service outside this site [^obs]:
+
+| Slot | At first | Sends to |
+| --- | --- | --- |
+| `mqtt1` | `analyzer-us` | LetsMesh Analyzer in the US (`mqtt-us-v1.letsmesh.net`) |
+| `mqtt2` | `analyzer-eu` | LetsMesh Analyzer in the EU (`mqtt-eu-v1.letsmesh.net`) |
+| `mqtt3` to `mqtt6` | `none` | nothing |
+
+Every slot that is on gets everything in the list above. Nothing is sent until Wi-Fi and
+`mqtt.iata` are set. The steps below put the map's server in `mqtt1`, but **`mqtt2` keeps reporting
+to LetsMesh in the EU** until you turn it off. That is not a fault, but it is a service with its own
+rules for what it stores and shows. This is how you see and change the slots:
+
+```text {title="See and change the slots"}
+get mqtt1.preset
+get mqtt2.preset
+set mqtt2.preset none
+```
+
+`get mqtt.presets` lists the ready-made servers, `get mqtt2.diag` shows whether the slot is
+connected, and `set mqtt2.preset analyzer-eu` turns it back on. The
+[config check](https://meshcoresverige.se/en/wizard/config-check/) shows the slots too. On lou
+firmware with remote control, `set cmd on` takes slot 2 for the command server on a board without
+PSRAM, if it holds `analyzer-eu` or nothing.
 
 ## Choose a way {#välj-sätt}
 
@@ -69,6 +100,12 @@ set mqtt1.preset {{< param "observer.preset" >}}
 
 `{{< iata >}}` is the code the map in {{< region "name" >}} filters on; see [The IATA code for your
 county](#iata-koden-för-ditt-län).
+
+```text {title="Optional: no reports to LetsMesh in the EU"}
+set mqtt2.preset none
+```
+
+See [Where the Observer firmware sends it](#vart-observer-firmwaren-skickar).
 
 
 ### 2. A computer with the repeater on USB {#2-en-dator-med-repeatern-på-usb}
@@ -124,4 +161,5 @@ If you want your own server for the reports: [Your own broker for the region](..
 [^cp]: MeshCore, [the companion protocol](https://github.com/meshcore-dev/MeshCore/blob/main/docs/companion_protocol.md), channel types.
 [^m2mqtt]: [meshcoretomqtt](https://github.com/Cisien/meshcoretomqtt), README.
 [^pktcap]: [meshcore-packet-capture](https://github.com/agessaman/meshcore-packet-capture), README.
+[^obs]: MeshCore Observer, [the source](https://github.com/agessaman/MeshCore/tree/observer-firmware): `src/helpers/MQTTDefaults.h` (the slots at first), `MQTTPresets.h` (the servers), `CommonCLI_Observer.cpp` (the commands) and `MQTTPayloadBuilder.cpp` (the status report), version 1.19.
 [^faq]: MeshCore, [FAQ](https://github.com/meshcore-dev/MeshCore/blob/main/docs/faq.md), 1.2.
