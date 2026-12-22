@@ -891,8 +891,10 @@ async function runCompanion(road, en, variant = "") {
   const blocker = () => page.evaluate(() => ({ what: document.getElementById("cc-queue-what").textContent, why: document.getElementById("cc-queue-why").checkVisibility() && document.getElementById("cc-queue-why").textContent,
     todo: document.getElementById("cc-queue-do").checkVisibility() && document.getElementById("cc-queue-do").textContent, retry: document.getElementById("cc-queue-retry").textContent.trim(),
     drop: document.getElementById("cc-queue-drop").textContent.trim(), note: document.getElementById("cc-queue-dropnote").textContent, field: document.getElementById("cc-login-pw").value,
-    sent: window.__cc.probes.map((x) => x.replace(/^ble /, "").slice(0, 2)), queued: window.__ccQueue.length, raw: document.getElementById("cc-raw-log").textContent }));
+    sent: window.__cc.probes.map((x) => x.replace(/^ble /, "").slice(0, 2)), queued: window.__ccQueue.length, raw: document.getElementById("cc-raw-log").textContent,
+    status: document.getElementById("cc-login-status").textContent }));
   const b1 = await blocker();
+  ok(!/15 (byte|bytes)/.test(b1.status), `${tag}: the earlier refusal no longer stands beside the blocker: ${b1.status}`);
   ok((sv ? /väntar meddelanden/ : /Messages are waiting/).test(b1.what) && (sv ? /chattapp aldrig/ : /chat app would then never/).test(b1.why) && (sv ? /chattapp.*Försök igen/ : /chat app.*Try again/).test(b1.todo),
     `${tag}: the blocker says what, why and what to do: ${b1.what} / ${b1.why} / ${b1.todo}`);
   ok(b1.retry === (sv ? "Försök igen" : "Try again") && b1.drop === (sv ? "Släng meddelandena" : "Drop the messages") && (sv ? /borta för gott/ : /lost for good/).test(b1.note),

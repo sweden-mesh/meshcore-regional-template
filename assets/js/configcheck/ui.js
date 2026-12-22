@@ -889,6 +889,7 @@ function init(root) {
     const radio = state.companion?.readings.self?.value?.radio || PRESET;
     const refused = guard.canLogin(pick.key, { flood: pick.hops < 0, hops: pick.hops, radio });
     if (refused) { status.textContent = guardText(refused); status.classList.add("cc-bad"); return; }
+    status.textContent = ""; // an earlier refusal must not stand beside the queue check's own answer
     try { if (!(await queueClear(link))) return; } catch { return; /* the link went away: onGone said so */ }
     let password = field.value;
     field.value = "";
