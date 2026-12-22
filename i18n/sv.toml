@@ -1698,7 +1698,7 @@ other = "följer av {from}"
 [cc_raw]
 other = "Visa rått"
 [cc_raw_help]
-other = "Allt sidan har skickat till repeatern, med > framför, och vad repeatern svarade. Ägarnyckelns värde visas inte."
+other = "Allt sidan har skickat till radion, med > framför, och vad radion svarade. Ägarnyckeln, PIN-koden och kanalernas hemligheter visas inte."
 [cc_raw_copy]
 other = "Kopiera"
 [cc_rawhidden]

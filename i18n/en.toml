@@ -1700,7 +1700,7 @@ other = "follows from {from}"
 [cc_raw]
 other = "Show raw"
 [cc_raw_help]
-other = "Everything the page sent to the repeater, after a >, and what the repeater answered. The owner key's value is not shown."
+other = "Everything the page sent to the radio, after a >, and what the radio answered. The owner key, the PIN and the channels' secrets are not shown."
 [cc_raw_copy]
 other = "Copy"
 [cc_rawhidden]
