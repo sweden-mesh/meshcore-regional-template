@@ -5,7 +5,7 @@ description: "Kartan, MeshMapper, livetrafiken, firmware, fjärrstyrning, solcel
 weight: 90
 group: repeater
 date: 2026-11-18
-lastmod: 2026-11-30
+lastmod: 2026-12-22
 ---
 Har du en repeater eller en observatör är det här verktygen som hjälper dig. Under varje rubrik står
 vad verktyget gör och när du har nytta av det.
@@ -47,6 +47,22 @@ Observer-repeatrar, ett [relä](../firmware-lou/#reläet).
 [Snabbkonfigurationen](/wizard/repeater-snabb/) och den [guidade installationen](/wizard/repeater-guidad/)
 ställer in en repeater från webbläsaren över USB, med regionens värden ifyllda. Snabbt om du vet vad
 du vill, guidat om du vill veta varför.
+
+## Kolla din repeaters inställningar med Stafett
+
+Har du admin-lösenordet till en repeater kan du kolla den från telefonen med
+[Stafett](https://github.com/sweden-mesh/stafett), appen för Android. Appen är på engelska, så
+knapparna står här som i appen.
+
+1. Öppna **Settings**, fäll ut **Advanced** och slå på **Show repeaters**. Då får appen fliken
+   **Repeaters**.
+2. Öppna fliken **Repeaters** och tryck på din repeater. Tryck **Log in as owner**, skriv repeaterns
+   admin-lösenord och tryck **Log in**.
+3. Under **National guidelines** jämför appen repeaterns inställningar med de nationella
+   riktlinjerna. Tryck **Fix** på det som avviker, eller **Fix all faults** för alla fel på en gång.
+
+Samma kontroll finns i [Konfigkollen](https://meshcoresverige.se/wizard/konfigkoll/) på meshcoresverige.se,
+över USB eller Bluetooth från datorns webbläsare.
 
 ## Räkna på solcell
 

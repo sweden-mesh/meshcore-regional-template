@@ -6,7 +6,7 @@ url: /en/guides/for-node-owners/
 weight: 90
 group: repeater
 date: 2026-11-18
-lastmod: 2026-11-30
+lastmod: 2026-12-22
 ---
 If you have a repeater or an observer, these are the tools that help you. Under each heading is
 what the tool does and when it is useful.
@@ -47,6 +47,21 @@ through one of your Observer repeaters, a [relay](../firmware-lou/#reläet).
 The [quick setup](/wizard/repeater-snabb/) and the [guided setup](/wizard/repeater-guidad/)
 configure a repeater from the browser over USB, with the region's values filled in. Quick if you know what
 you want, guided if you want to know why.
+
+## Check your repeater's settings with Stafett {#kolla-din-repeaters-inställningar-med-stafett}
+
+If you have a repeater's admin password, you can check it from your phone with
+[Stafett](https://github.com/sweden-mesh/stafett), the Android app.
+
+1. Open **Settings**, unfold **Advanced** and turn on **Show repeaters**. The app then gets a
+   **Repeaters** tab.
+2. Open the **Repeaters** tab and tap your repeater. Tap **Log in as owner**, type the repeater's
+   admin password and tap **Log in**.
+3. Under **National guidelines** the app compares the repeater's settings with the national
+   guidelines. Tap **Fix** on what differs, or **Fix all faults** for every fault at once.
+
+The same check is in the [config check](https://meshcoresverige.se/en/wizard/config-check/) on
+meshcoresverige.se, over USB or Bluetooth from the computer's browser.
 
 ## Solar sizing {#räkna-på-solcell}
 
