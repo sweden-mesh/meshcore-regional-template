@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.98.2 — 2026-12-22
+
+- The national example's own footer credit is named "Riksexemplet", so it no longer shares Kalmar's test group name and the county-switch browser check passes again (v0.98.1's CI failed on it). Site output unchanged.
+
 ## v0.98.1 — 2026-12-22
 
 - Footer: the county and its scope on two lines instead of one joined by " · " (UX-SV-25).

@@ -12,7 +12,7 @@ check index.html "<title>MeshCore i Sverige – karta" "strings: the front page'
 check index.html "<h1>MeshCore i Sverige</h1>" "strings: the hero names Sverige"
 check guider/regioner/index.html "<title>Regioner (scope) – MeshCore Sverige</title>" "strings: a guide's title ends in MeshCore Sverige"
 check guider/regioner/index.html "<span data-r=name>Sverige</span><br>Regionens scope: <code class=scope data-r=scope>se</code>" "strings: the footer holds the county spans, Sverige and se"
-check index.html '<li>Exempelgruppen</li><li><a href=https://example.org/county-data class=ext target=_blank rel=noopener>Vill du hjälpa?</a></li>' "footer: Vill du hjälpa? last under Med bidrag från (UX-SV-17)"
+check index.html '<li>Riksexemplet</li><li><a href=https://example.org/county-data class=ext target=_blank rel=noopener>Vill du hjälpa?</a></li>' "footer: Vill du hjälpa? last under Med bidrag från (UX-SV-17)"
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.

@@ -32,7 +32,7 @@ enableRobotsTXT = true
   api = "/p/event"
 
 [[params.credits]]
-  name = "Exempelgruppen"
+  name = "Riksexemplet"
 
 [[params.chats]]
   name = "Rikschatten"
