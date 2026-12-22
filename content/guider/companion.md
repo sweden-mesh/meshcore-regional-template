@@ -94,7 +94,7 @@ med äldre firmware än 1.14 för inte vidare meddelanden med 2 eller 3 byte [^f
 
 Namnet syns för andra när din radio skickar en *advert*, ett kort paket som säger att den finns.
 Du väljer namnet själv; regionens namnförslag gäller repeatrar. Håll det inom 23 byte om
-positionen ska få plats i samma advert.
+positionen ska få plats i samma advert. Mer om hur du ska [namnge noden](../namnge-noden/#namnge-din-companion).
 
 {{< namecheck kind="companion" >}}
 

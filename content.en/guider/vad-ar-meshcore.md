@@ -64,7 +64,8 @@ places, has been set up by others, and that is how the mesh grows.
 
 ## The roles of the nodes {#nodernas-roller}
 
-The same kind of radio can take different roles depending on the firmware it runs.
+The same kind of radio can take different roles depending on the firmware it runs. Whatever the
+role, the node has a name that others see; see how to [name the node](../namnge-noden/).
 
 Companion
 : Your personal radio. It connects to the app over Bluetooth or USB and sends and receives your

@@ -64,7 +64,8 @@ andra satt upp, och det är så nätet växer.
 
 ## Nodernas roller
 
-Samma sorts radio kan få olika roller beroende på vilken firmware den har.
+Samma sorts radio kan få olika roller beroende på vilken firmware den har. Oavsett roll har noden
+ett namn som andra ser; se hur du ska [namnge noden](../namnge-noden/).
 
 Companion
 : Din personliga radio. Den kopplas till appen via Bluetooth eller USB och skickar och tar emot

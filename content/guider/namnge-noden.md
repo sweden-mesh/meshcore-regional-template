@@ -1,6 +1,6 @@
 ---
-title: "Namnge din repeater"
-description: "Regionens namnförslag för repeatrar, hur långt ett namn får vara, och hur du namnger en companion."
+title: "Namnge din MeshCore-nod"
+description: "Namn för repeater och companion: regionens förslag, längd (31 eller 23 byte) och tips."
 weight: 49
 group: repeater
 source:
@@ -9,10 +9,16 @@ source:
   license: "CC BY 4.0"
   changes: "Egen guide; regionens namnförslag från sidans parametrar; namnlängden räknas av ett eget verktyg."
 date: 2026-11-12
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
+
+Varje nod i MeshCore, repeater som companion, har ett namn som andra ser när den skickar en advert.
+En repeater namnger du efter var den står, en companion som du vill. För båda gäller samma längd:
+håll namnet inom 23 byte, så följer positionen med.
+
+## Namnge din repeater
 
 Ge repeatern ett namn som talar om **var den står**, efter regionens förslag, och håll det inom 23
 byte. Namnet syns för alla i listor och på kartan.

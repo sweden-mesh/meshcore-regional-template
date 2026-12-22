@@ -1,6 +1,6 @@
 ---
-title: "Name your repeater"
-description: "The region's naming suggestion for repeaters, how long a name may be, and how to name a companion."
+title: "Name your MeshCore node"
+description: "Names for a repeater and a companion: the region's suggestion, length (31 or 23 bytes) and tips."
 url: /en/guides/name-your-node/
 weight: 49
 group: repeater
@@ -10,10 +10,16 @@ source:
   license: "CC BY 4.0"
   changes: "A guide of its own; the region's naming suggestion from the site's parameters; name length counted by a tool of its own."
 date: 2026-11-12
-lastmod: 2026-11-18
+lastmod: 2026-12-22
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
+
+Every node in MeshCore, repeater or companion, has a name that others see when it sends an advert.
+You name a repeater after where it is, a companion as you like. The same length applies to both:
+keep the name within 23 bytes, and the position comes along.
+
+## Name your repeater {#namnge-din-repeater}
 
 Give the repeater a name that tells people **where it is**, following the region's suggestion, and
 keep it within 23 bytes. The name is visible to everyone in lists and on the map.

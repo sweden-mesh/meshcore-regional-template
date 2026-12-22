@@ -95,7 +95,7 @@ firmware older than 1.14 do not pass on messages with 2 or 3 bytes [^faq].
 
 Others see the name when your radio sends an *advert*, a short packet saying that it exists.
 You choose the name yourself; the region's naming suggestions are for repeaters. Keep it within
-23 bytes if the position should fit in the same advert.
+23 bytes if the position should fit in the same advert. More on how to [name the node](../namnge-noden/#namnge-din-companion).
 
 {{< namecheck kind="companion" >}}
 
