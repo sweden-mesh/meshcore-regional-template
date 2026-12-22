@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.102.0 — 2026-12-23
+
+- Konfigkollen reads a repeater over the mesh: connect your own companion by Bluetooth, log in to the repeater as admin, and the same checks run on what it answers. Every request is direct, at most one flooded login, and the page keeps the reads inside a 180-second airtime budget and says when it stops. Tested live: a companion logged in to a repeater and read 28 commands in 54 seconds.
+
 ## v0.101.0 — 2026-12-23
 
 From the first weekly keyword comparison against meshat.se (Sprint F20, SEO-SV-39..47): titles, headings and links that name each topic the way people search it.
