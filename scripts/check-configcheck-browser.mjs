@@ -677,7 +677,7 @@ async function runFresh(width, dark, en, noMap = false) {
 }
 
 // CFG-29b/c: a companion, on USB and on Bluetooth: the page says Companion, reads it with companion frames only
-// (no console command), shows the readings without verdicts and says the guideline check is coming; the raw log
+// (no console command), shows the readings with the radio, power, name and region judged (CFG-29d); the raw log
 // has no channel secret and no PIN. `variant`: "boot" (an ESP32-S3 that restarted when the port opened: found
 // by the retry after `ver`), "drop" (the Bluetooth device drops the link mid-read: the page says so).
 async function runCompanion(road, en, variant = "") {
@@ -711,7 +711,7 @@ async function runCompanion(road, en, variant = "") {
   await page.waitForFunction(() => !document.getElementById("cc-companion-step").hidden, { timeout: 30000 });
   const r = await page.evaluate(() => {
     const rows = Object.fromEntries([...document.querySelectorAll("#cc-companion-rows .cc-row")].map((x) => [x.dataset.key,
-      { found: [...x.querySelector(".cc-found").childNodes].filter((n) => !n.classList?.contains("cc-sr")).map((n) => n.textContent).join(""), answer: x.querySelector(".cc-verdict").textContent, state: x.dataset.verdict, shown: x.checkVisibility() }]));
+      { found: [...x.querySelector(".cc-found").childNodes].filter((n) => !n.classList?.contains("cc-sr")).map((n) => n.textContent).join(""), answer: x.querySelector(".cc-verdict").textContent, expected: x.querySelector(".cc-expected").textContent, state: x.dataset.verdict, shown: x.checkVisibility() }]));
     return { device: document.getElementById("cc-device").textContent, status: document.getElementById("cc-status").textContent,
       bad: document.getElementById("cc-status").classList.contains("cc-bad"), soon: document.getElementById("cc-companion-soon").textContent,
       hidden: ["cc-report-step", "cc-mend-step", "cc-after-step"].every((id) => document.getElementById(id).hidden),
@@ -719,7 +719,7 @@ async function runCompanion(road, en, variant = "") {
       head: document.querySelector("#cc-companion-rows .cc-head")?.textContent || "" };
   });
   ok(/Companion$/.test(r.device) && !r.bad && r.status.length > 5, `${tag}: the page says Companion and that it is read: ${r.device} / ${r.status}`);
-  ok(/companion/i.test(r.soon) && /(riktlinjer|guideline)/.test(r.soon), `${tag}: a line that the guideline check for companions is coming: ${r.soon}`);
+  ok(/(riktlinjer|guideline)/.test(r.soon), `${tag}: a line that four settings are held against the county guideline: ${r.soon}`);
   ok(r.hidden && r.log.length === 0, `${tag}: no console command, no repeater report, no Mend: ${JSON.stringify(r.log)}`);
   const f = (k) => r.rows[k]?.found || "";
   ok(f("name") === "SE-JKP-Kompis" && /^01020304…$/.test(f("pubkey")) && f("firmware") === "v1.19.0 (3 Dec 2026)" && f("board") === "Heltec V4",
@@ -729,7 +729,11 @@ async function runCompanion(road, en, variant = "") {
   ok(f("channels") === "Public, #test-se-jkp, #wardriving", `${tag}: the channels by name, the empty slot left out: ${f("channels")}`);
   ok(variant === "stock" ? r.rows.scope.state === "absent" && /(Stöds inte|Not supported)/.test(r.rows.scope.answer) && !f("scope") : f("scope") === "se-jkp",
     `${tag}: the default scope: ${JSON.stringify(r.rows.scope)}`);
-  ok(Object.values(r.rows).every((x) => x.shown) && Object.keys(r.rows).length === 9 && !/(Bedömning|Verdict)/.test(r.head), `${tag}: nine rows, no verdict column: ${r.head}`);
+  ok(Object.values(r.rows).every((x) => x.shown) && Object.keys(r.rows).length === 9 && /(Bedömning|Verdict)/.test(r.head), `${tag}: nine rows and a verdict column: ${r.head}`);
+  // CFG-29d: the fake is on the guideline but for 22 dBm on a Heltec V4 (an amplified board: advice); the rest shown, not judged.
+  const st = Object.fromEntries(Object.entries(r.rows).map(([k, x]) => [k, x.state]));
+  ok(st.radio === "ok" && st.tx === "advice" && st.name === "ok" && st.scope === (variant === "stock" ? "absent" : "ok")
+    && ["pubkey", "firmware", "board", "position", "channels"].every((k) => st[k] === "info") && /16/.test(r.rows.tx.expected), `${tag}: radio, power, name and region judged: ${JSON.stringify(st)} / ${r.rows.tx.expected}`);
   const bytes = r.probes.map((p) => p.replace(/^ble /, ""));
   ok(bytes.filter((p) => p.startsWith("1f")).length === 8 && bytes.some((p) => p === "1603") && bytes.some((p) => p === "40"), `${tag}: DEVICE_QUERY, 8 GET_CHANNEL, GET_DEFAULT_FLOOD_SCOPE sent: ${bytes.join(" ")}`);
   ok(variant === "boot" ? bytes.filter((p) => p.startsWith("0103")).length >= 2 : bytes.filter((p) => p.startsWith("0103")).length === 1,

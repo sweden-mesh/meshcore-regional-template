@@ -8,6 +8,7 @@ import { SerialLink } from "../wizard/serial.js";
 import { requestUsb, requestBluetooth, serialAvailable, bluetoothAvailable } from "./transport.js";
 import { detectUsb, probeAgain } from "./detect.js";
 import { readCompanion, rawFrames } from "./companion/reader.js";
+import { judgeCompanion } from "./companion/judge.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules, countyFor } from "./judge.js";
@@ -518,6 +519,7 @@ function init(root) {
   // The header's county changed: the gate, and the report follows it, the focus kept.
   document.addEventListener("lan:change", () => {
     gate();
+    if (state.companion) drawCompanion(state.companion);
     if (!state.read) return;
     pickFromSite();
     drawSiteCounty();
@@ -581,8 +583,9 @@ function init(root) {
     box.textContent = kind ? fill(t.device, { kind: kind === "companion" ? t.deviceCompanion : t.deviceRepeater }) : "";
   }
 
-  // CFG-29c: a companion is read and its readings shown as read, with no verdict: the guideline check for
-  // companions (CFG-29d) is still to come.
+  // CFG-29c: a companion is read and its readings shown. CFG-29d: the radio, the power, the name and the
+  // region (the default flood scope) judged against the county guideline (companion/judge.js); the other
+  // rows are shown, not judged.
   const STEP = { self: "CMD_APP_START", device: "CMD_DEVICE_QUERY", channels: "CMD_GET_CHANNEL", scope: "CMD_GET_DEFAULT_FLOOD_SCOPE" };
   function companionRows(r) {
     const self = r.self.value, dev = r.device.value;
@@ -602,22 +605,34 @@ function init(root) {
     ];
   }
   function drawCompanion(result) {
-    const answer = { ok: t.compRead, absent: t.compAbsent, unreadable: t.verdict.unreadable };
+    const answer = { ok: t.verdict.info, absent: t.compAbsent, unreadable: t.verdict.unreadable };
+    const judged = judgeCompanion(state.rules, result.readings, siteCounty());
+    const expected = (key, e) => (!e ? "" : key === "radio" ? `${state.rules.radioName ? state.rules.radioName + ": " : ""}${radioText(e)}` : key === "tx" ? fill(t.atMost, { n: e }) : String(e));
+    const word = (v) => (v === "absent" ? t.compAbsent : t.verdict[v] || "");
     $("cc-companion-soon").textContent = t.companionSoon;
     $("cc-companion-rows").replaceChildren(
-      el("div", { class: "cc-head", "aria-hidden": "true" }, ...[t.colSetting, t.compColFound, t.compColAnswer].map((h) => el("span", { text: h }))),
-      ...companionRows(result.readings).map(([key, label, rd, value]) => el("div", { class: "cc-row", "data-verdict": rd.state, "data-key": key },
-        el("span", { class: "cc-name", text: label }),
-        el("span", { class: "cc-found" }, ...(rd.state === "ok" ? [el("span", { class: "cc-sr", text: `${t.compColFound}: ` }), value()] : [])),
-        el("span", { class: "cc-verdict", text: answer[rd.state] || "" }))));
+      el("div", { class: "cc-head", "aria-hidden": "true" }, ...[t.colSetting, t.compColFound, t.colExpected, t.colVerdict].map((h) => el("span", { text: h }))),
+      ...companionRows(result.readings).map(([key, label, rd, value]) => {
+        const j = judged[key];
+        const v = j ? j.verdict : rd.state === "ok" ? "info" : rd.state;
+        const e = j && rd.state === "ok" ? expected(key, key === "radio" ? state.rules.radio : j.expected) : "";
+        const sign = signOf(v);
+        return el("div", { class: "cc-row", "data-verdict": v, "data-key": key },
+          el("span", { class: "cc-name", text: label }),
+          el("span", { class: "cc-found" }, ...(rd.state === "ok" ? [el("span", { class: "cc-sr", text: `${t.compColFound}: ` }), value()] : [])),
+          el("span", { class: "cc-expected" }, e ? el("span", { class: "cc-sr", text: `${t.colExpected}: ` }) : null, e),
+          el("span", { class: "cc-verdict" }, ...(j ? (sign ? [sign, el("span", { class: "cc-sr", text: word(v) })] : [word(v)]) : [answer[rd.state] || ""])));
+      }));
   }
   function companionGone() { $("cc-status").textContent = t.bleGone; $("cc-status").classList.add("cc-bad"); }
   async function companionFound(link, frame) {
     state.read = null;
+    state.companion = null;
     state.link = watch(link);
     link.onGone = () => { if (state.link === link) state.link = null; companionGone(); };
     for (const id of ["cc-report-step", "cc-mend-step", "cc-after-step"]) $(id).hidden = true;
     const result = await readCompanion(link, { selfInfo: frame, onProgress: (key) => { $("cc-status").textContent = fill(t.reading, { cmd: STEP[key] }); } });
+    state.companion = result;
     drawCompanion(result);
     $("cc-companion-step").hidden = false;
     $("cc-status").textContent = t.compDone;
@@ -645,6 +660,7 @@ function init(root) {
     $("cc-nover").hidden = true;
     drawDevice(null);
     $("cc-companion-step").hidden = true;
+    state.companion = null;
     if (!countyChosen()) { gate(); return; }
     try {
       // The county shapes, the site's own file, for the position (CFG-23); the check goes on without them.

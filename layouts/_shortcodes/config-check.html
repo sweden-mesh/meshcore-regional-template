@@ -15,7 +15,7 @@
   "posLat" "posLon" "posCounty" "posAbroad" "posUnset" "posUnsetNote" "posOutside" "posAbroadNote" "posMap" "posSweden" "posNoShapes" "released" -}}
 {{- /* CFG-29a/b: Bluetooth, and what the page found at the other end. */ -}}
 {{- $keys = $keys | append (slice "pickBle" "noBle" "detecting" "device" "deviceRepeater" "deviceCompanion" "companionSoon") -}}
-{{- /* CFG-29c: a companion's readings, shown without verdicts. */ -}}
+{{- /* CFG-29c/d: a companion's readings, four of them judged (companion/judge.js). */ -}}
 {{- $keys = $keys | append (slice "detectingAgain" "bleGone" "releasedCompanion" "compKey" "compTx" "compChannels" "compLearning" "compLearningNone" "compRead" "compAbsent" "compColFound" "compColAnswer" "compDone") -}}
 {{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}
 {{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp") -}}

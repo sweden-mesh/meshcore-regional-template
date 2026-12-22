@@ -1514,7 +1514,7 @@ other = "Repeater"
 [cc_devicecompanion]
 other = "Companion"
 [cc_companionsoon]
-other = "Kontrollen mot länets riktlinjer för companions kommer snart. Här är det sidan läste, utan bedömning."
+other = "Sidan har jämfört radioinställningen, sändeffekten, namnet och regionen med länets riktlinjer. Resten visas som det lästes."
 [cc_compdone]
 other = "Klart. Companionen är läst."
 [cc_compcolanswer]

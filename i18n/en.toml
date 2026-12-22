@@ -1516,7 +1516,7 @@ other = "Repeater"
 [cc_devicecompanion]
 other = "Companion"
 [cc_companionsoon]
-other = "The check against the county guideline for companions is coming. Here is what the page read, not judged."
+other = "The page has compared the radio setting, the transmit power, the name and the region with the county's guidelines. The rest is shown as read."
 [cc_compdone]
 other = "Done. The companion has been read."
 [cc_compcolanswer]
