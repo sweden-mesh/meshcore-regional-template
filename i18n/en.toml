@@ -1727,6 +1727,10 @@ other = "Read over the mesh: {n} settings. The rest are marked Not read over the
 [cc_remotepartialend]
 other = "Read over the mesh: {n} settings. The rest are marked Not read over the mesh. The page cannot read them now: its logins or its airtime are used up. Check them over USB."
 # CFG-32: the leaner read over the mesh.
+[cc_loufaster]
+other = "From lou-24 a repeater with lou sends everything in one answer, so the check is about three times as fast."
+[cc_loufasterlink]
+other = "Why, and how to get lou"
 [cc_remoteslow]
 other = "The check over the mesh is slow and sometimes unreliable. Each setting travels over the radio, and replies can get lost. Use it only when you cannot get to the repeater. If you can reach it, connect it with USB instead."
 [cc_loginquick]

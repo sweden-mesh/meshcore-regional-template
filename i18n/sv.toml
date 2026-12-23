@@ -1725,6 +1725,10 @@ other = "Läst via meshen: {n} inställningar. Resten är märkta Inte läst via
 [cc_remotepartialend]
 other = "Läst via meshen: {n} inställningar. Resten är märkta Inte läst via meshen. Sidan kan inte läsa dem nu: inloggningarna eller sändtiden är slut. Kontrollera dem via USB."
 # CFG-32: the leaner read over the mesh.
+[cc_loufaster]
+other = "Från lou-24 svarar en repeater med lou på allt i ett svar, så kontrollen går omkring tre gånger så fort."
+[cc_loufasterlink]
+other = "Varför, och hur du får lou"
 [cc_remoteslow]
 other = "Kontrollen över meshen är långsam och ibland opålitlig. Varje inställning skickas över radio, och svar kan gå förlorade. Använd den bara när du inte kan komma åt repeatern. Kommer du åt den, anslut den med USB i stället."
 [cc_loginquick]
