@@ -1728,10 +1728,29 @@ other = "Read over the mesh: {n} settings, shown in the report below. The rest a
 # CFG-31l: no login or airtime left for Read the rest.
 [cc_remotepartialend]
 other = "Read over the mesh: {n} settings, shown in the report below. The rest are marked Not read over the mesh. The page cannot read them now: its logins or its airtime are used up. Check them over USB."
+# CFG-32: the leaner read over the mesh.
+[cc_remoteslow]
+other = "The check over the mesh is slow and sometimes unreliable. Each setting travels over the radio, and replies can get lost. Use it only when you cannot get to the repeater. If you can reach it, connect it with USB instead."
+[cc_loginquick]
+other = "Log in and run a quick check"
+[cc_loginquicknote]
+other = "The quick check reads only what can give a Fault and what Mend can change over the mesh. The radio is shown as the companion has it. Log in reads everything."
+[cc_fromcontact]
+other = "From the companion's contact for the repeater, not read over the mesh."
+[cc_fromcontactshort]
+other = "from the contact"
+[cc_radiofromcompanion]
+other = "The radio the repeater answers on, from the companion's own settings. The coding rate (CR) cannot be seen that way and is not judged."
+[cc_olderthan]
+other = "Not in this firmware (older than {version})"
+[cc_remotequickdone]
+other = "Quick check over the mesh: {n} settings, shown in the report below. The rest are marked Not in the quick check."
+[cc_verdict_notquick]
+other = "Not in the quick check"
 [cc_remoterest]
 other = "Read the rest"
 [cc_remoterestnote]
-other = "Logs in again with the admin password in the field above and reads only what is marked Not read over the mesh, within the airtime budget."
+other = "Logs in again with the admin password in the field above and reads only what is marked Not read over the mesh or Not in the quick check, within the airtime budget."
 [cc_remoterestpw]
 other = "Type the admin password again, then press Read the rest."
 [cc_regionsincomplete]

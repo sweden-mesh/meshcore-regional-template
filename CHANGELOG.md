@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.103.0 — 2026-12-23
+
+- Konfigkollen over the mesh is leaner. A text under "En repeater över meshen" says the check is slow and sometimes unreliable and to use USB when the repeater can be reached. Role, public key, position (when not 0, 0) and name (under 21 bytes) come from the companion's contact and are not asked; the rows say so (LOUTEST: 28 commands to 23). A stock build is not asked for settings its release cannot have (owner.info before v1.12.0, loop.detect and path.hash.mode before v1.14.0, radio.rxgain before v1.14.1, flood.max.unscoped before v1.16.0); the row says "older than vX". A second button runs a quick check: 9 reads (8 on a core build), the radio taken from the companion without the coding rate, the other rows "Inte i snabbkontrollen", and "Read the rest" reads the full set.
+
 ## v0.102.5 — 2026-12-23
 
 - The lou guide and FAQs name the new source repositories, one per base firmware (MeshCore-lou-core, -observer, -gdpr), with lou-lib for the shared code and docs. The releases so far stay linked at MeshCore-lou, and the install step names the picker's base-firmware choice (Without Wi-Fi, Observer, Observer-gdpr).

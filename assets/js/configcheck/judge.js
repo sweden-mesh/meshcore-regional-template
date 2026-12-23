@@ -96,8 +96,9 @@ const weightOf = (rules, setting, finding) => {
 const has = (rules, setting) => Object.hasOwn(rules.checks, setting);
 const finding = (setting, o = {}) => ({ setting, weight: null, fix: [], restart: false, expected: "", extra: [], ...o });
 const read = (s, k) => s[k] !== undefined;
+// CFG-32c: a radio taken from the companion has no coding rate (cr null): the rest is compared.
 const sameRadio = (a, b) => Math.round(a.freq * 1000) === Math.round(b.freq * 1000) && Math.round(a.bw * 1000) === Math.round(b.bw * 1000)
-  && a.sf === b.sf && a.cr === b.cr;
+  && a.sf === b.sf && (a.cr == null || a.cr === b.cr);
 
 // The parents the guides build the regions with (`region def eu|* europe|eu se <county>`).
 const parent = (r) => (r === "eu" ? "" : r === "europe" || r === "se" ? "eu" : "se");

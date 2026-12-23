@@ -143,6 +143,9 @@ export function parseFrame(frame) {
       name: cString(f.subarray(36 + PATH_SIZE, 36 + PATH_SIZE + NAME_SIZE)),
       // CFG-31j: the time in its last advert (the repeater's own clock, epoch seconds; 0: none), after the name
       lastAdvert: f.length >= 36 + PATH_SIZE + NAME_SIZE + 4 ? view(f).getUint32(36 + PATH_SIZE + NAME_SIZE, true) : 0,
+      // CFG-32a: the position its last advert gave, gps_lat and gps_lon as int32 x 10^-6 degrees at bytes 136-143
+      // (MyMesh.cpp writeContactRespFrame, ContactInfo.h); 0, 0: none given, or none stored
+      ...(f.length >= 144 ? { lat: view(f).getInt32(136, true) / 1e6, lon: view(f).getInt32(140, true) / 1e6 } : { lat: 0, lon: 0 }),
     };
   }
   if (code === RESP.SENT && f.length >= 10) {

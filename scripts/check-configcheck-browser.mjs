@@ -60,7 +60,7 @@ function fakeSerial() {
   const put = (name, parent) => { if (!dev.regions.some((r) => r.name === name)) dev.regions.push({ name, parent }); };
   function answer(cmd) {
     log.push(cmd);
-    const gets = { ver: "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-915d25df (Build: 20 Dec 2026)", board: "Heltec V4.3 TFT", "get role": "> repeater",
+    const gets = { ver: window.__ccVer || "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-915d25df (Build: 20 Dec 2026)", board: "Heltec V4.3 TFT", "get role": "> repeater",
       "get name": `> ${dev.name}`, "get lat": `> ${window.__ccPos?.lat ?? "0.0"}`, "get lon": `> ${window.__ccPos?.lon ?? "0.0"}`, "get public.key": "> F415473DD701A5B949A039991C672FCF119C564799F0ADE1E1B73150696F66A7", "get radio": `> ${dev.radio}`, "get tx": `> ${dev.tx}`, "get af": "> 1.0", "get flood.max.unscoped": `> ${dev.floodMax}`,
       "get flood.advert.interval": `> ${dev.floodAdvert}`, "get advert.interval": "> 0", "get path.hash.mode": `> ${dev.pathHash}`, "get loop.detect": `> ${dev.loop}`, "get owner.info": "> ",
       "region beacon": " beacon every 0 min (0: off)", "get cmd": "> on, counter 0, no slot", "get cmd.pubkey": `> ${OWNER}`,
@@ -148,6 +148,7 @@ function fakeSerial() {
   // CFG-31j: LOUTEST twice, as on 2026-12-22: the key heard three hours ago and a stale one from three days back.
   const CONTACTS = [contact(0x7d, 2, 2, "SE-JKG-Lekeryd-7D75"), contact(0xaa, 1, 0, "SE-JKG-LouHome-AA04"), contact(0x7a, 2, 0xff, "SE-JKG-LOUTEST", 3 * 86400),
     contact(0xf4, 2, 0xff, "SE-JKG-LOUTEST", 3 * 3600), contact(0x30, 3, 1, "Rabbitwalker BBS"), contact(0x01, 2, 1, "se-jkg-gräshagen")];
+  window.__ccContacts = CONTACTS;   // CFG-32: a scenario may lengthen a path (byte 35)
   // CFG-31h: the companion's queue, kept as the lou fork keeps it: a message leaves only when the app asks for the
   // next one, and APP_START starts that afresh. __ccMsg(text): a message from the chat contact LouHome.
   const queue = window.__ccQueue = [];
@@ -937,8 +938,8 @@ async function runCompanion(road, en, variant = "") {
   const queueSent = dropping ? "01 0a 0a 01 0a" : "01 0a";
   const head = `${queueSent} 05 1a 04`;
   ok(/^(Inloggad som admin\.|Logged in as admin\.) (Läst via meshen|Read over the mesh): \d+ .* (Sidan har loggat ut\.|The page has logged out\.)$/.test(after.status)
-    && loginSent.join(" ").startsWith(head) && loginSent.at(-1) === "1d" && loginSent.filter((x) => x === "02").length === 31,
-    `${tag}: logged in as admin, the path read (04), 31 commands, logged out: ${after.status} / ${loginSent.join(" ")}`);
+    && loginSent.join(" ").startsWith(head) && loginSent.at(-1) === "1d" && loginSent.filter((x) => x === "02").length === 28,
+    `${tag}: logged in as admin, the path read (04), 28 commands, logged out: ${after.status} / ${loginSent.join(" ")}`);
   // CFG-31e: the read over the mesh is the report; the quick setup and the hint stay off; the airtime used is shown.
   // CFG-31g: Mend is on over the mesh.
   const meshRead = await page.evaluate(() => ({ report: !document.getElementById("cc-report-step").hidden, mend: document.getElementById("cc-mend-step").checkVisibility(),
@@ -946,7 +947,7 @@ async function runCompanion(road, en, variant = "") {
     air: document.getElementById("cc-remote-airtime").textContent, raw: document.getElementById("cc-raw-log").textContent, owner: window.__cc.OWNER }));
   ok(meshRead.report && meshRead.mend && !meshRead.quick && !meshRead.jump && meshRead.rows >= 14, `${tag}: the report from the mesh, Mend, no quick setup, no hint: ${JSON.stringify({ ...meshRead, raw: undefined })}`);
   const used = Number((meshRead.air.match(/(\d+(?:[.,]\d)?) s (av|of) 180 s/) || [])[1]?.replace(",", "."));
-  ok(used > 60 && used < 130, `${tag}: the airtime used, a flooded login and 31 direct commands over 1 hop: ${meshRead.air}`);
+  ok(used > 60 && used < 130, `${tag}: the airtime used, a flooded login and 28 direct commands over 1 hop: ${meshRead.air}`);
   ok(meshRead.raw.includes("> get tx\n> 22") && meshRead.raw.includes("> get cmd.pubkey") && !meshRead.raw.toLowerCase().includes(meshRead.owner), `${tag}: the raw log has the commands as text, no owner key`);
   ok(variant === "stock" ? /300 s/.test(after.clock) : after.clock === "", `${tag}: the clock warning ${variant === "stock" ? "for 300 s behind" : "absent"}: ${after.clock}`);
   ok(after.field === "" && after.raw.includes("login → admin") && !after.raw.includes(PW) && !after.raw.includes(pwHex) && !/^> 1a/m.test(after.raw),
@@ -959,6 +960,20 @@ async function runCompanion(road, en, variant = "") {
   ok(!held.blocker && held.queued === 0 && (dropping ? held.shown && /(borttagna|deleted)/.test(held.status) : held.shown && held.list.join() === `SE-JKG-LouHome-AA04: ${MSG},SE-JKG-LouHome-AA04: ${DURING}`) && (!dropping || held.list.join() === `SE-JKG-LouHome-AA04: ${DURING}`),
     `${tag}: ${dropping ? "dropped: not shown; the one that came during the check listed" : "the peeked message and the one that came during the check listed at the end"}: ${JSON.stringify(held)}`);
   ok(![after.raw, after.url, after.local, after.session].some((x) => x.includes(MSG) || x.includes(DURING)), `${tag}: the message in no raw log, URL or storage`);
+  // CFG-32d: the slow-and-unreliable text, a plain paragraph under the heading, before the first button.
+  // CFG-32a: role, key and name from the contact, not asked (its position is 0, 0: asked); the rows say so.
+  const tx32 = await page.$eval("#cc-texts", (e) => JSON.parse(e.dataset.texts));
+  const lean = await page.evaluate(() => {
+    const box = document.getElementById("cc-remote"), p = box.querySelector("h3 + p");
+    return { p: p?.textContent || "", plain: p?.className === "" && !p.querySelector("*"), before: Boolean(p && p.compareDocumentPosition(document.getElementById("cc-remote-open")) & Node.DOCUMENT_POSITION_FOLLOWING),
+      log: window.__cc.log.slice(), name: document.querySelector('#cc-rows [data-key="name"] .cc-note')?.textContent || "", role: document.getElementById("cc-identity").textContent };
+  });
+  const SLOW = en ? "The check over the mesh is slow and sometimes unreliable. Each setting travels over the radio, and replies can get lost. Use it only when you cannot get to the repeater. If you can reach it, connect it with USB instead."
+    : "Kontrollen över meshen är långsam och ibland opålitlig. Varje inställning skickas över radio, och svar kan gå förlorade. Använd den bara när du inte kan komma åt repeatern. Kommer du åt den, anslut den med USB i stället.";
+  ok(lean.p === SLOW && lean.plain && lean.before, `${tag}: the slow text, plain, before the first button: ${lean.p}`);
+  ok(!["get role", "get public.key", "get name"].some((c) => lean.log.includes(c)) && lean.log.includes("get lat") && lean.log.includes("get lon"),
+    `${tag}: role, key and name from the contact; the position (0, 0 in the contact) asked: ${lean.log.join(", ")}`);
+  ok(lean.name === tx32.fromContact && lean.role.includes(`repeater (${tx32.fromContactShort})`), `${tag}: the rows say they came from the contact: ${lean.name} / ${lean.role}`);
   if (road === "usb" && !variant) {
     // CFG-31e: a second and a third login (direct now: the path is known); the third read stops at the 180 s budget;
     // a fourth login is refused with nothing sent.
@@ -970,8 +985,8 @@ async function runCompanion(road, en, variant = "") {
       await page.waitForFunction(() => !document.getElementById("cc-login-go").disabled, { timeout: 10000 });
       const r = await page.evaluate((k) => ({ status: document.getElementById("cc-login-status").textContent, air: document.getElementById("cc-remote-airtime").textContent, n: window.__cc.remote - k }), sentBefore);
       const usedN = Number((r.air.match(/(\d+(?:[.,]\d)?) s (av|of) 180 s/) || [])[1]?.replace(",", "."));
-      if (n === 2) ok(r.n === 31 && usedN > used && usedN <= 180, `${tag}: login 2, direct: the whole read again: ${r.n} commands, ${r.air}`);
-      else ok(r.n > 0 && r.n < 31 && usedN <= 180 && /(sändtidsbudget|airtime budget)/.test(r.status), `${tag}: login 3: the read stops at the budget after ${r.n} commands: ${r.status} / ${r.air}`);
+      if (n === 2) ok(r.n === 28 && usedN > used && usedN <= 180, `${tag}: login 2, direct: the whole read again: ${r.n} commands, ${r.air}`);
+      else ok(r.n > 0 && r.n < 28 && usedN <= 180 && /(sändtidsbudget|airtime budget)/.test(r.status), `${tag}: login 3: the read stops at the budget after ${r.n} commands: ${r.status} / ${r.air}`);
     }
     const before4 = await page.evaluate(() => window.__cc.probes.length);
     await page.type("#cc-login-pw", PW);
@@ -997,13 +1012,14 @@ async function runCompanion(road, en, variant = "") {
       rows: Object.fromEntries([...document.querySelectorAll("#cc-rows .cc-row")].map((x) => [x.dataset.key, { v: x.dataset.verdict, word: x.querySelector(".cc-verdict").textContent, note: x.querySelector(".cc-note")?.textContent || "", tick: !!x.querySelector("input[type=checkbox]") }])),
       rest: document.getElementById("cc-remote-rest-box").checkVisibility(), mend: document.getElementById("cc-mend-step").checkVisibility() }), k2);
     const notRead = Object.entries(part.rows).filter(([, x]) => x.v === "notread").map(([k]) => k);
-    ok(/(Three commands in a row|Tre kommandon i rad)/.test(part.status) && /(Not read over the mesh|Inte läst via meshen)/.test(part.status) && part.n === 10 + 6,
+    ok(/(Three commands in a row|Tre kommandon i rad)/.test(part.status) && /(Not read over the mesh|Inte läst via meshen)/.test(part.status) && part.n === 7 + 6,
       `${tag}: three lost in a row: the read stops after ${part.n} sends: ${part.status}`);
     ok(["radio", "tx", "rxgain", "af", "floodMax", "pathHash"].every((k) => notRead.includes(k)) && part.rows.radio.word === (en ? "Not read over the mesh" : "Inte läst via meshen") && part.rows.default.v !== "notread",
       `${tag}: the report: what was read, "not read over the mesh" for the rest: ${notRead.join(" ")}`);
     ok(/(may be incomplete|kan vara ofullständig)/.test(part.rows.regions.note) && !part.rows.regions.tick && !part.rows.home.tick && part.rest && part.mend,
       `${tag}: the cut region tree marked, no region tick; Read the rest offered: ${JSON.stringify(part.rows.regions)}`);
-    await page.evaluate(() => { window.__ccLose = null; });
+    // CFG-32a: the path is 2 hops now, so the leaner read (28 commands) still meets the budget.
+    await page.evaluate(() => { window.__ccLose = null; window.__ccContacts.find((c) => c[1] === 0xf4)[35] = 2; });
     const k3 = await page.evaluate(() => window.__cc.remote);
     const cli = await page.evaluate(() => window.__cc.log.length);
     await page.click("#cc-remote-rest");
@@ -1015,19 +1031,53 @@ async function runCompanion(road, en, variant = "") {
     const rest = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), rest: document.getElementById("cc-remote-rest-box").checkVisibility(),
       notread: document.querySelectorAll('#cc-rows .cc-row[data-verdict="notread"]').length, status: document.getElementById("cc-login-status").textContent,
       mqtt: document.querySelector('#cc-rows .cc-row[data-key="mqtt"] .cc-found')?.textContent || "", air: document.getElementById("cc-remote-airtime").textContent }), cli);
-    // An Observer build is 31 commands: after the weak-link read and a new flooded login, Read the rest meets the 180 s
+    // An Observer build is 28 commands over the mesh: after the weak-link read and a new login, Read the rest meets the 180 s
     // budget at the optional reads (CFG-31k: MQTT slots 3-6, read last), here one short (get mqtt6.preset). Every other row
     // is read. CFG-31l: the slot left is shown as not read, and Read the rest is gone: the page's 3 logins are used.
     const optional = ["get mqtt3.preset", "get mqtt4.preset", "get mqtt5.preset", "get mqtt6.preset"];
     const required = ["get radio", "get tx", "get radio.rxgain", "get af", "get flood.max.unscoped", "get flood.advert.interval", "get advert.interval",
       "get path.hash.mode", "get loop.detect", "get owner.info", "region beacon", "get cmd", "get cmd.pubkey", "get relay", "get mqtt.iata", "get mqtt1.preset", "get mqtt2.preset"];
     const unreadSlots = optional.filter((c) => !rest.asked.includes(c)).map((c) => c.match(/mqtt(\d)/)[1]);
-    ok(rest.asked[0] === "get radio" && required.every((c) => rest.asked.includes(c)) && !rest.asked.includes("ver") && rest.asked.length < 31 - 10
+    ok(rest.asked[0] === "get radio" && required.every((c) => rest.asked.includes(c)) && !rest.asked.includes("ver") && rest.asked.length < 28 - 7
       && rest.asked.slice(required.length).every((c) => optional.includes(c)) && rest.notread === 0 && /(sändtidsbudget|airtime budget)/.test(rest.status),
       `${tag}: Read the rest: from the first not read, every required row, stopped at the budget in the optional slots: ${rest.asked.join(", ")} / ${rest.status}`);
     ok(unreadSlots.length > 0 && unreadSlots.every((n) => rest.mqtt.includes(`${n}: ${en ? "Not read over the mesh" : "Inte läst via meshen"}`)),
       `${tag}: slot ${unreadSlots.join(" ")} shown as not read: ${rest.mqtt}`);
     ok(!rest.rest && /(cannot read them now|kan inte läsa dem nu)/.test(rest.status), `${tag}: Read the rest hidden, no login left: rest ${rest.rest} / ${rest.air}`);
+  }
+  if (variant === "stock") {
+    // CFG-32c: the quick check: 9 reads on this build, the radio from the companion (its coding rate 5 not judged), the
+    // other rows "not in the quick check", and Read the rest offered for them.
+    const cli = await page.evaluate(() => window.__cc.log.length), k = await page.evaluate(() => window.__cc.remote);
+    await page.type("#cc-login-pw", PW);
+    await page.click("#cc-login-quick");
+    await page.waitForFunction((x) => window.__cc.remote > x && /(logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-quick").disabled, { timeout: 60000 }, k);
+    const q = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), status: document.getElementById("cc-login-status").textContent,
+      rows: Object.fromEntries([...document.querySelectorAll("#cc-rows .cc-row")].map((x) => [x.dataset.key, { v: x.dataset.verdict, found: x.querySelector(".cc-found").textContent, note: [...x.querySelectorAll(".cc-note")].map((n) => n.textContent).join(" ") }])),
+      rest: document.getElementById("cc-remote-rest-box").checkVisibility(), note: document.getElementById("cc-login-quicknote").textContent }), cli);
+    const QUICK = ["region", "region default", "get tx", "get flood.max.unscoped", "get flood.advert.interval", "get path.hash.mode", "get mqtt.iata"];
+    // The fake's tree marks no home (dev.home unset), so `region home` is asked as well: not counted.
+    const q9 = q.asked.filter((c) => c !== "region home");
+    ok(q9.length === 9 && q.asked[0] === "ver" && q.asked[1] === "board" && QUICK.every((c) => q.asked.includes(c)), `${tag}: the quick check: 9 reads: ${q.asked.join(", ")}`);
+    ok(q.rows.radio.v === "ok" && q.rows.radio.note.includes(tx32.radioFromCompanion) && !/CR/.test(q.rows.radio.found), `${tag}: the radio from the companion, no coding rate: ${JSON.stringify(q.rows.radio)}`);
+    const nq = Object.entries(q.rows).filter(([, x]) => x.v === "notquick").map(([key]) => key);
+    ok(["af", "advert", "loop", "rxgain", "beacon", "cmd", "mqtt"].every((x) => nq.includes(x)) && q.rows.tx.v !== "notquick", `${tag}: the rest not in the quick check: ${nq.join(" ")}`);
+    ok(q.status.includes(tx32.remoteQuickDone.split("{n}")[0]) && q.rest, `${tag}: the quick check's status; Read the rest offered: ${q.status}`);
+  }
+  if (variant === "boot") {
+    // CFG-32b: a stock v1.13 repeater: no read it cannot have; the rows say the firmware is older.
+    await page.evaluate(() => { window.__ccVer = "v1.13.0 (Build: 1 Jan 2026)"; });
+    const cli = await page.evaluate(() => window.__cc.log.length), k = await page.evaluate(() => window.__cc.remote);
+    await page.type("#cc-login-pw", PW);
+    await page.click("#cc-login-go");
+    await page.waitForFunction((x) => window.__cc.remote > x && /(logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 60000 }, k);
+    const o = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c),
+      rows: Object.fromEntries([...document.querySelectorAll("#cc-rows .cc-row")].map((x) => [x.dataset.key, { v: x.dataset.verdict, word: x.querySelector(".cc-verdict").textContent }])) }), cli);
+    ok(!["get loop.detect", "get path.hash.mode", "get radio.rxgain", "get flood.max.unscoped"].some((c) => o.asked.includes(c)) && o.asked.includes("get owner.info") && o.asked.filter((c) => c !== "region home").length === 12,
+      `${tag}: stock v1.13: 12 reads, none it cannot have: ${o.asked.join(", ")}`);
+    ok(o.rows.floodMax.v === "absent" && o.rows.floodMax.word === tx32.olderThan.replace("{version}", "v1.16.0") && o.rows.loop.word === tx32.olderThan.replace("{version}", "v1.14.0"),
+      `${tag}: the rows say older than the release: ${o.rows.floodMax.word} / ${o.rows.loop.word}`);
+    await page.evaluate(() => { window.__ccVer = null; });
   }
   if (variant === "mend") {
     // CFG-31g: Mend over the mesh. The radio and path hash faults say "change this over USB" and have no box; the

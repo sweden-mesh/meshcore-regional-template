@@ -117,7 +117,8 @@ export async function mendOverMesh(link, commands, { rules, rows, board = null, 
   const keys = readBackKeys(changed.filter((k) => k !== "tx"));
   const drop = (from, ks) => ({ ...from, readings: Object.fromEntries(Object.entries(from.readings).filter(([k]) => !ks.includes(k))) });
   let read = before;
-  if (keys.length && !stopped) read = await readOverMesh(link, { from: drop(before, keys) });
+  // CFG-32c: after a quick check the read back stays quick, so it reads only the rows Mend changed.
+  if (keys.length && !stopped) read = await readOverMesh(link, { from: drop(before, keys), quick: Boolean(before.quick) });
   for (const cmd of power) {
     if (failed || stopped) { results.push({ command: cmd, ok: false, refused: "stopped" }); break; }
     const why = meshWritable(cmd) ? txRefusal(rules, txRow, Number(cmd.match(TX)[1]), { board, changes: session.txChanges }) : "gate";

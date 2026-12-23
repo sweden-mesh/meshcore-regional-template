@@ -53,8 +53,10 @@ export function buildRows(rules, read, picked = null, place = {}) {
   const row = (key, group, o) => {
     const rd = r[o.reading ?? key];
     if (!rd) return; // not read on this build
-    const base = { key, group, found: null, expected: "", verdict: "info", fix: () => [], ticked: false, restart: false, warn: null, choices: null, choice: null, note: null, extra: [] };
-    if (rd.state !== "ok") { rows.push({ ...base, verdict: rd.state, from: rd.from ?? null }); return; }
+    // CFG-32: `from` "contact" or "companion" for a reading taken without a command; `older` the release a stock build lacks.
+    const base = { key, group, found: null, expected: "", verdict: "info", fix: () => [], ticked: false, restart: false, warn: null, choices: null, choice: null, note: null, extra: [],
+      from: rd.from ?? null, older: rd.older ?? null };
+    if (rd.state !== "ok") { rows.push({ ...base, verdict: rd.state }); return; }
     const x = { ...base, ...o.make(rd.value) };
     if (x.finding !== undefined) {
       const fd = x.finding;
@@ -138,7 +140,7 @@ export function buildRows(rules, read, picked = null, place = {}) {
     const pos = positionOf(r);
     const p = positionVerdict(pos, place.geo ?? null, place.lan ?? "");
     rows.push({ key: "position", group: "position", found: pos, expected: "", verdict: p.verdict, place: p, fix: () => [], ticked: false, restart: false,
-      warn: null, choices: null, choice: null, note: null, extra: [] });
+      warn: null, choices: null, choice: null, note: null, extra: [], from: r.lat?.from ?? null });
   }
   // CFG-31f: a region tree read over the mesh that may be cut (companion/remoteread.js): the region rows say so,
   // and Mend offers no region change from it.

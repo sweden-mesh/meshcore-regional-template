@@ -51,32 +51,36 @@ const int = (r) => { const v = strip(r); return /^-?\d+$/.test(v) ? Number(v) : 
 
 // The commands, in the report's order: identity, regions first among the settings, radio, airtime, the
 // flavours. `text` marks a command that prints its answer straight to the console.
+// CFG-32b: `since`, the first upstream repeater release whose console answers the read (the repeater-v* tags:
+// owner.info in v1.12.0, loop.detect and path.hash.mode in v1.14.0, radio.rxgain in v1.14.1, flood.max.unscoped in
+// v1.16.0). CFG-32c: `quick`, the quick check over the mesh: every reading that can give a fault, and every advice
+// Mend can fix over the mesh.
 export const COMMANDS = [
-  { key: "ver", cmd: "ver", group: "identity" },
-  { key: "board", cmd: "board", group: "identity" },
+  { key: "ver", cmd: "ver", group: "identity", quick: true },
+  { key: "board", cmd: "board", group: "identity", quick: true },
   { key: "role", cmd: "get role", group: "identity" },
   { key: "name", cmd: "get name", group: "identity" },
   { key: "lat", cmd: "get lat", group: "position" },
   { key: "lon", cmd: "get lon", group: "position" },
   { key: "pubkey", cmd: "get public.key", group: "identity" },
-  { key: "regions", cmd: "region", group: "regions", text: true },
-  { key: "home", cmd: "region home", group: "regions" },
-  { key: "default", cmd: "region default", group: "regions" },
+  { key: "regions", cmd: "region", group: "regions", text: true, quick: true },
+  { key: "home", cmd: "region home", group: "regions", quick: true },
+  { key: "default", cmd: "region default", group: "regions", quick: true },
   { key: "radio", cmd: "get radio", group: "radio" },
-  { key: "tx", cmd: "get tx", group: "radio" },
-  { key: "rxgain", cmd: "get radio.rxgain", group: "radio" },
+  { key: "tx", cmd: "get tx", group: "radio", quick: true },
+  { key: "rxgain", cmd: "get radio.rxgain", group: "radio", since: "v1.14.1" },
   { key: "af", cmd: "get af", group: "airtime" },
-  { key: "floodMax", cmd: "get flood.max.unscoped", group: "airtime" },
-  { key: "floodAdvert", cmd: "get flood.advert.interval", group: "airtime" },
+  { key: "floodMax", cmd: "get flood.max.unscoped", group: "airtime", since: "v1.16.0", quick: true },
+  { key: "floodAdvert", cmd: "get flood.advert.interval", group: "airtime", quick: true },
   { key: "advert", cmd: "get advert.interval", group: "airtime" },
-  { key: "pathHash", cmd: "get path.hash.mode", group: "airtime" },
-  { key: "loop", cmd: "get loop.detect", group: "airtime" },
-  { key: "owner", cmd: "get owner.info", group: "owner" },
+  { key: "pathHash", cmd: "get path.hash.mode", group: "airtime", since: "v1.14.0", quick: true },
+  { key: "loop", cmd: "get loop.detect", group: "airtime", since: "v1.14.0" },
+  { key: "owner", cmd: "get owner.info", group: "owner", since: "v1.12.0" },
   { key: "beacon", cmd: "region beacon", group: "as", flavour: "as" },
   { key: "cmd", cmd: "get cmd", group: "rc", flavour: "rc" },
   { key: "cmdKey", cmd: "get cmd.pubkey", group: "rc", flavour: "rc" },
   { key: "relay", cmd: "get relay", group: "rc", flavour: "rc" },
-  { key: "iata", cmd: "get mqtt.iata", group: "ar", flavour: "ar" },
+  { key: "iata", cmd: "get mqtt.iata", group: "ar", flavour: "ar", quick: true },
   // CONTENT-SV-39: the Observer's six MQTT slots, the preset name only (CommonCLI_Observer.cpp `get mqttN.preset`);
   // never a server, login, token or password. Observer builds only. Slots 3-6 are `optional` (CFG-31k): the
   // report shows them only when they hold something, so they are read last.
@@ -90,6 +94,16 @@ export const MQTT_SLOTS = 6;
 export function commandsFor(ver) {
   const list = COMMANDS.filter((c) => (c.observer ? ver.observer : !c.flavour || ver.flavours.includes(c.flavour) || (c.key === "iata" && ver.observer)));
   return [...list.filter((c) => !c.optional), ...list.filter((c) => c.optional)];
+}
+
+// CFG-32b: the release a stock build would need for `c` ("v1.14.0"), or null when it has it or may have it. Only for a
+// stock `ver`: a lou build or another fork may have taken a setting in before upstream did.
+const parts = (v) => String(v).replace(/^v/, "").split(".").map(Number);
+export function olderThan(c, ver) {
+  if (!c.since || ver?.kind !== "stock" || !ver.version) return null;
+  const [a, b] = [parts(ver.version), parts(c.since)];
+  for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0) ? c.since : null;
+  return null;
 }
 
 // What a reply holds: ok with a value, absent (not in this firmware), or unreadable (no answer, an error,

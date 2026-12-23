@@ -1726,10 +1726,29 @@ other = "Läst via meshen: {n} inställningar, visade i rapporten nedan. Resten 
 # CFG-31l: no login or airtime left for Read the rest.
 [cc_remotepartialend]
 other = "Läst via meshen: {n} inställningar, visade i rapporten nedan. Resten är märkta Inte läst via meshen. Sidan kan inte läsa dem nu: inloggningarna eller sändtiden är slut. Kontrollera dem via USB."
+# CFG-32: the leaner read over the mesh.
+[cc_remoteslow]
+other = "Kontrollen över meshen är långsam och ibland opålitlig. Varje inställning skickas över radio, och svar kan gå förlorade. Använd den bara när du inte kan komma åt repeatern. Kommer du åt den, anslut den med USB i stället."
+[cc_loginquick]
+other = "Logga in och gör en snabbkontroll"
+[cc_loginquicknote]
+other = "Snabbkontrollen läser bara det som kan ge Fel och det som Rätta kan ändra via meshen. Radion visas som companionen har den. Logga in läser allt."
+[cc_fromcontact]
+other = "Från companionens kontakt för repeatern, inte läst via meshen."
+[cc_fromcontactshort]
+other = "från kontakten"
+[cc_radiofromcompanion]
+other = "Radion som repeatern svarar på, från companionens egna inställningar. Kodhastigheten (CR) syns inte så och bedöms inte."
+[cc_olderthan]
+other = "Finns inte, firmwaren är äldre än {version}"
+[cc_remotequickdone]
+other = "Snabbkontroll via meshen: {n} inställningar, visade i rapporten nedan. Resten är märkta Inte i snabbkontrollen."
+[cc_verdict_notquick]
+other = "Inte i snabbkontrollen"
 [cc_remoterest]
 other = "Läs resten"
 [cc_remoterestnote]
-other = "Loggar in igen med adminlösenordet i fältet ovan och läser bara det som är märkt Inte läst via meshen, inom sändtidsbudgeten."
+other = "Loggar in igen med adminlösenordet i fältet ovan och läser bara det som är märkt Inte läst via meshen eller Inte i snabbkontrollen, inom sändtidsbudgeten."
 [cc_remoterestpw]
 other = "Skriv adminlösenordet igen och tryck sedan på Läs resten."
 [cc_regionsincomplete]

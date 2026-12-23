@@ -92,7 +92,7 @@ function init(root) {
 
   // Values as words.
   const none = (v) => (v == null || v === "" ? t.none : v);
-  const radioText = (r) => (r ? `${num(r.freq)} MHz · BW ${num(r.bw)} kHz · SF${r.sf} · CR${r.cr}` : "");
+  const radioText = (r) => (r ? `${num(r.freq)} MHz · BW ${num(r.bw)} kHz · SF${r.sf}${r.cr == null ? "" : ` · CR${r.cr}`}` : "");
   function foundText(row) {
     const v = row.found;
     switch (row.key) {
@@ -136,7 +136,7 @@ function init(root) {
       : ver.kind === "stock" ? fill(t.kindStock, { version: ver.version }) : t.kindUnknown;
     const items = [[t.firmware, r.ver.state === "ok" ? `${ver.id}${ver.build ? ` (${ver.build})` : ""}` : t.verdict.unreadable], [t.kind, kind]];
     if (r.board?.state === "ok") items.push([t.board, r.board.value]);
-    if (r.role?.state === "ok") items.push([t.role, r.role.value]);
+    if (r.role?.state === "ok") items.push([t.role, r.role.from === "contact" ? `${r.role.value} (${t.fromContactShort})` : r.role.value]);
     $("cc-identity").replaceChildren(...items.map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v }))));
     const role = r.role?.state === "ok" ? r.role.value : "";
     $("cc-role").hidden = !role || /repeater/i.test(role);
@@ -277,7 +277,7 @@ function init(root) {
       map = el("figure", { class: "cc-posmap" }, pic);
     }
     return el("div", { class: map ? `cc-posbox ${map === live.fig ? "cc-has-live" : "cc-has-map"}` : "cc-posbox", "data-verdict": row.verdict, "data-reason": p.reason, "data-key": "position" },
-      el("dl", { class: "settings cc-pos-facts" }, ...facts), note ? el("p", { class: "muted cc-note", text: note }) : null, map);
+      el("dl", { class: "settings cc-pos-facts" }, ...facts), note ? el("p", { class: "muted cc-note", text: note }) : null, ...notes(row), map);
   }
 
   // CFG-26: a repeater that looks new gets one block above the report: the owner names it and clicks where
@@ -425,6 +425,9 @@ function init(root) {
     const out = [];
     if (row.note === "amplified") out.push(t.amplified);
     if (row.note === "incomplete") out.push(t.regionsIncomplete);
+    // CFG-32a, CFG-32c: a reading taken without a command says where it came from.
+    if (row.from === "contact") out.push(t.fromContact);
+    if (row.from === "companion") out.push(t.radioFromCompanion);
     if (row.usb) out.push(t.meshUsb);
     if (row.key === "cmd" && row.verdict === "advice") out.push(t.rcNoKeyNote);
     if (row.key === "mqtt" && row.verdict === "advice") {
@@ -442,6 +445,7 @@ function init(root) {
     : SIGNS[v] ? el("span", { class: "cc-sign", "aria-hidden": "true", text: SIGNS[v] }) : null);
   function verdictContent(row) {
     if (row.verdict === "skipped") return [fill(t.followsFrom, { from: t.label[row.from] || row.from })];
+    if (row.verdict === "absent" && row.older) return [fill(t.olderThan, { version: row.older })];
     const word = t.verdict[row.verdict];
     const sign = signOf(row.verdict);
     const face = sign ? [sign, el("span", { class: "cc-sr", text: word })] : [word];
@@ -483,7 +487,7 @@ function init(root) {
         el("div", { class: "cc-head", "aria-hidden": "true" }, ...[t.colSetting, t.colFound, t.colExpected, t.colVerdict, ""].map((h) => el("span", { text: h }))),
         ...rows.map((row) => el("div", { class: "cc-row", "data-verdict": row.verdict, "data-key": row.key },
           el("span", { class: "cc-name", text: t.label[row.key] }),
-          el("span", { class: "cc-found" }, ...(row.verdict === "absent" || row.verdict === "unreadable" || row.verdict === "notread" ? [] : [el("span", { class: "cc-sr", text: `${t.colFound}: ` }), foundText(row)])),
+          el("span", { class: "cc-found" }, ...(row.verdict === "absent" || row.verdict === "unreadable" || row.verdict === "notread" || row.verdict === "notquick" ? [] : [el("span", { class: "cc-sr", text: `${t.colFound}: ` }), foundText(row)])),
           el("span", { class: "cc-expected" }, expectedText(row) ? el("span", { class: "cc-sr", text: `${t.colExpected}: ` }) : null, expectedText(row)),
           el("span", { class: "cc-verdict" }, ...verdictContent(row)),
           control(row),
@@ -612,7 +616,7 @@ function init(root) {
       : [rd.state === "skipped" ? fill(t.followsFrom, { from: t.label[rd.from] || rd.from }) : t.verdict[rd.state] || ""]));
   }
   // CFG-31f: over the mesh, readOverMesh: partial over a weak link, and `from` an earlier read to finish.
-  async function read(link = state.link, from = null) {
+  async function read(link = state.link, from = null, opts = {}) {
     $("cc-status").textContent = "";
     const list = $("cc-progress");
     list.replaceChildren(progressItem("ver", "ver"));
@@ -624,7 +628,7 @@ function init(root) {
       $("cc-status").textContent = fill(t.reading, { cmd: c ? c.cmd : rd.key });
     };
     const onPlan = (plan) => list.append(...plan.map((c) => progressItem(c.key, c.cmd)));
-    const r = link.kind === "remote" ? await readOverMesh(link, { from, onProgress, onPlan }) : await readNode(link, onProgress, onPlan);
+    const r = link.kind === "remote" ? await readOverMesh(link, { from, ...opts, onProgress, onPlan }) : await readNode(link, onProgress, onPlan);
     $("cc-status").textContent = "";
     return r;
   }
@@ -865,6 +869,8 @@ function init(root) {
   const restable = () => Boolean(state.overMesh && state.read && !state.read.stopped && state.read.unread?.length && state.readKey === state.remote?.key && restLeft());
   const drawRest = () => { $("cc-remote-rest-box").hidden = !restable(); };
   $("cc-login-go").addEventListener("click", () => login(null));
+  // CFG-32c: the quick check, the same login with fewer reads.
+  $("cc-login-quick").addEventListener("click", () => login(null, null, { quick: true }));
   // CFG-31g: Mend over the mesh logs in again with the password in the field, writes, reads back what it changed.
   async function meshMend(plan, changed) {
     // The rows are the repeater read last: a repeater picked since is not the one Mend would write to.
@@ -886,7 +892,7 @@ function init(root) {
     if (passwordProblem($("cc-login-pw").value) === "empty") { $("cc-login-status").textContent = t.remoteRestPw; $("cc-login-pw").focus(); return; }
     login(state.read);
   });
-  async function login(from, mend = null) {
+  async function login(from, mend = null, { quick = false } = {}) {
     const link = state.link, pick = state.remote;
     const status = $("cc-login-status"), clock = $("cc-login-clock"), field = $("cc-login-pw");
     if (!link || link.kind !== "companion" || link.busy || !pick) return;
@@ -903,6 +909,7 @@ function init(root) {
     let password = field.value;
     field.value = "";
     $("cc-login-go").disabled = true;
+    $("cc-login-quick").disabled = true;
     $("cc-remote-rest").disabled = true;
     status.textContent = fill(t.loginSending, { name: pick.name });
     let stopped = null, got = null;
@@ -921,7 +928,7 @@ function init(root) {
           const guarded = new GuardedLink(state.remoteLink, guard, { hops: me.hops, radio, hidden: t.rawHidden, onRaw: (text) => addRaw(performance.now(), text) });
           try {
             if (mend) { got = await meshMendRun(guarded, mend); return; }
-            got = await read(guarded, from);
+            got = await read(guarded, from, { contact: me, quick, radio: quick ? state.companion?.readings.self?.value?.radio ?? null : null });
             state.readKey = pick.key;
             showRemoteRead(got);
           } finally {
@@ -935,12 +942,12 @@ function init(root) {
       if (stopped) said.push(stopped === "unanswered" ? t.remoteUnanswered : guardText({ why: stopped }));
       const n = got && Object.values(got.readings).filter((x) => x.state === "ok").length;
       if (got && mend) said.push(t.meshMendDone);
-      else if (got && !got.stopped) said.push(fill(!got.unread.length ? t.remoteReadDone : restable() ? t.remotePartial : t.remotePartialEnd, { n }));
+      else if (got && !got.stopped) said.push(fill(!got.unread.length ? t.remoteReadDone : got.quick && !got.halted ? t.remoteQuickDone : restable() ? t.remotePartial : t.remotePartialEnd, { n }));
       else if (got) said.push(t.noAnswer);
       if (r.result === "admin" || r.result === "guest") said.push(r.loggedOut ? t.loginLoggedOut : t.loginNoLogout);
       status.textContent = said.join(" ");
       if (r.result !== "admin" || stopped) status.classList.add("cc-bad");
-    } catch { /* the link went away: onGone said so */ } finally { password = null; $("cc-login-go").disabled = false; $("cc-remote-rest").disabled = false; drawHeld(); drawRest(); }
+    } catch { /* the link went away: onGone said so */ } finally { password = null; $("cc-login-go").disabled = false; $("cc-login-quick").disabled = false; $("cc-remote-rest").disabled = false; drawHeld(); drawRest(); }
   }
   // One Mend over the mesh inside the login: the lines, the rows read back, ok or failed per row (CFG-31g).
   async function meshMendRun(guarded, { plan, changed }) {

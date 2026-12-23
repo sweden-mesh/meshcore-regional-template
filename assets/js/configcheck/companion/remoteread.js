@@ -8,18 +8,46 @@
 // - `from`: an earlier result. "Read the rest" asks only what it left `notread`, from the first of them, after a
 //   new login; `ver` is not asked again (the link is told what it said, for the `NN|` tag).
 //
+// CFG-32 (planning/meshcore-jkp.se/over-the-mesh-lean-read-20261223.md):
+//
+// - `contact`: the companion's contact for the repeater. Its role and public key are taken from it always, its
+//   position when not 0, 0, its name when under 21 bytes (an advert may cut a longer one), each with `from:
+//   "contact"`; those commands are not sent (CFG-32a).
+// - A stock build older than the release that added a setting is not asked for it: absent, with `older` (CFG-32b).
+// - `quick`: only the quick check's reads (reader.js `quick`); the others are `notquick`, and the radio is the one
+//   `radio` (the companion's own) answers on, with `from: "companion"` and no coding rate (CFG-32c). Read the rest
+//   (not quick, `from` a quick result) reads all of them.
+//
 // A `region` reply of 155 bytes or more may be cut by the repeater's 160-byte limit (src/helpers/CommonCLI.cpp
 // writes the tree with that limit): the reading says `incomplete`, and the report offers no region Mend from it.
-import { COMMANDS, commandsFor, reading, follows, toSettings, parseVer } from "../reader.js";
+import { COMMANDS, commandsFor, reading, follows, toSettings, parseVer, olderThan } from "../reader.js";
 import { utf8Bytes } from "../../namecheck.js";
+import { ADV_TYPE_REPEATER } from "./frames.js";
 
 export const NOT_READ = "notread";
+export const NOT_QUICK = "notquick";
+export const NAME_CUT = 21;
 export const MISSES = 3;
 export const REGION_CUT = 155;
 const GUARD = new Set(["budget", "flooded"]);
 
-export async function readOverMesh(link, { from = null, onProgress = () => {}, onPlan = () => {} } = {}) {
-  const readings = Object.fromEntries(Object.entries(from?.readings || {}).filter(([, v]) => v.state !== NOT_READ));
+// CFG-32a: the readings the contact (frames.js parseFrame, kind "contact") answers without a command.
+export function fromContact(contact) {
+  if (!contact) return {};
+  const out = {}, ok = (value) => ({ state: "ok", reply: "", value, from: "contact" });
+  if (contact.type === ADV_TYPE_REPEATER) out.role = ok("repeater");
+  if (/^[0-9a-f]{64}$/i.test(contact.publicKey || "")) out.pubkey = ok(contact.publicKey.toLowerCase());
+  if (Number.isFinite(contact.lat) && Number.isFinite(contact.lon) && (contact.lat !== 0 || contact.lon !== 0)) Object.assign(out, { lat: ok(contact.lat), lon: ok(contact.lon) });
+  const n = utf8Bytes(contact.name || "");
+  if (n > 0 && n < NAME_CUT) out.name = ok(contact.name);
+  return out;
+}
+
+export async function readOverMesh(link, { from = null, contact = null, quick = false, radio = null, onProgress = () => {}, onPlan = () => {} } = {}) {
+  // A quick read keeps what an earlier quick read left out; a full one reads it, and the radio, after all.
+  const keep = (v) => v.state !== NOT_READ && (quick || (v.state !== NOT_QUICK && v.from !== "companion"));
+  const readings = Object.fromEntries(Object.entries(from?.readings || {}).filter(([, v]) => keep(v)));
+  for (const [k, v] of Object.entries(fromContact(contact))) readings[k] ??= v;
   let misses = 0, halted = null;
   // { reply } (null: no answer) or { stop } (the guard refused: nothing was sent).
   const ask = async (c) => {
@@ -48,8 +76,8 @@ export async function readOverMesh(link, { from = null, onProgress = () => {}, o
     return rd;
   };
   const done = (stopped = false) => {
-    const unread = Object.keys(readings).filter((k) => readings[k].state === NOT_READ);
-    return { ver: readings.ver?.state === "ok" ? readings.ver.value : parseVer(""), readings, settings: stopped ? {} : toSettings(readings), stopped, halted, unread,
+    const unread = Object.keys(readings).filter((k) => readings[k].state === NOT_READ || readings[k].state === NOT_QUICK || readings[k].from === "companion");
+    return { ver: readings.ver?.state === "ok" ? readings.ver.value : parseVer(""), readings, settings: stopped ? {} : toSettings(readings), stopped, halted, unread, quick,
       incomplete: Boolean(readings.regions?.incomplete) };
   };
 
@@ -58,8 +86,16 @@ export async function readOverMesh(link, { from = null, onProgress = () => {}, o
   else readings.ver = await take(verCmd);
   onProgress({ key: "ver", ...readings.ver });
   if (readings.ver.state !== "ok") return done(true);
-  const list = commandsFor(readings.ver.value).slice(1);
-  onPlan(list.map((c) => ({ key: c.key, cmd: c.cmd })));
+  const ver = readings.ver.value;
+  const list = commandsFor(ver).slice(1);
+  for (const c of list) {
+    if (readings[c.key]) continue;
+    const older = olderThan(c, ver);
+    if (older) readings[c.key] = { state: "absent", reply: "", older };
+    else if (quick && !c.quick) readings[c.key] = c.key === "radio" && radio ? { state: "ok", reply: "", value: { ...radio, cr: null }, from: "companion" } : { state: NOT_QUICK, reply: "" };
+  }
+  // The plan lists only what goes on the air (and what may follow from it).
+  onPlan(list.filter((c) => !readings[c.key]).map((c) => ({ key: c.key, cmd: c.cmd })));
   for (const c of list) {
     if (!readings[c.key]) readings[c.key] = follows(c.key, readings) || await take(c);
     onProgress({ key: c.key, ...readings[c.key] });

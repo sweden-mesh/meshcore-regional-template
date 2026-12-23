@@ -33,6 +33,8 @@
 {{- $keys = $keys | append (slice "guardLogins" "guardFloodWait" "guardFlooded" "guardNoPath" "guardBudget" "guardUsed" "remoteReadDone") -}}
 {{- /* CFG-31f: partial reads over a weak link. */ -}}
 {{- $keys = $keys | append (slice "remoteUnanswered" "remotePartial" "remotePartialEnd" "remoteRestPw" "regionsIncomplete") -}}
+{{- /* CFG-32: readings from the contact and the companion, stock builds too old, the quick check. */ -}}
+{{- $keys = $keys | append (slice "fromContact" "fromContactShort" "radioFromCompanion" "olderThan" "remoteQuickDone") -}}
 {{- /* CFG-31g: Mend over the mesh. */ -}}
 {{- $keys = $keys | append (slice "meshUsb" "meshMendPw" "meshMendDone" "meshRefused" "meshTxFailed" "meshRowOk" "meshRowFailed" "meshNotMended" "meshOtherRepeater") -}}
 {{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}
@@ -45,7 +47,7 @@
 {{- $t = merge $t (dict "nameFit" (dict "ok" (T "nc_ok") "no-position" (T "nc_nopos") "too-long" (T "nc_long"))) -}}
 {{- $sub := dict -}}
 {{- range $group, $list := dict
-  "verdict" (slice "ok" "fault" "advice" "note" "absent" "unreadable" "info" "county" "notread")
+  "verdict" (slice "ok" "fault" "advice" "note" "absent" "unreadable" "info" "county" "notread" "notquick")
   "group" (slice "regions" "radio" "airtime" "options" "name" "owner" "position")
   "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "loop" "beacon" "cmd" "cmdKey" "relay" "iata" "mqtt" "name" "owner")
   "warn" (slice "radio" "iata" "restart")
@@ -155,6 +157,7 @@
     <section class="cc-group" id="cc-companion-rows"></section>
     <section class="cc-remote" id="cc-remote">
       <h3>{{ T "cc_remote_title" }}</h3>
+      <p>{{ T "cc_remoteslow" }}</p>
       <p class="wz-actions"><button type="button" class="button button-secondary" id="cc-remote-open">{{ T "cc_remoteopen" }}</button></p>
       <div id="cc-remote-body" hidden>
         <label class="cc-remote-search">{{ T "cc_remotesearch" }} <input type="search" id="cc-remote-search" autocomplete="off" spellcheck="false"></label>
@@ -167,7 +170,9 @@
         <p>{{ T "cc_loginacl" }}</p>
         <label class="cc-login-pw">{{ T "cc_loginpw" }} <input type="password" id="cc-login-pw" autocomplete="off" spellcheck="false"></label>
         <p class="muted">{{ T "cc_loginpwnote" }}</p>
-        <p class="wz-actions"><button type="button" class="button" id="cc-login-go">{{ T "cc_logingo" }}</button></p>
+        <p class="wz-actions"><button type="button" class="button" id="cc-login-go">{{ T "cc_logingo" }}</button>
+          <button type="button" class="button button-secondary" id="cc-login-quick" aria-describedby="cc-login-quicknote">{{ T "cc_loginquick" }}</button></p>
+        <p class="muted" id="cc-login-quicknote">{{ T "cc_loginquicknote" }}</p>
         <div id="cc-queue" class="cc-queue" role="alert" hidden>
           <p id="cc-queue-what"></p>
           <p id="cc-queue-why">{{ T "cc_queuewhy" }}</p>
