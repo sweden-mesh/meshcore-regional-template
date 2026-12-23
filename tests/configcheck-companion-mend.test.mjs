@@ -42,10 +42,9 @@ test("CFG-29e: faults ticked, advice offered but not ticked, right rows not offe
   const link = await usb({ ...wrong, tx: 22, model: "Heltec V4" });
   const { readings } = await readCompanion(link);
   const rows = Object.fromEntries(mendRows(rules, readings, jkp).map((r) => [r.key, r]));
-  assert.deepEqual(Object.keys(rows).sort(), ["name", "radio", "scope", "tx"]);
-  assert.deepEqual([rows.radio.ticked, rows.scope.ticked, rows.tx.ticked, rows.name.ticked], [true, true, false, false]);
+  assert.deepEqual(Object.keys(rows).sort(), ["radio", "scope", "tx"], "never the name (CFG-45)");
+  assert.deepEqual([rows.radio.ticked, rows.scope.ticked, rows.tx.ticked], [true, true, false]);
   assert.equal(rows.tx.value, 16);
-  assert.equal(rows.name.value, "SE-JKP-Kompis");
   assert.equal(rows.scope.value, "se-jkp");
   const fine = await usb({ model: "Generic ESP32" });
   assert.deepEqual(mendRows(rules, (await readCompanion(fine)).readings), []);
@@ -57,12 +56,12 @@ test("CFG-29e: each ticked row written and read back ok, over USB", async () => 
   const { readings } = await readCompanion(link);
   const steps = [];
   const r = await mendCompanion(link, rules, readings, { picked: jkp, ticks: { name: true }, onProgress: (p) => steps.push(p.key ?? p.state) });
-  assert.deepEqual(r.results.map((x) => [x.key, x.reply, x.back]), [["name", "ok", "ok"], ["tx", "ok", "ok"], ["scope", "ok", "ok"], ["radio", "ok", "ok"]]);
-  assert.deepEqual(steps, ["name", "tx", "scope", "radio", "checking"]);
-  assert.deepEqual(codes(opts), [8, 12, 63, 11], "the radio last");
-  assert.deepEqual([opts.name, opts.tx, opts.scope, opts.freq, opts.bw, opts.sf, opts.cr], ["SE-JKP-Kompis", 22, "se-jkp", 869.618, 62.5, 8, 8]);
+  assert.deepEqual(r.results.map((x) => [x.key, x.reply, x.back]), [["tx", "ok", "ok"], ["scope", "ok", "ok"], ["radio", "ok", "ok"]]);
+  assert.deepEqual(steps, ["tx", "scope", "radio", "checking"]);
+  assert.deepEqual(codes(opts), [12, 63, 11], "the radio last; the name never (CFG-45)");
+  assert.deepEqual([opts.name, opts.tx, opts.scope, opts.freq, opts.bw, opts.sf, opts.cr], ["Kompis", 22, "se-jkp", 869.618, 62.5, 8, 8]);
   assert.equal(opts.written.at(-1).length, 12, "the client-repeat byte DEVICE_INFO read is sent along");
-  assert.equal(r.readings.self.value.name, "SE-JKP-Kompis", "the readings are the read-back's");
+  assert.equal(r.readings.self.value.tx, 22, "the readings are the read-back's");
 });
 
 test("CFG-29e: unticked rows are not written", async () => {
@@ -95,14 +94,10 @@ test("CFG-29e: the guard: nothing outside the county rule is written", async () 
   assert.ok(!allowed(rules, readings, jkp, "tx", 17), "above the amplified board's value");
   assert.ok(!allowed(rules, readings, jkp, "tx", 0));
   assert.ok(!allowed(rules, readings, jkp, "radio", { ...rules.radio, sf: 9 }));
-  assert.ok(!allowed(rules, readings, jkp, "name", "Kompis"));
-  assert.ok(!allowed(rules, readings, jkp, "name", `SE-JKP-${"x".repeat(30)}`), "past 31 bytes");
+  assert.ok(!allowed(rules, readings, jkp, "name", "SE-JKP-Kompis"), "Mend never writes a name (CFG-45)");
   assert.ok(!allowed(rules, readings, jkp, "scope", "se"));
   assert.ok(!allowed(rules, readings, null, "scope", "se-jkp"), "no county: no region written");
   assert.ok(!allowed(rules, readings, jkp, "position", 1));
-  // A suggestion past the firmware's 31 bytes (31 characters, but å is two bytes) is not offered.
-  const long = await usb({ ...wrong, name: "å".repeat(28) });
-  assert.ok(!mendRows(rules, (await readCompanion(long)).readings, jkp).some((r) => r.key === "name"));
-  // No county at all: neither the name nor the region is offered.
+  // No county at all: the region is not offered.
   assert.deepEqual(mendRows(rules, readings).map((r) => r.key).sort(), ["radio", "tx"]);
 });

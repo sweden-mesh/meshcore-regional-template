@@ -2187,8 +2187,6 @@ other = "The name is shown to everyone and should tell where the repeater stands
 other = "The contact is optional text you choose yourself, for example your email or your Discord name on the sweden-mesh Discord. Anyone who reaches the repeater can ask for it and get in touch with you. When it is empty you get advice. Enter it with set owner.info and your text; the config check never writes it for you. Firmware before 1.12 does not have the setting."
 [cc_why_comp_radio]
 other = "Everyone on the mesh uses the same radio setting. A companion on another setting hears the repeaters worse or not at all, and they do not hear it."
-[cc_why_comp_name]
-other = "The name is shown to everyone who gets the companion's adverts and messages. The guideline is that it starts with the county's prefix."
 [cc_why_comp_scope]
 other = "The region (scope) is the one the companion's messages are sent with. The guideline is the county's region, so the county's repeaters forward them."
 [cc_why_info]
@@ -2327,6 +2325,22 @@ other = "Done. The companion is read again, and the report below shows what it h
 other = "One or more settings could not be written. The report below shows what the companion has now."
 [cc_cquickunsupported]
 other = "{name}: the firmware does not have this setting"
+[cc_cquick_ch]
+other = "Add the region's channels"
+[cc_cquick_ch_help]
+other = "Optional. The channels only go into empty slots, and a channel already there is never overwritten."
+[cc_cquickchadd]
+other = "{name} in slot {slot}"
+[cc_cquickchhave]
+other = "{name} is already there"
+[cc_cquickchnoroom]
+other = "{name}: no empty slot"
+[cc_cquickchunread]
+other = "The channels could not be read, so none are added."
+[cc_cquickchnone]
+other = "The page knows no channels for the region."
+[cc_cquickchannel]
+other = "Channel"
 [wz_cquick_title]
 other = "Quick companion setup"
 [wz_cquick_desc]

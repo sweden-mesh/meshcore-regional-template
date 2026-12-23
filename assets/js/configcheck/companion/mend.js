@@ -1,4 +1,4 @@
-// CFG-29e: Mend for a companion: the four judged rows (companion/judge.js) written with companion frames, then
+// CFG-29e: Mend for a companion: the three judged rows (companion/judge.js; the name is not judged, CFG-45) written with companion frames, then
 // the companion read again and each row said ok or failed, as Mend does for a repeater (report.js mendPlan, a
 // fault ticked from the start, advice not). Nothing is sent on the air: every frame changes the companion's
 // settings only. No restart: the firmware applies the radio and the power at once.
@@ -20,7 +20,7 @@
 import { concat } from "./frames.js";
 import { RESP, ERR, readCompanion } from "./reader.js";
 import { judgeCompanion, companionSettings } from "./judge.js";
-import { countyFor, nameFollows, suggestedName, boardLimit } from "../judge.js";
+import { countyFor, boardLimit } from "../judge.js";
 
 export const CMD = Object.freeze({ SET_ADVERT_NAME: 8, SET_RADIO_PARAMS: 11, SET_RADIO_TX_POWER: 12, SET_DEFAULT_FLOOD_SCOPE: 63 });
 export const NAME_BYTES = 31;   // sizeof(_prefs.node_name) - 1
@@ -59,8 +59,6 @@ export function allowed(rules, readings, picked, key, value) {
     const top = Math.min(...[rules.txPowerMax, boardLimit(rules, s.board)].filter(Number.isFinite));
     return Number.isInteger(value) && value >= 1 && Number.isFinite(top) && value <= top;
   }
-  if (key === "name") return typeof value === "string" && Boolean(county) && nameFollows(county, value) && value === value.trim()
-    && enc.encode(value).length <= NAME_BYTES && !/[\x00-\x1f]/.test(value);
   if (key === "scope") return Boolean(county) && value === county.scope && enc.encode(value).length <= SCOPE_BYTES;
   return false;
 }
@@ -69,16 +67,13 @@ export function allowed(rules, readings, picked, key, value) {
 // the start, advice is not. {key, verdict, value, ticked}.
 export function mendRows(rules, readings, picked = null) {
   const judged = judgeCompanion(rules, readings, picked);
-  const county = countyOf(rules, readings, picked);
-  const self = readings.self?.state === "ok" ? readings.self.value : null;
   const value = {
     radio: () => ({ ...rules.radio }),
     tx: () => Number(judged.tx.expected),
-    name: () => (county && self ? suggestedName(county, self.name) : null),
     scope: () => judged.scope.expected || null,
   };
   const out = [];
-  for (const key of ["radio", "tx", "name", "scope"]) {
+  for (const key of ["radio", "tx", "scope"]) {
     const { verdict } = judged[key];
     if (verdict !== "fault" && verdict !== "advice") continue;
     const v = value[key]();

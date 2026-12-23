@@ -134,7 +134,8 @@ function fakeSerial() {
   const pad = (text, n) => { const b = [...enc.encode(text)].slice(0, n); return [...b, ...new Array(n - b.length).fill(0)]; };
   const SECRET = Array.from({ length: 16 }, (_, i) => 0xa0 + i), PIN = u32(123456);
   window.__cc.secrets = { channel: SECRET.map((b) => b.toString(16)).join(""), pin: PIN.map((b) => b.toString(16).padStart(2, "0")).join("") };
-  const CHANNELS = ["Public", "#test-se-jkp", "", "#wardriving"];
+  // CFG-44: __ccCompChannels: other slots to start with.
+  const CHANNELS = window.__ccCompChannels || ["Public", "#test-se-jkp", "", "#wardriving"];
   // CFG-29f: the settings it keeps (window.__cc.comp), changed by the writes Mend sends (companion/mend.js), as
   // MyMesh.cpp applies them to _prefs at once; __ccCompCr: it starts on another coding rate (a fault).
   const comp = { tx: 22, name: window.__ccCompName || "SE-JKP-Kompis", freq: 869618, bw: 62500, sf: 8, cr: window.__ccCompCr || 8, scope: "se-jkp", written: [],
@@ -142,6 +143,7 @@ function fakeSerial() {
   // CFG-43: __ccCompFresh: as it comes from the flasher: named by its key, no position, no region, another radio, 1-byte path hash.
   if (window.__ccCompFresh) Object.assign(comp, { name: "01020304", tx: 14, lat: 0, lon: 0, scope: null, freq: 868100, bw: 250000, sf: 11, cr: 5, pathHash: 0 });
   window.__cc.comp = comp;
+  window.__ccCompChannelsNow = () => CHANNELS.slice();
   const selfInfo = () => Uint8Array.from([5, 1, comp.tx, 30, ...Array.from({ length: 32 }, (_, i) => i + 1), ...u32(comp.lat), ...u32(comp.lon), ...comp.other,
     ...u32(comp.freq), ...u32(comp.bw), comp.sf, comp.cr, ...enc.encode(comp.name)]);
   const text = (b) => new TextDecoder().decode(Uint8Array.from(b.slice(0, b.indexOf(0) < 0 ? b.length : b.indexOf(0))));
@@ -170,6 +172,13 @@ function fakeSerial() {
       if (p[0] === 14) Object.assign(comp, { lat: v.getInt32(1, true), lon: v.getInt32(5, true) });
       if (p[0] === 38) comp.other = [p[4], p[3], p[2], p[1]];
       if (p[0] === 61) comp.pathHash = p[2];
+      return [Uint8Array.of(0)];
+    }
+    // CFG-44: a channel into a slot (MyMesh.cpp:1762-1774), kept with its secret; 01 02 past the 8 slots.
+    if (p[0] === 32) {
+      comp.written.push([...p].map((b) => b.toString(16).padStart(2, "0")).join(""));
+      if (p[1] >= 8) return [Uint8Array.of(1, 2)];
+      CHANNELS[p[1]] = text([...p].slice(2, 34));
       return [Uint8Array.of(0)];
     }
     if (p[0] === 0x0a) {
@@ -778,7 +787,7 @@ async function runFresh(width, dark, en, noMap = false, noIata = false) {
 }
 
 // CFG-29b/c: a companion, on USB and on Bluetooth: the page says Companion, reads it with companion frames only
-// (no console command), shows the readings with the radio, power, name and region judged (CFG-29d); the raw log
+// (no console command), shows the readings with the radio, power and region judged (CFG-29d; the name shown, CFG-45); the raw log
 // has no channel secret and no PIN. `variant`: "boot" (an ESP32-S3 that restarted when the port opened: found
 // by the retry after `ver`), "drop" (the Bluetooth device drops the link mid-read: the page says so).
 async function runCompanion(road, en, variant = "") {
@@ -885,9 +894,10 @@ async function runCompanion(road, en, variant = "") {
     `${tag}: the default scope: ${JSON.stringify(r.rows.scope)}`);
   ok(Object.values(r.rows).every((x) => x.shown) && Object.keys(r.rows).length === 6 && /(Bedömning|Verdict)/.test(r.head), `${tag}: six rows and a verdict column: ${r.head}`);
   // CFG-29d: the fake is on the guideline but for 22 dBm on a Heltec V4 (an amplified board: advice); the rest shown, not judged.
+  // CFG-45: the name among them: shown, never judged.
   const st = Object.fromEntries(Object.entries(r.rows).map(([k, x]) => [k, x.state]));
-  ok(st.radio === (variant === "stock" ? "fault" : "ok") && st.tx === "advice" && st.name === "ok" && st.scope === (variant === "stock" ? "absent" : "ok")
-    && ["position", "channels"].every((k) => st[k] === "info") && /16/.test(r.rows.tx.expected), `${tag}: radio, power, name and region judged: ${JSON.stringify(st)} / ${r.rows.tx.expected}`);
+  ok(st.radio === (variant === "stock" ? "fault" : "ok") && st.tx === "advice" && st.scope === (variant === "stock" ? "absent" : "ok")
+    && ["name", "position", "channels"].every((k) => st[k] === "info") && /16/.test(r.rows.tx.expected), `${tag}: radio, power and region judged, the name shown: ${JSON.stringify(st)} / ${r.rows.tx.expected}`);
   const bytes = r.probes.map((p) => p.replace(/^ble /, ""));
   ok(bytes.filter((p) => p.startsWith("1f")).length === 8 && bytes.some((p) => p === "1603") && bytes.some((p) => p === "40"), `${tag}: DEVICE_QUERY, 8 GET_CHANNEL, GET_DEFAULT_FLOOD_SCOPE sent: ${bytes.join(" ")}`);
   ok(variant === "boot" ? bytes.filter((p) => p.startsWith("0103")).length >= 2 : bytes.filter((p) => p.startsWith("0103")).length === 1,
@@ -1372,8 +1382,11 @@ async function runNoBle(ua, en, width, dark, want) {
 // last), that no password, Observer or Wi-Fi field is offered, the frames sent (and nothing before the confirm), the
 // read-back and the report after it. `where`: "wizard" or "konfigkoll"; `pos`: pick a position ("map" or "fields",
 // the map library blocked); `width`/`dark` for the screenshots.
-async function runCompanionQuick(road, en, where, { pos = null, width = 1440, dark = false, fresh = true } = {}) {
-  const tag = `companion quick ${where} ${road}${en ? " en" : ""}${pos ? ` pos ${pos}` : ""}${fresh ? "" : " configured"} ${width}${dark ? " dark" : ""}`;
+// CFG-44 `channels`: "add" ticks the region's channels box on a companion with an empty slot 1 and its own channel in
+// slot 2; "off" leaves it unticked on that companion; "have" ticks it on one that already has the region's channel. CFG-45: the name field starts empty, the
+// county's prefix only its placeholder, and a name without the prefix is sent as it is.
+async function runCompanionQuick(road, en, where, { pos = null, width = 1440, dark = false, fresh = true, channels = null } = {}) {
+  const tag = `companion quick ${where} ${road}${en ? " en" : ""}${pos ? ` pos ${pos}` : ""}${fresh ? "" : " configured"}${channels ? ` channels ${channels}` : ""} ${width}${dark ? " dark" : ""}`;
   const page = await browser.newPage();
   await page.setViewport({ width, height: 900, hasTouch: width < 500 });
   await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }]);
@@ -1387,7 +1400,8 @@ async function runCompanionQuick(road, en, where, { pos = null, width = 1440, da
   });
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });
-  await page.evaluateOnNewDocument((road, fresh) => { if (road === "usb") window.__ccCompanion = true; else window.__ccBluetooth = true; window.__ccCompFresh = fresh; }, road, fresh);
+  await page.evaluateOnNewDocument((road, fresh, channels) => { if (road === "usb") window.__ccCompanion = true; else window.__ccBluetooth = true; window.__ccCompFresh = fresh;
+    if (channels === "add" || channels === "off") window.__ccCompChannels = ["Public", "", "#mine"]; }, road, fresh, channels);
   await page.evaluateOnNewDocument(fakeSerial);
   await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
   const url = where === "wizard" ? (en ? "/en/wizard/companion-snabb/" : "/wizard/companion-snabb/") : (en ? "/en/wizard/config-check/" : "/wizard/konfigkoll/");
@@ -1410,14 +1424,15 @@ async function runCompanionQuick(road, en, where, { pos = null, width = 1440, da
   await page.waitForFunction(() => document.getElementById("cc-cquick-step").checkVisibility() || document.getElementById("cc-companion-step").checkVisibility(), { timeout: 10000 });
   const v = await page.evaluate(() => {
     const step = document.getElementById("cc-cquick-step"), seen = (id) => document.getElementById(id).checkVisibility();
-    const parts = [...step.querySelectorAll("#cc-cquick-name, #cc-cquick-radio, #cc-cquick-scope, #cc-cquick-posbox, #cc-cquick-go")].map((e) => e.id);
+    const parts = [...step.querySelectorAll("#cc-cquick-name, #cc-cquick-radio, #cc-cquick-scope, #cc-cquick-ch, #cc-cquick-posbox, #cc-cquick-go")].map((e) => e.id);
     const text = step.textContent.replace(/\u00ad/g, "");
     return { quick: seen("cc-cquick-step"), report: seen("cc-companion-step"), mend: seen("cc-comp-mend"), choice: seen("cc-choice-step"), parts,
-      legend: step.querySelector("legend").textContent.replace(/\u00ad/g, "").trim(), name: document.getElementById("cc-cquick-name").value, go: document.getElementById("cc-cquick-go").disabled,
+      legend: step.querySelector("legend").textContent.replace(/\u00ad/g, "").trim(), name: document.getElementById("cc-cquick-name").value, placeholder: document.getElementById("cc-cquick-name").placeholder, go: document.getElementById("cc-cquick-go").disabled,
+      box: document.getElementById("cc-cquick-ch").checked, chlist: [...document.querySelectorAll("#cc-cquick-chlist li")].map((l) => `${l.dataset.state}:${l.textContent}`),
       open: document.getElementById("cc-cquick-posbox").open, summary: document.querySelector("#cc-cquick-posbox > summary").textContent,
       last: document.getElementById("cc-cquick-posbox").compareDocumentPosition(document.getElementById("cc-cquick-scope")) & Node.DOCUMENT_POSITION_PRECEDING,
       inputs: [...step.querySelectorAll("input")].map((i) => `${i.type}#${i.id}`), banned: /lösenord|password|observer|mqtt|wi-?fi|iata/i.test(text.replace(/Lösenord och nycklar rörs inte|Passwords and keys are not touched/, "")),
-      lines: Object.fromEntries([...step.querySelectorAll(".cc-cquick-list li")].map((l) => [l.dataset.key, l.dataset.state])),
+      lines: Object.fromEntries([...step.querySelectorAll(".cc-cquick-list li[data-key]")].map((l) => [l.dataset.key, l.dataset.state])),
       why: document.getElementById("cc-cquick-why").textContent, offer: seen("cc-cquick-offer"), sent: window.__cc.comp.written.length };
   });
   if (!fresh) {
@@ -1426,6 +1441,10 @@ async function runCompanionQuick(road, en, where, { pos = null, width = 1440, da
     await page.click("#cc-cquick-open");
     const o = await page.evaluate(() => ({ quick: document.getElementById("cc-cquick-step").checkVisibility(), report: document.getElementById("cc-companion-step").checkVisibility(), name: document.getElementById("cc-cquick-name").value }));
     ok(o.quick && o.report && o.name === "SE-JKP-Kompis", `${tag}: the button opens it, the name its own: ${JSON.stringify(o)}`);
+    // CFG-45: the report says nothing about the name: shown, not judged, no Mend row for it.
+    const nm = await page.evaluate(() => ({ verdict: document.querySelector('#cc-companion-rows .cc-row[data-key="name"]')?.dataset.verdict,
+      mend: !!document.querySelector('#cc-companion-rows .cc-row[data-key="name"] input[type="checkbox"]') }));
+    ok(nm.verdict === "info" && !nm.mend, `${tag}: the report shows the name, never advises on it: ${JSON.stringify(nm)}`);
     ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
     await page.close();
     return;
@@ -1433,17 +1452,24 @@ async function runCompanionQuick(road, en, where, { pos = null, width = 1440, da
   const num = where === "wizard" ? "2" : "3";
   ok(v.quick && !v.report && !v.mend && (where === "wizard" ? !v.choice : true), `${tag}: the quick setup alone; the report waits: ${JSON.stringify([v.quick, v.report, v.mend, v.choice])}`);
   ok(v.legend === `${num} ${en ? "Quick setup" : "Snabbkonfiguration"}`, `${tag}: step ${num}: ${v.legend}`);
-  ok(JSON.stringify(v.parts) === '["cc-cquick-name","cc-cquick-radio","cc-cquick-scope","cc-cquick-posbox","cc-cquick-go"]' && v.last,
-    `${tag}: name, radio, region, then the position last: ${JSON.stringify(v.parts)}`);
+  ok(JSON.stringify(v.parts) === '["cc-cquick-name","cc-cquick-radio","cc-cquick-scope","cc-cquick-ch","cc-cquick-posbox","cc-cquick-go"]' && v.last,
+    `${tag}: name, radio, region, the channels box, then the position last: ${JSON.stringify(v.parts)}`);
   ok(!v.open && v.summary === (en ? "Position – optional" : "Position – valfritt"), `${tag}: the position folded away: ${v.summary}`);
-  ok(!v.banned && !v.inputs.some((x) => /^password/.test(x)) && JSON.stringify(v.inputs) === '["text#cc-cquick-name","text#cc-cquick-lat","text#cc-cquick-lon"]',
+  ok(!v.banned && !v.inputs.some((x) => /^password/.test(x)) && JSON.stringify(v.inputs) === '["text#cc-cquick-name","checkbox#cc-cquick-ch","text#cc-cquick-lat","text#cc-cquick-lon"]',
     `${tag}: no password, Observer or Wi-Fi field: ${JSON.stringify(v.inputs)}`);
   ok(JSON.stringify(v.lines) === '{"radio":"set","pathHash":"set","tx":"ok","scope":"set"}', `${tag}: radio, path hash and region to be set, power kept: ${JSON.stringify(v.lines)}`);
   ok(/01020304/.test(v.why) && v.why.split(",").length === 3, `${tag}: the three signs: ${v.why}`);
-  ok(v.name === "SE-JKP-" && v.go && v.sent === 0, `${tag}: the name starts with the county's prefix; nothing to send, nothing sent`);
+  ok(v.name === "" && v.placeholder === "SE-JKP-…" && v.go && v.sent === 0, `${tag}: the name empty, the county's prefix its placeholder; nothing to send, nothing sent: ${JSON.stringify([v.name, v.placeholder])}`);
+  // CFG-44: the box off by default, and it already says which channel would go where.
+  const chWant = channels === "add" || channels === "off" ? [`off:#test-se-jkp ${en ? "in slot" : "på plats"} 2`] : [`ok:#test-se-jkp ${en ? "is already there" : "finns redan"}`];
+  ok(!v.box && JSON.stringify(v.chlist) === JSON.stringify(chWant), `${tag}: the channels box off; what it would add shown: ${JSON.stringify(v.chlist)}`);
+  if (channels === "add" || channels === "have") {
+    await page.click("#cc-cquick-ch");
+    const shown = await page.$$eval("#cc-cquick-chlist li", (l) => l.map((x) => x.dataset.state));
+    ok(JSON.stringify(shown) === (channels === "add" ? '["set"]' : '["ok"]'), `${tag}: ticked: ${JSON.stringify(shown)}`);
+  }
   await shot("1-form");
   await page.focus("#cc-cquick-name");
-  await page.keyboard.press("End");
   await page.keyboard.type("Kalle");
   let want = null;
   if (pos) {
@@ -1468,7 +1494,8 @@ async function runCompanionQuick(road, en, where, { pos = null, width = 1440, da
   ok(!(await page.$eval("#cc-cquick-go", (b) => b.disabled)), `${tag}: a name: the button is on`);
   await page.click("#cc-cquick-go");
   const plan = await page.$$eval("#cc-cquick-plan li", (l) => l.map((x) => x.dataset.key || "note"));
-  ok(JSON.stringify(plan) === (pos ? '["name","radio","pathHash","scope","position","note"]' : '["name","radio","pathHash","scope"]'), `${tag}: the confirm lists what is set: ${JSON.stringify(plan)}`);
+  const planWant = ["name", "radio", "pathHash", "scope", ...(pos ? ["position"] : []), ...(channels === "add" ? ["channel"] : []), ...(pos ? ["note"] : [])];
+  ok(JSON.stringify(plan) === JSON.stringify(planWant), `${tag}: the confirm lists what is set: ${JSON.stringify(plan)}`);
   ok((await page.evaluate(() => window.__cc.comp.written.length)) === 0, `${tag}: nothing written before the confirm`);
   await shot("3-confirm");
   await page.click("#cc-cquick-yes");
@@ -1477,19 +1504,28 @@ async function runCompanionQuick(road, en, where, { pos = null, width = 1440, da
     log: [...document.querySelectorAll("#cc-cquick-log li")].map((l) => l.className), status: document.getElementById("cc-cquick-status").textContent,
     rows: Object.fromEntries([...document.querySelectorAll("#cc-companion-rows .cc-row")].map((x) => [x.dataset.key, x.dataset.verdict])),
     name: document.querySelector('#cc-companion-rows .cc-row[data-key="name"] .cc-found')?.textContent || "",
-    reread: window.__cc.probes.filter((x) => /^(ble )?0103/.test(x)).length, legend: document.querySelector("#cc-companion-step > legend").textContent.trim() }));
+    slots: [0, 1, 2, 3].map((i) => (window.__ccCompChannelsNow ? window.__ccCompChannelsNow()[i] : null)), reread: window.__cc.probes.filter((x) => /^(ble )?0103/.test(x)).length, legend: document.querySelector("#cc-companion-step > legend").textContent.trim() }));
   const codes = after.written.map((h) => h.slice(0, 2));
-  const wantCodes = pos ? ["08", "3d", "3f", "0e", "26", "0b"] : ["08", "3d", "3f", "0b"];
+  const wantCodes = ["08", "3d", "3f", ...(pos ? ["0e", "26"] : []), ...(channels === "add" ? ["20"] : []), "0b"];
   ok(JSON.stringify(codes) === JSON.stringify(wantCodes), `${tag}: the frames sent, the radio last: ${JSON.stringify(codes)}`);
-  const hexName = [...new TextEncoder().encode("SE-JKP-Kalle")].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const hexName = [...new TextEncoder().encode("Kalle")].map((b) => b.toString(16).padStart(2, "0")).join("");
   ok(after.written[0] === `08${hexName}` && after.written[1] === "3d0002" && after.written.at(-1).startsWith("0bf2440d0024f400000808"), `${tag}: name, path hash and radio byte for byte: ${after.written.join(" ")}`);
   if (pos) {
     const i32 = (n) => { const b = new DataView(new ArrayBuffer(4)); b.setInt32(0, Math.round(n * 1e6), true); return [0, 1, 2, 3].map((i) => b.getUint8(i).toString(16).padStart(2, "0")).join(""); };
     ok(after.written[3] === `0e${i32(want.lat)}${i32(want.lon)}` && after.written[4] === "2601150101", `${tag}: the rounded position, and sharing it with the other bytes kept: ${after.written[3]} ${after.written[4]}`);
   }
-  ok(after.comp.name === "SE-JKP-Kalle" && after.comp.scope === "se-jkp" && after.comp.freq === 869618 && after.comp.sf === 8 && after.comp.pathHash === 2, `${tag}: the companion has them: ${JSON.stringify(after.comp)}`);
+  if (channels === "add") {
+    const key = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("#test-se-jkp")))].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const f = after.written.find((h) => h.startsWith("20"));
+    const nameHex = [...new TextEncoder().encode("#test-se-jkp")].map((b) => b.toString(16).padStart(2, "0")).join("");
+    ok(f === `2001${nameHex.padEnd(64, "0")}${key}` && JSON.stringify(after.slots.slice(0, 3)) === '["Public","#test-se-jkp","#mine"]',
+      `${tag}: the region's channel into the empty slot only, its hashtag key; the owner's own channel kept: ${f} ${JSON.stringify(after.slots)}`);
+  }
+  if (channels === "off") ok(!after.written.some((h) => h.startsWith("20")) && JSON.stringify(after.slots.slice(0, 3)) === '["Public","","#mine"]',
+    `${tag}: the box off: no channel frame, the empty slot left empty: ${JSON.stringify(after.slots)}`);
+  ok(after.comp.name === "Kalle" && after.comp.scope === "se-jkp" && after.comp.freq === 869618 && after.comp.sf === 8 && after.comp.pathHash === 2, `${tag}: the companion has them: ${JSON.stringify(after.comp)}`);
   ok(after.log.length === codes.length - (pos ? 1 : 0) && after.log.every((c) => c === "ok") && /(Klart|Done)/.test(after.status), `${tag}: read back, each item ok: ${JSON.stringify(after.log)} ${after.status}`);
-  ok(after.reread >= 2 && after.name.endsWith("SE-JKP-Kalle") && after.rows.radio === "ok" && after.rows.scope === "ok" && after.legend.startsWith(String(Number(num) + 1)),
+  ok(after.reread >= 2 && after.name.endsWith("Kalle") && after.rows.radio === "ok" && after.rows.scope === "ok" && after.legend.startsWith(String(Number(num) + 1)),
     `${tag}: the report after the read-back, step ${Number(num) + 1}: ${JSON.stringify([after.rows, after.name, after.legend])}`);
   await shot("4-done");
   ok(!foreign.length, `${tag}: no other origin asked: ${foreign.join(" ")}`);
@@ -1521,6 +1557,9 @@ try {
   if (process.env.CC_ONLY === "cquick") {
     await runCompanionQuick("usb", false, "wizard", { pos: "fields" });
     await runCompanionQuick("bluetooth", false, "konfigkoll");
+    await runCompanionQuick("usb", false, "wizard", { channels: "add" });
+    await runCompanionQuick("bluetooth", false, "wizard", { channels: "off" });
+    await runCompanionQuick("bluetooth", true, "konfigkoll", { channels: "have" });
     await runCompanionQuick("bluetooth", false, "konfigkoll", { fresh: false });
     await runCompanionQuickRepeater();
     throw "only";
@@ -1542,6 +1581,10 @@ try {
   await runCompanionQuick("bluetooth", true, "wizard", { pos: "map" });
   await runCompanionQuick("bluetooth", false, "konfigkoll");
   await runCompanionQuick("usb", true, "konfigkoll", { pos: "map", width: 390, dark: true });
+  await runCompanionQuick("usb", false, "wizard", { channels: "add" });
+  await runCompanionQuick("bluetooth", false, "wizard", { channels: "off" });
+  await runCompanionQuick("bluetooth", true, "konfigkoll", { channels: "have" });
+  await runCompanionQuick("usb", false, "konfigkoll", { channels: "add", pos: "fields", width: 390 });
   await runCompanionQuick("bluetooth", false, "konfigkoll", { fresh: false });
   await runCompanionQuickRepeater();
   await run("/wizard/konfigkoll/", 1440, true, false, "se", { lat: "57.78260", lon: "14.16180" });

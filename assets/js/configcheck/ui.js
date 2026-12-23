@@ -27,7 +27,7 @@ import { howHeard } from "./beacon.js";
 import { positionMap, positionVerdict } from "./position.js";
 import { newSignals, looksNew, namePrefix, nameReady, positionReady, quickPlan, reportParts } from "./quicksetup.js";
 import { newSignals as cqSignals, looksNew as cqLooksNew, nameReady as cqNameReady, positionReady as cqPositionReady, roundPos as cqRound, isDefaultCompanionName,
-  quickItems as cqItemsOf, quickAllowed as cqAllowed, quickCompanion } from "./companion/quick.js";
+  quickItems as cqItemsOf, quickAllowed as cqAllowed, quickCompanion, channelPlan as cqChannelPlan } from "./companion/quick.js";
 import { createMap } from "../map/basemap.js";
 import { addBorderLayers } from "../map/region.js";
 import { palette } from "../map/palette.js";
@@ -786,10 +786,15 @@ function init(root) {
   const cqHasRead = () => Boolean(cqReadings()?.device);
   const cqShown = () => cqHasRead() && (wizard || cq.open || cqLooksNew(cqReadings()));
   const cqOnly = () => cqShown() && !cq.sent && (wizard || cqLooksNew(cqReadings()));
-  const cqLabels = () => ({ name: t.label.name, radio: t.label.radio, pathHash: t.label.pathHash, tx: t.label.tx, scope: t.label.default, position: t.group.position });
+  const cqLabels = () => ({ name: t.label.name, radio: t.label.radio, pathHash: t.label.pathHash, tx: t.label.tx, scope: t.label.default, position: t.group.position, channel: t.cquickChannel });
   const cqValue = (key, v) => (key === "radio" ? `${state.rules.radioName ? state.rules.radioName + ": " : ""}${radioText(v)}` : key === "tx" ? `${v} dBm`
-    : key === "pathHash" ? fill(t.bytes, { n: v + 1 }) : key === "position" ? `${coord(v.lat)}, ${coord(v.lon)}` : String(v));
-  const cqItems = () => cqItemsOf(state.rules, cqReadings(), siteCounty(), { name: cqName(), pos: cqPos.pos });
+    : key === "pathHash" ? fill(t.bytes, { n: v + 1 }) : key === "position" ? `${coord(v.lat)}, ${coord(v.lon)}`
+    : key === "channel" ? fill(t.cquickChAdd, { name: v.name, slot: v.slot + 1 }) : String(v));
+  // CFG-44: the region's channels (data-channels, by scope, from the county data), sent only when the box is ticked.
+  const regionChannels = (() => { try { return JSON.parse(root.dataset.channels || "{}"); } catch { return {}; } })();
+  const cqRegionChannels = () => regionChannels[cqCounty()?.scope] || [];
+  const cqChannels = () => ($("cc-cquick-ch").checked ? cqRegionChannels() : []);
+  const cqItems = () => cqItemsOf(state.rules, cqReadings(), siteCounty(), { name: cqName(), pos: cqPos.pos, channels: cqChannels() });
   function cqNumber() {
     const base = wizard ? 2 : 3, on = cqShown();
     $("cc-cquick-step").querySelector(".wz-num").textContent = base;
@@ -801,7 +806,7 @@ function init(root) {
     const count = $("cc-cquick-bytes");
     count.textContent = bytesText(n);
     count.dataset.fit = nameFit(utf8Bytes(n.trim()));
-    $("cc-cquick-go").disabled = !state.link || !cqNameReady(n, cqPrefix(), cqReadings()?.self?.value?.publicKey);
+    $("cc-cquick-go").disabled = !state.link || !cqNameReady(n, cqReadings()?.self?.value?.publicKey);
     $("cc-cquick-confirm").hidden = true;
     $("cc-cquick-go").hidden = false;
   }
@@ -817,6 +822,17 @@ function init(root) {
     const sc = by.scope;
     const scText = sc.state === "learning" ? t.cquickLearning : sc.state === "absent" ? t.cquickScopeAbsent : sc.state === "unreadable" || !sc.value ? t.cquickScopeNone : sc.value;
     $("cc-cquick-scope").replaceChildren(line("scope", scText, sc.state === "set" || sc.state === "ok" ? word(sc) : ""));
+    // CFG-44: which channels the box adds, and in which slot, before anything is sent.
+    const names = cqRegionChannels(), ch = cqReadings()?.channels;
+    const plan = cqChannelPlan(cqReadings(), names);
+    const on = $("cc-cquick-ch").checked;
+    const chLine = (text, st) => el("li", { "data-state": st }, el("span", { text }));
+    $("cc-cquick-chlist").replaceChildren(...(!names.length ? [chLine(t.cquickChNone, "none")]
+      : ch?.state !== "ok" ? [chLine(t.cquickChUnread, "unreadable")]
+      : [...plan.add.map((c) => el("li", { "data-state": on ? "set" : "off" }, el("span", { text: fill(t.cquickChAdd, { name: c.name, slot: c.slot + 1 }) }),
+          on ? " " : null, on ? el("span", { class: "muted", text: `(${t.cquickWillSet})` }) : null)),
+        ...plan.have.map((n) => chLine(fill(t.cquickChHave, { name: n }), "ok")),
+        ...plan.noRoom.map((n) => chLine(fill(t.cquickChNoRoom, { name: n }), "full"))]));
   }
   function drawCQuick(fresh = false) {
     const step = $("cc-cquick-step");
@@ -831,10 +847,13 @@ function init(root) {
     const list = [sig.name ? fill(t.cquickSigName, { name: cqReadings().self.value.name }) : null, sig.position ? t.cquickSigPos : null, sig.scope ? t.cquickSigScope : null].filter(Boolean);
     $("cc-cquick-why").textContent = cqLooksNew(cqReadings()) ? fill(t.cquickWhy, { list: list.join(", ") }) : "";
     $("cc-cquick-why").hidden = !cqLooksNew(cqReadings());
+    // CFG-45: the county prefix is an example in the placeholder, never asked for.
+    $("cc-cquick-name").placeholder = cqPrefix() ? `${cqPrefix()}…` : "";
     if (fresh) {
       const self = cqReadings().self?.value;
       const input = $("cc-cquick-name");
-      input.value = self && !isDefaultCompanionName(self.name, self.publicKey) ? self.name : cqPrefix();
+      input.value = self && !isDefaultCompanionName(self.name, self.publicKey) ? self.name : "";
+      $("cc-cquick-ch").checked = false;
       cqPos.clear();
       $("cc-cquick-posbox").open = false;
       $("cc-cquick-status").textContent = "";
@@ -844,6 +863,7 @@ function init(root) {
     drawCQReady();
   }
   $("cc-cquick-name").addEventListener("input", drawCQReady);
+  $("cc-cquick-ch").addEventListener("change", () => { drawCQLines(); drawCQReady(); });
   $("cc-cquick-posbox").addEventListener("toggle", () => { if ($("cc-cquick-posbox").open) { cqPos.show(); cqPos.where(); } });
   $("cc-cquick-pos-clear").addEventListener("click", () => cqPos.clear());
   $("cc-cquick-open").addEventListener("click", () => {
@@ -854,7 +874,7 @@ function init(root) {
   });
   $("cc-cquick-go").addEventListener("click", () => {
     const labels = cqLabels();
-    const plan = cqItems().filter((i) => i.state === "set" && cqAllowed(state.rules, cqReadings(), siteCounty(), i, cqPrefix()));
+    const plan = cqItems().filter((i) => i.state === "set" && cqAllowed(state.rules, cqReadings(), siteCounty(), i));
     $("cc-cquick-status").classList.remove("cc-bad");
     if (!plan.length) { $("cc-cquick-status").textContent = t.cquickNothing; return; }
     $("cc-cquick-status").textContent = "";
@@ -874,7 +894,7 @@ function init(root) {
     status.classList.remove("cc-bad");
     let r;
     try {
-      r = await quickCompanion(link, state.rules, readings, { county: siteCounty(), name: cqName(), pos: cqPos.pos, prefix: cqPrefix(),
+      r = await quickCompanion(link, state.rules, readings, { county: siteCounty(), name: cqName(), pos: cqPos.pos, channels: cqChannels(),
         onProgress: (p) => { status.textContent = p.state === "checking" ? t.compChecking : fill(t.compWriting, { name: labels[p.key] }); } });
     } catch { $("cc-cquick-yes").disabled = false; companionGone(); return; }
     $("cc-cquick-yes").disabled = false;

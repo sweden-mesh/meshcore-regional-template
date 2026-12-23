@@ -137,6 +137,18 @@ export function companionAnswer(payload, opts) {
       if (payload[0] === 61) opts.pathHash = payload[2];
       return [Uint8Array.of(0)];
     }
+    // CFG-44: a channel into a slot (32), MyMesh.cpp:1762-1774: 01 02 for a slot at or past the max.
+    case 32: {
+      (opts.written ??= []).push(Array.from(payload));
+      if (payload[1] >= (opts.maxChannels ?? 8)) return [Uint8Array.of(1, 2)];
+      if (opts.refuse?.includes(32)) return [Uint8Array.of(1, 6)];
+      if (opts.ignore?.includes(32)) return [Uint8Array.of(0)];
+      const n = payload.subarray(2, 34);
+      opts.channels = [...(opts.channels ?? ["Public", "#test-se-jkp"])];
+      opts.channels[payload[1]] = Buffer.from(n.subarray(0, n.indexOf(0))).toString();
+      (opts.secrets ??= {})[payload[1]] = Array.from(payload.subarray(34, 50));
+      return [Uint8Array.of(0)];
+    }
     case 8: case 11: case 12: case 63: {
       (opts.written ??= []).push(Array.from(payload));
       if (opts.refuse?.includes(payload[0])) return [Uint8Array.of(1, 6)];

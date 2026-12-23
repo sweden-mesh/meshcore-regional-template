@@ -3,12 +3,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { parseRules } from "../assets/js/configcheck/judge.js";
 import { consoleLink, companionSerial, requestBluetooth } from "../assets/js/configcheck/transport.js";
 import { readCompanion } from "../assets/js/configcheck/companion/reader.js";
 import { toHex } from "../assets/js/configcheck/companion/frames.js";
 import { quickItems, quickFrames, quickCompanion, quickAllowed, looksNew, newSignals, nameReady, isDefaultCompanionName,
-  setAdvertLatLon, setOtherParams, setPathHashMode, roundPos, holdsQuick } from "../assets/js/configcheck/companion/quick.js";
+  setAdvertLatLon, setOtherParams, setPathHashMode, roundPos, holdsQuick, setChannel, channelPlan, emptySlots } from "../assets/js/configcheck/companion/quick.js";
 import { fakePort, companionFirmware, fakeBluetoothCompanion, fast } from "./configcheck-fakes.mjs";
 
 const rules = parseRules(JSON.parse(readFileSync(new URL("./data/node-rules-vectors.json", import.meta.url), "utf8")).rules);
@@ -43,11 +44,12 @@ test("CFG-43: looks new is two of three: the key's hex or NONAME, no position, n
   assert.ok(isDefaultCompanionName("01020304", "01020304aa") && isDefaultCompanionName("noname") && !isDefaultCompanionName("Kalle", "0102"));
 });
 
-test("CFG-43: a name is ready beyond the prefix, not the fresh name, within 31 bytes", () => {
-  assert.ok(nameReady("SE-JKP-Kalle", "SE-JKP-"));
-  assert.ok(nameReady("Kalle", "SE-JKP-"), "the owner's own name is allowed, as for a repeater");
-  for (const n of ["", "SE-JKP-", "SE-JKP", "NONAME", "01020304", "a\nb", "x".repeat(32)]) assert.ok(!nameReady(n, "SE-JKP-", "0102030405"), n);
-  assert.ok(nameReady("x".repeat(31), ""));
+test("CFG-43, CFG-45: a name is ready when not empty, not the fresh name, within 31 bytes; the prefix is never asked for", () => {
+  assert.ok(nameReady("SE-JKP-Kalle"));
+  assert.ok(nameReady("Kalle"), "no county prefix needed");
+  assert.ok(nameReady("SE-JKP-"), "not even a name that is only the prefix is refused");
+  for (const n of ["", " ", "NONAME", "01020304", "a\nb", "x".repeat(32)]) assert.ok(!nameReady(n, "0102030405"), n);
+  assert.ok(nameReady("x".repeat(31)));
 });
 
 test("CFG-43: the command list for a fresh companion: name, radio, path hash, region; no power within the limit", async () => {
@@ -58,7 +60,7 @@ test("CFG-43: the command list for a fresh companion: name, radio, path hash, re
   assert.deepEqual(Object.fromEntries(Object.entries(items).map(([k, i]) => [k, i.state])), { name: "set", radio: "set", pathHash: "set", tx: "ok", scope: "set" });
   assert.equal(items.scope.value, "se-jkp");
   assert.equal(items.pathHash.value, 2);
-  const frames = await quickFrames(rules, readings, jkp, { name: "SE-JKP-Kalle", prefix: "SE-JKP-" });
+  const frames = await quickFrames(rules, readings, jkp, { name: "SE-JKP-Kalle" });
   assert.deepEqual(frames.map((f) => f.key), ["name", "pathHash", "scope", "radio"], "the radio last");
   assert.deepEqual(frames.flatMap((f) => f.frames.map((x) => x[0])), [8, 61, 63, 11]);
 });
@@ -66,9 +68,9 @@ test("CFG-43: the command list for a fresh companion: name, radio, path hash, re
 test("CFG-43: a companion already on the guideline gets only its new name; an amplified board's power is lowered", async () => {
   const link = await usb({ pathHash: 2 });
   const { readings } = await readCompanion(link);
-  const frames = await quickFrames(rules, readings, jkp, { name: "SE-JKP-Ny", prefix: "SE-JKP-" });
+  const frames = await quickFrames(rules, readings, jkp, { name: "SE-JKP-Ny" });
   assert.deepEqual(frames.map((f) => [f.key, f.value]), [["name", "SE-JKP-Ny"], ["tx", 16]], "Heltec V4 at 22 dBm: lowered to 16, the rest already set");
-  const same = await quickFrames(rules, readings, jkp, { name: "SE-JKP-Kompis", prefix: "SE-JKP-" });
+  const same = await quickFrames(rules, readings, jkp, { name: "SE-JKP-Kompis" });
   assert.deepEqual(same.map((f) => f.key), ["tx"], "the same name is not written again");
 });
 
@@ -76,7 +78,7 @@ test("CFG-43: the position, rounded to 3 decimals, also turns sharing on with th
   const opts = fresh();
   const link = await usb(opts);
   const { readings } = await readCompanion(link);
-  const frames = await quickFrames(rules, readings, jkp, { name: "SE-JKP-Kalle", prefix: "SE-JKP-", pos: { lat: 57.78264, lon: 14.16179 } });
+  const frames = await quickFrames(rules, readings, jkp, { name: "SE-JKP-Kalle", pos: { lat: 57.78264, lon: 14.16179 } });
   const pos = frames.find((f) => f.key === "position");
   assert.deepEqual(pos.value, { lat: 57.783, lon: 14.162 });
   assert.deepEqual(pos.frames.map(hex), [hex(setAdvertLatLon(57.783, 14.162)), "2601150101"], "manual add 1, telemetry 0x15, share, acks 1");
@@ -118,7 +120,7 @@ test("CFG-43: sent over USB and read back, each item ok", async () => {
   const link = await usb(opts);
   const { readings } = await readCompanion(link);
   const steps = [];
-  const r = await quickCompanion(link, rules, readings, { county: jkp, name: "SE-JKP-Kalle", prefix: "SE-JKP-", pos: { lat: 57.783, lon: 14.162 }, onProgress: (p) => steps.push(p.key ?? p.state) });
+  const r = await quickCompanion(link, rules, readings, { county: jkp, name: "SE-JKP-Kalle", pos: { lat: 57.783, lon: 14.162 }, onProgress: (p) => steps.push(p.key ?? p.state) });
   assert.deepEqual(r.results.map((x) => [x.key, x.reply, x.back]), [["name", "ok", "ok"], ["pathHash", "ok", "ok"], ["scope", "ok", "ok"], ["position", "ok", "ok"], ["radio", "ok", "ok"]]);
   assert.deepEqual(steps, ["name", "pathHash", "scope", "position", "radio", "checking"]);
   assert.deepEqual(codes(opts), [8, 61, 63, 14, 38, 11]);
@@ -133,7 +135,7 @@ test("CFG-43: sent over Bluetooth the same way; a refused or ignored write is sa
   const link = await requestBluetooth(fake.bluetooth, { timeoutMs: 500 });
   await link.open();
   const { readings } = await readCompanion(link);
-  const r = await quickCompanion(link, rules, readings, { county: jkp, name: "SE-JKP-Blå", prefix: "SE-JKP-" });
+  const r = await quickCompanion(link, rules, readings, { county: jkp, name: "SE-JKP-Blå" });
   const by = Object.fromEntries(r.results.map((x) => [x.key, x]));
   assert.equal(by.pathHash.reply, "error");
   assert.equal(by.pathHash.back, "failed");
@@ -155,8 +157,69 @@ test("CFG-43: nothing to change sends nothing and reads nothing", async () => {
   await link.open();
   const { readings } = await readCompanion(link);
   const before = frames.length;
-  const r = await quickCompanion(link, rules, readings, { county: jkp, name: "SE-JKP-Kompis", prefix: "SE-JKP-" });
+  const r = await quickCompanion(link, rules, readings, { county: jkp, name: "SE-JKP-Kompis" });
   assert.deepEqual(r.results, []);
   assert.deepEqual(codes(opts), []);
   assert.equal(frames.length, before, "not even a read-back");
+});
+
+// CFG-44: the region's channels, on a tick (operator 2026-12-23). The names come from the page's county data
+// (data-channels); here the shape the shortcode builds for Jönköping: its chat channel, then its test channel.
+const region = ["#jonkoping", "#test-se-jkp"];
+const sha = (s) => createHash("sha256").update(s).digest().subarray(0, 16).toString("hex");
+
+test("CFG-44: the channel frame, byte for byte as MyMesh.cpp reads it: index, name in 32, SHA-256(name)[0:16]", async () => {
+  const f = await setChannel(3, "#jonkoping");
+  assert.equal(f.length, 2 + 32 + 16);
+  assert.equal(hex(f.subarray(0, 2)), "2003");
+  assert.equal(Buffer.from(f.subarray(2, 12)).toString(), "#jonkoping");
+  assert.ok(f.subarray(12, 34).every((b) => b === 0));
+  assert.equal(hex(f.subarray(34)), sha("#jonkoping"), "the hashtag key, '#' included");
+});
+
+test("CFG-44: the box off sends no channel frame", async () => {
+  const opts = fresh();
+  const link = await usb(opts);
+  const { readings } = await readCompanion(link);
+  assert.ok(!quickItems(rules, readings, jkp, { name: "Kalle" }).some((i) => i.key === "channel"));
+  await quickCompanion(link, rules, readings, { county: jkp, name: "Kalle" });
+  assert.ok(!codes(opts).includes(32));
+  await quickCompanion(link, rules, (await readCompanion(link)).readings, { county: jkp, name: "Kalle2", channels: [] });
+  assert.ok(!codes(opts).includes(32), "an empty list is the box off");
+});
+
+test("CFG-44: the box on fills only the empty slots, the lowest first, and skips a channel already there", async () => {
+  // Slots: 0 Public, 1 empty, 2 #test-se-jkp, 3 empty, ... 8 slots.
+  const opts = { ...fresh(), channels: ["Public", "", "#test-se-jkp"] };
+  const link = await usb(opts);
+  const { readings } = await readCompanion(link);
+  assert.deepEqual(emptySlots(readings), [1, 3, 4, 5, 6, 7]);
+  assert.deepEqual(channelPlan(readings, region), { add: [{ slot: 1, name: "#jonkoping" }], have: ["#test-se-jkp"], noRoom: [] });
+  const r = await quickCompanion(link, rules, readings, { county: jkp, name: "Kalle", channels: region });
+  assert.deepEqual(r.results.filter((x) => x.key === "channel").map((x) => [x.value.slot, x.value.name, x.reply, x.back]), [[1, "#jonkoping", "ok", "ok"]]);
+  assert.deepEqual(opts.written.filter((w) => w[0] === 32).map((w) => w[1]), [1]);
+  assert.equal(Buffer.from(opts.secrets[1]).toString("hex"), sha("#jonkoping"));
+  assert.deepEqual(opts.channels.slice(0, 3), ["Public", "#jonkoping", "#test-se-jkp"], "the read-back holds it");
+  assert.ok(r.readings.channels.value.some((c) => c.index === 1 && c.name === "#jonkoping"));
+});
+
+test("CFG-44: an occupied slot is never overwritten: full, unread, or not read that far", async () => {
+  const full = { ...fresh(), maxChannels: 3, channels: ["Public", "#a", "#b"] };
+  const link = await usb(full);
+  const { readings } = await readCompanion(link);
+  assert.deepEqual(channelPlan(readings, region), { add: [], have: [], noRoom: ["#jonkoping", "#test-se-jkp"] });
+  await quickCompanion(link, rules, readings, { county: jkp, name: "Kalle", channels: region });
+  assert.ok(!codes(full).includes(32));
+  assert.deepEqual(full.channels, ["Public", "#a", "#b"]);
+  // The guard at the write: a slot the companion has, a slot past the max or never read, a slot when the read failed.
+  const ok = { slot: 1, name: "#jonkoping" };
+  const r2 = (channels, extra = {}) => ({ device: { state: "ok", value: { maxChannels: 8 } }, channels: { state: "ok", value: channels, slots: 8, ...extra } });
+  assert.ok(quickAllowed(rules, r2([{ index: 0, name: "Public" }]), jkp, { key: "channel", value: ok }));
+  assert.ok(!quickAllowed(rules, r2([{ index: 1, name: "Mine" }]), jkp, { key: "channel", value: ok }), "occupied");
+  assert.ok(!quickAllowed(rules, r2([], { slots: 1 }), jkp, { key: "channel", value: ok }), "not read that far");
+  assert.ok(!quickAllowed(rules, r2([]), jkp, { key: "channel", value: { slot: 8, name: "#x" } }), "past the max");
+  assert.ok(!quickAllowed(rules, { device: { state: "ok", value: { maxChannels: 8 } }, channels: { state: "unreadable" } }, jkp, { key: "channel", value: ok }), "not read");
+  assert.ok(!quickAllowed(rules, { device: { state: "unreadable" }, channels: { state: "ok", value: [], slots: 1 } }, jkp, { key: "channel", value: { slot: 0, name: "#x" } }), "no max");
+  assert.ok(!quickAllowed(rules, r2([]), jkp, { key: "channel", value: { slot: 1, name: "Public" } }), "only hashtag channels");
+  assert.deepEqual(channelPlan(r2([{ index: 1, name: "Mine" }]), ["#x", "#y"]).add, [{ slot: 0, name: "#x" }, { slot: 2, name: "#y" }]);
 });

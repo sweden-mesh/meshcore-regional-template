@@ -84,7 +84,7 @@ test("CFG-29c: a lou companion over USB: everything read, empty slots skipped, t
   assert.equal(readings.self.value.name, "SE-JKP-Kompis");
   assert.equal(readings.device.value.version, "v1.19.0");
   assert.equal(readings.device.value.model, "Heltec V4");
-  assert.deepEqual(readings.channels, { state: "ok", value: [{ index: 0, name: "Public" }, { index: 2, name: "#test-se-jkp" }] });
+  assert.deepEqual(readings.channels, { state: "ok", value: [{ index: 0, name: "Public" }, { index: 2, name: "#test-se-jkp" }], slots: 8 });
   assert.deepEqual(readings.scope, { state: "ok", value: { name: "se-jkp", learning: false } });
   assert.equal(frames.filter((f) => f.startsWith("01")).length, 1, "APP_START once");
   assert.equal(frames.filter((f) => f.startsWith("1f")).length, 8, "every slot up to DEVICE_INFO's max");

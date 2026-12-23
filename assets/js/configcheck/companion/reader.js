@@ -157,15 +157,17 @@ export async function readCompanion(link, { selfInfo = null, appName = "konfigko
   // first error; without DEVICE_INFO's max, also at the first empty slot.
   const max = readings.device.value?.maxChannels;
   const channels = [];
-  let channelState = "unreadable";
+  let channelState = "unreadable", slots = 0;
   for (let i = 0; i < Math.min(max ?? MAX_CHANNELS, MAX_CHANNELS); i++) {
     const r = reading(await ask("channels", getChannel(i), RESP.CHANNEL_INFO), parseChannel);
     if (r.state !== "ok") { if (i === 0) channelState = r.state; break; }
     channelState = "ok";
+    slots = i + 1;
     if (!r.value.name) { if (max == null) break; continue; }
     channels.push(r.value);
   }
-  readings.channels = channelState === "ok" ? { state: "ok", value: channels } : { state: channelState };
+  // `slots`: how many slots were answered, so the quick setup (CFG-44) takes no slot it did not read for empty.
+  readings.channels = channelState === "ok" ? { state: "ok", value: channels, slots } : { state: channelState };
   readings.scope = reading(await ask("scope", getDefaultFloodScope(), RESP.DEFAULT_FLOOD_SCOPE), parseFloodScope);
   return { readings };
 }

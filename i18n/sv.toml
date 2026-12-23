@@ -2185,8 +2185,6 @@ other = "Namnet syns för alla och ska tala om var repeatern står: länets pref
 other = "Kontaktuppgiften är en valfri text som du väljer själv, till exempel din e-post eller ditt Discord-namn på sweden-mesh Discord. Den som når repeatern kan fråga efter den och höra av sig till dig. Är den tom får du ett råd. Skriv in den med set owner.info och din text; Konfigkollen skriver den aldrig åt dig. Firmware före 1.12 saknar inställningen."
 [cc_why_comp_radio]
 other = "Alla i nätet använder samma radioinställning. En companion på en annan inställning hör repeatrarna sämre eller inte alls, och de hör inte den."
-[cc_why_comp_name]
-other = "Namnet syns för alla som får companionens adverts och meddelanden. Riktlinjen är att det börjar med länets prefix."
 [cc_why_comp_scope]
 other = "Regionen (scope) är den som companionens meddelanden skickas med. Riktlinjen är länets region, så att länets repeatrar skickar dem vidare."
 [cc_why_info]
@@ -2325,6 +2323,22 @@ other = "Klart. Companionen är läst igen, och rapporten här under visar vad d
 other = "En eller flera inställningar gick inte att skriva. Rapporten här under visar vad companionen har nu."
 [cc_cquickunsupported]
 other = "{name}: firmwaren har inte den inställningen"
+[cc_cquick_ch]
+other = "Lägg till regionens kanaler"
+[cc_cquick_ch_help]
+other = "Valfritt. Kanalerna läggs bara på tomma platser, och en kanal som redan finns skrivs aldrig över."
+[cc_cquickchadd]
+other = "{name} på plats {slot}"
+[cc_cquickchhave]
+other = "{name} finns redan"
+[cc_cquickchnoroom]
+other = "{name}: ingen tom plats"
+[cc_cquickchunread]
+other = "Kanalerna gick inte att läsa, så inga läggs till."
+[cc_cquickchnone]
+other = "Sidan känner inte till några kanaler för regionen."
+[cc_cquickchannel]
+other = "Kanal"
 [wz_cquick_title]
 other = "Snabbkonfiguration av companion"
 [wz_cquick_desc]

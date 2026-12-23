@@ -50,6 +50,8 @@
 {{- /* CFG-43: the companion's quick setup (companion/quick.js), in Konfigkollen and on its own wizard page. */ -}}
 {{- $keys = $keys | append (slice "cquickWhy" "cquickSigName" "cquickSigPos" "cquickSigScope" "cquickWillSet" "cquickIsSet" "cquickPathAbsent" "cquickTxOk" "cquickTxSet"
   "cquickLearning" "cquickScopeAbsent" "cquickScopeNone" "cquickShare" "cquickNothing" "cquickDone" "cquickNotDone" "cquickUnsupported") -}}
+{{- /* CFG-44: the region's channels, added on a tick. */ -}}
+{{- $keys = $keys | append (slice "cquickChAdd" "cquickChHave" "cquickChNoRoom" "cquickChUnread" "cquickChNone" "cquickChannel") -}}
 {{- $t := dict -}}
 {{- range $keys }}{{ $t = merge $t (dict . (T (printf "cc_%s" (lower .)))) }}{{ end -}}
 {{- $t = merge $t (dict "stepMend" (T "cc_step_mend") "stepMeshMend" (T "cc_step_meshmend")) -}}
@@ -62,7 +64,7 @@
   "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "loop" "beacon" "cmd" "cmdKey" "relay" "iata" "mqtt" "name" "owner")
   "warn" (slice "radio" "iata" "restart")
   "relay" (slice "own" "any" "off")
-  "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "advert_interval" "path_hash_mode" "loop_detect" "rx_gain" "remote_control" "observer_iata" "mqtt_slots" "name" "owner_info" "position" "info" "comp_radio" "comp_name" "comp_scope") -}}
+  "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "advert_interval" "path_hash_mode" "loop_detect" "rx_gain" "remote_control" "observer_iata" "mqtt_slots" "name" "owner_info" "position" "info" "comp_radio" "comp_scope") -}}
   {{- $m := dict }}{{ range $list }}{{ $m = merge $m (dict . (T (printf "cc_%s_%s" $group (lower .)))) }}{{ end -}}
   {{- $sub = merge $sub (dict $group $m) -}}
 {{- end -}}
@@ -70,7 +72,18 @@
 {{- $m := site.Params.map -}}
 {{- $ml := printf "lib/maplibre-gl/%s/" $m.maplibre -}}
 {{- $mode := .Get "mode" | default "" -}}
-<div class="wizard config-check" id="config-check"{{ with $mode }} data-mode="{{ . }}"{{ end }} data-rules="/data/node-rules.json" data-geo="{{ $geo }}" data-beacon="{{ site.Params.beacon.url }}"
+{{- /* CFG-44: each region's channels by scope, for the companion's quick setup: in national mode every county's own
+  channels from its file (data/lan, lan.html) and its test channel; on a regional site params.channels. */ -}}
+{{- $chs := dict -}}
+{{- range partialCached "lan.html" . "lan" -}}
+  {{- $n := slice }}{{ range .channels }}{{ $n = $n | append .name }}{{ end -}}
+  {{- $chs = merge $chs (dict .scope ($n | append .test)) -}}
+{{- end -}}
+{{- if not site.Params.national -}}
+  {{- $n := slice }}{{ range site.Params.channels }}{{ $n = $n | append .name }}{{ end -}}
+  {{- with (partialCached "region.html" . "region").scope }}{{ $chs = dict . $n }}{{ end -}}
+{{- end -}}
+<div class="wizard config-check" id="config-check"{{ with $mode }} data-mode="{{ . }}"{{ end }} data-rules="/data/node-rules.json" data-geo="{{ $geo }}" data-beacon="{{ site.Params.beacon.url }}" data-channels="{{ $chs | jsonify }}"
   {{- with $m.maplibre }} data-maplibre="{{ printf "%smaplibre-gl.mjs" $ml | relURL }}" data-maplibre-css="{{ printf "%smaplibre-gl.css" $ml | relURL }}" data-style-light="{{ $m.style_light }}" data-style-dark="{{ $m.style_dark }}"{{ end }}>
   <fieldset class="wz-step" id="cc-connect-step">
     <legend><span class="wz-num">1</span> {{ T "cc_step_connect" }}</legend>
@@ -245,6 +258,11 @@
       <div class="cc-quick-part">
         <p class="cc-label">{{ T "cc_cquick_region" }}</p>
         <ul class="cc-cquick-list" id="cc-cquick-scope"></ul>
+      </div>
+      <div class="cc-quick-part">
+        <label class="wz-check"><input type="checkbox" id="cc-cquick-ch" aria-describedby="cc-cquick-ch-help"> {{ T "cc_cquick_ch" }}</label>
+        <p class="muted" id="cc-cquick-ch-help">{{ T "cc_cquick_ch_help" }}</p>
+        <ul class="cc-cquick-list" id="cc-cquick-chlist"></ul>
       </div>
       <details class="cc-quick-part cc-cquick-pos" id="cc-cquick-posbox">
         <summary>{{ T "cc_cquick_pos" }}</summary>

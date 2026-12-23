@@ -4,6 +4,12 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.107.0 — 2026-12-23
+
+- Companion quick setup: a checkbox, "Lägg till regionens kanaler" / "Add the region's channels", off by default (CFG-44). When ticked, it adds the region's hashtag channels: the county's own channels from its file (data/lan) and its test channel, or params.channels on a regional site. Each channel's key is SHA-256 of its name. They only go into slots the companion reported empty, the lowest first, below the firmware's max. A channel already there is skipped, and an occupied slot is never written. Before anything is sent, the form lists each channel and its slot, or says it is already there or that no slot is free. The channels are read back afterwards. Off by default because the Companion guide lists the channels but does not say every companion needs them.
+- The name field in the companion quick setup starts empty. The county's prefix is only its placeholder, e.g. "SE-JKP-…", and is never required (CFG-45). The companion report shows the name without judging it: no advice on a missing prefix, and Mend no longer offers a name. The repeater's name rule is unchanged.
+- CI: `COMPARE_BASE` moved to v0.107.0.
+
 ## v0.106.0 — 2026-12-23
 
 - Quick setup for a companion (CFG-43), over its own link: Bluetooth, or USB for a USB companion. The owner types a name; the page sets the county's radio preset, a 3-byte path hash (on firmware 1.14 and later), the county's region as the default flood scope, and lowers the transmit power only if it is above the limit. Order: name, radio, region, then "Position – valfritt" / "Position – optional", folded away at the end: a position given is rounded to 3 decimals and turns sharing it in adverts on. No password, no Observer or MQTT, no Wi-Fi. A list to approve, then the frames one at a time, the companion read back and its report shown. Nothing goes out on the air. A lou companion still learning its region, and firmware without a default scope or path hash size, are left alone. The research behind it: planning note companion-quick-setup-20261223.md in the workspace.
