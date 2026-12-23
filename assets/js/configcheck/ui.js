@@ -61,7 +61,7 @@ function init(root) {
 
   // CFG-29a: USB where the browser has Web Serial, Bluetooth where it has Web Bluetooth.
   const usb = serialAvailable(), ble = bluetoothAvailable();
-  // UX-SV-26: without Bluetooth the button stays, off but focusable, with the reason on hover,
+  // UX-SV-26: without Web Bluetooth the button stays, off but focusable, with the reason on hover,
   // focus or tap, and as its description for a screen reader.
   // UX-SV-30: the reason floats under the button as a tooltip, moving nothing; the pointer may rest on it,
   // Escape closes it, and it is pulled left to stay inside a narrow screen.
@@ -80,6 +80,14 @@ function init(root) {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") bleShow(false); });
   bluetoothBlocked().then((reason) => {
     if (!reason) return;
+    // CFG-34: the browser says Bluetooth is unavailable, which it gets wrong on some machines: warn, and let
+    // the visitor try. A connection that fails is explained by bluetoothError().
+    if (reason === "off") {
+      $("cc-ble-off").textContent = bluetoothWhy(t, reason);
+      $("cc-ble-off").hidden = false;
+      bleBtn.setAttribute("aria-describedby", "cc-ble-off");
+      return;
+    }
     bleOff = true;
     bleHint.textContent = bluetoothWhy(t, reason);
     bleBtn.disabled = false;

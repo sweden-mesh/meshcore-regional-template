@@ -4,7 +4,7 @@ description: "Bluetooth eller USB: radion syns inte, eller anslutningen bryts di
 category: companion
 weight: 10
 date: 2026-11-13
-lastmod: 2026-11-13
+lastmod: 2026-12-23
 ---
 
 ## Troliga orsaker
@@ -12,7 +12,8 @@ lastmod: 2026-11-13
 1. **Radion har repeater-firmware.** Appen ansluter bara till en companion.
 2. **Bluetooth:** radion är redan parad med en annan telefon, eller en gammal parning ligger kvar.
 3. **Fel PIN-kod.** Många radior visar koden på skärmen; utan skärm är den ofta `123456`.
-4. **USB:** kabeln laddar bara, eller webbläsaren saknar Web Serial (använd Chrome eller Edge).
+4. **USB:** kabeln laddar bara, eller webbläsaren saknar Web Serial (använd Chrome,
+   Edge eller Firefox 151 eller senare på en dator).
 
 ## Åtgärda
 

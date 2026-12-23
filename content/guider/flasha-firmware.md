@@ -9,7 +9,7 @@ source:
   license: "CC BY 4.0"
   changes: "Flashningsdelen omskriven som egen guide; val av firmware via firmwareväljaren; filer och adresser för ESP32; felsökning tillagd."
 date: 2026-11-12
-lastmod: 2026-12-22
+lastmod: 2026-12-23
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -22,8 +22,8 @@ Vilken radio du ska välja står i [Skaffa hårdvara](../skaffa-hardvara/).
 
 - Radion och en **USB-kabel som klarar data**. Många kablar laddar bara; byt kabel om datorn
   inte hittar radion.
-- En dator med **Chrome eller Edge**. Flashningen sker via Web Serial, som de webbläsarna har.
-  Firefox och Safari har det inte, och stödet i mobiler varierar.
+- En dator med **Chrome eller Edge**, eller **Firefox 151 eller senare**. Flashningen sker via Web
+  Serial, som de webbläsarna har. Safari har det inte, och stödet i mobiler varierar.
 
 ## 1. Välj firmware
 
@@ -111,7 +111,7 @@ längre in i flashen och skrivs inte över.
 
 > [!NOTE]- Webbläsaren hittar ingen port
 > Byt till en kabel som klarar data, prova en annan USB-port och kontrollera att du använder
-> Chrome eller Edge. Starta radion i bootloader-läge och försök igen.
+> Chrome, Edge eller Firefox 151 eller senare. Starta radion i bootloader-läge och försök igen.
 
 > [!NOTE]- Flashningen avbröts halvvägs
 > Det går nästan alltid att flasha igen. Starta radion i bootloader-läge och gör om flashningen.

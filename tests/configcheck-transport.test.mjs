@@ -147,13 +147,23 @@ test("UX-SV-26: the browser by its user agent", () => {
   assert.equal(browserName(undefined), "");
 });
 
-test("UX-SV-26: why the button is off", async () => {
+test("UX-SV-26, CFG-34: what stands in the way of Bluetooth", async () => {
   assert.equal(await bluetoothBlocked({}), "missing");
   assert.equal(await bluetoothBlocked(undefined), "missing");
   assert.equal(await bluetoothBlocked({ bluetooth: { requestDevice() {} } }), "", "no getAvailability: try");
   assert.equal(await bluetoothBlocked({ bluetooth: { requestDevice() {}, getAvailability: async () => true } }), "");
   assert.equal(await bluetoothBlocked({ bluetooth: { requestDevice() {}, getAvailability: async () => false } }), "off");
   assert.equal(await bluetoothBlocked({ bluetooth: { requestDevice() {}, getAvailability: async () => { throw new Error("x"); } } }), "");
+});
+
+test("CFG-34: the warning says to try anyway and what to check, sv and en", () => {
+  for (const [lang, windows] of [["sv", /Windows .*Inställningar, Sekretess och säkerhet/], ["en", /Windows .*Settings, Privacy & security, Radios/]]) {
+    const v = strings(`${lang}.toml`).cc_bleoff;
+    assert.match(v, /försöka ansluta ändå|try to connect anyway/, lang);
+    assert.match(v, windows, lang);
+    assert.match(v, /drivrutin|driver/, lang);
+    assert.match(v, /chrome:\/\/bluetooth-internals/, lang);
+  }
 });
 
 test("UX-SV-26: the text under the button, sv and en", () => {

@@ -23,8 +23,8 @@ Which radio to pick is covered in [Get hardware](../skaffa-hardvara/).
 
 - The radio and a **USB cable that carries data**. Many cables only charge; try another cable if
   the computer can't find the radio.
-- A computer with **Chrome or Edge**. Flashing uses Web Serial, which those browsers support.
-  Firefox and Safari don't, and support on phones varies.
+- A computer with **Chrome or Edge**, or **Firefox 151 or later**. Flashing uses Web Serial, which
+  those browsers support. Safari doesn't, and support on phones varies.
 
 ## 1. Choose firmware {#1-välj-firmware}
 
@@ -112,7 +112,7 @@ further into the flash and are not overwritten.
 
 > [!NOTE]- The browser finds no port
 > Switch to a cable that carries data, try another USB port and check that you are using
-> Chrome or Edge. Start the radio in bootloader mode and try again.
+> Chrome, Edge or Firefox 151 or later. Start the radio in bootloader mode and try again.
 
 > [!NOTE]- Flashing stopped halfway
 > You can almost always flash again. Start the radio in bootloader mode and flash once more.

@@ -408,6 +408,8 @@ td, th { vertical-align: top; }
 .pager a:hover { border-color: var(--accent); }
 .pager span { display: block; font-size: .8rem; color: var(--muted); font-weight: 500; }
 .pager-next { text-align: right; grid-column: 2; }
+/* CFG-46: side by side, a long title word (Snabbkonfiguration) would break without a hyphen. */
+@media (max-width: 40em) { .pager { grid-template-columns: 1fr; } .pager-next { grid-column: 1; } .pager > span:empty { display: none; } }
 .guide-group { margin: 2.5rem 0 0; }
 .guide-group + .guide-grid { margin-top: 1rem; }
 .guide-grid { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }

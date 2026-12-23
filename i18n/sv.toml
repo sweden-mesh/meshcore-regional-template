@@ -1528,7 +1528,7 @@ other = "En companion som du når över Bluetooth ansluts med knappen Anslut med
 [cc_pickport]
 other = "Välj nodens port i rutan som webbläsaren öppnar. Ber webbläsaren först om ett tillägg för seriella portar, godkänn det. Kommer ingen ruta alls, öppna sidan i en annan webbläsare."
 [cc_noport]
-other = "Ingen port vald. Tryck på knappen igen och välj nodens port."
+other = "Ingen port vald. Tryck på knappen igen och välj nodens port. Öppnas ingen ruta kan webbläsaren ha blockerat sidan. I Firefox: klicka på ikonen för behörigheter i adressfältet, ta bort blockeringen av tillägg och ladda om sidan."
 
 [cc_released]
 other = "Porten är släppt så att andra program når repeatern. Den öppnas igen vid nästa steg."
@@ -1541,7 +1541,7 @@ other = "{browser} kan inte ansluta med Bluetooth. Använd Chrome eller Edge på
 [cc_bleios]
 other = "Ingen webbläsare på iPhone eller iPad kan ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android."
 [cc_bleoff]
-other = "Bluetooth är avstängt eller blockerat på den här enheten. Slå på Bluetooth och ladda om sidan."
+other = "Webbläsaren säger att Bluetooth är avstängt eller blockerat. Det stämmer inte alltid, så du kan försöka ansluta ändå. Går det inte: kontrollera att Bluetooth är på och att webbläsaren får använda det. I Windows finns det bland radioinställningarna under Inställningar, Sekretess och säkerhet. Kontrollera också att Bluetooth-adapterns drivrutin är installerad. I Chrome visar sidan chrome://bluetooth-internals om webbläsaren hittar någon adapter."
 [cc_bleyourbrowser]
 other = "Din webbläsare"
 [cc_pickble]
@@ -1568,7 +1568,7 @@ other = "Repeater"
 [cc_devicecompanion]
 other = "Companion"
 [cc_companionsoon]
-other = "Sidan har jämfört radioinställningen, sändeffekten, namnet och regionen med länets riktlinjer. Resten visas som det lästes."
+other = "Sidan har jämfört radioinställningen, sändeffekten och regionen med länets riktlinjer. Resten visas som det lästes."
 [cc_compmend]
 other = "Skriv ändringarna"
 [cc_compmendhelp]

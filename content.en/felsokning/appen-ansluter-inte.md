@@ -5,7 +5,7 @@ url: /en/troubleshooting/app-wont-connect/
 category: companion
 weight: 10
 date: 2026-11-13
-lastmod: 2026-11-13
+lastmod: 2026-12-23
 ---
 
 ## Likely causes {#troliga-orsaker}
@@ -13,7 +13,8 @@ lastmod: 2026-11-13
 1. **The radio has repeater firmware.** The app only connects to a companion.
 2. **Bluetooth:** the radio is already paired with another phone, or an old pairing is still there.
 3. **Wrong PIN.** Many radios show the PIN on their screen; without a screen it is often `123456`.
-4. **USB:** the cable only charges, or the browser lacks Web Serial (use Chrome or Edge).
+4. **USB:** the cable only charges, or the browser lacks Web Serial (use Chrome, Edge
+   or Firefox 151 or later on a computer).
 
 ## Fix {#åtgärda}
 

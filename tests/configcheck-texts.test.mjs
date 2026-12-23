@@ -83,6 +83,21 @@ test("CFG-23: without a county in the header, the page asks for one with the hea
   assert.doesNotMatch(shortcode, /cc-county-select|mappick/, "no county picker of the page's own");
 });
 
+test("CFG-46: no port chosen also covers a site the browser blocked; the companion's report does not claim to judge the name", () => {
+  assert.match(T.sv.cc_noport, /blockerat sidan\. I Firefox: .*adressfältet.*ladda om sidan/);
+  assert.match(T.en.cc_noport, /blocked the page\. In Firefox: .*address bar.*reload the page/);
+  assert.doesNotMatch(T.sv.cc_companionsoon, /namn/);
+  assert.doesNotMatch(T.en.cc_companionsoon, /name/);
+});
+
+test("CFG-46: the pages on USB in the browser name Firefox 151", () => {
+  for (const dir of ["content", "content.en"]) for (const f of ["felsokning/ingen-port", "felsokning/appen-ansluter-inte", "guider/flasha-firmware"]) {
+    const text = readFileSync(new URL(`../${dir}/${f}.md`, import.meta.url), "utf8");
+    assert.match(text, /Firefox\s+151|Firefox (på dator från|on a)\s+(computer from )?version 151/, `${dir}/${f}`);
+    assert.doesNotMatch(text, /Firefox (och|and) Safari/, `${dir}/${f}`);
+  }
+});
+
 test("CFG-29a/b: Bluetooth and the device found: texts sv and en, passed to the page; only the Bluetooth note names browsers", () => {
   const keys = [...shortcode.matchAll(/\$keys = \$keys \| append \(slice ([^)]*)\)/g)].flatMap((m) => m[1].match(/"([A-Za-z]+)"/g).map((x) => x.slice(1, -1)));
   for (const k of ["pickBle", "noBle", "detecting", "device", "deviceRepeater", "deviceCompanion", "companionSoon"]) {

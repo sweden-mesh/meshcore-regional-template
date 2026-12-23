@@ -4,6 +4,14 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.108.0 — 2026-12-23
+
+- Konfigkollen and the companion quick setup keep "Anslut med Bluetooth" / "Connect with Bluetooth" usable when the browser's `getAvailability()` answers false (CFG-34), which it does wrongly on some machines. A warning by the button says so and what to check: Bluetooth on, the browser allowed to use it, on Windows the radio setting and the adapter's driver, and chrome://bluetooth-internals. Without Web Bluetooth, and on iPhone and iPad, the button stays off as before. **A site whose `Permissions-Policy` header has `bluetooth=()` must change it to `bluetooth=(self)`**: with `()` Chrome answers false for every visitor and refuses the connection too.
+- Firefox (CFG-46): the pages on a missing port, on the app that does not connect and on flashing say that Firefox on a computer has Web Serial from version 151. "No port chosen" also says what to do when the browser has blocked the page. The companion's report no longer says the name was compared.
+- The previous and next links stand one above the other under 40em, so a long title word is not broken without a hyphen (CFG-46).
+- The shared check vectors have a case for an Observer build with an empty `mqtt.iata` (a fault) and one for a core build, which has none (not judged) (CFG-47). Copied from meshcoresverige.
+- CI: `COMPARE_BASE` moved to v0.108.0.
+
 ## v0.107.0 — 2026-12-23
 
 - Companion quick setup: a checkbox, "Lägg till regionens kanaler" / "Add the region's channels", off by default (CFG-44). When ticked, it adds the region's hashtag channels: the county's own channels from its file (data/lan) and its test channel, or params.channels on a regional site. Each channel's key is SHA-256 of its name. They only go into slots the companion reported empty, the lowest first, below the firmware's max. A channel already there is skipped, and an occupied slot is never written. Before anything is sent, the form lists each channel and its slot, or says it is already there or that no slot is free. The channels are read back afterwards. Off by default because the Companion guide lists the channels but does not say every companion needs them.

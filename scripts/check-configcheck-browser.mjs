@@ -253,7 +253,7 @@ function fakeSerial() {
   // __ccBleFail: the first connect fails as Chrome's does out of range (CFG-31j).
   const gatt = { connected: false, async connect() { if (window.__ccBleFail) { window.__ccBleFail = false; throw new DOMException("Connection Error: Connection attempt failed.", "NetworkError"); } this.connected = true; window.__cc.ble = (window.__cc.ble || 0) + 1; return { getPrimaryService: async () => ({ getCharacteristic: async (u) => (u === NUS.replace("0001", "0002") ? rx : tx) }) }; }, disconnect() { this.connected = false; window.__cc.bleGone = true; for (const fn of bleListeners) fn(); } };
   const bleDevice = { name: "MeshCore-Kompis", gatt, addEventListener: (_, fn) => bleListeners.add(fn), removeEventListener: (_, fn) => bleListeners.delete(fn) };
-  if (window.__ccBluetooth) Object.defineProperty(navigator, "bluetooth", { value: { requestDevice: async () => bleDevice } });
+  if (window.__ccBluetooth) Object.defineProperty(navigator, "bluetooth", { value: { requestDevice: async () => bleDevice, ...(window.__ccBleOff ? { getAvailability: async () => false } : {}) } });
   Object.defineProperty(navigator, "serial", { value: { requestPort: async () => { if (window.__ccCancel) { window.__ccCancel = false; throw new DOMException("No port selected by the user.", "NotFoundError"); } return port; }, getPorts: async () => [port] } });
 }
 
@@ -1377,6 +1377,60 @@ async function runNoBle(ua, en, width, dark, want) {
   ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
   await page.close();
 }
+// CFG-34: the browser says Bluetooth is unavailable (getAvailability() false) and is wrong: the warning shows, inside
+// the screen, the button stays on and is described by it, and the companion connects; then the warning is gone.
+async function runBleOff(path, width, dark) {
+  const en = path.startsWith("/en/"), tag = `Bluetooth said off ${path} ${width}${dark ? " dark" : ""}`;
+  const page = await browser.newPage();
+  await page.setViewport({ width, height: 900, hasTouch: width < 500 });
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }]);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.evaluateOnNewDocument(() => { window.__ccBluetooth = true; window.__ccBleOff = true; });
+  await page.evaluateOnNewDocument(fakeSerial);
+  await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
+  await page.goto(base + path, { waitUntil: "networkidle0" });
+  const r = await page.evaluate(() => {
+    const b = document.getElementById("cc-connect-ble"), w = document.getElementById("cc-ble-off"), q = w.getBoundingClientRect();
+    return { disabled: b.disabled, aria: b.getAttribute("aria-disabled"), desc: b.getAttribute("aria-describedby"), warn: w.checkVisibility(), text: w.textContent,
+      inside: q.left >= 0 && q.right <= document.documentElement.clientWidth && w.scrollWidth <= w.clientWidth, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+  });
+  ok(!r.disabled && !r.aria && r.desc === "cc-ble-off", `${tag}: the button stays on, the warning as its description: ${JSON.stringify(r)}`);
+  ok(r.warn && r.inside && !r.wide && (en ? /try to connect anyway/ : /försöka ansluta ändå/).test(r.text), `${tag}: the warning shows, inside the screen`);
+  if (shots) await page.screenshot({ path: join(shots, `cc-bleoff-${path.replace(/\W+/g, "-")}${width}${dark ? "-dark" : ""}.png`) });
+  await page.click("#cc-connect-ble");
+  await page.waitForFunction(() => document.getElementById("cc-connect-step").classList.contains("cc-connected"), { timeout: 20000 }).catch(() => {});
+  const after = await page.evaluate(() => ({ ble: window.__cc.ble || 0, device: document.getElementById("cc-device").textContent, warn: document.getElementById("cc-ble-off").checkVisibility() }));
+  ok(after.ble === 1 && /Companion/.test(after.device) && !after.warn, `${tag}: a click connects the companion, and the warning goes: ${JSON.stringify(after)}`);
+  ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
+  await page.close();
+}
+async function runBleOffAll() {
+  await runBleOff("/wizard/konfigkoll/", 1440, false);
+  await runBleOff("/en/wizard/config-check/", 390, true);
+  await runBleOff("/wizard/companion-snabb/", 390, false);
+  await runBleOff("/en/wizard/companion-snabb/", 1440, false);
+}
+// CFG-46: at 390 px the pager's links stand one above the other, so no title breaks inside a word.
+async function runPager(path, width) {
+  const page = await browser.newPage();
+  await page.setViewport({ width, height: 900 });
+  await page.goto(base + path, { waitUntil: "networkidle0" });
+  const r = await page.evaluate(() => {
+    const broken = [], links = [...document.querySelectorAll(".pager a")];
+    for (const a of links) for (const n of a.childNodes) if (n.nodeType === 3) for (const m of n.data.matchAll(/[^\s\u00ad-]+/g)) {
+      const q = document.createRange(); q.setStart(n, m.index); q.setEnd(n, m.index + m[0].length);
+      if (new Set([...q.getClientRects()].map((x) => Math.round(x.top))).size > 1) broken.push(m[0]);
+    }
+    return { n: links.length, broken, rows: new Set(links.map((a) => Math.round(a.getBoundingClientRect().top))).size, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+  });
+  ok(r.n && !r.broken.length && !r.wide && (width < 500 ? r.rows === r.n : r.rows === 1), `pager ${path} ${width}: no word broken: ${JSON.stringify(r)}`);
+  if (shots) { await page.$eval(".pager", (e) => e.scrollIntoView({ block: "center" })); await page.screenshot({ path: join(shots, `pager-${path.replace(/\W+/g, "-")}${width}.png`) }); }
+  await page.close();
+}
+async function runPagerAll() {
+  for (const p of ["/wizard/companion-snabb/", "/en/wizard/companion-snabb/"]) for (const w of [390, 1440]) await runPager(p, w);
+}
 // CFG-43: the companion's quick setup, over USB and over Bluetooth, on its own page (/wizard/companion-snabb/) and in
 // Konfigkollen for a companion that looks new. Checks the steps (name, radio, region, then the position folded away and
 // last), that no password, Observer or Wi-Fi field is offered, the frames sent (and nothing before the confirm), the
@@ -1564,6 +1618,10 @@ try {
     await runCompanionQuickRepeater();
     throw "only";
   }
+  // CFG-34, CFG-46: CC_ONLY=bleoff runs only the Bluetooth warning and the pager.
+  if (process.env.CC_ONLY === "bleoff") { await runBleOffAll(); await runPagerAll(); throw "only"; }
+  await runBleOffAll();
+  await runPagerAll();
   await runNoBle(FIREFOX, false, 1440, false, "Firefox kan inte ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android.");
   await runNoBle(FIREFOX, true, 1440, true, "Firefox cannot connect with Bluetooth. Use Chrome or Edge on a computer or Android.");
   await runNoBle(IPHONE, false, 390, false, "Ingen webbläsare på iPhone eller iPad kan ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android.");
