@@ -1,7 +1,7 @@
 ---
 title: "What is MeshCore?"
 seoTitle: "What is MeshCore? A guide for Sweden"
-description: "What MeshCore is: a mesh of LoRa radios that works without internet or a mobile network, what it can be used for and how a message finds its way."
+description: "What MeshCore is: a LoRa mesh of small radios that works without internet or a mobile network, what it can be used for and how a message finds its way."
 url: /en/guides/what-is-meshcore/
 weight: 10
 group: start

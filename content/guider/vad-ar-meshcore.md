@@ -1,7 +1,7 @@
 ---
 title: "Vad är MeshCore?"
 seoTitle: "Vad är MeshCore? En guide på svenska"
-description: "Vad MeshCore är, på svenska: ett meshnät av LoRa-radior som fungerar utan internet och mobilnät, vad det kan användas till och hur ett meddelande tar sig fram."
+description: "Vad MeshCore är, på svenska: ett LoRa-mesh av små radior som fungerar utan internet och mobilnät, vad det kan användas till och hur ett meddelande tar sig fram."
 weight: 10
 group: start
 source:
