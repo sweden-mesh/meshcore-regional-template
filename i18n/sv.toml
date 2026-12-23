@@ -1853,6 +1853,12 @@ other = "inget svar"
 other = "Publik nyckel"
 [cc_stepmqtt]
 other = "MQTT-plats {n}"
+[cc_stepconfig]
+other = "Alla inställningar"
+[cc_stepconfigpart]
+other = "Alla inställningar, del {n}"
+[cc_barflood]
+other = "Repeatrarna skickar inloggningen vidare. Sidan väntar {s} s så att första kommandot inte krockar med dem."
 [cc_remotetable]
 other = "Fel: {faults}, råd: {advice}, i tabellen här under."
 [cc_remotetableok]

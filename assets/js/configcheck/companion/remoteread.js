@@ -18,11 +18,18 @@
 //   `radio` (the companion's own) answers on, with `from: "companion"` and no coding rate (CFG-32c). Read the rest
 //   (not quick, `from` a quick result) reads all of them.
 //
+// CFG-32e/f: on a build that may have it, `get config` (companion/getconfig.js) is asked after `ver`, for the quick check
+// too, and gives every setting in one answer or a few pages. Only what it does not hold is then read singly; an answer
+// that is not a config means the single commands as before. `config` in the result says how it went: pages that are
+// missing are "not read over the mesh", and Read the rest asks for them alone. `single`: never ask it (Mend's read
+// back, where a short command costs less than a page).
+//
 // A `region` reply of 155 bytes or more may be cut by the repeater's 160-byte limit (src/helpers/CommonCLI.cpp
 // writes the tree with that limit): the reading says `incomplete`, and the report offers no region Mend from it.
 import { COMMANDS, commandsFor, reading, follows, toSettings, parseVer, olderThan } from "../reader.js";
 import { utf8Bytes } from "../../namecheck.js";
 import { ADV_TYPE_REPEATER } from "./frames.js";
+import { fetchConfig, configReadings, mayHaveConfig, CONFIG_KEYS, CONFIG_MIN } from "./getconfig.js";
 
 export const NOT_READ = "notread";
 export const NOT_QUICK = "notquick";
@@ -43,12 +50,12 @@ export function fromContact(contact) {
   return out;
 }
 
-export async function readOverMesh(link, { from = null, contact = null, quick = false, radio = null, onProgress = () => {}, onPlan = () => {} } = {}) {
+export async function readOverMesh(link, { from = null, contact = null, quick = false, radio = null, single = false, onProgress = () => {}, onPlan = () => {} } = {}) {
   // A quick read keeps what an earlier quick read left out; a full one reads it, and the radio, after all.
   const keep = (v) => v.state !== NOT_READ && (quick || (v.state !== NOT_QUICK && v.from !== "companion"));
   const readings = Object.fromEntries(Object.entries(from?.readings || {}).filter(([, v]) => keep(v)));
   for (const [k, v] of Object.entries(fromContact(contact))) readings[k] ??= v;
-  let misses = 0, halted = null;
+  let misses = 0, halted = null, config = from?.config ?? null;
   // { reply } (null: no answer) or { stop } (the guard refused: nothing was sent).
   const ask = async (c) => {
     onProgress({ key: c.key, state: "sending" });
@@ -77,7 +84,7 @@ export async function readOverMesh(link, { from = null, contact = null, quick = 
   };
   const done = (stopped = false) => {
     const unread = Object.keys(readings).filter((k) => readings[k].state === NOT_READ || readings[k].state === NOT_QUICK || readings[k].from === "companion");
-    return { ver: readings.ver?.state === "ok" ? readings.ver.value : parseVer(""), readings, settings: stopped ? {} : toSettings(readings), stopped, halted, unread, quick,
+    return { ver: readings.ver?.state === "ok" ? readings.ver.value : parseVer(""), readings, settings: stopped ? {} : toSettings(readings), stopped, halted, unread, quick, config,
       incomplete: Boolean(readings.regions?.incomplete) };
   };
 
@@ -88,6 +95,22 @@ export async function readOverMesh(link, { from = null, contact = null, quick = 
   if (readings.ver.state !== "ok") return done(true);
   const ver = readings.ver.value;
   const list = commandsFor(ver).slice(1);
+  const wanted = list.filter((c) => CONFIG_KEYS.has(c.key) && !readings[c.key] && (!quick || c.quick));
+  if (!single && mayHaveConfig(ver) && (config?.state === "partial" || (!["ok", "none"].includes(config?.state) && wanted.length >= CONFIG_MIN))) {
+    const { fields, ...got } = await fetchConfig(async (cmd) => {
+      const a = await ask({ key: "config", cmd });
+      if (a.stop) halted = a.stop;
+      else if (a.reply == null && misses >= MISSES) halted = "unanswered";
+      return { ...a, halted };
+    }, { prev: config, plan: (cmds) => onPlan(cmds.map((cmd) => ({ key: "config", cmd }))) });
+    config = got;
+    if (fields) {
+      const values = configReadings(fields, ver);
+      // No position set: the one in the contact, if it has any, says more.
+      if (fields.lat === 0 && fields.lon === 0 && readings.lat && readings.lon) { delete values.lat; delete values.lon; }
+      for (const c of list) if (values[c.key]) readings[c.key] = follows(c.key, readings) || values[c.key];
+    } else if (got.state === "partial") for (const c of wanted) readings[c.key] = { state: NOT_READ, reply: "" };
+  }
   for (const c of list) {
     if (readings[c.key]) continue;
     const older = olderThan(c, ver);

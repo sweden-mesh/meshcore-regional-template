@@ -4,6 +4,15 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.109.0 — 2026-12-23
+
+- Konfigkollen's check of a repeater over the mesh reads `get config` after `ver` on lou builds from lou-24 (CFG-32e): the whole configuration in one answer, or a few pages, in place of one command a setting (2 commands instead of 23 on the test repeater LOUTEST), for the quick check too. The values go into the same readings, so the judge, the report and Mend are unchanged. The answer decides: `??: config`, another format, or pages whose CRC is wrong twice, and the page reads setting by setting as before. Stock builds, other forks and older lou builds are not asked. Regions are read as a set, whatever their order. A setting the build lacks is shown as not in this firmware, without a command of its own.
+- A page of the configuration that is lost is asked for once more. If it still does not come, "Läs resten" / "Read the rest" asks for the missing pages only (CFG-32f). Each page is counted at its full size in the airtime guard before it is sent. Mend still reads back with single commands.
+- After a login that had to be flooded, the page waits 10 s before its first command, and says so: on 2026-12-23 a command sent 3 s after the login was lost while repeaters were still relaying it (CFG-32f).
+- The shared vectors for the format, tests/data/get-config-v1.json, are copied from lou-lib.
+- scripts/check-configcheck-browser.mjs can check another built site with its own response headers: `CC_ROOT=<site>/public CC_HEADERS=<site>/static/_headers`. `CC_ONLY=config` runs only the cases of `get config`.
+- CI: `COMPARE_BASE` moved to v0.109.0.
+
 ## v0.108.0 — 2026-12-23
 
 - Konfigkollen and the companion quick setup keep "Anslut med Bluetooth" / "Connect with Bluetooth" usable when the browser's `getAvailability()` answers false (CFG-34), which it does wrongly on some machines. A warning by the button says so and what to check: Bluetooth on, the browser allowed to use it, on Windows the radio setting and the adapter's driver, and chrome://bluetooth-internals. Without Web Bluetooth, and on iPhone and iPad, the button stays off as before. **A site whose `Permissions-Policy` header has `bluetooth=()` must change it to `bluetooth=(self)`**: with `()` Chrome answers false for every visitor and refuses the connection too.

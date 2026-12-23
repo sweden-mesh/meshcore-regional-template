@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { CompanionLink } from "../assets/js/configcheck/transport.js";
 import { RemoteLink } from "../assets/js/configcheck/companion/remote.js";
 import { rawFrames } from "../assets/js/configcheck/companion/reader.js";
-import { passwordProblem, clockBehind, clockWarning, loginText, loginSession, rawLogin, readClock, CLOCK_SLACK_S }
+import { passwordProblem, clockBehind, clockWarning, FLOOD_WAIT_MS, loginText, loginSession, rawLogin, readClock, CLOCK_SLACK_S }
   from "../assets/js/configcheck/companion/login.js";
 import { fromHex, toHex, concat } from "../assets/js/configcheck/companion/frames.js";
 
@@ -27,7 +27,7 @@ const u32 = (n) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint
 const later = (fn, ms = 3) => setTimeout(fn, ms);
 
 // `login`: "admin" | "guest" | "failed" | "silent"; `clock` the companion's seconds (null: 05 unsupported).
-function fakeMesh({ login = "admin", clock = NOW / 1000 } = {}) {
+function fakeMesh({ login = "admin", clock = NOW / 1000, flood = 1 } = {}) {
   const frames = [];
   let onFrame = null;
   const emit = (f) => later(() => onFrame?.(f));
@@ -40,7 +40,7 @@ function fakeMesh({ login = "admin", clock = NOW / 1000 } = {}) {
       if (p[0] === 5) return emit(clock == null ? Uint8Array.of(1, 1) : concat(Uint8Array.of(9), u32(clock)));
       if (p[0] === 0x1a) {
         if (toHex(p.subarray(1, 33), true) !== KEY) return emit(Uint8Array.of(1, 2));
-        emit(concat(Uint8Array.of(6, 1), u32(0x01020304), u32(40)));
+        emit(concat(Uint8Array.of(6, flood), u32(0x01020304), u32(40)));
         if (login === "admin" || login === "guest") later(() => onFrame(concat(Uint8Array.of(0x85, login === "admin" ? 1 : 0), PREFIX, Uint8Array.of(0, 0, 0, 0))), 6);
         if (login === "failed") later(() => onFrame(concat(Uint8Array.of(0x86, 0), PREFIX)), 6);
         return;
@@ -61,7 +61,7 @@ async function session(opts = {}, args = {}) {
   const remote = new RemoteLink(companion, { minWaitMs: 60, pollMs: 20 });
   let worked = 0, clockSeen = "unset";
   const r = await loginSession({ companion, remote, key: KEY, password: "hemligt", now: () => NOW,
-    onClock: (secs) => { clockSeen = secs; }, onRaw: (line) => raw.push(line), work: async () => { worked++; }, ...args });
+    onClock: (secs) => { clockSeen = secs; }, onRaw: (line) => raw.push(line), floodWaitMs: 0, work: async () => { worked++; }, ...args });
   return { r, mesh, raw, worked, remote, companion, clockSeen };
 }
 
@@ -137,7 +137,7 @@ test("CFG-31d: the logout is sent even when the work throws", async () => {
   const companion = new CompanionLink(mesh.pipe, { timeoutMs: 300 });
   await companion.open();
   const remote = new RemoteLink(companion, { minWaitMs: 60, pollMs: 20 });
-  await assert.rejects(loginSession({ companion, remote, key: KEY, password: "pw", work: async () => { throw new Error("lost"); } }), /lost/);
+  await assert.rejects(loginSession({ companion, remote, key: KEY, password: "pw", floodWaitMs: 0, work: async () => { throw new Error("lost"); } }), /lost/);
   assert.ok(mesh.frames.at(-1).startsWith("1d"));
 });
 
@@ -193,4 +193,20 @@ test("CFG-31e: onLogin gets the login's 06 SENT for every answer once it went on
   const seen = [];
   await session({}, { key: "CD".repeat(32), onLogin: (s) => seen.push(s) });
   assert.deepEqual(seen, [], "not a contact: nothing went on the air");
+});
+
+test("CFG-32f: after a flooded login the first command waits for the mesh; a direct login, and one that failed, do not", async () => {
+  assert.equal(FLOOD_WAIT_MS, 10000);
+  const run = async (opts) => {
+    const waits = [], at = [];
+    const r = await session(opts, { floodWaitMs: 150, onFloodWait: (ms) => { waits.push(ms); at.push(performance.now()); }, work: async () => { at.push(performance.now()); } });
+    return { waits, at, r };
+  };
+  const flood = await run({});
+  assert.deepEqual(flood.waits, [150]);
+  assert.ok(flood.at[1] - flood.at[0] >= 145, `waited ${flood.at[1] - flood.at[0]} ms`);
+  const direct = await run({ flood: 0 });
+  assert.deepEqual([direct.waits, direct.at.length], [[], 1]);
+  const failed = await run({ login: "failed" });
+  assert.deepEqual([failed.waits, failed.at.length], [[], 0]);
 });

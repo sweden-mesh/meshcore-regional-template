@@ -1081,10 +1081,13 @@ function init(root) {
   // CFG-37: the progress bar over the mesh (companion/progress.js MeshProgress, in state.prog). One step for the login,
   // one per command of the session's plan; GuardedLink's hooks move them, readOverMesh's plan adds the read's. Beneath
   // it: the step in words and its command, the wait for the reply, the airtime used and the lost replies.
-  const stepWord = (key, cmd) => t.label[key] || { ver: t.firmware, board: t.board, role: t.role, lat: t.posLat, lon: t.posLon, pubkey: t.stepPubkey }[key]
+  const stepWord = (key, cmd) => t.label[key] || { ver: t.firmware, board: t.board, role: t.role, lat: t.posLat, lon: t.posLon, pubkey: t.stepPubkey, config: t.stepConfig }[key]
     || (/^mqtt\d$/.test(key || "") ? fill(t.stepMqtt, { n: key.slice(4) }) : cmd);
-  const readStep = (key, cmd) => ({ key, cmd, label: stepWord(key, cmd) });
-  const bar = { timer: null, since: 0 };
+  const readStep = (key, cmd) => {
+    const page = key === "config" ? cmd.match(/ ([0-9a-z])$/)?.[1] : null;   // CFG-32e: page 0 has no number
+    return { key, cmd, label: page ? fill(t.stepConfigPart, { n: parseInt(page, 36) + 1 }) : stepWord(key, cmd) };
+  };
+  const bar = { timer: null, since: 0, quietAt: 0 };
   const barPlan = (plan) => { if (state.prog) { state.prog.add("read", plan.map((c) => readStep(c.key, c.cmd))); state.prog.planned = true; } drawProg(); };
   // A planned reading that followed from another one was not sent.
   const barRead = (rd) => {
@@ -1131,6 +1134,9 @@ function init(root) {
   }
   function drawWait() {
     const c = state.prog?.current, w = $("cc-wait");
+    // CFG-32f: after a flooded login the page waits for the mesh before its first command.
+    const quiet = Math.ceil((bar.quietAt - Date.now()) / 1000);
+    if (!c && bar.timer && quiet > 0) { w.textContent = fill(t.barFlood, { s: quiet }); return; }
     if (!c || !bar.timer) { w.textContent = ""; return; }
     const last = state.remoteLink?.last;
     const max = Math.round((last ? state.remoteLink._waitMs(last) : MIN_WAIT_MS) / 1000);
@@ -1259,6 +1265,7 @@ function init(root) {
         onClock: (secs, now) => { clock.textContent = clockWarning(secs, now, t); },
         onRaw: (text) => addRaw(performance.now(), text),
         onLogin: (sent) => { guard.loginSent(pick.key, { flood: sent.flood, hops: pick.hops, radio }); drawProg(); },
+        onFloodWait: (ms) => { bar.quietAt = Date.now() + ms; p.reply("login", true); drawProg(); },
         work: async () => {
           p.reply("login", true);
           drawProg();
@@ -1287,7 +1294,7 @@ function init(root) {
       const out = r.result === "admin" || r.result === "guest" ? (r.loggedOut ? t.loginLoggedOut : t.loginNoLogout) : "";
       // CFG-38: a read's status goes to the top of its report (drawRemoteStatus); this step keeps the login's.
       if (got && !mend && !got.stopped) {
-        said.push(fill(!got.unread.length ? t.remoteReadDone : got.quick && !got.halted ? t.remoteQuickDone : restable() ? t.remotePartial : t.remotePartialEnd, { n }));
+        said.push(fill(!got.unread.length ? t.remoteReadDone : got.quick && !got.halted && got.config?.state !== "partial" ? t.remoteQuickDone : restable() ? t.remotePartial : t.remotePartialEnd, { n }));
         if (p.retried) said.push(fill(t.remoteRetried, { n: p.retried }));
         said.push(fill(t.remoteAir, { used: num(Math.round(guard.usedS(pick.key) * 10) / 10), budget: guard.limits.budgetS }));
         state.remoteSaid = [...said, out].filter(Boolean);

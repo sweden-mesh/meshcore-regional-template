@@ -13,7 +13,18 @@ import { readFileSync, existsSync, statSync, mkdirSync } from "node:fs";
 import { join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = fileURLToPath(new URL("../exampleNational/public/", import.meta.url));
+// CC_ROOT: another built site to check (its public/); CC_HEADERS: a Cloudflare Pages _headers file whose `/*` headers go
+// with every answer, so a site's own Content-Security-Policy and Permissions-Policy are in force as when it is live.
+const ROOT = process.env.CC_ROOT ? join(process.env.CC_ROOT, "/") : fileURLToPath(new URL("../exampleNational/public/", import.meta.url));
+const HEADERS = {};
+if (process.env.CC_HEADERS) {
+  let all = false;
+  for (const line of readFileSync(process.env.CC_HEADERS, "utf8").split("\n")) {
+    if (/^\S/.test(line)) all = line.trim() === "/*";
+    else if (all && line.includes(":")) HEADERS[line.slice(0, line.indexOf(":")).trim()] = line.slice(line.indexOf(":") + 1).trim();
+  }
+  delete HEADERS["Strict-Transport-Security"];   // served over http here
+}
 const RULES = JSON.stringify(JSON.parse(readFileSync(new URL("../tests/data/node-rules-vectors.json", import.meta.url), "utf8")).rules);
 const BEACON = "https://beacon.meshcoresverige.se/api/v1";
 // CFG-25: the position's map is the front page's: its library from the site, its basemap from the tile host
@@ -32,11 +43,11 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 
 const server = createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-  if (p === "/data/node-rules.json") { res.writeHead(200, { "Content-Type": "application/json" }); res.end(RULES); return; }
+  if (p === "/data/node-rules.json") { res.writeHead(200, { ...HEADERS, "Content-Type": "application/json" }); res.end(RULES); return; }
   if (p.endsWith("/")) p += "index.html";
   const f = join(ROOT, p);
   if (!f.startsWith(ROOT) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { "Content-Type": TYPES[extname(f)] || "application/octet-stream" });
+  res.writeHead(200, { ...HEADERS, "Content-Type": TYPES[extname(f)] || "application/octet-stream" });
   res.end(readFileSync(f));
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -69,6 +80,9 @@ function fakeSerial() {
       // CONTENT-SV-39: a new Observer's slot 2, left on LetsMesh EU; the map's server in slot 1.
       "get mqtt1.preset": "> meshat.se", "get mqtt2.preset": "> analyzer-eu", "get mqtt3.preset": "> none", "get mqtt4.preset": "> none", "get mqtt5.preset": "> none", "get mqtt6.preset": "> none" };
     if (cmd in gets) return { reply: gets[cmd] };
+    // CFG-32e: __ccConfig: the answers to `get config` and its pages, by command; a list: one answer a time, the last kept.
+    const conf = window.__ccConfig?.[cmd];
+    if (conf) return { reply: Array.isArray(conf) ? (conf.length > 1 ? conf.shift() : conf[0]) : conf };
     if (cmd === "region") return { text: tree() };
     if (cmd === "neighbors") return { reply: "AABBCCDD:3600:24\nEE00FF11:20000:-10" };
     if (cmd === "reboot") return { drop: true };
@@ -1018,7 +1032,7 @@ async function runCompanion(road, en, variant = "") {
   await page.click(dropping ? "#cc-queue-drop" : "#cc-queue-retry");
   if (shots && road === "usb" && !variant) {
     // The bar mid-read, at 1440 and 390 px, light and dark.
-    await page.waitForFunction(() => /^Läser 1\d /.test(document.getElementById("cc-now").textContent), { timeout: 20000 });
+    await page.waitForFunction(() => /^Läser 1\d /.test(document.getElementById("cc-now").textContent), { timeout: 40000 });
     for (const [w, dark] of [[1440, false], [1440, true], [390, true], [390, false]]) {
       await page.setViewport({ width: w, height: 900 });
       await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }]);
@@ -1028,7 +1042,7 @@ async function runCompanion(road, en, variant = "") {
     await page.setViewport({ width: 1440, height: 900 });
     await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
   }
-  await page.waitForFunction(() => /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent), { timeout: 20000 });
+  await page.waitForFunction(() => /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent), { timeout: 40000 });   // a flooded login: 10 s more (CFG-32f)
   const after = await page.evaluate(() => ({ status: document.getElementById("cc-login-status").textContent, clock: document.getElementById("cc-login-clock").textContent,
     field: document.getElementById("cc-login-pw").value, raw: document.getElementById("cc-raw-log").textContent, url: location.href,
     local: JSON.stringify(Object.entries(localStorage)), session: JSON.stringify(Object.entries(sessionStorage)), probes: window.__cc.probes.slice() }));
@@ -1302,6 +1316,87 @@ async function runCompanion(road, en, variant = "") {
   if (shots) await page.screenshot({ path: `${shots}/remote-${road}${en ? "-en" : ""}${variant ? `-${variant}` : ""}.png`, fullPage: true });
   ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
   await page.close();
+}
+
+// CFG-32e/f: a check over the mesh of a build with `get config`, each case on a page of its own: the commands sent, the
+// report's rows, the bar and Read the rest. The strings are the firmware's (tests/data/get-config-v1.json).
+const LOU24 = "esp32s3-v1.19.0-lou-24-asarrc-observer-aa69225 (Build: 23 Dec 2026)";
+const CONFIGS = JSON.parse(readFileSync(new URL("../tests/data/get-config-v1.json", import.meta.url), "utf8")).vectors;
+const configPages = (name) => Object.fromEntries(CONFIGS.find((v) => v.name === name).pages.map((p, i) => [i ? `get config ${i}` : "get config", p]));
+async function runConfig(name, { config = null, ver = LOU24, quick = false, flood = false, lose = null, en = false, width = 1440, dark = false }, check) {
+  const tag = `get config, ${name}${en ? " en" : ""}`;
+  const page = await browser.newPage();
+  await page.setViewport({ width, height: 900, hasTouch: width < 500 });
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }]);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  await page.setRequestInterception(true);
+  page.on("request", (r) => (r.url().startsWith(BEACON) ? r.respond({ status: 404, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: "{}" }) : r.continue()));
+  await page.evaluateOnNewDocument((c, v, l) => { window.__ccBluetooth = true; window.__ccConfig = c; window.__ccVer = v; window.__ccLose = l; }, config, ver, lose);
+  await page.evaluateOnNewDocument(fakeSerial);
+  await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
+  await page.goto(base + (en ? "/en/wizard/config-check/" : "/wizard/konfigkoll/"), { waitUntil: "networkidle0" });
+  await page.click("#cc-connect-ble");
+  await page.waitForFunction(() => !document.getElementById("cc-choice-step").hidden, { timeout: 30000 });
+  await page.evaluate((f) => { if (!f) window.__ccContacts.find((c) => c[1] === 0xf4)[35] = 0; }, flood);
+  await page.click("#cc-pick-remote");
+  await page.waitForFunction(() => document.querySelectorAll("#cc-remote-list li").length > 0, { timeout: 15000 });
+  await page.$eval("#cc-remote-list input[value^=F4F5F6]", (x) => x.click());
+  await page.evaluate(() => { window.__ccWait = []; const w = document.getElementById("cc-wait"); new MutationObserver(() => window.__ccWait.push(w.textContent)).observe(w, { childList: true, subtree: true, characterData: true }); });
+  const login = async (button) => {
+    const k = await page.evaluate(() => window.__cc.remote || 0), n = await page.evaluate(() => window.__cc.log.length), t = Date.now();
+    await page.type("#cc-login-pw", "hemlig-7Q");
+    await page.click(button);
+    await page.waitForFunction((x) => window.__cc.remote > x && /(logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 90000 }, k);
+    return page.evaluate((c, ms) => ({ ms, asked: window.__cc.log.slice(c), status: document.getElementById("cc-remote-status").textContent, rest: document.getElementById("cc-remote-rest-box").checkVisibility(),
+      rows: Object.fromEntries([...document.querySelectorAll("#cc-rows .cc-row")].map((x) => [x.dataset.key, { v: x.dataset.verdict, found: x.querySelector(".cc-found").textContent, html: x.querySelector(".cc-found").innerHTML }])),
+      steps: [...document.querySelectorAll("#cc-steps li")].map((li) => [li.dataset.cmd, li.dataset.state, li.textContent]), air: document.getElementById("cc-fact-air").textContent, wait: window.__ccWait.slice(),
+      wide: document.documentElement.scrollWidth <= innerWidth, texts: JSON.parse(document.getElementById("cc-texts").dataset.texts) }), n, Date.now() - t);
+  };
+  const r = await login(quick ? "#cc-login-quick" : "#cc-login-go");
+  await check(r, tag, { page, login });
+  if (shots) await page.screenshot({ path: `${shots}/config-${name.replace(/\W+/g, "-")}${en ? "-en" : ""}-${width}.png`, fullPage: true });
+  ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
+  await page.close();
+}
+async function runConfigAll() {
+  const noneOf = (r, v) => !Object.values(r.rows).some((x) => x.v === v);
+  const singles = (r) => ["board", "region", "get tx", "get owner.info", "get mqtt6.preset"].every((c) => r.asked.includes(c));
+  // One page, after a flooded login: the wait said, two commands, and an owner's text with markup shown as text.
+  const EVIL = "<img src=x onerror=window.__ccRun=1>";
+  const one = `c1,Heltec V3,SE-JKP-Torpa,57.7826,14.1618,se-jkp@ * eu europe se!,869618,62.5,8,8,16,1,1,47,0,10,121100,JKG,meshat.se,${EVIL.length}:${EVIL}`;
+  await runConfig("one page", { config: { "get config": one }, flood: true }, async (r, tag, { page }) => {
+    ok(r.asked.join() === "ver,get config" && r.steps.map((x) => x[0]).join() === "login,ver,get config" && r.steps[2][2].startsWith(r.texts.stepConfig), `${tag}: two commands: ${JSON.stringify(r.steps)}`);
+    ok(r.ms >= 10000 && r.wait.some((x) => x === r.texts.barFlood.replace("{s}", "10")), `${tag}: the wait after the flooded login, said: ${r.ms} ms, ${r.wait.find((x) => /10/.test(x))}`);
+    ok(!r.rest && noneOf(r, "notread") && noneOf(r, "notquick") && r.rows.tx.found.includes("16") && r.rows.home.v === "ok" && r.rows.regions.v === "ok" && r.rows.default.v === "ok" && r.rows.radio.v === "ok", `${tag}: every row read and judged: ${JSON.stringify(Object.entries(r.rows).map(([k, x]) => [k, x.v]))}`);
+    ok(r.rows.owner.found.includes(EVIL) && !/<img/.test(r.rows.owner.html) && !(await page.evaluate(() => window.__ccRun)), `${tag}: the owner's text is text: ${r.rows.owner.html}`);
+  });
+  await runConfig("one page, quick", { config: { "get config": one }, quick: true, en: true, width: 390, dark: true }, (r, tag) => {
+    ok(r.asked.join() === "ver,get config" && !r.rest && noneOf(r, "notquick") && r.ms < 10000 && r.wide, `${tag}: two commands, nothing left, no wait after a direct login: ${r.asked.join(", ")} / ${r.ms} ms / ${r.status}`);
+  });
+  await runConfig("several pages", { config: configPages("heavy") }, (r, tag) => {
+    ok(r.asked.join() === "ver,get config,get config 1,get config 2" && r.steps.every((x) => x[1] === "done") && r.steps[4][2].startsWith(r.texts.stepConfigPart.replace("{n}", "3")), `${tag}: three pages, named on the bar: ${JSON.stringify(r.steps)}`);
+    ok(!r.rest && noneOf(r, "notread") && /Lars Öberg/.test(r.rows.owner.found) && /se-jkp-aneby/.test(r.rows.regions.found), `${tag}: the pages joined: ${r.rows.owner.found}`);
+  });
+  await runConfig("a lost page", { config: configPages("heavy"), lose: ["get config 1"], quick: true }, async (r, tag, { page, login }) => {
+    ok(r.asked.join() === "ver,get config,get config 1,get config 1,get config 2" && r.rows.tx.v === "notread" && r.rest && r.status.includes(r.texts.remotePartial.split("{n}")[1]), `${tag}: not read, Read the rest offered: ${r.asked.join(", ")} / ${r.status}`);
+    await page.evaluate(() => { window.__ccLose = null; });
+    const rest = await login("#cc-remote-rest");
+    ok(rest.asked.join() === "get config 1" && !rest.rest && noneOf(rest, "notread") && /Lars Öberg/.test(rest.rows.owner.found), `${tag}: Read the rest asks for that page alone: ${rest.asked.join(", ")} / ${rest.status}`);
+  });
+  const owner40 = configPages("loutest-owner-40"), bad = owner40["get config 1"].replace("070", "071");
+  await runConfig("a bad crc once", { config: { ...owner40, "get config 1": [bad, owner40["get config 1"]] } }, (r, tag) => {
+    ok(r.asked.join() === "ver,get config,get config 1,get config,get config 1" && r.rows.owner.found.includes("070-000") && r.steps.length === 6, `${tag}: all pages once more: ${r.asked.join(", ")}`);
+  });
+  await runConfig("a bad crc twice", { config: { ...owner40, "get config 1": bad } }, (r, tag) => {
+    ok(r.asked.filter((c) => c.startsWith("get config")).length === 4 && singles(r) && noneOf(r, "notread") && !r.rows.owner.found.includes("071"), `${tag}: the single commands: ${r.asked.join(", ")}`);
+  });
+  for (const [name, config, ver, asks] of [["unsupported", null, LOU24, 1], ["an unknown version", { "get config": one.replace("c1,", "c2,") }, LOU24, 1], ["a stock build", { "get config": one }, "v1.19.0 (Build: 1 Jan 2026)", 0]]) {
+    await runConfig(name, { config, ver }, (r, tag) => {
+      ok(r.asked.filter((c) => c.startsWith("get config")).length === asks && ["board", "region", "get tx", "get owner.info"].every((c) => r.asked.includes(c)) && noneOf(r, "notread") && r.rows.tx.found.includes("22"), `${tag}: ${asks ? "asked once, then" : "not asked;"} the single commands: ${r.asked.join(", ")}`);
+    });
+  }
 }
 
 // CFG-35: a companion whose name holds markup: shown as text after the kind, in parentheses, and nowhere run as HTML.
@@ -1620,8 +1715,11 @@ try {
   }
   // CFG-34, CFG-46: CC_ONLY=bleoff runs only the Bluetooth warning and the pager.
   if (process.env.CC_ONLY === "bleoff") { await runBleOffAll(); await runPagerAll(); throw "only"; }
+  // CFG-32e: CC_ONLY=config runs only the cases of `get config`.
+  if (process.env.CC_ONLY === "config") { await runConfigAll(); throw "only"; }
   await runBleOffAll();
   await runPagerAll();
+  await runConfigAll();
   await runNoBle(FIREFOX, false, 1440, false, "Firefox kan inte ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android.");
   await runNoBle(FIREFOX, true, 1440, true, "Firefox cannot connect with Bluetooth. Use Chrome or Edge on a computer or Android.");
   await runNoBle(IPHONE, false, 390, false, "Ingen webbläsare på iPhone eller iPad kan ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android.");

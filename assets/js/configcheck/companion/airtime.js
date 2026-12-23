@@ -13,6 +13,7 @@
 import { utf8Bytes } from "../../namecheck.js";
 import { COMMANDS } from "../reader.js";
 import { takesTag } from "./remote.js";
+import { isConfigCommand, CONFIG_PAGE_BYTES } from "./getconfig.js";
 
 export const LIMITS = Object.freeze({ budgetS: 180, logins: 3, floodGapMs: 5 * 60 * 1000, floodRelays: 30 });
 // The login request (the sender's key inside) and its reply, from the plan's table.
@@ -40,9 +41,11 @@ export function textBytes(text, relays = 0, hash = 1) {
   return 6 + Math.max(0, relays) * hash + 16 * Math.ceil((5 + utf8Bytes(String(text))) / 16);
 }
 
-// The reads the page sends (reader.js COMMANDS, and `neighbors`): only these are retried after a timeout.
+// The reads the page sends (reader.js COMMANDS, `get config` and `neighbors`): only these are retried after a timeout.
 const READS = new Set([...COMMANDS.map((c) => c.cmd), "neighbors"]);
-export const isRead = (cmd) => READS.has(String(cmd).replace(/^\d\d\|/, ""));
+export const isRead = (cmd) => READS.has(String(cmd).replace(/^\d\d\|/, "")) || isConfigCommand(cmd);
+// CFG-32f: the reply to reckon with before a command goes: a full page and its tag for `get config`, else the shortest.
+const expected = (cmd) => (isConfigCommand(cmd) ? "x".repeat(3 + CONFIG_PAGE_BYTES) : "");
 
 export class AirtimeGuard {
   constructor({ limits = LIMITS, now = () => Date.now() } = {}) {
@@ -53,6 +56,7 @@ export class AirtimeGuard {
   _add(key, s) { const k = String(key).toUpperCase(); this.used.set(k, (this.used.get(k) || 0) + s); }
   _times(flood, hops) { return flood ? this.limits.floodRelays : Math.max(0, hops) + 1; }
 
+  // Both ways: a flooded login's answer floods too (measured 2026-12-23: 13.4 s and 9.0 s over 15 and 19 relays).
   loginCost({ flood, hops = 0, radio = PRESET }) {
     return (timeOnAir(LOGIN_BYTES + (flood ? 0 : hops), radio) + timeOnAir(LOGIN_REPLY_BYTES + (flood ? 0 : hops), radio)) * this._times(flood, hops);
   }
@@ -82,10 +86,10 @@ export class AirtimeGuard {
   }
 
   // Why `cmd` may not go to `key`, or null: { why: "flooded" } (commands go direct only) or { why: "budget" } (the
-  // command and the shortest reply would pass the budget).
+  // command and the reply it must expect, `expected`, would pass the budget).
   canSend(key, cmd, { flood = false, hops = 0, radio = PRESET, hash = 1 }) {
     if (flood || hops < 0) return { why: "flooded" };
-    if (this.usedS(key) + this.cost(cmd, "", { hops, radio, hash }) > this.limits.budgetS) return { why: "budget" };
+    if (this.usedS(key) + this.cost(cmd, expected(cmd), { hops, radio, hash }) > this.limits.budgetS) return { why: "budget" };
     return null;
   }
 

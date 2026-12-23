@@ -14,6 +14,9 @@
 import { utf8Bytes } from "../../namecheck.js";
 import { MAX_PASSWORD, getDeviceTime, currTime, RESP } from "./frames.js";
 
+// CFG-32f: after a flooded login, the wait before the first command. The login and its answer, which floods too, were
+// still being relayed 12 s after the login on 2026-12-23, and a command sent at 3 s was lost under them.
+export const FLOOD_WAIT_MS = 10000;
 export const CLOCK_SLACK_S = 60;     // a companion clock this far behind the browser's is still fine
 
 // Why `password` cannot be sent, or null: "empty", or "long" (over 15 bytes: the repeater would read a
@@ -62,17 +65,18 @@ export const rawLogin = (result) => `login → ${result}`;
 // then the logout. `password` is used once and not kept. Returns { result, clock, loggedOut }.
 // `remote` is a RemoteLink on `companion`; `onClock(secs, nowMs)` gets the clock before the login is sent,
 // `onRaw(text)` the raw log's login line, `onLogin(sent)` the login's 06 SENT ({ flood, timeoutMs }) once it went
-// on the air, whatever its answer (CFG-31e counts its airtime).
-export async function loginSession({ companion, remote, key, password, now = () => Date.now(), onClock = () => {}, onRaw = () => {}, onLogin = () => {}, work = async () => {} }) {
+// on the air, whatever its answer (CFG-31e counts its airtime), `onFloodWait(ms)` the wait after a flooded login.
+export async function loginSession({ companion, remote, key, password, now = () => Date.now(), onClock = () => {}, onRaw = () => {}, onLogin = () => {}, onFloodWait = () => {}, floodWaitMs = FLOOD_WAIT_MS, work = async () => {} }) {
   const problem = passwordProblem(password);
   if (problem) return { result: problem, clock: null, loggedOut: false };
   const clock = await readClock(companion);
   const clockAt = now();
   onClock(clock, clockAt);
-  let result;
+  let result, flooded = false;
   try {
     const r = await remote.login(key, password);
     result = r.result;
+    flooded = r.flood;
     onLogin({ flood: r.flood, timeoutMs: r.timeoutMs });
   } catch (e) {
     if (e?.message === "disconnected") throw e;
@@ -82,7 +86,13 @@ export async function loginSession({ companion, remote, key, password, now = () 
   onRaw(rawLogin(result));
   let loggedOut = false;
   try {
-    if (result === "admin") await work();
+    if (result === "admin") {
+      if (flooded && floodWaitMs > 0) {
+        onFloodWait(floodWaitMs);
+        await new Promise((done) => setTimeout(done, floodWaitMs));
+      }
+      await work();
+    }
   } finally {
     if (remote.key) loggedOut = await remote.logout().catch(() => false);
   }

@@ -1855,6 +1855,12 @@ other = "no reply"
 other = "Public key"
 [cc_stepmqtt]
 other = "MQTT slot {n}"
+[cc_stepconfig]
+other = "All settings"
+[cc_stepconfigpart]
+other = "All settings, part {n}"
+[cc_barflood]
+other = "The repeaters are passing the login on. The page waits {s} s so its first command does not collide with them."
 [cc_remotetable]
 other = "Faults: {faults}, advice: {advice}, in the table just below."
 [cc_remotetableok]
