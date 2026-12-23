@@ -17,6 +17,8 @@
 -}}
 {{- /* B-381: the config check, national sites only (the rule set /data/node-rules.json is theirs). */ -}}
 {{- if site.Params.national -}}
+  {{- /* CFG-43: the companion's quick setup, beside the repeater's: Konfigkollen's code in its companion-quick mode. */ -}}
+  {{- $pages = $pages | append (dict "path" "companion-snabb" "weight" 15 "title" (T "wz_cquick_title") "description" (T "wz_cquick_desc") "intro" (T "wz_cquick_intro") "shortcode" "config-check mode=\"companion-quick\"") -}}
   {{- $pages = $pages | append (dict "path" "konfigkoll" "weight" 70 "title" (T "cc_title") "description" (T "cc_desc") "intro" (T "cc_intro") "shortcode" "config-check"
     "url" (cond $en "/en/wizard/config-check/" "") "aliases" (cond $en (slice "/tools/config-check/") (slice "/verktyg/konfigkoll/"))) -}}
 {{- end -}}

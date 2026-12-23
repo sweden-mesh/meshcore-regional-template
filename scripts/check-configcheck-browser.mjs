@@ -137,9 +137,12 @@ function fakeSerial() {
   const CHANNELS = ["Public", "#test-se-jkp", "", "#wardriving"];
   // CFG-29f: the settings it keeps (window.__cc.comp), changed by the writes Mend sends (companion/mend.js), as
   // MyMesh.cpp applies them to _prefs at once; __ccCompCr: it starts on another coding rate (a fault).
-  const comp = { tx: 22, name: window.__ccCompName || "SE-JKP-Kompis", freq: 869618, bw: 62500, sf: 8, cr: window.__ccCompCr || 8, scope: "se-jkp", written: [] };
+  const comp = { tx: 22, name: window.__ccCompName || "SE-JKP-Kompis", freq: 869618, bw: 62500, sf: 8, cr: window.__ccCompCr || 8, scope: "se-jkp", written: [],
+    lat: 57782600, lon: 14161800, pathHash: 2, other: [1, 0, 0x15, 1] };
+  // CFG-43: __ccCompFresh: as it comes from the flasher: named by its key, no position, no region, another radio, 1-byte path hash.
+  if (window.__ccCompFresh) Object.assign(comp, { name: "01020304", tx: 14, lat: 0, lon: 0, scope: null, freq: 868100, bw: 250000, sf: 11, cr: 5, pathHash: 0 });
   window.__cc.comp = comp;
-  const selfInfo = () => Uint8Array.from([5, 1, comp.tx, 30, ...Array.from({ length: 32 }, (_, i) => i + 1), ...u32(57782600), ...u32(14161800), 0, 0, 0, 0,
+  const selfInfo = () => Uint8Array.from([5, 1, comp.tx, 30, ...Array.from({ length: 32 }, (_, i) => i + 1), ...u32(comp.lat), ...u32(comp.lon), ...comp.other,
     ...u32(comp.freq), ...u32(comp.bw), comp.sf, comp.cr, ...enc.encode(comp.name)]);
   const text = (b) => new TextDecoder().decode(Uint8Array.from(b.slice(0, b.indexOf(0) < 0 ? b.length : b.indexOf(0))));
   // CFG-31j: `ago`, the seconds since its last advert (0: none stored).
@@ -156,13 +159,17 @@ function fakeSerial() {
   window.__ccMsg = (text) => Uint8Array.from([0x10, 20, 0, 0, ...Array.from({ length: 6 }, (_, i) => 0xaa + i), 2, 0, ...u32(Math.floor(Date.now() / 1000)), ...enc.encode(text)]);
   function companionAnswer(p) {
     if (p[0] === 1) { handed = false; return [Uint8Array.of(0x83), selfInfo()]; }
-    if ([8, 11, 12, 63].includes(p[0])) {
+    if ([8, 11, 12, 63, 14, 38, 61].includes(p[0])) {
       comp.written.push([...p].map((b) => b.toString(16).padStart(2, "0")).join(""));
       const v = new DataView(Uint8Array.from(p).buffer);
       if (p[0] === 8) comp.name = text([...p].slice(1));
       if (p[0] === 12) comp.tx = p[1];
       if (p[0] === 11) Object.assign(comp, { freq: v.getUint32(1, true), bw: v.getUint32(5, true), sf: p[9], cr: p[10] });
       if (p[0] === 63) comp.scope = text([...p].slice(1, 32));
+      // CFG-43: the position (int32 x 1e6), sharing it (the other-params bytes), the path hash size.
+      if (p[0] === 14) Object.assign(comp, { lat: v.getInt32(1, true), lon: v.getInt32(5, true) });
+      if (p[0] === 38) comp.other = [p[4], p[3], p[2], p[1]];
+      if (p[0] === 61) comp.pathHash = p[2];
       return [Uint8Array.of(0)];
     }
     if (p[0] === 0x0a) {
@@ -170,9 +177,9 @@ function fakeSerial() {
       if (queue.length) { handed = true; return [queue[0]]; }
       return [Uint8Array.of(0x0a)];
     }
-    if (p[0] === 22) return [Uint8Array.from([13, 14, 175, 8, ...PIN, ...pad("3 Dec 2026", 12), ...pad("Heltec V4", 40), ...pad("v1.19.0", 20), 0, 0])];
+    if (p[0] === 22) return [Uint8Array.from([13, 14, 175, 8, ...PIN, ...pad("3 Dec 2026", 12), ...pad("Heltec V4", 40), ...pad("v1.19.0", 20), 0, comp.pathHash])];
     if (p[0] === 31) return [p[1] >= 8 ? Uint8Array.of(1, 2) : Uint8Array.from([18, p[1], ...pad(CHANNELS[p[1]] || "", 32), ...(CHANNELS[p[1]] ? SECRET : new Array(16).fill(0))])];
-    if (p[0] === 64) return [window.__ccScopeOld ? Uint8Array.of(1, 1) : Uint8Array.from([28, ...pad(comp.scope, 31), ...new Array(16).fill(0xcc), 0])];
+    if (p[0] === 64) return [window.__ccScopeOld ? Uint8Array.of(1, 1) : comp.scope == null ? Uint8Array.of(28) : Uint8Array.from([28, ...pad(comp.scope, 31), ...new Array(16).fill(0xcc), 0])];
     // CFG-31c: GET_CONTACTS: three repeaters (one with no path), a room server and a chat contact.
     if (p[0] === 4) return [Uint8Array.of(2, CONTACTS.length, 0, 0, 0), ...CONTACTS, Uint8Array.of(4, 0, 0, 0, 0)];
     // CFG-31d: the clock (05 -> 09, __ccClockBehind seconds behind the browser's), the login (1A -> 06 SENT, then
@@ -1360,10 +1367,164 @@ async function runNoBle(ua, en, width, dark, want) {
   ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
   await page.close();
 }
+// CFG-43: the companion's quick setup, over USB and over Bluetooth, on its own page (/wizard/companion-snabb/) and in
+// Konfigkollen for a companion that looks new. Checks the steps (name, radio, region, then the position folded away and
+// last), that no password, Observer or Wi-Fi field is offered, the frames sent (and nothing before the confirm), the
+// read-back and the report after it. `where`: "wizard" or "konfigkoll"; `pos`: pick a position ("map" or "fields",
+// the map library blocked); `width`/`dark` for the screenshots.
+async function runCompanionQuick(road, en, where, { pos = null, width = 1440, dark = false, fresh = true } = {}) {
+  const tag = `companion quick ${where} ${road}${en ? " en" : ""}${pos ? ` pos ${pos}` : ""}${fresh ? "" : " configured"} ${width}${dark ? " dark" : ""}`;
+  const page = await browser.newPage();
+  await page.setViewport({ width, height: 900, hasTouch: width < 500 });
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }]);
+  const errors = [], foreign = [];
+  await page.setRequestInterception(true);
+  page.on("request", (r) => {
+    if (pos === "fields" && /maplibre-gl\.mjs$/.test(r.url())) { r.abort(); return; }
+    if (r.url().startsWith(BEACON)) { r.respond({ status: 404, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: '{"error":{"code":"not_found"}}' }); return; }
+    if (!r.url().startsWith(base) && !r.url().startsWith("data:") && !r.url().startsWith(TILES)) foreign.push(r.url());
+    r.continue();
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  await page.evaluateOnNewDocument((road, fresh) => { if (road === "usb") window.__ccCompanion = true; else window.__ccBluetooth = true; window.__ccCompFresh = fresh; }, road, fresh);
+  await page.evaluateOnNewDocument(fakeSerial);
+  await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
+  const url = where === "wizard" ? (en ? "/en/wizard/companion-snabb/" : "/wizard/companion-snabb/") : (en ? "/en/wizard/config-check/" : "/wizard/konfigkoll/");
+  await page.goto(base + url, { waitUntil: "networkidle0" });
+  const shot = async (name) => {
+    if (!shots) return;
+    await page.evaluate(() => new Promise((done) => {
+      const m = document.getElementById("cc-cquick-map")?.mapInstance;
+      if (!m || !document.getElementById("cc-cquick-posbox").open) { done(); return; }
+      setTimeout(() => { setTimeout(done, 15000); m.once("idle", done); m.triggerRepaint(); }, 400);
+    }));
+    await page.screenshot({ path: join(shots, `cquick-${where}-${road}${en ? "-en" : ""}-${width}${dark ? "-dark" : ""}-${name}.png`), fullPage: true });
+  };
+  await page.click(road === "usb" ? "#cc-connect" : "#cc-connect-ble");
+  if (where === "konfigkoll") {
+    await page.waitForFunction(() => !document.getElementById("cc-choice-step").hidden, { timeout: 30000 });
+    await page.click("#cc-pick-comp");
+  }
+  await page.waitForFunction(() => document.getElementById("cc-companion-step") && !document.getElementById("cc-status").textContent.match(/^(Läser|Reading)/) && window.__cc.probes.some((x) => /^(ble )?40$/.test(x)), { timeout: 30000 });
+  await page.waitForFunction(() => document.getElementById("cc-cquick-step").checkVisibility() || document.getElementById("cc-companion-step").checkVisibility(), { timeout: 10000 });
+  const v = await page.evaluate(() => {
+    const step = document.getElementById("cc-cquick-step"), seen = (id) => document.getElementById(id).checkVisibility();
+    const parts = [...step.querySelectorAll("#cc-cquick-name, #cc-cquick-radio, #cc-cquick-scope, #cc-cquick-posbox, #cc-cquick-go")].map((e) => e.id);
+    const text = step.textContent.replace(/\u00ad/g, "");
+    return { quick: seen("cc-cquick-step"), report: seen("cc-companion-step"), mend: seen("cc-comp-mend"), choice: seen("cc-choice-step"), parts,
+      legend: step.querySelector("legend").textContent.replace(/\u00ad/g, "").trim(), name: document.getElementById("cc-cquick-name").value, go: document.getElementById("cc-cquick-go").disabled,
+      open: document.getElementById("cc-cquick-posbox").open, summary: document.querySelector("#cc-cquick-posbox > summary").textContent,
+      last: document.getElementById("cc-cquick-posbox").compareDocumentPosition(document.getElementById("cc-cquick-scope")) & Node.DOCUMENT_POSITION_PRECEDING,
+      inputs: [...step.querySelectorAll("input")].map((i) => `${i.type}#${i.id}`), banned: /lösenord|password|observer|mqtt|wi-?fi|iata/i.test(text.replace(/Lösenord och nycklar rörs inte|Passwords and keys are not touched/, "")),
+      lines: Object.fromEntries([...step.querySelectorAll(".cc-cquick-list li")].map((l) => [l.dataset.key, l.dataset.state])),
+      why: document.getElementById("cc-cquick-why").textContent, offer: seen("cc-cquick-offer"), sent: window.__cc.comp.written.length };
+  });
+  if (!fresh) {
+    // Configured: Konfigkollen shows the report, with the quick setup one button away; nothing put away.
+    ok(!v.quick && v.report && v.offer, `${tag}: a configured companion gets the report, quick setup offered from it: ${JSON.stringify([v.quick, v.report, v.offer])}`);
+    await page.click("#cc-cquick-open");
+    const o = await page.evaluate(() => ({ quick: document.getElementById("cc-cquick-step").checkVisibility(), report: document.getElementById("cc-companion-step").checkVisibility(), name: document.getElementById("cc-cquick-name").value }));
+    ok(o.quick && o.report && o.name === "SE-JKP-Kompis", `${tag}: the button opens it, the name its own: ${JSON.stringify(o)}`);
+    ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
+    await page.close();
+    return;
+  }
+  const num = where === "wizard" ? "2" : "3";
+  ok(v.quick && !v.report && !v.mend && (where === "wizard" ? !v.choice : true), `${tag}: the quick setup alone; the report waits: ${JSON.stringify([v.quick, v.report, v.mend, v.choice])}`);
+  ok(v.legend === `${num} ${en ? "Quick setup" : "Snabbkonfiguration"}`, `${tag}: step ${num}: ${v.legend}`);
+  ok(JSON.stringify(v.parts) === '["cc-cquick-name","cc-cquick-radio","cc-cquick-scope","cc-cquick-posbox","cc-cquick-go"]' && v.last,
+    `${tag}: name, radio, region, then the position last: ${JSON.stringify(v.parts)}`);
+  ok(!v.open && v.summary === (en ? "Position – optional" : "Position – valfritt"), `${tag}: the position folded away: ${v.summary}`);
+  ok(!v.banned && !v.inputs.some((x) => /^password/.test(x)) && JSON.stringify(v.inputs) === '["text#cc-cquick-name","text#cc-cquick-lat","text#cc-cquick-lon"]',
+    `${tag}: no password, Observer or Wi-Fi field: ${JSON.stringify(v.inputs)}`);
+  ok(JSON.stringify(v.lines) === '{"radio":"set","pathHash":"set","tx":"ok","scope":"set"}', `${tag}: radio, path hash and region to be set, power kept: ${JSON.stringify(v.lines)}`);
+  ok(/01020304/.test(v.why) && v.why.split(",").length === 3, `${tag}: the three signs: ${v.why}`);
+  ok(v.name === "SE-JKP-" && v.go && v.sent === 0, `${tag}: the name starts with the county's prefix; nothing to send, nothing sent`);
+  await shot("1-form");
+  await page.focus("#cc-cquick-name");
+  await page.keyboard.press("End");
+  await page.keyboard.type("Kalle");
+  let want = null;
+  if (pos) {
+    await page.click("#cc-cquick-posbox > summary");
+    if (pos === "fields") {
+      await page.waitForFunction(() => !document.getElementById("cc-cquick-fields").hidden, { timeout: 10000 });
+      await page.type("#cc-cquick-lat", "57,78264");
+      await page.type("#cc-cquick-lon", "14.16179");
+      want = { lat: 57.783, lon: 14.162 };
+    } else {
+      await page.waitForSelector('#cc-cquick-map[data-ready="true"]', { timeout: 20000 });
+      await page.$eval("#cc-cquick-map", (e) => e.scrollIntoView({ block: "center" }));
+      const at = await page.$eval("#cc-cquick-map canvas", (c) => { const r = c.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+      await page.mouse.click(at.x, at.y);
+      await page.waitForFunction(() => document.querySelector("#cc-cquick-where dl"), { timeout: 5000 });
+      const shown = (await page.$eval("#cc-cquick-where", (e) => e.textContent)).match(/(\d+[,.]\d+)/g).map((x) => Number(x.replace(",", ".")));
+      want = { lat: shown[0], lon: shown[1] };
+      ok(Math.abs(want.lat - 57.6) < 0.6 && Math.abs(want.lon - 14.5) < 1.2 && String(want.lat).split(".")[1].length <= 3, `${tag}: a click on the map, in the county, rounded to 3 decimals: ${JSON.stringify(want)}`);
+    }
+    await shot("2-position");
+  }
+  ok(!(await page.$eval("#cc-cquick-go", (b) => b.disabled)), `${tag}: a name: the button is on`);
+  await page.click("#cc-cquick-go");
+  const plan = await page.$$eval("#cc-cquick-plan li", (l) => l.map((x) => x.dataset.key || "note"));
+  ok(JSON.stringify(plan) === (pos ? '["name","radio","pathHash","scope","position","note"]' : '["name","radio","pathHash","scope"]'), `${tag}: the confirm lists what is set: ${JSON.stringify(plan)}`);
+  ok((await page.evaluate(() => window.__cc.comp.written.length)) === 0, `${tag}: nothing written before the confirm`);
+  await shot("3-confirm");
+  await page.click("#cc-cquick-yes");
+  await page.waitForFunction(() => document.getElementById("cc-companion-step").checkVisibility() && document.getElementById("cc-cquick-log").children.length, { timeout: 30000 });
+  const after = await page.evaluate(() => ({ written: window.__cc.comp.written.slice(), comp: { ...window.__cc.comp, written: undefined },
+    log: [...document.querySelectorAll("#cc-cquick-log li")].map((l) => l.className), status: document.getElementById("cc-cquick-status").textContent,
+    rows: Object.fromEntries([...document.querySelectorAll("#cc-companion-rows .cc-row")].map((x) => [x.dataset.key, x.dataset.verdict])),
+    name: document.querySelector('#cc-companion-rows .cc-row[data-key="name"] .cc-found')?.textContent || "",
+    reread: window.__cc.probes.filter((x) => /^(ble )?0103/.test(x)).length, legend: document.querySelector("#cc-companion-step > legend").textContent.trim() }));
+  const codes = after.written.map((h) => h.slice(0, 2));
+  const wantCodes = pos ? ["08", "3d", "3f", "0e", "26", "0b"] : ["08", "3d", "3f", "0b"];
+  ok(JSON.stringify(codes) === JSON.stringify(wantCodes), `${tag}: the frames sent, the radio last: ${JSON.stringify(codes)}`);
+  const hexName = [...new TextEncoder().encode("SE-JKP-Kalle")].map((b) => b.toString(16).padStart(2, "0")).join("");
+  ok(after.written[0] === `08${hexName}` && after.written[1] === "3d0002" && after.written.at(-1).startsWith("0bf2440d0024f400000808"), `${tag}: name, path hash and radio byte for byte: ${after.written.join(" ")}`);
+  if (pos) {
+    const i32 = (n) => { const b = new DataView(new ArrayBuffer(4)); b.setInt32(0, Math.round(n * 1e6), true); return [0, 1, 2, 3].map((i) => b.getUint8(i).toString(16).padStart(2, "0")).join(""); };
+    ok(after.written[3] === `0e${i32(want.lat)}${i32(want.lon)}` && after.written[4] === "2601150101", `${tag}: the rounded position, and sharing it with the other bytes kept: ${after.written[3]} ${after.written[4]}`);
+  }
+  ok(after.comp.name === "SE-JKP-Kalle" && after.comp.scope === "se-jkp" && after.comp.freq === 869618 && after.comp.sf === 8 && after.comp.pathHash === 2, `${tag}: the companion has them: ${JSON.stringify(after.comp)}`);
+  ok(after.log.length === codes.length - (pos ? 1 : 0) && after.log.every((c) => c === "ok") && /(Klart|Done)/.test(after.status), `${tag}: read back, each item ok: ${JSON.stringify(after.log)} ${after.status}`);
+  ok(after.reread >= 2 && after.name.endsWith("SE-JKP-Kalle") && after.rows.radio === "ok" && after.rows.scope === "ok" && after.legend.startsWith(String(Number(num) + 1)),
+    `${tag}: the report after the read-back, step ${Number(num) + 1}: ${JSON.stringify([after.rows, after.name, after.legend])}`);
+  await shot("4-done");
+  ok(!foreign.length, `${tag}: no other origin asked: ${foreign.join(" ")}`);
+  ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
+  await page.close();
+}
+// CFG-43: a repeater on the companion's quick setup page is pointed to the repeater's, and nothing is read.
+async function runCompanionQuickRepeater() {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1440, height: 900 });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.evaluateOnNewDocument(fakeSerial);
+  await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
+  await page.goto(base + "/wizard/companion-snabb/", { waitUntil: "networkidle0" });
+  await page.click("#cc-connect");
+  await page.waitForFunction(() => !document.getElementById("cc-cquick-repeater").hidden, { timeout: 40000 });
+  const r = await page.evaluate(() => ({ link: document.querySelector("#cc-cquick-repeater a")?.getAttribute("href"), log: window.__cc.log.slice(),
+    steps: ["cc-report-step", "cc-cquick-step", "cc-companion-step"].filter((id) => !document.getElementById(id).hidden) }));
+  ok(/repeater-snabb\/$/.test(r.link) && !r.log.some((c) => c !== "ver" && !c.startsWith("get ")) && !r.steps.length, `companion quick wizard: a repeater is pointed to the repeater's quick setup, nothing written: ${JSON.stringify(r)}`);
+  ok(!errors.length, `companion quick wizard repeater: no errors: ${errors.join(" | ")}`);
+  await page.close();
+}
 const FIREFOX = "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0";
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1";
 
 try {
+  // CFG-43: CC_ONLY=cquick runs only the companion quick setup's cases (for a mutation check).
+  if (process.env.CC_ONLY === "cquick") {
+    await runCompanionQuick("usb", false, "wizard", { pos: "fields" });
+    await runCompanionQuick("bluetooth", false, "konfigkoll");
+    await runCompanionQuick("bluetooth", false, "konfigkoll", { fresh: false });
+    await runCompanionQuickRepeater();
+    throw "only";
+  }
   await runNoBle(FIREFOX, false, 1440, false, "Firefox kan inte ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android.");
   await runNoBle(FIREFOX, true, 1440, true, "Firefox cannot connect with Bluetooth. Use Chrome or Edge on a computer or Android.");
   await runNoBle(IPHONE, false, 390, false, "Ingen webbläsare på iPhone eller iPad kan ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android.");
@@ -1377,6 +1538,12 @@ try {
   await runCompanion("bluetooth", true, "fail");
   await runCompanion("usb", false, "boot");
   await runCompanion("usb", false, "mend");
+  await runCompanionQuick("usb", false, "wizard", { pos: "fields" });
+  await runCompanionQuick("bluetooth", true, "wizard", { pos: "map" });
+  await runCompanionQuick("bluetooth", false, "konfigkoll");
+  await runCompanionQuick("usb", true, "konfigkoll", { pos: "map", width: 390, dark: true });
+  await runCompanionQuick("bluetooth", false, "konfigkoll", { fresh: false });
+  await runCompanionQuickRepeater();
   await run("/wizard/konfigkoll/", 1440, true, false, "se", { lat: "57.78260", lon: "14.16180" });
   await run("/en/wizard/config-check/", 390, true, true, "14");
   await run("/wizard/konfigkoll/", 1440, false, false, "se", { lat: "57.78260", lon: "14.16180" }, true);
@@ -1384,6 +1551,8 @@ try {
   await runFresh(390, false, true);
   await runFresh(390, true, false, true);
   await runFresh(1440, false, true, true, true);
+} catch (e) {
+  if (e !== "only") throw e;
 } finally {
   await browser.close();
   server.close();

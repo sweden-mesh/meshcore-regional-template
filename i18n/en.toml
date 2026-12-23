@@ -2269,3 +2269,67 @@ other = "Not set"
 other = "In {county}."
 [cc_quickfieldshelp]
 other = "The map could not be shown. Type the latitude and longitude, for example from a map app."
+[cc_cquick_help]
+other = "Give the companion a name. The page takes the radio, the path hash and the region from the county's guidelines, and lowers the transmit power only if it is above the limit. The position is optional. Everything is sent to the companion once you have approved the list, and nothing goes out on the air."
+[cc_cquick_name]
+other = "Name"
+[cc_cquick_radio]
+other = "Radio"
+[cc_cquick_region]
+other = "Region"
+[cc_cquick_pos]
+other = "Position – optional"
+[cc_cquick_pos_help]
+other = "A companion goes where you go, so a shared position can show where you live. If you still want to share it, click the map. It is rounded to about 100 metres and included in the companion's adverts."
+[cc_cquick_map]
+other = "Map: click where the companion usually is"
+[cc_cquick_pos_clear]
+other = "Remove the chosen place"
+[cc_cquick_go]
+other = "Set up the companion"
+[cc_cquick_confirm]
+other = "This is sent to the companion, one setting at a time. Passwords and keys are not touched."
+[cc_cquick_open]
+other = "Quick setup"
+[cc_cquick_repeater]
+other = "This is a repeater. Use [Quick repeater setup](../repeater-snabb/) instead."
+[cc_cquickwhy]
+other = "Signs that it is new: {list}."
+[cc_cquicksigname]
+other = "the name is the start of its key ({name})"
+[cc_cquicksigpos]
+other = "no position"
+[cc_cquicksigscope]
+other = "no region"
+[cc_cquickwillset]
+other = "will be set"
+[cc_cquickisset]
+other = "already set"
+[cc_cquickpathabsent]
+other = "the firmware does not have this setting (before 1.14), so it is left"
+[cc_cquicktxok]
+other = "{n} dBm, within the limit"
+[cc_cquicktxset]
+other = "lowered to {n} dBm, the guidelines' limit"
+[cc_cquicklearning]
+other = "The companion learns the region from the repeaters around it (lou) and is left to do so."
+[cc_cquickscopeabsent]
+other = "The firmware has no default region (before 1.19), so it is left."
+[cc_cquickscopenone]
+other = "Could not be read, so it is left."
+[cc_cquickshare]
+other = "The position is included in the companion's adverts."
+[cc_cquicknothing]
+other = "Everything is already set. Nothing to send."
+[cc_cquickdone]
+other = "Done. The companion is read again, and the report below shows what it has now."
+[cc_cquicknotdone]
+other = "One or more settings could not be written. The report below shows what the companion has now."
+[cc_cquickunsupported]
+other = "{name}: the firmware does not have this setting"
+[wz_cquick_title]
+other = "Quick companion setup"
+[wz_cquick_desc]
+other = "Give the companion a name, and the page sets the radio and the region straight over Bluetooth or USB."
+[wz_cquick_intro]
+other = "Connect the companion with Bluetooth or USB, and the page reads it and fills in the rest. If you would rather enter the values in the app, see [Set up a companion](../companion/)."

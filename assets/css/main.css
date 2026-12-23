@@ -845,6 +845,16 @@ body::before { content: ""; position: fixed; top: 0; left: 0; width: 400vw; heig
 .cc-quick-where .cc-pos-facts > div { grid-template-columns: auto auto; }
 .cc-quick-county { margin: .25rem 0 0; }
 .cc-quick-where[data-verdict="advice"] .cc-quick-county { color: var(--warn); font-weight: 600; }
+/* CFG-43: the companion's quick setup: the radio's and region's lines, the position folded away at the end. */
+#cc-cquick-step > .cc-quick { border: 0; padding: 0; margin: 0; }
+.cc-cquick-list { list-style: none; margin: 0; padding: 0; }
+.cc-cquick-list li { margin: .1rem 0; }
+.cc-cquick-list li[data-state] .muted { font-size: .9rem; }
+.cc-cquick-pos { border-top: 1px solid var(--line); padding-top: .6rem; }
+.cc-cquick-pos > summary { cursor: pointer; font-weight: 600; }
+.cc-cquick-pos[open] > summary { margin-bottom: .4rem; }
+ul.cc-cquick-plan { list-style: none; margin: .4rem 0; padding: .5rem .7rem; }
+ul.cc-cquick-plan li { margin: 0; }
 .cc-compare { margin-top: .75rem; font-size: .92rem; }
 .cc-compare caption { text-align: left; font-weight: 600; padding-bottom: .25rem; }
 .cc-compare th, .cc-compare td { padding: .25rem .75rem .25rem 0; text-align: left; }

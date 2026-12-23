@@ -105,10 +105,10 @@ export function companionFrames(opts = {}) {
   const int32 = (v) => u32(Math.round(v * 1e6) >>> 0);
   return {
     // MyMesh.cpp:1242-1271
-    selfInfo: () => Uint8Array.from([5, 1, o.tx, o.maxTx, ...KEY, ...int32(o.lat), ...int32(o.lon), 0, 0, 0, 0,
+    selfInfo: () => Uint8Array.from([5, 1, o.tx, o.maxTx, ...KEY, ...int32(o.lat), ...int32(o.lon), o.multiAcks ?? 0, o.locPolicy ?? 0, o.telemetry ?? 0, o.manualAdd ?? 0,
       ...u32(Math.round(o.freq * 1000)), ...u32(Math.round(o.bw * 1000)), o.sf, o.cr, ...Buffer.from(o.name)]),
     // MyMesh.cpp:1217-1231
-    deviceInfo: () => Uint8Array.from([13, 14, 175, o.maxChannels, ...u32(PIN), ...padded(o.build, 12), ...padded(o.model, 40), ...padded(o.version, 20), 0, 0]),
+    deviceInfo: () => Uint8Array.from([13, 14, 175, o.maxChannels, ...u32(PIN), ...padded(o.build, 12), ...padded(o.model, 40), ...padded(o.version, 20), 0, o.pathHash ?? 0]),
     // MyMesh.cpp:1926-1939: every slot below the max, an unused one with an empty name and a zero secret
     channel: (i) => (i >= o.maxChannels ? Uint8Array.of(1, 2)
       : Uint8Array.from([18, i, ...padded(o.channels[i] ?? "", 32), ...(o.channels[i] ? SECRET : new Array(16).fill(0))])),
@@ -126,6 +126,17 @@ export function companionAnswer(payload, opts) {
     case 64: return [f.scope()];
     // CFG-29e: the writes, applied to `opts` as the firmware applies them to _prefs. opts.refuse: command
     // codes answered 01 06 (illegal argument); opts.ignore: answered OK but not kept. opts.written: the frames.
+    // CFG-43: the quick setup's own writes: the position (14), sharing it (38), the path hash size (61).
+    case 14: case 38: case 61: {
+      (opts.written ??= []).push(Array.from(payload));
+      if (opts.refuse?.includes(payload[0])) return [Uint8Array.of(1, 6)];
+      if (payload[0] === 61 && payload[1] !== 0) return [Uint8Array.of(1, 1)];
+      const v = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+      if (payload[0] === 14) Object.assign(opts, { lat: v.getInt32(1, true) / 1e6, lon: v.getInt32(5, true) / 1e6 });
+      if (payload[0] === 38) Object.assign(opts, { manualAdd: payload[1], telemetry: payload[2], locPolicy: payload[3], multiAcks: payload[4] });
+      if (payload[0] === 61) opts.pathHash = payload[2];
+      return [Uint8Array.of(0)];
+    }
     case 8: case 11: case 12: case 63: {
       (opts.written ??= []).push(Array.from(payload));
       if (opts.refuse?.includes(payload[0])) return [Uint8Array.of(1, 6)];

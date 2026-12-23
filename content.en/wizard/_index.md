@@ -22,7 +22,7 @@ lastmod: 2026-11-30
 
 Each page here sets up one thing for you, step by step, with the region's values already filled in. The two
 for the repeater send the settings straight to the radio over USB: the *quick setup* in a few minutes, the
-*guided setup* with an explanation of every value. For a companion you get the values to
-enter in the app, and the site test helps you see whether your site is suitable for a repeater.
+*guided setup* with an explanation of every value. A companion can be set up straight
+over Bluetooth or USB with the *quick companion setup*, or you can enter the values in the app yourself. The site test helps you see whether your site is suitable for a repeater.
 The solar calculator works out panel and battery for a repeater on solar power. To help fill the
 MeshMapper map, read [Wardriving](/guider/wardriving/).

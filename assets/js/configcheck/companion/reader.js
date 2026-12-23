@@ -40,6 +40,8 @@ export function parseSelfInfo(frame) {
   if (f[0] !== RESP.SELF_INFO || f.length < 36) return null;
   const out = { type: f[1], tx: f[2], maxTx: f[3], publicKey: toHex(f.subarray(4, 36)) };
   if (f.length >= 44) { const v = view(f); out.lat = v.getInt32(36, true) / 1e6; out.lon = v.getInt32(40, true) / 1e6; }
+  // CFG-43: the bytes CMD_SET_OTHER_PARAMS writes, kept so the quick setup can write them back unchanged.
+  if (f.length >= 48) out.other = { multiAcks: f[44], locPolicy: f[45], telemetry: f[46], manualAdd: f[47] };
   if (f.length >= 58) {
     const v = view(f);
     out.radio = { freq: v.getUint32(48, true) / 1000, bw: v.getUint32(52, true) / 1000, sf: f[56], cr: f[57] };

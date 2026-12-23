@@ -47,6 +47,9 @@
   "meshHead" "meshMendHead" "barEnd" "nowLogin" "nowFirst" "nowRead" "nowWrite" "nowDone" "nowStopped" "barWait" "barWaitWrite" "barRetry"
   "airValue" "lostValue" "stepWaiting" "stepRetried" "stepLost" "stepPubkey" "stepMqtt" "barLogin"
   "remoteTable" "remoteTableOk" "remoteMend" "remoteRetried" "remoteAir") -}}
+{{- /* CFG-43: the companion's quick setup (companion/quick.js), in Konfigkollen and on its own wizard page. */ -}}
+{{- $keys = $keys | append (slice "cquickWhy" "cquickSigName" "cquickSigPos" "cquickSigScope" "cquickWillSet" "cquickIsSet" "cquickPathAbsent" "cquickTxOk" "cquickTxSet"
+  "cquickLearning" "cquickScopeAbsent" "cquickScopeNone" "cquickShare" "cquickNothing" "cquickDone" "cquickNotDone" "cquickUnsupported") -}}
 {{- $t := dict -}}
 {{- range $keys }}{{ $t = merge $t (dict . (T (printf "cc_%s" (lower .)))) }}{{ end -}}
 {{- $t = merge $t (dict "stepMend" (T "cc_step_mend") "stepMeshMend" (T "cc_step_meshmend")) -}}
@@ -66,7 +69,8 @@
 {{- /* The position's map (CFG-25): the front page's library and basemap (map.html). */ -}}
 {{- $m := site.Params.map -}}
 {{- $ml := printf "lib/maplibre-gl/%s/" $m.maplibre -}}
-<div class="wizard config-check" id="config-check" data-rules="/data/node-rules.json" data-geo="{{ $geo }}" data-beacon="{{ site.Params.beacon.url }}"
+{{- $mode := .Get "mode" | default "" -}}
+<div class="wizard config-check" id="config-check"{{ with $mode }} data-mode="{{ . }}"{{ end }} data-rules="/data/node-rules.json" data-geo="{{ $geo }}" data-beacon="{{ site.Params.beacon.url }}"
   {{- with $m.maplibre }} data-maplibre="{{ printf "%smaplibre-gl.mjs" $ml | relURL }}" data-maplibre-css="{{ printf "%smaplibre-gl.css" $ml | relURL }}" data-style-light="{{ $m.style_light }}" data-style-dark="{{ $m.style_dark }}"{{ end }}>
   <fieldset class="wz-step" id="cc-connect-step">
     <legend><span class="wz-num">1</span> {{ T "cc_step_connect" }}</legend>
@@ -81,6 +85,9 @@
     <p class="muted cc-pre">{{ T "cc_ble_browsers" }}</p>
     <p class="cc-device" id="cc-device" hidden></p>
     <p class="wz-status" id="cc-status" aria-live="polite"></p>
+    {{- if eq $mode "companion-quick" }}
+    <p class="cc-bad" id="cc-cquick-repeater" hidden>{{ T "cc_cquick_repeater" | markdownify }}</p>
+    {{- end }}
     {{- /* CFG-36: once a companion is connected step 1 shrinks to the device, the status and this button. */}}
     <p class="wz-actions cc-post"><button type="button" class="button button-secondary cc-small" id="cc-again">{{ T "cc_connectagain" }}</button></p>
     <ol class="cc-progress" id="cc-progress" aria-label="{{ T "cc_progress" }}" hidden></ol>
@@ -219,6 +226,49 @@
     {{- end }}
   </fieldset>
 
+  {{- /* CFG-43: the companion's quick setup: name, radio, region, then the position, optional and folded away.
+    No password, no Observer, no Wi-Fi. Sent over the companion's own link, read back, then the report. */}}
+  <fieldset class="wz-step cc-companion" id="cc-cquick-step" hidden>
+    <legend><span class="wz-num">3</span> {{ T "cc_quick_head" }}</legend>
+    <section class="cc-quick" id="cc-cquick" aria-label="{{ T "cc_quick_head" }}">
+      <p id="cc-cquick-why"></p>
+      <p class="muted">{{ T "cc_cquick_help" }}</p>
+      <div class="cc-quick-part">
+        <label for="cc-cquick-name">{{ T "cc_cquick_name" }}</label>
+        <input type="text" id="cc-cquick-name" maxlength="31" spellcheck="false" autocomplete="off" aria-describedby="cc-cquick-bytes">
+        <p class="cc-bytes" id="cc-cquick-bytes"></p>
+      </div>
+      <div class="cc-quick-part">
+        <p class="cc-label">{{ T "cc_cquick_radio" }}</p>
+        <ul class="cc-cquick-list" id="cc-cquick-radio"></ul>
+      </div>
+      <div class="cc-quick-part">
+        <p class="cc-label">{{ T "cc_cquick_region" }}</p>
+        <ul class="cc-cquick-list" id="cc-cquick-scope"></ul>
+      </div>
+      <details class="cc-quick-part cc-cquick-pos" id="cc-cquick-posbox">
+        <summary>{{ T "cc_cquick_pos" }}</summary>
+        <p class="muted" id="cc-cquick-pos-help">{{ T "cc_cquick_pos_help" }}</p>
+        <figure class="cc-posmap cc-posmap-live" id="cc-cquick-map-fig" hidden><div class="map cc-quickmap" id="cc-cquick-map" role="region" aria-label="{{ T "cc_cquick_map" }}"></div></figure>
+        <div class="cc-quick-fields" id="cc-cquick-fields" hidden>
+          <label for="cc-cquick-lat">{{ T "cc_poslat" }}</label><input type="text" inputmode="decimal" id="cc-cquick-lat" autocomplete="off" placeholder="57.783">
+          <label for="cc-cquick-lon">{{ T "cc_poslon" }}</label><input type="text" inputmode="decimal" id="cc-cquick-lon" autocomplete="off" placeholder="14.162">
+        </div>
+        <div class="cc-quick-where" id="cc-cquick-where" aria-live="polite"></div>
+        <p class="wz-actions"><button type="button" class="button button-secondary cc-small" id="cc-cquick-pos-clear">{{ T "cc_cquick_pos_clear" }}</button></p>
+      </details>
+      <p class="wz-actions"><button type="button" class="button" id="cc-cquick-go" disabled>{{ T "cc_cquick_go" }}</button></p>
+      <div class="cc-confirm" id="cc-cquick-confirm" hidden>
+        <p>{{ T "cc_cquick_confirm" }}</p>
+        <ul class="cc-commands cc-cquick-plan" id="cc-cquick-plan"></ul>
+        <p class="wz-actions"><button type="button" class="button" id="cc-cquick-yes">{{ T "cc_quick_yes" }}</button>
+          <button type="button" class="button button-secondary" id="cc-cquick-no">{{ T "cc_quick_no" }}</button></p>
+      </div>
+      <p class="wz-status" id="cc-cquick-status" aria-live="polite"></p>
+      <ul class="wz-log" id="cc-cquick-log"></ul>
+    </section>
+  </fieldset>
+
   {{- /* CFG-29f: a companion's report and Mend in the repeater's layout: the same headings, the device lines,
     the summary, the guidelines' date, the table with a box per row, and Mend as step 3. */}}
   <fieldset class="wz-step cc-companion" id="cc-companion-step" hidden>
@@ -227,6 +277,7 @@
     <p class="wz-status cc-summary" id="cc-comp-summary" aria-live="polite"></p>
     <p class="muted" id="cc-comp-rules-date"></p>
     <p class="muted" id="cc-companion-soon"></p>
+    <p class="wz-actions" id="cc-cquick-offer" hidden><button type="button" class="button button-secondary cc-small" id="cc-cquick-open">{{ T "cc_cquick_open" }}</button></p>
     <section class="cc-group" id="cc-companion-rows"></section>
   </fieldset>
 

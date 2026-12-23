@@ -26,6 +26,8 @@ import { buildRows, mendPlan, summary, parseNeighbours, compare, GROUPS, whyKeys
 import { howHeard } from "./beacon.js";
 import { positionMap, positionVerdict } from "./position.js";
 import { newSignals, looksNew, namePrefix, nameReady, positionReady, quickPlan, reportParts } from "./quicksetup.js";
+import { newSignals as cqSignals, looksNew as cqLooksNew, nameReady as cqNameReady, positionReady as cqPositionReady, roundPos as cqRound, isDefaultCompanionName,
+  quickItems as cqItemsOf, quickAllowed as cqAllowed, quickCompanion } from "./companion/quick.js";
 import { createMap } from "../map/basemap.js";
 import { addBorderLayers } from "../map/region.js";
 import { palette } from "../map/palette.js";
@@ -285,7 +287,6 @@ function init(root) {
   // CFG-26: a repeater that looks new gets one block above the report: the owner names it and clicks where
   // it stands, and one confirmed batch sends that and every guideline value Mend can write. Its own map, framed
   // on the header's county; number fields when the map library does not load.
-  const quick = { map: null, marker: null, pos: null, fields: false, lan: null };
   const quickCounty = () => countyFor(state.rules, state.read?.settings.homeRegion) || siteCounty();
   const countyBounds = (scb) => {
     const f = state.geo?.features.find((x) => x.properties.scb === scb);
@@ -296,66 +297,79 @@ function init(root) {
     }
     return [[w, s], [e, n]];
   };
-  function quickFrame() {
-    const m = quick.map;
-    if (!m) return;
-    m.resize();
-    const f = state.geo?.features.find((x) => x.properties.scb === siteLan());
-    try { addBorderLayers(m, f ? [f] : []); } catch { /* drawn on load */ }
-    const b = countyBounds(siteLan());
-    if (b && quick.lan !== siteLan()) { m.fitBounds(b, { padding: 16, duration: 0 }); quick.lan = siteLan(); }
-  }
-  function quickFields() {
-    quick.fields = true;
-    $("cc-quick-map-fig").hidden = true;
-    $("cc-quick-fields").hidden = false;
-    $("cc-quick-pos-help").textContent = t.quickFieldsHelp;
-  }
-  function quickMap() {
-    if (quick.map || quick.fields) { quickFrame(); return; }
-    if (quick.loading) return;
-    if (!root.dataset.maplibre) { quickFields(); return; }
-    const box = $("cc-quick-map");
-    for (const k of ["maplibre", "maplibreCss", "styleLight", "styleDark"]) if (root.dataset[k]) box.dataset[k] = root.dataset[k];
-    const b = countyBounds(siteLan());
-    box.dataset.center = JSON.stringify(b ? [(b[0][1] + b[1][1]) / 2, (b[0][0] + b[1][0]) / 2] : [62, 15]);
-    box.dataset.zoom = b ? "7" : "4";
-    $("cc-quick-map-fig").hidden = false;
-    quick.loading = true;
-    createMap(box).then(({ map, maplibregl }) => {
-      quick.loading = false;
-      quick.map = map; box.mapInstance = map;
-      quick.marker = new maplibregl.Marker({ color: palette().pick });
-      if (quick.pos) quick.marker.setLngLat([quick.pos.lon, quick.pos.lat]).addTo(map);
-      map.on("click", (e) => setQuickPos({ lat: e.lngLat.lat, lon: e.lngLat.lng }));
-      map.on("style.load", quickFrame);
-      map.once("load", quickFrame);
-      quickFrame();
-      box.dataset.ready = "true";
-    }).catch(() => { quick.loading = false; quickFields(); });
+  // CFG-43: the position's picker, one for the repeater's quick setup (ids cc-quick-*) and one for the companion's
+  // (cc-cquick-*): its own map framed on the header's county, number fields when the map library does not load.
+  // `ready`: is a position one to send; `round`: how it is kept; `onChange`: after each pick.
+  function picker(pre, { ready, round, onChange }) {
+    const q = { map: null, marker: null, pos: null, fields: false, lan: null, loading: false };
+    const id = (x) => $(`${pre}-${x}`);
+    function frame() {
+      const m = q.map;
+      if (!m) return;
+      m.resize();
+      const f = state.geo?.features.find((x) => x.properties.scb === siteLan());
+      try { addBorderLayers(m, f ? [f] : []); } catch { /* drawn on load */ }
+      const b = countyBounds(siteLan());
+      if (b && q.lan !== siteLan()) { m.fitBounds(b, { padding: 16, duration: 0 }); q.lan = siteLan(); }
+    }
+    function fields() {
+      q.fields = true;
+      id("map-fig").hidden = true;
+      id("fields").hidden = false;
+      id("pos-help").textContent = t.quickFieldsHelp;
+    }
+    function show() {
+      if (q.map || q.fields) { frame(); return; }
+      if (q.loading) return;
+      if (!root.dataset.maplibre) { fields(); return; }
+      const box = id("map");
+      for (const k of ["maplibre", "maplibreCss", "styleLight", "styleDark"]) if (root.dataset[k]) box.dataset[k] = root.dataset[k];
+      const b = countyBounds(siteLan());
+      box.dataset.center = JSON.stringify(b ? [(b[0][1] + b[1][1]) / 2, (b[0][0] + b[1][0]) / 2] : [62, 15]);
+      box.dataset.zoom = b ? "7" : "4";
+      id("map-fig").hidden = false;
+      q.loading = true;
+      createMap(box).then(({ map, maplibregl }) => {
+        q.loading = false;
+        q.map = map; box.mapInstance = map;
+        q.marker = new maplibregl.Marker({ color: palette().pick });
+        if (q.pos) q.marker.setLngLat([q.pos.lon, q.pos.lat]).addTo(map);
+        map.on("click", (e) => set({ lat: e.lngLat.lat, lon: e.lngLat.lng }));
+        map.on("style.load", frame);
+        map.once("load", frame);
+        frame();
+        box.dataset.ready = "true";
+      }).catch(() => { q.loading = false; fields(); });
+    }
+    function set(pos, fromFields = false) {
+      q.pos = pos && ready(pos) ? { lat: round(pos.lat), lon: round(pos.lon) } : null;
+      if (q.pos && q.marker && q.map) q.marker.setLngLat([q.pos.lon, q.pos.lat]).addTo(q.map);
+      if (!fromFields && q.pos) { id("lat").value = coord(q.pos.lat); id("lon").value = coord(q.pos.lon); }
+      where();
+      onChange();
+    }
+    function where() {
+      const box = id("where");
+      if (!q.pos) { box.dataset.verdict = ""; box.replaceChildren(el("p", { class: "muted", text: t.quickNoPos })); return; }
+      const p = positionVerdict(q.pos, state.geo, siteLan());
+      const area = siteCountyName() || countyName(siteLan());
+      const text = p.reason === "inside" ? fill(t.quickInside, { county: countyName(p.county) }) : p.reason === "outside" ? fill(t.posOutside, { county: countyName(p.county), site: area })
+        : p.reason === "abroad" ? t.posAbroadNote : t.posNoShapes;
+      box.dataset.verdict = p.verdict;
+      const sign = signOf(p.verdict);
+      box.replaceChildren(el("dl", { class: "settings cc-pos-facts" },
+        el("div", {}, el("dt", { text: t.posLat }), el("dd", { text: coord(q.pos.lat) })),
+        el("div", {}, el("dt", { text: t.posLon }), el("dd", { text: coord(q.pos.lon) }))),
+        el("p", { class: "cc-quick-county" }, sign, sign ? " " : null, el("span", { class: "cc-sr", text: `${t.verdict[p.verdict]}: ` }), text));
+    }
+    function reset() { q.map?.remove(); Object.assign(q, { map: null, marker: null, pos: null, lan: null }); }
+    function clear() { set(null); id("lat").value = ""; id("lon").value = ""; }
+    const fieldNum = (x) => { const v = id(x).value.trim().replace(",", "."); return v === "" ? NaN : Number(v); };
+    for (const x of ["lat", "lon"]) id(x).addEventListener("input", () => set({ lat: fieldNum("lat"), lon: fieldNum("lon") }, true));
+    return { get pos() { return q.pos; }, show, set, where, reset, clear, frame };
   }
   const round5 = (v) => Math.round(v * 1e5) / 1e5;
-  function setQuickPos(pos, fromFields = false) {
-    quick.pos = pos && positionReady(pos) ? { lat: round5(pos.lat), lon: round5(pos.lon) } : null;
-    if (quick.pos && quick.marker && quick.map) quick.marker.setLngLat([quick.pos.lon, quick.pos.lat]).addTo(quick.map);
-    if (!fromFields && quick.pos) { $("cc-quick-lat").value = coord(quick.pos.lat); $("cc-quick-lon").value = coord(quick.pos.lon); }
-    drawQuickWhere();
-    drawQuickReady();
-  }
-  function drawQuickWhere() {
-    const where = $("cc-quick-where");
-    if (!quick.pos) { where.dataset.verdict = ""; where.replaceChildren(el("p", { class: "muted", text: t.quickNoPos })); return; }
-    const p = positionVerdict(quick.pos, state.geo, siteLan());
-    const area = siteCountyName() || countyName(siteLan());
-    const text = p.reason === "inside" ? fill(t.quickInside, { county: countyName(p.county) }) : p.reason === "outside" ? fill(t.posOutside, { county: countyName(p.county), site: area })
-      : p.reason === "abroad" ? t.posAbroadNote : t.posNoShapes;
-    where.dataset.verdict = p.verdict;
-    const sign = signOf(p.verdict);
-    where.replaceChildren(el("dl", { class: "settings cc-pos-facts" },
-      el("div", {}, el("dt", { text: t.posLat }), el("dd", { text: coord(quick.pos.lat) })),
-      el("div", {}, el("dt", { text: t.posLon }), el("dd", { text: coord(quick.pos.lon) }))),
-      el("p", { class: "cc-quick-county" }, sign, sign ? " " : null, el("span", { class: "cc-sr", text: `${t.verdict[p.verdict]}: ` }), text));
-  }
+  const quick = picker("cc-quick", { ready: positionReady, round: round5, onChange: () => drawQuickReady() });
   const quickName = () => $("cc-quick-name").value;
   function drawQuickReady() {
     const n = quickName();
@@ -376,20 +390,16 @@ function init(root) {
     drawJump();
     box.hidden = !show;
     $("cc-quick-notice").hidden = !show;
-    if (!show) {
-      quick.map?.remove();
-      Object.assign(quick, { map: null, marker: null, pos: null, lan: null });
-      return;
-    }
+    if (!show) { quick.reset(); return; }
     const sig = newSignals(state.read);
     const list = [sig.name ? fill(t.quickSigName, { name: state.read.readings.name.value }) : null, sig.position ? t.quickSigPos : null, sig.home ? t.quickSigHome : null].filter(Boolean);
     $("cc-quick-why").textContent = fill(t.quickWhy, { list: list.join(", ") });
     const prefix = namePrefix(quickCounty());
     const input = $("cc-quick-name");
     if (fresh || !input.value.trim() || input.dataset.prefix === input.value) { input.value = prefix; input.dataset.prefix = prefix; }
-    if (fresh) { setQuickPos(null); $("cc-quick-lat").value = ""; $("cc-quick-lon").value = ""; $("cc-quick-status").textContent = ""; }
-    quickMap();
-    drawQuickWhere();
+    if (fresh) { quick.clear(); $("cc-quick-status").textContent = ""; }
+    quick.show();
+    quick.where();
     drawQuickReady();
   }
   $("cc-quick-name").addEventListener("input", drawQuickReady);
@@ -399,8 +409,6 @@ function init(root) {
     $("cc-quick").scrollIntoView({ behavior: still ? "instant" : "smooth", block: "start" });
     $("cc-quick-name").focus({ preventScroll: true });
   });
-  const fieldNum = (id) => { const v = $(id).value.trim().replace(",", "."); return v === "" ? NaN : Number(v); };
-  for (const id of ["cc-quick-lat", "cc-quick-lon"]) $(id).addEventListener("input", () => setQuickPos({ lat: fieldNum("cc-quick-lat"), lon: fieldNum("cc-quick-lon") }, true));
   const quickNow = () => quickPlan(state.rows, { name: quickName(), pos: quick.pos });
   $("cc-quick-go").addEventListener("click", () => {
     const plan = quickNow();
@@ -723,6 +731,7 @@ function init(root) {
           compControl(rows.find((m) => m.key === key), label));
       }));
     drawCompMend(rows);
+    drawCQuick();
   }
   // CFG-29e: Mend for a companion: a box per row companion/mend.js offers (a fault ticked, advice not).
   const compValue = (key, v) => (key === "radio" ? radioText(v) : key === "tx" ? `${v} dBm` : String(v));
@@ -763,6 +772,125 @@ function init(root) {
     drawCompanion(state.companion);
     $("cc-comp-status").textContent = good ? t.compMended : t.compNotMended;
     $("cc-comp-status").classList.toggle("cc-bad", !good);
+  });
+  // CFG-43: the companion's quick setup (companion/quick.js). In Konfigkollen it opens by itself when the companion
+  // looks new (and the report waits until it is sent, as a new repeater's does, CFG-28), and from the report's
+  // button; on /wizard/companion-snabb/ (data-mode companion-quick) it is the page, the report shown after the send.
+  const wizard = root.dataset.mode === "companion-quick";
+  const cq = { open: false, sent: false };
+  const cqCounty = () => countyFor(state.rules, state.companion?.readings.scope?.value?.name) || siteCounty();
+  const cqPrefix = () => namePrefix(cqCounty());
+  const cqName = () => $("cc-cquick-name").value;
+  const cqPos = picker("cc-cquick", { ready: cqPositionReady, round: cqRound, onChange: () => drawCQReady() });
+  const cqReadings = () => state.companion?.readings;
+  const cqHasRead = () => Boolean(cqReadings()?.device);
+  const cqShown = () => cqHasRead() && (wizard || cq.open || cqLooksNew(cqReadings()));
+  const cqOnly = () => cqShown() && !cq.sent && (wizard || cqLooksNew(cqReadings()));
+  const cqLabels = () => ({ name: t.label.name, radio: t.label.radio, pathHash: t.label.pathHash, tx: t.label.tx, scope: t.label.default, position: t.group.position });
+  const cqValue = (key, v) => (key === "radio" ? `${state.rules.radioName ? state.rules.radioName + ": " : ""}${radioText(v)}` : key === "tx" ? `${v} dBm`
+    : key === "pathHash" ? fill(t.bytes, { n: v + 1 }) : key === "position" ? `${coord(v.lat)}, ${coord(v.lon)}` : String(v));
+  const cqItems = () => cqItemsOf(state.rules, cqReadings(), siteCounty(), { name: cqName(), pos: cqPos.pos });
+  function cqNumber() {
+    const base = wizard ? 2 : 3, on = cqShown();
+    $("cc-cquick-step").querySelector(".wz-num").textContent = base;
+    $("cc-companion-step").querySelector(".wz-num").textContent = on ? base + 1 : base;
+    $("cc-comp-mend").querySelector(".wz-num").textContent = on ? base + 2 : base + 1;
+  }
+  function drawCQReady() {
+    const n = cqName();
+    const count = $("cc-cquick-bytes");
+    count.textContent = bytesText(n);
+    count.dataset.fit = nameFit(utf8Bytes(n.trim()));
+    $("cc-cquick-go").disabled = !state.link || !cqNameReady(n, cqPrefix(), cqReadings()?.self?.value?.publicKey);
+    $("cc-cquick-confirm").hidden = true;
+    $("cc-cquick-go").hidden = false;
+  }
+  // The radio's and the region's lines: what the companion has, and what the send changes.
+  function drawCQLines() {
+    const items = cqItems(), by = Object.fromEntries(items.map((i) => [i.key, i]));
+    const line = (key, text, st) => el("li", { "data-key": key, "data-state": by[key].state }, el("span", { text }), st ? " " : null, st ? el("span", { class: "muted", text: `(${st})` }) : null);
+    const word = (i) => (i.state === "set" ? t.cquickWillSet : t.cquickIsSet);
+    const lines = [line("radio", cqValue("radio", by.radio.value), word(by.radio)),
+      line("pathHash", `${t.label.pathHash}: ${cqValue("pathHash", by.pathHash.value)}`, by.pathHash.state === "absent" ? t.cquickPathAbsent : word(by.pathHash)),
+      line("tx", `${t.label.tx}: ${by.tx.state === "set" ? fill(t.cquickTxSet, { n: by.tx.value }) : by.tx.value == null ? t.verdict.unreadable : fill(t.cquickTxOk, { n: by.tx.value })}`, by.tx.state === "set" ? t.cquickWillSet : "")];
+    $("cc-cquick-radio").replaceChildren(...lines);
+    const sc = by.scope;
+    const scText = sc.state === "learning" ? t.cquickLearning : sc.state === "absent" ? t.cquickScopeAbsent : sc.state === "unreadable" || !sc.value ? t.cquickScopeNone : sc.value;
+    $("cc-cquick-scope").replaceChildren(line("scope", scText, sc.state === "set" || sc.state === "ok" ? word(sc) : ""));
+  }
+  function drawCQuick(fresh = false) {
+    const step = $("cc-cquick-step");
+    const show = cqShown();
+    step.hidden = !show;
+    $("cc-cquick-offer").hidden = show || wizard || !cqHasRead();
+    const only = cqOnly();
+    for (const id of ["cc-companion-step", "cc-comp-mend"]) $(id).classList.toggle("cc-off", only);
+    cqNumber();
+    if (!show) { cqPos.reset(); return; }
+    const sig = cqSignals(cqReadings());
+    const list = [sig.name ? fill(t.cquickSigName, { name: cqReadings().self.value.name }) : null, sig.position ? t.cquickSigPos : null, sig.scope ? t.cquickSigScope : null].filter(Boolean);
+    $("cc-cquick-why").textContent = cqLooksNew(cqReadings()) ? fill(t.cquickWhy, { list: list.join(", ") }) : "";
+    $("cc-cquick-why").hidden = !cqLooksNew(cqReadings());
+    if (fresh) {
+      const self = cqReadings().self?.value;
+      const input = $("cc-cquick-name");
+      input.value = self && !isDefaultCompanionName(self.name, self.publicKey) ? self.name : cqPrefix();
+      cqPos.clear();
+      $("cc-cquick-posbox").open = false;
+      $("cc-cquick-status").textContent = "";
+      $("cc-cquick-log").replaceChildren();
+    }
+    drawCQLines();
+    drawCQReady();
+  }
+  $("cc-cquick-name").addEventListener("input", drawCQReady);
+  $("cc-cquick-posbox").addEventListener("toggle", () => { if ($("cc-cquick-posbox").open) { cqPos.show(); cqPos.where(); } });
+  $("cc-cquick-pos-clear").addEventListener("click", () => cqPos.clear());
+  $("cc-cquick-open").addEventListener("click", () => {
+    cq.open = true;
+    drawCQuick(true);
+    $("cc-cquick-step").scrollIntoView({ block: "start" });
+    $("cc-cquick-name").focus({ preventScroll: true });
+  });
+  $("cc-cquick-go").addEventListener("click", () => {
+    const labels = cqLabels();
+    const plan = cqItems().filter((i) => i.state === "set" && cqAllowed(state.rules, cqReadings(), siteCounty(), i, cqPrefix()));
+    $("cc-cquick-status").classList.remove("cc-bad");
+    if (!plan.length) { $("cc-cquick-status").textContent = t.cquickNothing; return; }
+    $("cc-cquick-status").textContent = "";
+    $("cc-cquick-plan").replaceChildren(...plan.map((i) => el("li", { "data-key": i.key, text: `${labels[i.key]}: ${cqValue(i.key, i.value)}` })),
+      ...(plan.some((i) => i.key === "position") ? [el("li", { class: "muted", text: t.cquickShare })] : []));
+    $("cc-cquick-confirm").hidden = false;
+    $("cc-cquick-go").hidden = true;
+    $("cc-cquick-yes").focus();
+  });
+  $("cc-cquick-no").addEventListener("click", () => { $("cc-cquick-confirm").hidden = true; $("cc-cquick-go").hidden = false; $("cc-cquick-go").focus(); });
+  $("cc-cquick-yes").addEventListener("click", async () => {
+    const link = state.link, readings = cqReadings();
+    if (!link || !readings) return;
+    const labels = cqLabels(), status = $("cc-cquick-status");
+    $("cc-cquick-yes").disabled = true;
+    $("cc-cquick-log").replaceChildren();
+    status.classList.remove("cc-bad");
+    let r;
+    try {
+      r = await quickCompanion(link, state.rules, readings, { county: siteCounty(), name: cqName(), pos: cqPos.pos, prefix: cqPrefix(),
+        onProgress: (p) => { status.textContent = p.state === "checking" ? t.compChecking : fill(t.compWriting, { name: labels[p.key] }); } });
+    } catch { $("cc-cquick-yes").disabled = false; companionGone(); return; }
+    $("cc-cquick-yes").disabled = false;
+    $("cc-cquick-confirm").hidden = true;
+    $("cc-cquick-go").hidden = false;
+    $("cc-cquick-log").replaceChildren(...r.results.map((x) => el("li", { class: x.back === "ok" ? "ok" : "error",
+      text: x.reply === "unsupported" ? fill(t.cquickUnsupported, { name: labels[x.key] }) : fill(x.back === "ok" ? t.compOk : t.compFailed, { name: labels[x.key], value: cqValue(x.key, x.value) }) })));
+    const good = r.results.every((x) => x.back === "ok");
+    cq.sent = true; cq.open = true;
+    state.companion = { readings: r.readings };
+    state.compTicks = {};
+    drawCompanion(state.companion);
+    $("cc-companion-step").hidden = false;
+    drawCQuick(false);
+    status.textContent = good ? t.cquickDone : t.cquickNotDone;
+    status.classList.toggle("cc-bad", !good);
   });
   // CFG-31c: the repeater to check over the mesh, from the companion's contacts (a read: nothing goes on the air,
   // nothing is added). The choice is kept for the login (CFG-31d); nothing logs in here.
@@ -830,8 +958,7 @@ function init(root) {
     const link = state.link;
     if (!link || link.kind !== "companion" || link.busy) return;
     setPath("companion");
-    drawChoice("companion");
-    $("cc-choice-other").focus();
+    if (!wizard) { drawChoice("companion"); $("cc-choice-other").focus(); }
     for (const id of ["cc-remote-step", "cc-report-step", "cc-mend-step", "cc-after-step"]) $(id).hidden = true;
     drawJump();
     const status = $("cc-status");
@@ -846,10 +973,12 @@ function init(root) {
     state.companion = result;
     state.channels = result.readings.channels.value || [];
     state.compTicks = {};
+    Object.assign(cq, { open: false, sent: false });
     drawCompanion(result);
     $("cc-companion-step").hidden = false;
+    drawCQuick(true);
     status.textContent = t.compDone;
-    $("cc-companion-step").scrollIntoView({ block: "start" });
+    $(cqShown() ? "cc-cquick-step" : "cc-companion-step").scrollIntoView({ block: "start" });
   }
   async function chooseRemote() {
     const link = state.link;
@@ -857,7 +986,7 @@ function init(root) {
     setPath("remote");
     drawChoice("remote");
     $("cc-choice-other").focus();
-    for (const id of ["cc-companion-step", "cc-comp-mend", "cc-after-step"]) $(id).hidden = true;
+    for (const id of ["cc-companion-step", "cc-comp-mend", "cc-after-step", "cc-cquick-step"]) $(id).hidden = true;
     const read = Boolean(state.overMesh && state.read && !state.read.stopped);
     $("cc-report-step").hidden = !read;
     $("cc-mend-step").hidden = !read;
@@ -1189,7 +1318,7 @@ function init(root) {
     state.overMesh = false;
     state.link = watch(link);
     link.onGone = () => { if (state.link === link) state.link = null; companionGone(); };
-    for (const id of ["cc-report-step", "cc-mend-step", "cc-after-step", "cc-comp-mend", "cc-companion-step", "cc-remote-step"]) $(id).hidden = true;
+    for (const id of ["cc-report-step", "cc-mend-step", "cc-after-step", "cc-comp-mend", "cc-companion-step", "cc-remote-step", "cc-cquick-step"]) $(id).hidden = true;
     resetRemote();
     state.path = null;
     // CFG-36: only SELF_INFO (the name, and the preset a repeater it reaches shares); the visitor chooses the rest.
@@ -1200,8 +1329,10 @@ function init(root) {
     const name = s.self.value?.name || "";
     drawDevice("companion", name);
     $("cc-pick-comp-note").textContent = fill(t.chooseCompNote, { name: name || t.deviceCompanion });
-    drawChoice(null);
     $("cc-connect-step").classList.add("cc-connected");
+    // CFG-43: the companion's own quick setup page has no choice: the companion is read at once.
+    if (wizard) { await chooseCompanion(); return; }
+    drawChoice(null);
     $("cc-status").textContent = name ? t.choosing : t.noSelf;
   }
   // Back to the full step 1: both connect buttons and their notes. The companion stays connected until one is used.
@@ -1231,7 +1362,8 @@ function init(root) {
     $("cc-nover").hidden = true;
     $("cc-connect-step").classList.remove("cc-connected");
     drawDevice(null);
-    for (const id of ["cc-companion-step", "cc-comp-mend", "cc-choice-step", "cc-remote-step"]) $(id).hidden = true;
+    for (const id of ["cc-companion-step", "cc-comp-mend", "cc-choice-step", "cc-remote-step", "cc-cquick-step"]) $(id).hidden = true;
+    if (wizard) $("cc-cquick-repeater").hidden = true;
     state.companion = null;
     if (!countyChosen()) { gate(); return; }
     try {
@@ -1267,6 +1399,17 @@ function init(root) {
       const found = await detectUsb(usbLink);
       drawDevice(found.kind);
       if (found.kind === "companion") { await companionFound(found.link, found.frame); return; }
+      // CFG-43: a repeater on the companion's quick setup page: pointed to the repeater's, nothing read.
+      // A companion that restarted when the port opened answers only on a second try (CFG-29c).
+      if (wizard) {
+        status.textContent = t.detectingAgain;
+        const again = await probeAgain(usbLink, { reopen: reopenUsb });
+        if (again.kind === "companion") { usbLink.stopIdle?.(); drawDevice("companion"); await companionFound(again.link, again.frame); return; }
+        state.link = watch(again.link);
+        status.textContent = "";
+        $("cc-cquick-repeater").hidden = false;
+        return;
+      }
       state.link = watch(usbLink);
       state.overMesh = false;
       setPath("usb");

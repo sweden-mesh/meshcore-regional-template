@@ -2267,3 +2267,67 @@ other = "Inte satt"
 other = "I {county}."
 [cc_quickfieldshelp]
 other = "Kartan gick inte att visa. Skriv in latitud och longitud, till exempel från en kartapp."
+[cc_cquick_help]
+other = "Ge companionen ett namn. Radion, väg-id och regionen tar sidan från länets riktlinjer, och sändeffekten sänks bara om den är över gränsen. Positionen är valfri. Allt skickas till companionen när du har godkänt listan, och ingenting sänds ut i luften."
+[cc_cquick_name]
+other = "Namn"
+[cc_cquick_radio]
+other = "Radio"
+[cc_cquick_region]
+other = "Region"
+[cc_cquick_pos]
+other = "Position – valfritt"
+[cc_cquick_pos_help]
+other = "En companion följer med dig, så en delad position kan visa var du bor. Vill du ändå dela den, klicka på kartan. Den avrundas till ungefär 100 meter och tas med i companionens adverts."
+[cc_cquick_map]
+other = "Karta: klicka där companionen brukar vara"
+[cc_cquick_pos_clear]
+other = "Ta bort vald plats"
+[cc_cquick_go]
+other = "Ställ in companionen"
+[cc_cquick_confirm]
+other = "Det här skickas till companionen, en inställning i taget. Lösenord och nycklar rörs inte."
+[cc_cquick_open]
+other = "Snabbkonfiguration"
+[cc_cquick_repeater]
+other = "Det här är en repeater. Använd [Snabbkonfiguration av repeater](../repeater-snabb/) i stället."
+[cc_cquickwhy]
+other = "Tecken på att den är ny: {list}."
+[cc_cquicksigname]
+other = "namnet är nyckelns början ({name})"
+[cc_cquicksigpos]
+other = "ingen position"
+[cc_cquicksigscope]
+other = "ingen region"
+[cc_cquickwillset]
+other = "ställs in"
+[cc_cquickisset]
+other = "redan inställd"
+[cc_cquickpathabsent]
+other = "firmwaren har inte inställningen (före 1.14) och den lämnas"
+[cc_cquicktxok]
+other = "{n} dBm, inom gränsen"
+[cc_cquicktxset]
+other = "sänks till {n} dBm, gränsen i riktlinjerna"
+[cc_cquicklearning]
+other = "Companionen lär sig regionen av repeatrarna runt omkring (lou) och får fortsätta med det."
+[cc_cquickscopeabsent]
+other = "Firmwaren har ingen standardregion (före 1.19), så den lämnas."
+[cc_cquickscopenone]
+other = "Kunde inte läsas, så den lämnas."
+[cc_cquickshare]
+other = "Positionen tas med i companionens adverts."
+[cc_cquicknothing]
+other = "Allt är redan inställt. Inget att skicka."
+[cc_cquickdone]
+other = "Klart. Companionen är läst igen, och rapporten här under visar vad den har nu."
+[cc_cquicknotdone]
+other = "En eller flera inställningar gick inte att skriva. Rapporten här under visar vad companionen har nu."
+[cc_cquickunsupported]
+other = "{name}: firmwaren har inte den inställningen"
+[wz_cquick_title]
+other = "Snabbkonfiguration av companion"
+[wz_cquick_desc]
+other = "Ge companionen ett namn, så ställer sidan in radio och region direkt via Bluetooth eller USB."
+[wz_cquick_intro]
+other = "Anslut companionen med Bluetooth eller USB, så läser sidan av den och fyller i resten. Vill du hellre fylla i värdena i appen, se [Ställ in en companion](../companion/)."

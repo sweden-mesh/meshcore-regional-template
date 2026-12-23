@@ -21,7 +21,7 @@ lastmod: 2026-11-30
 
 Varje sida här ställer in en sak åt dig, steg för steg, med regionens värden redan ifyllda. De två
 för repeatern skickar inställningarna direkt till radion via USB: *snabbkonfigurationen* på några minuter, den
-*guidade installationen* med en förklaring till varje värde. För en companion får du värdena att
-fylla i i appen, och platstestet hjälper dig att se om din plats passar för en repeater.
+*guidade installationen* med en förklaring till varje värde. En companion ställer du in direkt via
+Bluetooth eller USB i *snabbkonfigurationen av companion*, eller fyller i värdena själv i appen. Platstestet hjälper dig att se om din plats passar för en repeater.
 Solcellskalkylatorn räknar ut panel och batteri för en repeater på solcell. Vill du hjälpa till att
 fylla MeshMapper-kartan, läs [Wardriving](/guider/wardriving/).

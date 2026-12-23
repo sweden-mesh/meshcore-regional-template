@@ -4,6 +4,13 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.106.0 — 2026-12-23
+
+- Quick setup for a companion (CFG-43), over its own link: Bluetooth, or USB for a USB companion. The owner types a name; the page sets the county's radio preset, a 3-byte path hash (on firmware 1.14 and later), the county's region as the default flood scope, and lowers the transmit power only if it is above the limit. Order: name, radio, region, then "Position – valfritt" / "Position – optional", folded away at the end: a position given is rounded to 3 decimals and turns sharing it in adverts on. No password, no Observer or MQTT, no Wi-Fi. A list to approve, then the frames one at a time, the companion read back and its report shown. Nothing goes out on the air. A lou companion still learning its region, and firmware without a default scope or path hash size, are left alone. The research behind it: planning note companion-quick-setup-20261223.md in the workspace.
+- Konfigkollen offers it when a companion looks new (two of: named by its key or NONAME, no position, no region; the report waits until it is sent, as for a new repeater), and from the companion's report with a button.
+- National sites: a new wizard page, "Snabbkonfiguration av companion" / "Quick companion setup" (/wizard/companion-snabb/), beside the repeater's; it is Konfigkollen's code in a companion-quick mode (`{{< config-check mode="companion-quick" >}}`), and points a repeater to the repeater's quick setup. The /wizard/ intro says a companion can be set up straight over Bluetooth or USB.
+- SELF_INFO's other-params bytes (multi acks, location policy, telemetry, manual add) are read, so they are written back unchanged.
+
 ## v0.105.0 — 2026-12-23
 
 - Konfigkollen's quick setup sets `mqtt.iata` on an Observer build (lou -observer- or -gdpr-), with the map code of the county in the header (from the rule set's county data), so MQTT starts after the restart (CFG-40). Where the site knows no code for the county, the confirm says MQTT stays off until one is set, and the row is not judged. A core build gets no mqtt line. Setting a first code no longer warns that the repeater moves on the maps.
