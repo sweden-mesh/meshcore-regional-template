@@ -109,3 +109,44 @@ test("CFG-31c: the page passes the texts it uses", () => {
     assert.ok(shortcode.includes(`"${k}"`), k);
   }
 });
+
+// CFG-31j: two contacts with one name (live test 2026-12-22: LOUTEST's stale F415473D beside its new 7AF720A8).
+import { advertText } from "../assets/js/configcheck/companion/contacts.js";
+import { parseFrame } from "../assets/js/configcheck/companion/frames.js";
+
+test("CFG-31j: the contact's last advert is read from the frame, after the name", () => {
+  const f = contactFrame(0x7a, 2, 0, "SE-JKP-LOUTEST");
+  new DataView(f.buffer).setUint32(1 + 32 + 3 + 64 + 32, 1766662800, true);
+  assert.equal(parseFrame(f).lastAdvert, 1766662800);
+  assert.equal(parseFrame(contactFrame(0x7a, 2, 0, "x")).lastAdvert, 0, "none stored");
+});
+
+test("CFG-31j: same-name repeaters are marked and listed newest advert first; a lone name is not marked", () => {
+  const now = 1766666400;
+  const list = repeaterList([
+    { publicKey: "F415473D" + "11".repeat(28), type: 2, name: "SE-JKP-LOUTEST", hops: 0, lastAdvert: now - 2 * 86400 },
+    { publicKey: "7AF720A8" + "22".repeat(28), type: 2, name: "se-jkp-loutest", hops: -1, lastAdvert: now - 600 },
+    { publicKey: "0106809E" + "33".repeat(28), type: 2, name: "SE-JKG-Gräshagen", hops: 1, lastAdvert: now },
+  ]);
+  assert.deepEqual(list.map((r) => [r.short, r.twin]), [["0106809E", false], ["7AF720A8", true], ["F415473D", true]]);
+  // No advert stored sorts last among the twins.
+  const none = repeaterList([{ publicKey: "AA".repeat(32), type: 2, name: "x", hops: 0 }, { publicKey: "BB".repeat(32), type: 2, name: "x", hops: 0, lastAdvert: 5 }]);
+  assert.deepEqual(none.map((r) => r.short), ["BBBBBBBB", "AAAAAAAA"]);
+});
+
+test("CFG-31j: the advert's age in words, sv and en", () => {
+  for (const lang of ["sv", "en"]) {
+    const s = strings(`${lang}.toml`);
+    const t = { ago: s.cc_remoteadvertago, none: s.cc_remoteadvertnone, secs: s.cc_secs, mins: s.cc_mins, hours: s.cc_hours, days: s.cc_days };
+    const sv = lang === "sv";
+    assert.equal(advertText(0, 1000, t), sv ? "ingen advert sparad" : "no advert stored");
+    assert.equal(advertText(1000, 1030, t), sv ? "senaste advert för 30 s sedan" : "last advert 30 s ago");
+    assert.equal(advertText(1000, 1000 + 600, t), sv ? "senaste advert för 10 min sedan" : "last advert 10 min ago");
+    assert.equal(advertText(1000, 1000 + 5 * 3600, t), sv ? "senaste advert för 5 h sedan" : "last advert 5 h ago");
+    assert.equal(advertText(1000, 1000 + 3 * 86400, t), sv ? "senaste advert för 3 dygn sedan" : "last advert 3 d ago");
+    assert.equal(advertText(2000, 1000, t), sv ? "senaste advert för 0 s sedan" : "last advert 0 s ago", "a clock ahead counts as now");
+    for (const k of ["cc_remoteadvertago", "cc_remoteadvertnone", "cc_days"]) assert.doesNotMatch(s[k], /—/, `${lang} ${k}`);
+  }
+  const shortcode = readFileSync(new URL("../layouts/_shortcodes/config-check.html", import.meta.url), "utf8");
+  for (const k of ["remoteAdvertAgo", "remoteAdvertNone", "days", "secs", "mins", "hours"]) assert.ok(shortcode.includes(`"${k}"`), k);
+});

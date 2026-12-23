@@ -40,6 +40,23 @@ export function bluetoothWhy(t, reason, ua = globalThis.navigator?.userAgent, to
   return name === "ios" ? t.bleIos : t.bleMissing.replace("{browser}", name || t.bleYourBrowser);
 }
 
+// CFG-31j: a Web Bluetooth failure in the page's own words, not the browser's English. `t` holds noBle, bleConnect,
+// bleDenied, bleGatt, bleNoService and bleOther ({error}). The browser names the kind of failure (err.name):
+//   NotFoundError       the chooser was cancelled or found nothing; on a device already picked, no MeshCore service
+//   NetworkError        the connection failed or dropped ("Connection attempt failed.", out of range, GATT 133)
+//   SecurityError, NotAllowedError   the browser or the phone did not allow Bluetooth
+//   NotSupportedError, InvalidStateError, OperationError, UnknownError   a GATT step failed
+// Another DOMException gets bleOther with the browser's text; anything else (the page's own errors) gets null.
+export function bluetoothError(err, t) {
+  const name = err?.name || "", msg = String(err?.message || "");
+  if (name === "NotFoundError") return /service|characteristic/i.test(msg) ? t.bleNoService : t.noBle;
+  if (name === "NetworkError") return t.bleConnect;
+  if (name === "SecurityError" || name === "NotAllowedError") return t.bleDenied;
+  if (["NotSupportedError", "InvalidStateError", "OperationError", "UnknownError"].includes(name)) return t.bleGatt;
+  if (typeof DOMException !== "undefined" && err instanceof DOMException) return t.bleOther.replace("{error}", msg || name);
+  return null;
+}
+
 // The repeater console over USB: a SerialLink, tagged.
 export function consoleLink(port, opts) {
   return Object.assign(new SerialLink(port, opts), { kind: "console", road: "usb" });

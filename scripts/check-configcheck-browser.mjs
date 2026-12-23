@@ -142,10 +142,12 @@ function fakeSerial() {
   const selfInfo = () => Uint8Array.from([5, 1, comp.tx, 30, ...Array.from({ length: 32 }, (_, i) => i + 1), ...u32(57782600), ...u32(14161800), 0, 0, 0, 0,
     ...u32(comp.freq), ...u32(comp.bw), comp.sf, comp.cr, ...enc.encode(comp.name)]);
   const text = (b) => new TextDecoder().decode(Uint8Array.from(b.slice(0, b.indexOf(0) < 0 ? b.length : b.indexOf(0))));
-  const contact = (first, type, plen, name) => Uint8Array.from([3, ...Array.from({ length: 32 }, (_, i) => (first + i) & 0xff), type, 0, plen,
-    ...new Array(64).fill(0), ...pad(name, 32), ...new Array(16).fill(0)]);
-  const CONTACTS = [contact(0x7d, 2, 2, "SE-JKG-Lekeryd-7D75"), contact(0xaa, 1, 0, "SE-JKG-LouHome-AA04"), contact(0xf4, 2, 0xff, "SE-JKG-LOUTEST"),
-    contact(0x30, 3, 1, "Rabbitwalker BBS"), contact(0x01, 2, 1, "se-jkg-gräshagen")];
+  // CFG-31j: `ago`, the seconds since its last advert (0: none stored).
+  const contact = (first, type, plen, name, ago = 0) => Uint8Array.from([3, ...Array.from({ length: 32 }, (_, i) => (first + i) & 0xff), type, 0, plen,
+    ...new Array(64).fill(0), ...pad(name, 32), ...(ago ? u32(Math.floor(Date.now() / 1000) - ago) : [0, 0, 0, 0]), ...new Array(12).fill(0)]);
+  // CFG-31j: LOUTEST twice, as on 2026-12-22: the key heard three hours ago and a stale one from three days back.
+  const CONTACTS = [contact(0x7d, 2, 2, "SE-JKG-Lekeryd-7D75"), contact(0xaa, 1, 0, "SE-JKG-LouHome-AA04"), contact(0x7a, 2, 0xff, "SE-JKG-LOUTEST", 3 * 86400),
+    contact(0xf4, 2, 0xff, "SE-JKG-LOUTEST", 3 * 3600), contact(0x30, 3, 1, "Rabbitwalker BBS"), contact(0x01, 2, 1, "se-jkg-gräshagen")];
   // CFG-31h: the companion's queue, kept as the lou fork keeps it: a message leaves only when the app asks for the
   // next one, and APP_START starts that afresh. __ccMsg(text): a message from the chat contact LouHome.
   const queue = window.__ccQueue = [];
@@ -229,7 +231,8 @@ function fakeSerial() {
     if (window.__ccBleDrop != null && probes.length > window.__ccBleDrop) { gatt.connected = false; window.__cc.bleDropped = true; for (const fn of bleListeners) fn(); return; }
     for (const a of companionAnswer(b)) setTimeout(() => notify?.({ target: { value: new DataView(a.slice().buffer) } }), 5);
   } };
-  const gatt = { connected: false, async connect() { this.connected = true; window.__cc.ble = (window.__cc.ble || 0) + 1; return { getPrimaryService: async () => ({ getCharacteristic: async (u) => (u === NUS.replace("0001", "0002") ? rx : tx) }) }; }, disconnect() { this.connected = false; window.__cc.bleGone = true; for (const fn of bleListeners) fn(); } };
+  // __ccBleFail: the first connect fails as Chrome's does out of range (CFG-31j).
+  const gatt = { connected: false, async connect() { if (window.__ccBleFail) { window.__ccBleFail = false; throw new DOMException("Connection Error: Connection attempt failed.", "NetworkError"); } this.connected = true; window.__cc.ble = (window.__cc.ble || 0) + 1; return { getPrimaryService: async () => ({ getCharacteristic: async (u) => (u === NUS.replace("0001", "0002") ? rx : tx) }) }; }, disconnect() { this.connected = false; window.__cc.bleGone = true; for (const fn of bleListeners) fn(); } };
   const bleDevice = { name: "MeshCore-Kompis", gatt, addEventListener: (_, fn) => bleListeners.add(fn), removeEventListener: (_, fn) => bleListeners.delete(fn) };
   if (window.__ccBluetooth) Object.defineProperty(navigator, "bluetooth", { value: { requestDevice: async () => bleDevice } });
   Object.defineProperty(navigator, "serial", { value: { requestPort: async () => { if (window.__ccCancel) { window.__ccCancel = false; throw new DOMException("No port selected by the user.", "NotFoundError"); } return port; }, getPorts: async () => [port] } });
@@ -761,6 +764,7 @@ async function runCompanion(road, en, variant = "") {
     if (road === "usb") window.__ccCompanion = true; else window.__ccBluetooth = true;
     if (variant === "boot") window.__ccBoot = 7000;
     if (variant === "drop") window.__ccBleDrop = 4;
+    if (variant === "fail") window.__ccBleFail = true;
     if (variant === "stock") { window.__ccScopeOld = true; window.__ccCompCr = 5; }
     if (variant === "stock") window.__ccClockBehind = 300;
   }, road, variant);
@@ -771,6 +775,16 @@ async function runCompanion(road, en, variant = "") {
   if (road === "bluetooth") ok(ble.shown && !ble.disabled && !ble.aria && ble.hint, `${tag}: Web Bluetooth: the Bluetooth button is offered, no reason under it: ${JSON.stringify(ble)}`);
   const clicked = Date.now();
   await page.click(road === "usb" ? "#cc-connect" : "#cc-connect-ble");
+  if (variant === "fail") {
+    // CFG-31j: the browser's English failure in the page's words.
+    await page.waitForFunction(() => document.getElementById("cc-status").classList.contains("cc-bad"), { timeout: 8000 });
+    const st = await page.$eval("#cc-status", (e) => e.textContent);
+    ok((en ? /^The Bluetooth connection could not be opened\. Move the companion closer/ : /^Bluetooth-anslutningen gick inte att öppna\. Flytta companionen närmare/).test(st) && !/Connection Error|attempt failed/.test(st),
+      `${tag}: a failed connect said in the page's words: ${st}`);
+    ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
+    await page.close();
+    return;
+  }
   if (variant === "drop") {
     await page.waitForFunction(() => document.getElementById("cc-status").classList.contains("cc-bad"), { timeout: 8000 });
     const r = await page.evaluate(() => ({ status: document.getElementById("cc-status").textContent, step: document.getElementById("cc-companion-step").hidden, dropped: window.__cc.bleDropped === true }));
@@ -849,9 +863,12 @@ async function runCompanion(road, en, variant = "") {
   const items = () => [...document.querySelectorAll("#cc-remote-list li")].map((li) => li.textContent.replace(/\s+/g, " ").trim());
   const listed = await page.evaluate(items);
   const sv = !en;
-  ok(listed.length === 3 && /^se-jkg-gräshagen 01020304 (direkt|direct), 1 (hopp|hop)$/.test(listed[0]) && /^SE-JKG-Lekeryd-7D75 7D7E7F80 (direkt, 2 hopp|direct, 2 hops)$/.test(listed[1])
-    && (sv ? /^SE-JKG-LOUTEST F4F5F6F7 ingen väg: inloggningen floodas$/ : /^SE-JKG-LOUTEST F4F5F6F7 no path: the login floods$/).test(listed[2]),
-    `${tag}: the three repeaters, by name, key and path; no room, no chat: ${JSON.stringify(listed)}`);
+  ok(listed.length === 4 && /^se-jkg-gräshagen 01020304 (direkt|direct), 1 (hopp|hop)$/.test(listed[0]) && /^SE-JKG-Lekeryd-7D75 7D7E7F80 (direkt, 2 hopp|direct, 2 hops)$/.test(listed[1]),
+    `${tag}: the repeaters, by name, key and path; no room, no chat: ${JSON.stringify(listed)}`);
+  // CFG-31j: the two LOUTEST contacts told apart by their last advert, the one heard last first; a lone name has none.
+  ok((sv ? /^SE-JKG-LOUTEST F4F5F6F7 ingen väg: inloggningen floodas, senaste advert för 3 h sedan$/ : /^SE-JKG-LOUTEST F4F5F6F7 no path: the login floods, last advert 3 h ago$/).test(listed[2])
+    && (sv ? /^SE-JKG-LOUTEST 7A7B7C7D ingen väg: inloggningen floodas, senaste advert för 3 dygn sedan$/ : /^SE-JKG-LOUTEST 7A7B7C7D no path: the login floods, last advert 3 d ago$/).test(listed[3])
+    && !/advert/.test(listed[0] + listed[1]), `${tag}: same-name repeaters by their last advert, newest first: ${JSON.stringify(listed.slice(2))}`);
   const missing = await page.$eval("#cc-remote-missing", (x) => ({ text: x.textContent, shown: x.checkVisibility() }));
   ok(missing.shown && /advert/.test(missing.text) && /(MeshCore-appen|MeshCore app)/.test(missing.text), `${tag}: what to do when the repeater is missing: ${missing.text}`);
   await page.type("#cc-remote-search", "lekeryd");
@@ -1129,6 +1146,8 @@ try {
   await runCompanion("bluetooth", true);
   await runCompanion("usb", true, "stock");
   await runCompanion("bluetooth", false, "drop");
+  await runCompanion("bluetooth", false, "fail");
+  await runCompanion("bluetooth", true, "fail");
   await runCompanion("usb", false, "boot");
   await runCompanion("usb", false, "mend");
   await run("/wizard/konfigkoll/", 1440, true, false, "se", { lat: "57.78260", lon: "14.16180" });

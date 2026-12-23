@@ -1548,6 +1548,17 @@ other = "Din webbläsare"
 other = "Välj enheten i rutan som webbläsaren öppnar."
 [cc_noble]
 other = "Ingen enhet vald. Tryck på knappen igen och välj enheten."
+# CFG-31j: a Bluetooth failure in the page's words.
+[cc_bleconnect]
+other = "Bluetooth-anslutningen gick inte att öppna. Flytta companionen närmare, se till att ingen annan app är ansluten till den och försök igen."
+[cc_bledenied]
+other = "Webbläsaren fick inte använda Bluetooth. Tillåt Bluetooth för webbläsaren i telefonens eller datorns inställningar och försök igen."
+[cc_blegatt]
+other = "Companionen svarade inte som väntat över Bluetooth. Starta om den och anslut igen."
+[cc_blenoservice]
+other = "Enheten har inte MeshCores Bluetooth-tjänst. Tryck på knappen igen och välj en MeshCore-companion."
+[cc_bleother]
+other = "Bluetooth-anslutningen misslyckades. Webbläsaren svarade: {error}"
 [cc_detecting]
 other = "Tar reda på vad som är anslutet."
 [cc_device]
@@ -1629,6 +1640,13 @@ other = "ingen väg: inloggningen floodas"
 other = "direkt, {n} hopp"
 [cc_remotepathmany]
 other = "direkt, {n} hopp"
+# CFG-31j: same-name contacts told apart by their last advert.
+[cc_remoteadvertago]
+other = "senaste advert för {ago} sedan"
+[cc_remoteadvertnone]
+other = "ingen advert sparad"
+[cc_days]
+other = "{n} dygn"
 # CFG-31d: the admin password and the login over the mesh.
 [cc_loginacl]
 other = "När inloggningen lyckas lägger repeatern till companionens nyckel i sin åtkomstlista och behåller den där, också efter att sidan har loggat ut."

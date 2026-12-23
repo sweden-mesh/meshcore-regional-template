@@ -172,3 +172,35 @@ test("UX-SV-26: the text under the button, sv and en", () => {
   }
   assert.equal(strings("sv.toml").cc_blemissing.replace("{browser}", "Firefox"), "Firefox kan inte ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android.");
 });
+
+// CFG-31j: the browser's Bluetooth errors in the page's own words (live test 2026-12-22: "Connection Error:
+// Connection attempt failed." in English on the Swedish page).
+import { bluetoothError } from "../assets/js/configcheck/transport.js";
+
+test("CFG-31j: a Bluetooth failure in the page's words, sv and en; the page's own errors left alone", () => {
+  const text = (f) => Object.fromEntries([...readFileSync(new URL(`../i18n/${f}`, import.meta.url), "utf8").matchAll(/^\[([a-z0-9_]+)\]\nother = "((?:[^"\\]|\\.)*)"$/gm)].map((m) => [m[1], m[2]]));
+  const shortcode = readFileSync(new URL("../layouts/_shortcodes/config-check.html", import.meta.url), "utf8");
+  for (const lang of ["sv", "en"]) {
+    const s = text(`${lang}.toml`);
+    const t = { noBle: s.cc_noble, bleConnect: s.cc_bleconnect, bleDenied: s.cc_bledenied, bleGatt: s.cc_blegatt, bleNoService: s.cc_blenoservice, bleOther: s.cc_bleother };
+    for (const [k, v] of Object.entries(t)) {
+      assert.ok(v?.length > 10, `${lang} ${k}`);
+      assert.doesNotMatch(v, /\u2014/, `${lang} ${k}`);
+      assert.ok(shortcode.includes(`"${k}"`), `the page passes ${k}`);
+    }
+    const e = (msg, name) => new DOMException(msg, name);
+    assert.equal(bluetoothError(e("User cancelled the requestDevice() chooser.", "NotFoundError"), t), t.noBle);
+    assert.equal(bluetoothError(e("No Services matching UUID 6e400001-b5a3-f393-e0a9-e50e24dcca9e found in Device.", "NotFoundError"), t), t.bleNoService);
+    assert.equal(bluetoothError(e("Connection Error: Connection attempt failed.", "NetworkError"), t), t.bleConnect);
+    assert.equal(bluetoothError(e("Bluetooth Device is no longer in range.", "NetworkError"), t), t.bleConnect);
+    assert.equal(bluetoothError(e("Bluetooth adapter not available.", "NotFoundError"), t), t.noBle);
+    assert.equal(bluetoothError(e("Origin is not allowed to access the service.", "SecurityError"), t), t.bleDenied);
+    assert.equal(bluetoothError(e("Permission denied.", "NotAllowedError"), t), t.bleDenied);
+    assert.equal(bluetoothError(e("GATT operation failed for unknown reason.", "NotSupportedError"), t), t.bleGatt);
+    assert.equal(bluetoothError(e("GATT operation already in progress.", "InvalidStateError"), t), t.bleGatt);
+    assert.equal(bluetoothError(e("Odd.", "AbortError"), t), t.bleOther.replace("{error}", "Odd."));
+    assert.equal(bluetoothError(new Error("timeout"), t), null, "the page's own error is not a Bluetooth one");
+    assert.equal(bluetoothError(null, t), null);
+    if (lang === "sv") assert.doesNotMatch(t.bleConnect, /Connection|attempt/);
+  }
+});

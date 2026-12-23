@@ -37,6 +37,8 @@
 {{- $keys = $keys | append (slice "meshUsb" "meshMendPw" "meshMendDone" "meshRefused" "meshTxFailed" "meshRowOk" "meshRowFailed" "meshNotMended" "meshOtherRepeater") -}}
 {{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}
 {{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp") -}}
+{{- /* CFG-31j: a Bluetooth failure in the page's words (transport.js bluetoothError); same-name contacts' adverts. */ -}}
+{{- $keys = $keys | append (slice "bleConnect" "bleDenied" "bleGatt" "bleNoService" "bleOther" "remoteAdvertAgo" "remoteAdvertNone" "days") -}}
 {{- $t := dict -}}
 {{- range $keys }}{{ $t = merge $t (dict . (T (printf "cc_%s" (lower .)))) }}{{ end -}}
 {{- /* The name's byte count says what the name guide's checker says (namecheck.js, the nc_ strings). */ -}}

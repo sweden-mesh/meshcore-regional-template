@@ -1550,6 +1550,17 @@ other = "Your browser"
 other = "Pick the device in the box the browser opens."
 [cc_noble]
 other = "No device chosen. Press the button again and pick the device."
+# CFG-31j: a Bluetooth failure in the page's words.
+[cc_bleconnect]
+other = "The Bluetooth connection could not be opened. Move the companion closer, make sure no other app is connected to it and try again."
+[cc_bledenied]
+other = "The browser was not allowed to use Bluetooth. Allow Bluetooth for the browser in the phone's or computer's settings and try again."
+[cc_blegatt]
+other = "The companion did not answer as expected over Bluetooth. Restart it and connect again."
+[cc_blenoservice]
+other = "The device does not have MeshCore's Bluetooth service. Press the button again and pick a MeshCore companion."
+[cc_bleother]
+other = "The Bluetooth connection failed. The browser said: {error}"
 [cc_detecting]
 other = "Finding out what is connected."
 [cc_device]
@@ -1631,6 +1642,13 @@ other = "no path: the login floods"
 other = "direct, {n} hop"
 [cc_remotepathmany]
 other = "direct, {n} hops"
+# CFG-31j: same-name contacts told apart by their last advert.
+[cc_remoteadvertago]
+other = "last advert {ago} ago"
+[cc_remoteadvertnone]
+other = "no advert stored"
+[cc_days]
+other = "{n} d"
 # CFG-31d: the admin password and the login over the mesh.
 [cc_loginacl]
 other = "When the login works, the repeater adds this companion's key to its access list and keeps it there, also after the page logs out."

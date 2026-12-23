@@ -5,12 +5,12 @@
 // position's map (CFG-25) is the front page's map, loaded once a position is read; the drawing from the
 // county shapes (CFG-23) is kept for when the map library does not load.
 import { SerialLink } from "../wizard/serial.js";
-import { requestUsb, requestBluetooth, serialAvailable, bluetoothAvailable, bluetoothBlocked, bluetoothWhy } from "./transport.js";
+import { requestUsb, requestBluetooth, serialAvailable, bluetoothAvailable, bluetoothBlocked, bluetoothWhy, bluetoothError } from "./transport.js";
 import { detectUsb, probeAgain } from "./detect.js";
 import { readCompanion, rawFrames } from "./companion/reader.js";
 import { judgeCompanion, companionWhy } from "./companion/judge.js";
 import { mendRows, mendCompanion } from "./companion/mend.js";
-import { readContacts, repeaterList, pathText, searchRepeaters } from "./companion/contacts.js";
+import { readContacts, repeaterList, pathText, advertText, searchRepeaters } from "./companion/contacts.js";
 import { RemoteLink } from "./companion/remote.js";
 import { loginSession, passwordProblem, clockWarning, loginText } from "./companion/login.js";
 import { peekQueue, dropQueue, hold, heldLines } from "./companion/queue.js";
@@ -732,6 +732,7 @@ function init(root) {
   // CFG-31c: the repeater to check over the mesh, from the companion's contacts (a read: nothing goes on the air,
   // nothing is added). The choice is kept for the login (CFG-31d); nothing logs in here.
   const pathWords = { pathNone: t.remotePathNone, pathOne: t.remotePathOne, pathMany: t.remotePathMany };
+  const advertWords = { ago: t.remoteAdvertAgo, none: t.remoteAdvertNone, secs: t.secs, mins: t.mins, hours: t.hours, days: t.days };
   function resetRemote() {
     state.remote = null;
     state.remoteLink = null;
@@ -755,7 +756,9 @@ function init(root) {
       el("label", {}, el("input", { type: "radio", name: "cc-remote-pick", value: r.key, checked: state.remote?.key === r.key,
         onchange: () => { state.remote = r; $("cc-remote-picked").textContent = fill(t.remotePicked, { name: r.name, key: r.short }); $("cc-login").hidden = false; } }),
       el("span", { class: "cc-remote-name", text: r.name }), " ", el("code", { text: r.short }), " ",
-      el("span", { class: "cc-remote-path", text: pathText(r.hops, pathWords) })))));
+      el("span", { class: "cc-remote-path", text: pathText(r.hops, pathWords) }),
+      // CFG-31j: a name held by more than one contact (an old key beside a new one): when each was last heard.
+      ...(r.twin ? [", ", el("span", { class: "cc-remote-path cc-remote-advert", text: advertText(r.lastAdvert, Date.now() / 1000, advertWords) })] : [])))));
     const empty = $("cc-remote-empty");
     empty.hidden = shown.length > 0;
     empty.textContent = state.repeaters.length ? t.remoteNoMatch : t.remoteNone;
@@ -1078,7 +1081,7 @@ function init(root) {
       heard();
     } catch (err) {
       status.textContent = err.message === "no-web-serial" ? t.noSerial : err.message === "disconnected" ? t.bleGone
-        : err.name === "NotFoundError" ? (road === "bluetooth" ? t.noBle : t.noPort) : String(err.message || err);
+        : (road === "bluetooth" && bluetoothError(err, t)) || (err.name === "NotFoundError" ? t.noPort : String(err.message || err));
       status.classList.add("cc-bad");
     }
   };

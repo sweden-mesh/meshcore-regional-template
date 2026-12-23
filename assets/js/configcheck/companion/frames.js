@@ -141,6 +141,8 @@ export function parseFrame(frame) {
       // 0xFF: no path, a request floods; else the low six bits are the hops
       hops: plen === OUT_PATH_UNKNOWN ? -1 : plen & 0x3f,
       name: cString(f.subarray(36 + PATH_SIZE, 36 + PATH_SIZE + NAME_SIZE)),
+      // CFG-31j: the time in its last advert (the repeater's own clock, epoch seconds; 0: none), after the name
+      lastAdvert: f.length >= 36 + PATH_SIZE + NAME_SIZE + 4 ? view(f).getUint32(36 + PATH_SIZE + NAME_SIZE, true) : 0,
     };
   }
   if (code === RESP.SENT && f.length >= 10) {

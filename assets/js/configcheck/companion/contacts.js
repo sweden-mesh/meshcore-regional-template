@@ -28,11 +28,26 @@ export async function readContacts(link, { timeoutMs = CONTACTS_TIMEOUT_MS } = {
   return end.kind === "contactsEnd" ? { state: "ok", value: contacts } : { state: "unreadable" };
 }
 
-// The repeaters among `contacts`, by name (then key), each { key, name, short (first 8 hex), hops (-1: no path) }.
+// The repeaters among `contacts`, by name (then key), each { key, name, short (first 8 hex), hops (-1: no path),
+// lastAdvert, twin }. CFG-31j: `twin` marks a name another repeater contact holds too (whatever the case), as an
+// old key beside a new one; those are listed newest advert first, so the one heard last comes first.
+const sameName = (a, b) => a.name.localeCompare(b.name, "sv", { sensitivity: "base" });
 export function repeaterList(contacts) {
-  return contacts.filter((c) => c.type === ADV_TYPE_REPEATER)
-    .map((c) => ({ key: c.publicKey, name: c.name, short: c.publicKey.slice(0, 8), hops: c.hops }))
-    .sort((a, b) => a.name.localeCompare(b.name, "sv", { sensitivity: "base" }) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  const list = contacts.filter((c) => c.type === ADV_TYPE_REPEATER)
+    .map((c) => ({ key: c.publicKey, name: c.name, short: c.publicKey.slice(0, 8), hops: c.hops, lastAdvert: c.lastAdvert || 0, twin: false }))
+    .sort((a, b) => sameName(a, b) || b.lastAdvert - a.lastAdvert || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  list.forEach((r, i) => { r.twin = (i > 0 && !sameName(r, list[i - 1])) || (i + 1 < list.length && !sameName(r, list[i + 1])); });
+  return list;
+}
+
+// CFG-31j: how long ago a contact's last advert was, as the page says it: `t.ago` ({ago}) with the age in
+// t.secs, t.mins, t.hours or t.days ({n}), or `t.none` with no advert. A clock ahead of `now` counts as now.
+export function advertText(lastAdvert, now, t) {
+  if (!lastAdvert) return t.none;
+  const s = Math.max(0, Math.round(now - lastAdvert));
+  const age = s < 120 ? t.secs.replace("{n}", String(s)) : s < 7200 ? t.mins.replace("{n}", String(Math.round(s / 60)))
+    : s < 172800 ? t.hours.replace("{n}", String(Math.round(s / 3600))) : t.days.replace("{n}", String(Math.round(s / 86400)));
+  return t.ago.replace("{ago}", age);
 }
 
 // The path as the page says it: `t.pathNone` with no path (the login floods), else `t.pathOne` or `t.pathMany`
