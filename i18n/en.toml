@@ -1618,16 +1618,14 @@ other = "The Bluetooth connection dropped. Make sure the companion is on and clo
 [cc_detectingagain]
 other = "No answer yet. The page waits a few seconds more, in case the device is restarting."
 # CFG-31c: the repeater to check over the mesh, from the companion's contacts.
-[cc_remote_title]
-other = "A repeater over the mesh"
 [cc_remoteopen]
-other = "Check a repeater over the mesh"
+other = "Read the contacts again"
 [cc_remotereading]
 other = "Reading the companion's contacts."
 [cc_remotesearch]
 other = "Search by name or key"
 [cc_remotemissing]
-other = "Is the repeater missing? The companion lists only repeaters it has heard an advert from. Wait for the repeater's next advert, or add it in the MeshCore app, then press the button again. The page adds nothing to the companion."
+other = "Is the repeater missing? The companion lists only repeaters it has heard an advert from. Wait for the repeater's next advert, or add it in the MeshCore app, then press Read the contacts again. The page adds nothing to the companion."
 [cc_remotenomatch]
 other = "No repeater in the contacts matches."
 [cc_remotenone]
@@ -1717,17 +1715,17 @@ other = "The page stopped: the next command would use more than this repeater's 
 [cc_guardused]
 other = "Airtime used on the mesh for {name}: about {used} s of {budget} s."
 [cc_remotereaddone]
-other = "Read over the mesh: {n} settings, shown in the report below. Mend in step 3 can change some of them over the mesh; the radio, the path hash size and the quick setup only over USB."
+other = "Read over the mesh: {n} settings."
 # CFG-31f: partial reads over a weak link.
 [cc_verdict_notread]
 other = "Not read over the mesh"
 [cc_remoteunanswered]
 other = "Three commands in a row got no answer, so the page stopped."
 [cc_remotepartial]
-other = "Read over the mesh: {n} settings, shown in the report below. The rest are marked Not read over the mesh. Read the rest tries again from the first of them."
+other = "Read over the mesh: {n} settings. The rest are marked Not read over the mesh. Read the rest in step 3 tries again from the first of them."
 # CFG-31l: no login or airtime left for Read the rest.
 [cc_remotepartialend]
-other = "Read over the mesh: {n} settings, shown in the report below. The rest are marked Not read over the mesh. The page cannot read them now: its logins or its airtime are used up. Check them over USB."
+other = "Read over the mesh: {n} settings. The rest are marked Not read over the mesh. The page cannot read them now: its logins or its airtime are used up. Check them over USB."
 # CFG-32: the leaner read over the mesh.
 [cc_remoteslow]
 other = "The check over the mesh is slow and sometimes unreliable. Each setting travels over the radio, and replies can get lost. Use it only when you cannot get to the repeater. If you can reach it, connect it with USB instead."
@@ -1744,7 +1742,7 @@ other = "The radio the repeater answers on, from the companion's own settings. T
 [cc_olderthan]
 other = "Not in this firmware (older than {version})"
 [cc_remotequickdone]
-other = "Quick check over the mesh: {n} settings, shown in the report below. The rest are marked Not in the quick check."
+other = "Quick check over the mesh: {n} settings. The rest are marked Not in the quick check."
 [cc_verdict_notquick]
 other = "Not in the quick check"
 [cc_remoterest]
@@ -1759,9 +1757,9 @@ other = "The region list may be incomplete: over the mesh the repeater sends at 
 [cc_meshusb]
 other = "Change this over USB: the page does not write it over the mesh."
 [cc_meshmendpw]
-other = "Type the admin password in step 2 again, then press Send the changes: Mend logs in once more to write."
+other = "Type the admin password in step 3 again, then press Send the changes: Mend logs in once more to write."
 [cc_meshmenddone]
-other = "Mend over the mesh is done: step 3 shows each setting, ok or failed."
+other = "Mend over the mesh is done: step 5 shows each setting, ok or failed."
 [cc_meshrefused]
 other = "not sent: the page does not write this over the mesh."
 [cc_meshtxfailed]
@@ -1770,6 +1768,105 @@ other = "The transmit power was sent, but reading it back with get tx failed. Th
 other = "{name}: ok, read back over the mesh."
 [cc_meshrowfailed]
 other = "{name}: failed. The table shows what was read back."
+# CFG-35..38: the choice after a companion connects, its name, the progress bar over the mesh, the report's status.
+[cc_devicenamed]
+other = "Connected device: {kind} ({name})"
+[cc_connectagain]
+other = "Connect another node"
+[cc_choosing]
+other = "The companion answers. Choose what to check in step 2."
+[cc_noself]
+other = "The companion answers but did not give its name. Choose what to check in step 2."
+[cc_step_choose]
+other = "What do you want to check?"
+[cc_choosecomp]
+other = "This companion"
+[cc_choosecompnote]
+other = "Reads {name}: radio setting, transmit power, name, region and channels. Nothing is sent on the radio. Takes a few seconds."
+[cc_chooseremote]
+other = "A repeater through the companion"
+[cc_chooseremotenote]
+other = "Logs in to a repeater over the mesh with its admin password and reads it. Transmits on the radio and takes 1 to 3 minutes."
+[cc_choosenothing]
+other = "The page has read nothing yet but the companion's name."
+[cc_chosencomp]
+other = "This companion."
+[cc_chosenremote]
+other = "A repeater through the companion."
+[cc_switchcomp]
+other = "Check the companion instead"
+[cc_switchremote]
+other = "Check a repeater instead"
+[cc_step_remote]
+other = "Choose the repeater and log in"
+[cc_step_meshmend]
+other = "Mend over the mesh"
+[cc_meshhead]
+other = "Checking {name} over the mesh"
+[cc_meshmendhead]
+other = "Mending {name} over the mesh"
+[cc_barlogin]
+other = "Login"
+[cc_barend]
+other = "{n} commands"
+[cc_nowlogin]
+other = "Logging in to {name}"
+[cc_nowfirst]
+other = "Reading {what} {cmd} first: its answer decides which settings are read next."
+[cc_nowread]
+other = "Reading {i} of {n}: {what} {cmd}"
+[cc_nowwrite]
+other = "Writing {i} of {n}: {what} {cmd}"
+[cc_nowdone]
+other = "Done: {n} commands."
+[cc_nowstopped]
+other = "Stopped after {i} of {n} commands."
+[cc_barwait]
+other = "Waiting for the reply: {s} s. With no reply in {max} s the page asks once more."
+[cc_barwaitwrite]
+other = "Waiting for the reply: {s} s of at most {max} s."
+[cc_barretry]
+other = "No reply the first time, so the page asks once more. Waiting: {s} s of at most {max} s."
+[cc_factair]
+other = "Airtime in the mesh"
+[cc_airvalue]
+other = "about {used} s of {budget} s"
+[cc_factlost]
+other = "Lost replies"
+[cc_lostvalue]
+other = "{retried} fetched again, {lost} with no reply"
+[cc_legdone]
+other = "done"
+[cc_legretried]
+other = "reply lost, asked again"
+[cc_leglost]
+other = "no reply"
+[cc_legnow]
+other = "now"
+[cc_legleft]
+other = "left"
+[cc_allsteps]
+other = "All steps"
+[cc_stepwaiting]
+other = "waiting for the reply"
+[cc_stepretried]
+other = "reply lost, asked again"
+[cc_steplost]
+other = "no reply"
+[cc_steppubkey]
+other = "Public key"
+[cc_stepmqtt]
+other = "MQTT slot {n}"
+[cc_remotetable]
+other = "Faults: {faults}, advice: {advice}, in the table just below."
+[cc_remotetableok]
+other = "Everything follows the guidelines, see the table just below."
+[cc_remotemend]
+other = "Mend in the next step can change {n} of them over the mesh; the radio, the path hash size and the quick setup only over USB."
+[cc_remoteretried]
+other = "Replies that were lost and fetched again: {n}."
+[cc_remoteair]
+other = "Airtime about {used} s of {budget} s."
 [cc_meshnotmended]
 other = "One or more settings were not changed. The list shows which, and the table what the repeater has now."
 [cc_meshotherrepeater]

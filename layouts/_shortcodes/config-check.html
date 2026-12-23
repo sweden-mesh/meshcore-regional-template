@@ -41,8 +41,15 @@
 {{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp") -}}
 {{- /* CFG-31j: a Bluetooth failure in the page's words (transport.js bluetoothError); same-name contacts' adverts. */ -}}
 {{- $keys = $keys | append (slice "bleConnect" "bleDenied" "bleGatt" "bleNoService" "bleOther" "remoteAdvertAgo" "remoteAdvertNone" "days") -}}
+{{- /* CFG-35..38: the choice after a companion connects, the name after the device's kind, the progress bar over the
+  mesh, and the status at the top of the repeater's report. */ -}}
+{{- $keys = $keys | append (slice "deviceNamed" "connectAgain" "choosing" "chooseCompNote" "chosenComp" "chosenRemote" "switchComp" "switchRemote" "noSelf"
+  "meshHead" "meshMendHead" "barEnd" "nowLogin" "nowFirst" "nowRead" "nowWrite" "nowDone" "nowStopped" "barWait" "barWaitWrite" "barRetry"
+  "airValue" "lostValue" "stepWaiting" "stepRetried" "stepLost" "stepPubkey" "stepMqtt" "barLogin"
+  "remoteTable" "remoteTableOk" "remoteMend" "remoteRetried" "remoteAir") -}}
 {{- $t := dict -}}
 {{- range $keys }}{{ $t = merge $t (dict . (T (printf "cc_%s" (lower .)))) }}{{ end -}}
+{{- $t = merge $t (dict "stepMend" (T "cc_step_mend") "stepMeshMend" (T "cc_step_meshmend")) -}}
 {{- /* The name's byte count says what the name guide's checker says (namecheck.js, the nc_ strings). */ -}}
 {{- $t = merge $t (dict "nameFit" (dict "ok" (T "nc_ok") "no-position" (T "nc_nopos") "too-long" (T "nc_long"))) -}}
 {{- $sub := dict -}}
@@ -61,19 +68,21 @@
 {{- $ml := printf "lib/maplibre-gl/%s/" $m.maplibre -}}
 <div class="wizard config-check" id="config-check" data-rules="/data/node-rules.json" data-geo="{{ $geo }}" data-beacon="{{ site.Params.beacon.url }}"
   {{- with $m.maplibre }} data-maplibre="{{ printf "%smaplibre-gl.mjs" $ml | relURL }}" data-maplibre-css="{{ printf "%smaplibre-gl.css" $ml | relURL }}" data-style-light="{{ $m.style_light }}" data-style-dark="{{ $m.style_dark }}"{{ end }}>
-  <fieldset class="wz-step">
+  <fieldset class="wz-step" id="cc-connect-step">
     <legend><span class="wz-num">1</span> {{ T "cc_step_connect" }}</legend>
-    <p class="muted">{{ T "cc_connect_help" }}</p>
+    <p class="muted cc-pre">{{ T "cc_connect_help" }}</p>
     <div class="cc-needlan" id="cc-needlan" hidden>
       <p>{{ T "cc_needlan" }}</p>
       <p class="wz-actions"><button type="button" class="button button-secondary" id="cc-lan-open" data-lan-open aria-haspopup="dialog">{{ T "cc_lan_open" }}</button></p>
     </div>
-    <p class="wz-actions"><button type="button" class="button" id="cc-connect">{{ T "cc_connect" }}</button>
+    <p class="wz-actions cc-pre"><button type="button" class="button" id="cc-connect">{{ T "cc_connect" }}</button>
       <span class="cc-ble-wrap" id="cc-ble-wrap"><button type="button" class="button" id="cc-connect-ble" hidden>{{ T "cc_connect_ble" }}</button>
         <span class="cc-ble-why" id="cc-ble-why" role="tooltip" hidden></span></span></p>
-    <p class="muted">{{ T "cc_ble_browsers" }}</p>
+    <p class="muted cc-pre">{{ T "cc_ble_browsers" }}</p>
     <p class="cc-device" id="cc-device" hidden></p>
     <p class="wz-status" id="cc-status" aria-live="polite"></p>
+    {{- /* CFG-36: once a companion is connected step 1 shrinks to the device, the status and this button. */}}
+    <p class="wz-actions cc-post"><button type="button" class="button button-secondary cc-small" id="cc-again">{{ T "cc_connectagain" }}</button></p>
     <ol class="cc-progress" id="cc-progress" aria-label="{{ T "cc_progress" }}" hidden></ol>
     <div class="cc-nover" id="cc-nover" hidden>
       <p>{{ T "cc_nover_head" }}</p>
@@ -90,11 +99,76 @@
       <p class="wz-actions"><button type="button" class="button button-secondary cc-small" id="cc-raw-copy">{{ T "cc_raw_copy" }}</button></p>
       <p class="wz-status" id="cc-raw-status" aria-live="polite"></p>
     </details>
-    <p class="muted">{{ T "cc_privacy" }}</p>
+    <p class="muted cc-pre">{{ T "cc_privacy" }}</p>
+  </fieldset>
+
+  {{- /* CFG-36: after a companion connects only its name is read; the visitor chooses what to check. */}}
+  <fieldset class="wz-step" id="cc-choice-step" hidden>
+    <legend><span class="wz-num">2</span> {{ T "cc_step_choose" }}</legend>
+    <div class="cc-choice" id="cc-choice">
+      <button type="button" id="cc-pick-comp"><strong>{{ T "cc_choosecomp" }}</strong><span id="cc-pick-comp-note"></span></button>
+      <button type="button" id="cc-pick-remote"><strong>{{ T "cc_chooseremote" }}</strong><span>{{ T "cc_chooseremotenote" }}</span></button>
+    </div>
+    <p class="muted" id="cc-choice-nothing">{{ T "cc_choosenothing" }}</p>
+    <p class="cc-done-line" id="cc-choice-done" hidden><span id="cc-choice-said"></span> <button type="button" class="cc-linkbtn" id="cc-choice-other"></button></p>
+  </fieldset>
+
+  <fieldset class="wz-step cc-remote" id="cc-remote-step" hidden>
+    <legend><span class="wz-num">3</span> {{ T "cc_step_remote" }}</legend>
+    <p>{{ T "cc_remoteslow" }}</p>
+    <div id="cc-remote-body" hidden>
+      <label class="cc-remote-search">{{ T "cc_remotesearch" }} <input type="search" id="cc-remote-search" autocomplete="off" spellcheck="false"></label>
+      <ul class="cc-remote-list" id="cc-remote-list"></ul>
+      <p class="muted" id="cc-remote-empty" hidden></p>
+      <p class="muted" id="cc-remote-missing">{{ T "cc_remotemissing" }}</p>
+    </div>
+    <p class="wz-actions" id="cc-remote-again" hidden><button type="button" class="button button-secondary cc-small" id="cc-remote-open">{{ T "cc_remoteopen" }}</button></p>
+    <p id="cc-remote-picked" role="status"></p>
+    <div id="cc-login" class="cc-login" hidden>
+      <p>{{ T "cc_loginacl" }}</p>
+      <label class="cc-login-pw">{{ T "cc_loginpw" }} <input type="password" id="cc-login-pw" autocomplete="off" spellcheck="false"></label>
+      <p class="muted">{{ T "cc_loginpwnote" }}</p>
+      <p class="wz-actions"><button type="button" class="button" id="cc-login-go">{{ T "cc_logingo" }}</button>
+        <button type="button" class="button button-secondary" id="cc-login-quick" aria-describedby="cc-login-quicknote">{{ T "cc_loginquick" }}</button></p>
+      <p class="muted" id="cc-login-quicknote">{{ T "cc_loginquicknote" }}</p>
+      <div id="cc-queue" class="cc-queue" role="alert" hidden>
+        <p id="cc-queue-what"></p>
+        <p id="cc-queue-why">{{ T "cc_queuewhy" }}</p>
+        <p id="cc-queue-do">{{ T "cc_queuedo" }}</p>
+        <p class="wz-actions"><button type="button" class="button" id="cc-queue-retry">{{ T "cc_queueretry" }}</button>
+          <button type="button" class="button" id="cc-queue-drop" aria-describedby="cc-queue-dropnote">{{ T "cc_queuedrop" }}</button></p>
+        <p class="muted" id="cc-queue-dropnote">{{ T "cc_queuedropnote" }}</p>
+        <p id="cc-queue-status" role="status"></p>
+      </div>
+      <p id="cc-queue-done" role="status"></p>
+      <p class="cc-bad" id="cc-login-clock" role="status"></p>
+      <p id="cc-login-status" role="status"></p>
+      {{- /* CFG-37: the steps of the session over the mesh; moved into step 5 while Mend runs. */}}
+      <section class="cc-meshprog" id="cc-meshprog" aria-labelledby="cc-meshprog-head" hidden>
+        <h3 id="cc-meshprog-head"></h3>
+        <div class="cc-bar" id="cc-bar" role="progressbar" aria-valuemin="0" aria-labelledby="cc-meshprog-head"></div>
+        <div class="cc-barends" aria-hidden="true"><span>{{ T "cc_barlogin" }}</span><span id="cc-barend"></span></div>
+        <p class="cc-now" id="cc-now" aria-live="polite"></p>
+        <p class="cc-wait muted" id="cc-wait"></p>
+        <dl class="cc-facts"><dt>{{ T "cc_factair" }}</dt><dd id="cc-fact-air"></dd><dt>{{ T "cc_factlost" }}</dt><dd id="cc-fact-lost"></dd></dl>
+        <div class="cc-legend" aria-hidden="true"><span class="l-done">{{ T "cc_legdone" }}</span><span class="l-retried">{{ T "cc_legretried" }}</span><span class="l-lost">{{ T "cc_leglost" }}</span><span class="l-now">{{ T "cc_legnow" }}</span><span>{{ T "cc_legleft" }}</span></div>
+        <details class="cc-steps"><summary>{{ T "cc_allsteps" }}</summary><ol id="cc-steps"></ol></details>
+      </section>
+      <p class="muted" id="cc-remote-airtime" role="status"></p>
+      <div id="cc-remote-rest-box" hidden>
+        <p class="wz-actions"><button type="button" class="button" id="cc-remote-rest" aria-describedby="cc-remote-rest-note">{{ T "cc_remoterest" }}</button></p>
+        <p class="muted" id="cc-remote-rest-note">{{ T "cc_remoterestnote" }}</p>
+      </div>
+      <div id="cc-held" hidden>
+        <p>{{ T "cc_heldintro" }}</p>
+        <ul id="cc-held-list" class="cc-held-list"></ul>
+      </div>
+    </div>
   </fieldset>
 
   <fieldset class="wz-step" id="cc-report-step" hidden>
     <legend><span class="wz-num">2</span> {{ T "cc_step_report" }}</legend>
+    <p class="wz-status" id="cc-remote-status" aria-live="polite" hidden></p>
     <div class="cc-quick-notice" id="cc-quick-notice" hidden>
       <p>{{ T "cc_quick_notice" }}</p>
       <p class="wz-actions"><a class="button button-secondary cc-small" id="cc-quick-jump" href="#cc-quick">{{ T "cc_quick_jump" }}</a></p>
@@ -149,57 +223,16 @@
   {{- /* CFG-29f: a companion's report and Mend in the repeater's layout: the same headings, the device lines,
     the summary, the guidelines' date, the table with a box per row, and Mend as step 3. */}}
   <fieldset class="wz-step cc-companion" id="cc-companion-step" hidden>
-    <legend><span class="wz-num">2</span> {{ T "cc_step_report" }}</legend>
+    <legend><span class="wz-num">3</span> {{ T "cc_step_report" }}</legend>
     <dl class="settings cc-identity" id="cc-comp-identity"></dl>
     <p class="wz-status cc-summary" id="cc-comp-summary" aria-live="polite"></p>
     <p class="muted" id="cc-comp-rules-date"></p>
     <p class="muted" id="cc-companion-soon"></p>
     <section class="cc-group" id="cc-companion-rows"></section>
-    <section class="cc-remote" id="cc-remote">
-      <h3>{{ T "cc_remote_title" }}</h3>
-      <p>{{ T "cc_remoteslow" }}</p>
-      <p class="wz-actions"><button type="button" class="button button-secondary" id="cc-remote-open">{{ T "cc_remoteopen" }}</button></p>
-      <div id="cc-remote-body" hidden>
-        <label class="cc-remote-search">{{ T "cc_remotesearch" }} <input type="search" id="cc-remote-search" autocomplete="off" spellcheck="false"></label>
-        <ul class="cc-remote-list" id="cc-remote-list"></ul>
-        <p class="muted" id="cc-remote-empty" hidden></p>
-        <p class="muted" id="cc-remote-missing">{{ T "cc_remotemissing" }}</p>
-      </div>
-      <p id="cc-remote-picked" role="status"></p>
-      <div id="cc-login" class="cc-login" hidden>
-        <p>{{ T "cc_loginacl" }}</p>
-        <label class="cc-login-pw">{{ T "cc_loginpw" }} <input type="password" id="cc-login-pw" autocomplete="off" spellcheck="false"></label>
-        <p class="muted">{{ T "cc_loginpwnote" }}</p>
-        <p class="wz-actions"><button type="button" class="button" id="cc-login-go">{{ T "cc_logingo" }}</button>
-          <button type="button" class="button button-secondary" id="cc-login-quick" aria-describedby="cc-login-quicknote">{{ T "cc_loginquick" }}</button></p>
-        <p class="muted" id="cc-login-quicknote">{{ T "cc_loginquicknote" }}</p>
-        <div id="cc-queue" class="cc-queue" role="alert" hidden>
-          <p id="cc-queue-what"></p>
-          <p id="cc-queue-why">{{ T "cc_queuewhy" }}</p>
-          <p id="cc-queue-do">{{ T "cc_queuedo" }}</p>
-          <p class="wz-actions"><button type="button" class="button" id="cc-queue-retry">{{ T "cc_queueretry" }}</button>
-            <button type="button" class="button" id="cc-queue-drop" aria-describedby="cc-queue-dropnote">{{ T "cc_queuedrop" }}</button></p>
-          <p class="muted" id="cc-queue-dropnote">{{ T "cc_queuedropnote" }}</p>
-          <p id="cc-queue-status" role="status"></p>
-        </div>
-        <p id="cc-queue-done" role="status"></p>
-        <p class="cc-bad" id="cc-login-clock" role="status"></p>
-        <p id="cc-login-status" role="status"></p>
-        <p class="muted" id="cc-remote-airtime" role="status"></p>
-        <div id="cc-remote-rest-box" hidden>
-          <p class="wz-actions"><button type="button" class="button" id="cc-remote-rest" aria-describedby="cc-remote-rest-note">{{ T "cc_remoterest" }}</button></p>
-          <p class="muted" id="cc-remote-rest-note">{{ T "cc_remoterestnote" }}</p>
-        </div>
-        <div id="cc-held" hidden>
-          <p>{{ T "cc_heldintro" }}</p>
-          <ul id="cc-held-list" class="cc-held-list"></ul>
-        </div>
-      </div>
-    </section>
   </fieldset>
 
   <fieldset class="wz-step cc-companion" id="cc-comp-mend" hidden>
-    <legend><span class="wz-num">3</span> {{ T "cc_step_mend" }}</legend>
+    <legend><span class="wz-num">4</span> {{ T "cc_step_mend" }}</legend>
     <p class="muted" id="cc-comp-mend-help"></p>
     <ul class="cc-warn" id="cc-comp-warn"></ul>
     <p class="wz-actions"><button type="button" class="button" id="cc-comp-send" disabled></button></p>
@@ -210,7 +243,7 @@
   <a class="cc-jump" id="cc-jump" href="#cc-mend-step" hidden><span id="cc-jump-text"></span> <span aria-hidden="true">↓</span></a>
 
   <fieldset class="wz-step" id="cc-mend-step" hidden>
-    <legend><span class="wz-num">3</span> {{ T "cc_step_mend" }}</legend>
+    <legend><span class="wz-num">3</span> <span id="cc-mend-title">{{ T "cc_step_mend" }}</span></legend>
     <p class="muted">{{ T "cc_mend_help" }}</p>
     <p class="cc-label">{{ T "cc_commands" }}</p>
     <pre class="cc-commands" id="cc-commands"></pre>

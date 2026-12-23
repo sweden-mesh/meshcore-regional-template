@@ -124,6 +124,19 @@ function reading(frame, parse) {
 // The answer to a command: its own code, an error or "disabled", never a push or another command's late answer.
 const answers = (code) => (f) => f.length > 0 && (f[0] === code || f[0] === RESP.ERR || f[0] === RESP.DISABLED);
 
+// CFG-36: SELF_INFO alone, for the name the page shows before the visitor chooses what to check. `selfInfo`: the
+// frame detection got already (then nothing is sent), else APP_START asks for it. Returns the frame, to hand to
+// readCompanion later, and its reading. A lost link is thrown.
+export async function readSelf(link, { selfInfo = null, appName = "konfigkoll" } = {}) {
+  let frame = selfInfo;
+  if (!frame) {
+    try { frame = await link.send(appStart(appName), { accept: answers(RESP.SELF_INFO) }); } catch (e) {
+      if (e?.message === "disconnected") throw e;
+    }
+  }
+  return { frame: frame || null, self: reading(frame, parseSelfInfo) };
+}
+
 // Read the companion on `link` (transport.js CompanionLink). `selfInfo` is the SELF_INFO frame detection got
 // already, if any. onProgress gets each step's key as it is sent. A lost link (Bluetooth gone) is thrown; any
 // other failure is a reading.

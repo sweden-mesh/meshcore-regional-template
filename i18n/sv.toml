@@ -1616,16 +1616,14 @@ other = "Bluetooth-anslutningen bröts. Se till att companionen är på och när
 [cc_detectingagain]
 other = "Inget svar än. Sidan väntar några sekunder till, ifall enheten startar om."
 # CFG-31c: the repeater to check over the mesh, from the companion's contacts.
-[cc_remote_title]
-other = "En repeater över meshen"
 [cc_remoteopen]
-other = "Kontrollera en repeater över meshen"
+other = "Läs kontakterna igen"
 [cc_remotereading]
 other = "Läser companionens kontakter."
 [cc_remotesearch]
 other = "Sök på namn eller nyckel"
 [cc_remotemissing]
-other = "Saknas repeatern? Companionen listar bara repeatrar den har hört en advert från. Vänta på repeaterns nästa advert, eller lägg till den i MeshCore-appen, och tryck sedan på knappen igen. Sidan lägger inte till något i companionen."
+other = "Saknas repeatern? Companionen listar bara repeatrar den har hört en advert från. Vänta på repeaterns nästa advert, eller lägg till den i MeshCore-appen, och tryck sedan på Läs kontakterna igen. Sidan lägger inte till något i companionen."
 [cc_remotenomatch]
 other = "Ingen repeater bland kontakterna matchar."
 [cc_remotenone]
@@ -1715,17 +1713,17 @@ other = "Sidan stannade: nästa kommando skulle använda mer än repeaterns sän
 [cc_guardused]
 other = "Sändtid i meshen för {name}: ungefär {used} s av {budget} s."
 [cc_remotereaddone]
-other = "Läst via meshen: {n} inställningar, visade i rapporten nedan. Rätta i steg 3 kan ändra en del av dem via meshen; radion, sökvägshashen och snabbkonfigurationen bara via USB."
+other = "Läst via meshen: {n} inställningar."
 # CFG-31f: delvisa läsningar över en svag länk.
 [cc_verdict_notread]
 other = "Inte läst via meshen"
 [cc_remoteunanswered]
 other = "Tre kommandon i rad fick inget svar, så sidan stannade."
 [cc_remotepartial]
-other = "Läst via meshen: {n} inställningar, visade i rapporten nedan. Resten är märkta Inte läst via meshen. Läs resten försöker igen från den första av dem."
+other = "Läst via meshen: {n} inställningar. Resten är märkta Inte läst via meshen. Läs resten i steg 3 försöker igen från den första av dem."
 # CFG-31l: no login or airtime left for Read the rest.
 [cc_remotepartialend]
-other = "Läst via meshen: {n} inställningar, visade i rapporten nedan. Resten är märkta Inte läst via meshen. Sidan kan inte läsa dem nu: inloggningarna eller sändtiden är slut. Kontrollera dem via USB."
+other = "Läst via meshen: {n} inställningar. Resten är märkta Inte läst via meshen. Sidan kan inte läsa dem nu: inloggningarna eller sändtiden är slut. Kontrollera dem via USB."
 # CFG-32: the leaner read over the mesh.
 [cc_remoteslow]
 other = "Kontrollen över meshen är långsam och ibland opålitlig. Varje inställning skickas över radio, och svar kan gå förlorade. Använd den bara när du inte kan komma åt repeatern. Kommer du åt den, anslut den med USB i stället."
@@ -1742,7 +1740,7 @@ other = "Radion som repeatern svarar på, från companionens egna inställningar
 [cc_olderthan]
 other = "Finns inte, firmwaren är äldre än {version}"
 [cc_remotequickdone]
-other = "Snabbkontroll via meshen: {n} inställningar, visade i rapporten nedan. Resten är märkta Inte i snabbkontrollen."
+other = "Snabbkontroll via meshen: {n} inställningar. Resten är märkta Inte i snabbkontrollen."
 [cc_verdict_notquick]
 other = "Inte i snabbkontrollen"
 [cc_remoterest]
@@ -1757,9 +1755,9 @@ other = "Regionlistan kan vara ofullständig: via meshen skickar repeatern högs
 [cc_meshusb]
 other = "Ändra det här via USB: sidan skriver det inte via meshen."
 [cc_meshmendpw]
-other = "Skriv adminlösenordet i steg 2 igen och tryck sedan på Skicka ändringarna: Rätta loggar in en gång till för att skriva."
+other = "Skriv adminlösenordet i steg 3 igen och tryck sedan på Skicka ändringarna: Rätta loggar in en gång till för att skriva."
 [cc_meshmenddone]
-other = "Rättningen via meshen är klar: steg 3 visar varje inställning, ok eller misslyckad."
+other = "Rättningen via meshen är klar: steg 5 visar varje inställning, ok eller misslyckad."
 [cc_meshrefused]
 other = "skickades inte: sidan skriver inte det här via meshen."
 [cc_meshtxfailed]
@@ -1768,6 +1766,105 @@ other = "Sändeffekten skickades, men att läsa av den igen med get tx misslycka
 other = "{name}: ok, avläst igen via meshen."
 [cc_meshrowfailed]
 other = "{name}: misslyckades. Tabellen visar vad som lästes av."
+# CFG-35..38: the choice after a companion connects, its name, the progress bar over the mesh, the report's status.
+[cc_devicenamed]
+other = "Ansluten enhet: {kind} ({name})"
+[cc_connectagain]
+other = "Anslut en annan nod"
+[cc_choosing]
+other = "Companionen svarar. Välj vad du vill kontrollera i steg 2."
+[cc_noself]
+other = "Companionen svarar men gav inte sitt namn. Välj vad du vill kontrollera i steg 2."
+[cc_step_choose]
+other = "Vad vill du kontrollera?"
+[cc_choosecomp]
+other = "Den här companionen"
+[cc_choosecompnote]
+other = "Läser {name}: radioinställning, sändeffekt, namn, region och kanaler. Ingenting sänds ut på radion. Tar några sekunder."
+[cc_chooseremote]
+other = "En repeater genom companionen"
+[cc_chooseremotenote]
+other = "Loggar in på en repeater över meshen med dess adminlösenord och läser den. Sänder på radion och tar 1 till 3 minuter."
+[cc_choosenothing]
+other = "Sidan har inte läst något än utöver companionens namn."
+[cc_chosencomp]
+other = "Den här companionen."
+[cc_chosenremote]
+other = "En repeater genom companionen."
+[cc_switchcomp]
+other = "Kontrollera companionen i stället"
+[cc_switchremote]
+other = "Kontrollera en repeater i stället"
+[cc_step_remote]
+other = "Välj repeater och logga in"
+[cc_step_meshmend]
+other = "Rätta via meshen"
+[cc_meshhead]
+other = "Kontrollerar {name} över meshen"
+[cc_meshmendhead]
+other = "Rättar {name} över meshen"
+[cc_barlogin]
+other = "Inloggning"
+[cc_barend]
+other = "{n} kommandon"
+[cc_nowlogin]
+other = "Loggar in på {name}"
+[cc_nowfirst]
+other = "Läser först {what} {cmd}: svaret avgör vilka inställningar som läses sedan."
+[cc_nowread]
+other = "Läser {i} av {n}: {what} {cmd}"
+[cc_nowwrite]
+other = "Skriver {i} av {n}: {what} {cmd}"
+[cc_nowdone]
+other = "Klart: {n} kommandon."
+[cc_nowstopped]
+other = "Stannade efter {i} av {n} kommandon."
+[cc_barwait]
+other = "Väntar på svar: {s} s. Kommer inget svar på {max} s frågar sidan en gång till."
+[cc_barwaitwrite]
+other = "Väntar på svar: {s} s av högst {max} s."
+[cc_barretry]
+other = "Inget svar första gången, så sidan frågar en gång till. Väntar: {s} s av högst {max} s."
+[cc_factair]
+other = "Sändtid i meshen"
+[cc_airvalue]
+other = "ungefär {used} s av {budget} s"
+[cc_factlost]
+other = "Förlorade svar"
+[cc_lostvalue]
+other = "{retried} hämtade igen, {lost} utan svar"
+[cc_legdone]
+other = "klar"
+[cc_legretried]
+other = "svar förlorat, frågat igen"
+[cc_leglost]
+other = "utan svar"
+[cc_legnow]
+other = "nu"
+[cc_legleft]
+other = "kvar"
+[cc_allsteps]
+other = "Alla steg"
+[cc_stepwaiting]
+other = "väntar på svar"
+[cc_stepretried]
+other = "svar förlorat, frågat igen"
+[cc_steplost]
+other = "inget svar"
+[cc_steppubkey]
+other = "Publik nyckel"
+[cc_stepmqtt]
+other = "MQTT-plats {n}"
+[cc_remotetable]
+other = "Fel: {faults}, råd: {advice}, i tabellen här under."
+[cc_remotetableok]
+other = "Allt följer riktlinjerna, se tabellen här under."
+[cc_remotemend]
+other = "Rätta i nästa steg kan ändra {n} av dem via meshen; radion, sökvägshashen och snabbkonfigurationen bara via USB."
+[cc_remoteretried]
+other = "Svar som gick förlorade och hämtades igen: {n}."
+[cc_remoteair]
+other = "Sändtid ungefär {used} s av {budget} s."
 [cc_meshnotmended]
 other = "En eller flera inställningar ändrades inte. Listan visar vilka och tabellen vad repeatern har nu."
 [cc_meshotherrepeater]

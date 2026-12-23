@@ -7,16 +7,17 @@
 import { SerialLink } from "../wizard/serial.js";
 import { requestUsb, requestBluetooth, serialAvailable, bluetoothAvailable, bluetoothBlocked, bluetoothWhy, bluetoothError } from "./transport.js";
 import { detectUsb, probeAgain } from "./detect.js";
-import { readCompanion, rawFrames } from "./companion/reader.js";
+import { readCompanion, readSelf, rawFrames } from "./companion/reader.js";
 import { judgeCompanion, companionWhy } from "./companion/judge.js";
 import { mendRows, mendCompanion } from "./companion/mend.js";
 import { readContacts, repeaterList, pathText, advertText, searchRepeaters } from "./companion/contacts.js";
-import { RemoteLink } from "./companion/remote.js";
+import { RemoteLink, MIN_WAIT_MS } from "./companion/remote.js";
 import { loginSession, passwordProblem, clockWarning, loginText } from "./companion/login.js";
 import { peekQueue, dropQueue, hold, heldLines } from "./companion/queue.js";
 import { AirtimeGuard, GuardedLink, PRESET } from "./companion/airtime.js";
 import { readOverMesh } from "./companion/remoteread.js";
-import { meshRows, meshOrder, mendOverMesh, rowOutcome } from "./companion/remotemend.js";
+import { meshRows, meshOrder, mendOverMesh, rowOutcome, readBackKeys } from "./companion/remotemend.js";
+import { MeshProgress } from "./companion/progress.js";
 import { applyCommands } from "../wizard/apply.js";
 import { decimal } from "../wizard/commands.js";
 import { parseRules, countyFor } from "./judge.js";
@@ -496,6 +497,7 @@ function init(root) {
     $("cc-rows").replaceChildren(...groups.filter(Boolean));
     const s = summary(state.rows);
     $("cc-summary").textContent = s.faults + s.advice ? fill(t.summary, s) : t.allRight;
+    drawRemoteStatus();
   }
 
   // CFG-20: a corner hint with how many settings step 3 will update; it hides once step 3 is on screen.
@@ -564,7 +566,7 @@ function init(root) {
   // The header's county changed: the gate, and the report follows it, the focus kept.
   document.addEventListener("lan:change", () => {
     gate();
-    if (state.companion) drawCompanion(state.companion);
+    if (state.path === "companion" && state.companion?.readings.device) drawCompanion(state.companion);
     if (!state.read) return;
     pickFromSite();
     drawSiteCounty();
@@ -617,6 +619,8 @@ function init(root) {
   }
   // CFG-31f: over the mesh, readOverMesh: partial over a weak link, and `from` an earlier read to finish.
   async function read(link = state.link, from = null, opts = {}) {
+    // CFG-37: over the mesh the progress bar in the login's step follows the read, not the list in step 1.
+    if (link.kind === "remote") return readOverMesh(link, { from, ...opts, onProgress: barRead, onPlan: barPlan });
     $("cc-status").textContent = "";
     const list = $("cc-progress");
     list.replaceChildren(progressItem("ver", "ver"));
@@ -628,16 +632,41 @@ function init(root) {
       $("cc-status").textContent = fill(t.reading, { cmd: c ? c.cmd : rd.key });
     };
     const onPlan = (plan) => list.append(...plan.map((c) => progressItem(c.key, c.cmd)));
-    const r = link.kind === "remote" ? await readOverMesh(link, { from, ...opts, onProgress, onPlan }) : await readNode(link, onProgress, onPlan);
+    const r = await readNode(link, onProgress, onPlan);
     $("cc-status").textContent = "";
     return r;
   }
 
-  // CFG-29b: what the page talks to, shown once known.
-  function drawDevice(kind) {
+  // CFG-29b: what the page talks to, shown once known. CFG-35: with its name once read, as text.
+  function drawDevice(kind, name = "") {
     const box = $("cc-device");
     box.hidden = !kind;
-    box.textContent = kind ? fill(t.device, { kind: kind === "companion" ? t.deviceCompanion : t.deviceRepeater }) : "";
+    if (!kind) { box.replaceChildren(); return; }
+    const word = kind === "companion" ? t.deviceCompanion : t.deviceRepeater;
+    if (!name) { box.textContent = fill(t.device, { kind: word }); return; }
+    const [before, after = ""] = fill(t.deviceNamed, { kind: word, name: "\u0000" }).split("\u0000");
+    box.replaceChildren(before, el("span", { class: "cc-devname", text: name }), after);
+  }
+  const readName = (read) => (read?.readings.name?.state === "ok" ? read.readings.name.value : "");
+
+  // CFG-36: the steps' numbers follow the path: a repeater over USB (report 2, Mend 3, after 4), a companion
+  // (the choice 2, report 3, Mend 4) or a repeater through it (the choice 2, the login 3, report 4, Mend 5).
+  const NUMS = { usb: { "cc-report-step": 2, "cc-mend-step": 3, "cc-after-step": 4 },
+    companion: { "cc-choice-step": 2, "cc-companion-step": 3, "cc-comp-mend": 4 },
+    remote: { "cc-choice-step": 2, "cc-remote-step": 3, "cc-report-step": 4, "cc-mend-step": 5 } };
+  function setPath(path) {
+    state.path = path;
+    for (const [id, n] of Object.entries(NUMS[path] || {})) $(id).querySelector(".wz-num").textContent = n;
+    $("cc-mend-title").textContent = path === "remote" ? t.stepMeshMend : t.stepMend;
+  }
+  // The choice, or once made, one line with the other road as a link.
+  function drawChoice(chosen) {
+    $("cc-choice-step").hidden = false;
+    $("cc-choice").hidden = Boolean(chosen);
+    $("cc-choice-nothing").hidden = Boolean(chosen);
+    $("cc-choice-done").hidden = !chosen;
+    $("cc-choice-said").textContent = chosen === "companion" ? t.chosenComp : chosen ? t.chosenRemote : "";
+    $("cc-choice-other").textContent = chosen === "companion" ? t.switchRemote : chosen ? t.switchComp : "";
   }
 
   // CFG-29c: a companion is read and its readings shown. CFG-29d: the radio, the power, the name and the
@@ -672,6 +701,7 @@ function init(root) {
     const expected = (key, e) => (!e ? "" : key === "radio" ? `${state.rules.radioName ? state.rules.radioName + ": " : ""}${radioText(e)}` : key === "tx" ? fill(t.atMost, { n: e }) : String(e));
     const word = (v) => (v === "absent" ? t.compAbsent : t.verdict[v] || "");
     drawCompIdentity(result.readings);
+    drawDevice("companion", result.readings.self.value?.name);
     $("cc-companion-soon").textContent = t.companionSoon;
     $("cc-comp-rules-date").textContent = fill(t.rulesDate, { date: String(state.rules.generated).slice(0, 10) });
     const s = summary(Object.values(judged));
@@ -750,9 +780,14 @@ function init(root) {
     $("cc-remote-rest-box").hidden = true;
     state.waiting = [];
     $("cc-remote-body").hidden = true;
+    $("cc-remote-again").hidden = true;
     $("cc-remote-search").value = "";
     $("cc-remote-list").replaceChildren();
     $("cc-remote-picked").textContent = "";
+    $("cc-remote-status").hidden = true;
+    $("cc-meshprog").hidden = true;
+    state.prog = null;
+    state.remoteSaid = null;
   }
   function drawRepeaters() {
     const shown = searchRepeaters(state.repeaters, $("cc-remote-search").value);
@@ -768,7 +803,8 @@ function init(root) {
     empty.textContent = state.repeaters.length ? t.remoteNoMatch : t.remoteNone;
   }
   $("cc-remote-search").addEventListener("input", drawRepeaters);
-  $("cc-remote-open").addEventListener("click", async () => {
+  $("cc-remote-open").addEventListener("click", () => openRemote());
+  async function openRemote() {
     const link = state.link;
     if (!link || link.kind !== "companion" || link.busy) return;
     const status = $("cc-status");
@@ -784,8 +820,53 @@ function init(root) {
       status.textContent = "";
       $("cc-remote-body").hidden = false;
       drawRepeaters();
-    } catch { /* the link went away: onGone said so */ } finally { $("cc-remote-open").disabled = false; }
-  });
+    } catch { /* the link went away: onGone said so */ } finally { $("cc-remote-open").disabled = false; $("cc-remote-again").hidden = false; }
+  }
+
+  // CFG-36: what the visitor chose to check through the companion. Its own report and Mend, or the repeater's steps;
+  // never both on the page. A companion read once is read again (APP_START then), so a Mend since is shown.
+  async function chooseCompanion() {
+    const link = state.link;
+    if (!link || link.kind !== "companion" || link.busy) return;
+    setPath("companion");
+    drawChoice("companion");
+    $("cc-choice-other").focus();
+    for (const id of ["cc-remote-step", "cc-report-step", "cc-mend-step", "cc-after-step"]) $(id).hidden = true;
+    drawJump();
+    const status = $("cc-status");
+    status.classList.remove("cc-bad");
+    const selfInfo = state.selfFrame;
+    state.selfFrame = null;
+    let result;
+    try {
+      result = await readCompanion(link, { selfInfo, onProgress: (key) => { status.textContent = fill(t.reading, { cmd: STEP[key] }); } });
+    } catch { return; /* the link went away: onGone said so */ }
+    if (state.path !== "companion" || state.link !== link) return;
+    state.companion = result;
+    state.channels = result.readings.channels.value || [];
+    state.compTicks = {};
+    drawCompanion(result);
+    $("cc-companion-step").hidden = false;
+    status.textContent = t.compDone;
+    $("cc-companion-step").scrollIntoView({ block: "start" });
+  }
+  async function chooseRemote() {
+    const link = state.link;
+    if (!link || link.kind !== "companion" || link.busy) return;
+    setPath("remote");
+    drawChoice("remote");
+    $("cc-choice-other").focus();
+    for (const id of ["cc-companion-step", "cc-comp-mend", "cc-after-step"]) $(id).hidden = true;
+    const read = Boolean(state.overMesh && state.read && !state.read.stopped);
+    $("cc-report-step").hidden = !read;
+    $("cc-mend-step").hidden = !read;
+    $("cc-remote-step").hidden = false;
+    $("cc-remote-step").scrollIntoView({ block: "start" });
+    if (!state.repeaters.length) await openRemote();
+  }
+  $("cc-pick-comp").addEventListener("click", chooseCompanion);
+  $("cc-pick-remote").addEventListener("click", chooseRemote);
+  $("cc-choice-other").addEventListener("click", () => (state.path === "companion" ? chooseRemote() : chooseCompanion()));
   // CFG-31d: the admin password and the login. The password is read from the field once, the field emptied
   // before anything is sent, and the value kept in no variable beyond this handler: nothing is stored and the
   // raw log gets "login → <result>" only. The page logs out at the end.
@@ -840,6 +921,95 @@ function init(root) {
     : g.why === "flood-wait" ? fill(t.guardFloodWait, { m: Math.ceil(g.waitMs / 60000) })
     : g.why === "flooded" ? t.guardFlooded : g.why === "nopath" ? t.guardNoPath : fill(t.guardBudget, { budget: guard.limits.budgetS }));
   const drawAirtime = (pick) => { $("cc-remote-airtime").textContent = fill(t.guardUsed, { name: pick.name, used: num(Math.round(guard.usedS(pick.key) * 10) / 10), budget: guard.limits.budgetS }); };
+  // CFG-37: the progress bar over the mesh (companion/progress.js MeshProgress, in state.prog). One step for the login,
+  // one per command of the session's plan; GuardedLink's hooks move them, readOverMesh's plan adds the read's. Beneath
+  // it: the step in words and its command, the wait for the reply, the airtime used and the lost replies.
+  const stepWord = (key, cmd) => t.label[key] || { ver: t.firmware, board: t.board, role: t.role, lat: t.posLat, lon: t.posLon, pubkey: t.stepPubkey }[key]
+    || (/^mqtt\d$/.test(key || "") ? fill(t.stepMqtt, { n: key.slice(4) }) : cmd);
+  const readStep = (key, cmd) => ({ key, cmd, label: stepWord(key, cmd) });
+  const bar = { timer: null, since: 0 };
+  const barPlan = (plan) => { if (state.prog) { state.prog.add("read", plan.map((c) => readStep(c.key, c.cmd))); state.prog.planned = true; } drawProg(); };
+  // A planned reading that followed from another one was not sent.
+  const barRead = (rd) => {
+    const c = rd.from && rd.state !== "notread" ? COMMANDS.find((x) => x.key === rd.key) : null;
+    const st = c && state.prog?.skip(c.cmd);
+    if (st) { st.from = rd.from; drawProg(); }
+  };
+  const barHooks = {
+    onSend: (cmd) => { state.prog?.start(cmd); bar.since = Date.now(); drawProg(); },
+    onRetry: (cmd) => { state.prog?.retry(cmd); bar.since = Date.now(); drawProg(); },
+    onReply: (cmd, reply, err) => { state.prog?.reply(cmd, reply != null, { refused: err?.code === "budget" || err?.code === "flooded" }); drawProg(); },
+  };
+  function startProg(p, head, mend) {
+    state.prog = p;
+    const box = $("cc-meshprog");
+    if (mend) $("cc-mend-status").before(box); else $("cc-login-status").after(box);
+    $("cc-meshprog-head").textContent = head;
+    box.hidden = false;
+    clearInterval(bar.timer);
+    bar.timer = setInterval(drawWait, 1000);
+    bar.since = Date.now();
+    drawProg();
+  }
+  // A step still running when the session ends (the link went away) got no answer.
+  function endProg() {
+    clearInterval(bar.timer);
+    bar.timer = null;
+    for (const x of state.prog?.steps || []) if (x.state === "now") x.state = "lost";
+    drawProg();
+  }
+  function nowParts(p) {
+    const n = p.commands.length;
+    // Between two commands the next one is named, so the line does not blink; while the plan is not known yet
+    // (`ver` decides it) the line says so and keeps its text.
+    const c = p.current || (bar.timer ? p.steps.find((x) => x.state === "waiting") : null);
+    if (!c && bar.timer) return null;
+    if (c?.kind === "login") return [fill(t.nowLogin, { name: state.remote?.name || "" })];
+    // The command in code, where the text puts {cmd}.
+    const coded = (text, vars) => { const [a, b = ""] = fill(text, { ...vars, cmd: "\u0000" }).split("\u0000"); return [a, el("code", { text: `(${c.cmd})` }), b]; };
+    if (c && !p.planned) return coded(t.nowFirst, { what: c.label });
+    if (c) return coded(c.kind === "write" ? t.nowWrite : t.nowRead, { i: p.commands.indexOf(c) + 1, n, what: c.label });
+    const done = p.commands.filter((x) => x.state !== "waiting").length;
+    return [done === n && p.steps[0]?.state === "done" ? fill(t.nowDone, { n }) : fill(t.nowStopped, { i: done, n })];
+  }
+  function drawWait() {
+    const c = state.prog?.current, w = $("cc-wait");
+    if (!c || !bar.timer) { w.textContent = ""; return; }
+    const last = state.remoteLink?.last;
+    const max = Math.round((last ? state.remoteLink._waitMs(last) : MIN_WAIT_MS) / 1000);
+    w.textContent = fill(c.kind === "read" ? (c.retried ? t.barRetry : t.barWait) : t.barWaitWrite, { s: Math.max(0, Math.round((Date.now() - bar.since) / 1000)), max });
+  }
+  function drawProg() {
+    const p = state.prog;
+    if (!p) return;
+    const b = $("cc-bar");
+    b.replaceChildren(...p.steps.map((x) => el("span", { class: [x.kind === "login" ? "login" : "", x.retried ? "retried" : ""].join(" ").trim() || null, "data-state": x.state })));
+    const parts = nowParts(p), text = parts ? parts.map((x) => (typeof x === "string" ? x : x.textContent)).join("") : $("cc-now").textContent;
+    b.setAttribute("aria-valuemax", String(p.total));
+    b.setAttribute("aria-valuenow", String(p.finished));
+    b.setAttribute("aria-valuetext", text);
+    if (parts && $("cc-now").textContent !== text) $("cc-now").replaceChildren(...parts);
+    $("cc-barend").textContent = fill(t.barEnd, { n: p.commands.length });
+    $("cc-fact-air").textContent = fill(t.airValue, { used: num(Math.round(guard.usedS(state.remote?.key || "") * 10) / 10), budget: guard.limits.budgetS });
+    $("cc-fact-lost").textContent = fill(t.lostValue, { retried: p.retried, lost: p.lost });
+    const note = (x) => (x.state === "now" ? (x.retried ? t.stepRetried : t.stepWaiting) : x.state === "lost" ? t.stepLost
+      : x.state === "skipped" ? fill(t.followsFrom, { from: t.label[x.from] || x.from }) : x.retried ? t.stepRetried : "");
+    $("cc-steps").replaceChildren(...p.steps.map((x) => el("li", { class: x.retried ? "retried" : null, "data-state": x.state, "data-cmd": x.cmd },
+      x.label, ...(x.kind === "login" ? [] : [" ", el("code", { text: x.cmd })]), ...(note(x) ? [" ", el("span", { class: "muted", text: note(x) })] : []))));
+    drawWait();
+  }
+  // CFG-38: the read's status at the top of the repeater's report: what was read, then the faults and advice "in the
+  // table just below", and Mend only when it has something to change over the mesh.
+  const meshFixable = () => state.rows.filter((r) => (r.verdict === "fault" || r.verdict === "advice") && r.fix(state.choices[r.key]?.choice ?? r.choice).length > 0).length;
+  function drawRemoteStatus() {
+    const box = $("cc-remote-status");
+    if (!state.overMesh || !state.remoteSaid) { box.hidden = true; return; }
+    const s = summary(state.rows), n = meshFixable();
+    const text = [...state.remoteSaid, s.faults + s.advice ? fill(t.remoteTable, s) : t.remoteTableOk, n && !state.meshWritesOff ? fill(t.remoteMend, { n }) : ""].filter(Boolean).join(" ");
+    if (box.textContent !== text) box.textContent = text;
+    box.hidden = false;
+  }
+
   // The read over the mesh, shown as the report, with Mend over the mesh (CFG-31g); the quick setup, the hint and the
   // after-Mend step (restart, advert) stay off.
   function showRemoteRead(r) {
@@ -913,6 +1083,19 @@ function init(root) {
     $("cc-remote-rest").disabled = true;
     status.textContent = fill(t.loginSending, { name: pick.name });
     let stopped = null, got = null;
+    // CFG-37: the session's steps: the login, then Mend's lines and read-backs, or `ver` (the read's plan follows it).
+    const p = new MeshProgress().add("login", [{ kind: "login", cmd: "login", label: t.barLogin }]);
+    if (mend) {
+      const lines = (k) => { const row = state.rows.find((r) => r.key === k); return row ? row.fix(state.choices[k]?.choice ?? row.choice) : []; };
+      const write = (cmd) => { const k = mend.changed.find((x) => lines(x).includes(cmd)); return { kind: "write", cmd, label: (k && (t.label[k] || t.group[k])) || cmd }; };
+      const order = meshOrder(mend.plan.commands), power = order.filter((l) => /^set tx /.test(l));
+      p.add("write", order.filter((l) => !power.includes(l)).map(write));
+      p.add("rb", readBackKeys(mend.changed.filter((k) => k !== "tx")).map((k) => COMMANDS.find((c) => c.key === k)).filter(Boolean).map((c) => readStep(c.key, c.cmd)));
+      p.add("power", [...power.map(write), ...(power.length ? [readStep("tx", "get tx")] : [])]);
+    } else if (from?.readings.ver?.state !== "ok") p.add("read", [readStep("ver", "ver")]);
+    p.planned = Boolean(mend);
+    p.start("login");
+    startProg(p, fill(mend ? t.meshMendHead : t.meshHead, { name: pick.name }), Boolean(mend));
     try {
       state.remoteLink ??= new RemoteLink(link);
       const r = await loginSession({ companion: link, remote: state.remoteLink, key: pick.key, password,
@@ -920,12 +1103,14 @@ function init(root) {
         onRaw: (text) => addRaw(performance.now(), text),
         onLogin: (sent) => { guard.loginSent(pick.key, { flood: sent.flood, hops: pick.hops, radio }); drawAirtime(pick); },
         work: async () => {
+          p.reply("login", true);
+          drawProg();
           // The path after the login: none, and no command goes (the page never sends one by flood).
           const c = await readContacts(link);
           const me = c.state === "ok" ? c.value.find((x) => x.publicKey === pick.key) : null;
           if (me) pick.hops = me.hops;
           if (!me || me.hops < 0) { stopped = "nopath"; return; }
-          const guarded = new GuardedLink(state.remoteLink, guard, { hops: me.hops, radio, hidden: t.rawHidden, onRaw: (text) => addRaw(performance.now(), text) });
+          const guarded = new GuardedLink(state.remoteLink, guard, { hops: me.hops, radio, hidden: t.rawHidden, onRaw: (text) => addRaw(performance.now(), text), ...barHooks });
           try {
             if (mend) { got = await meshMendRun(guarded, mend); return; }
             got = await read(guarded, from, { contact: me, quick, radio: quick ? state.companion?.readings.self?.value?.radio ?? null : null });
@@ -938,16 +1123,27 @@ function init(root) {
           }
         } });
       password = null;
+      if (r.result !== "admin") p.reply("login", r.result !== "silent");
       const said = [loginText(r.result, t)];
       if (stopped) said.push(stopped === "unanswered" ? t.remoteUnanswered : guardText({ why: stopped }));
       const n = got && Object.values(got.readings).filter((x) => x.state === "ok").length;
-      if (got && mend) said.push(t.meshMendDone);
-      else if (got && !got.stopped) said.push(fill(!got.unread.length ? t.remoteReadDone : got.quick && !got.halted ? t.remoteQuickDone : restable() ? t.remotePartial : t.remotePartialEnd, { n }));
-      else if (got) said.push(t.noAnswer);
-      if (r.result === "admin" || r.result === "guest") said.push(r.loggedOut ? t.loginLoggedOut : t.loginNoLogout);
-      status.textContent = said.join(" ");
+      const out = r.result === "admin" || r.result === "guest" ? (r.loggedOut ? t.loginLoggedOut : t.loginNoLogout) : "";
+      // CFG-38: a read's status goes to the top of its report (drawRemoteStatus); this step keeps the login's.
+      if (got && !mend && !got.stopped) {
+        said.push(fill(!got.unread.length ? t.remoteReadDone : got.quick && !got.halted ? t.remoteQuickDone : restable() ? t.remotePartial : t.remotePartialEnd, { n }));
+        if (p.retried) said.push(fill(t.remoteRetried, { n: p.retried }));
+        said.push(fill(t.remoteAir, { used: num(Math.round(guard.usedS(pick.key) * 10) / 10), budget: guard.limits.budgetS }));
+        state.remoteSaid = [...said, out].filter(Boolean);
+        drawRemoteStatus();
+        $("cc-remote-status").classList.toggle("cc-bad", Boolean(stopped));
+        status.textContent = [loginText(r.result, t), out].filter(Boolean).join(" ");
+      } else {
+        if (got && mend) said.push(t.meshMendDone);
+        else if (got) said.push(t.noAnswer);
+        status.textContent = [...said, out].filter(Boolean).join(" ");
+      }
       if (r.result !== "admin" || stopped) status.classList.add("cc-bad");
-    } catch { /* the link went away: onGone said so */ } finally { password = null; $("cc-login-go").disabled = false; $("cc-login-quick").disabled = false; $("cc-remote-rest").disabled = false; drawHeld(); drawRest(); }
+    } catch { /* the link went away: onGone said so */ } finally { password = null; endProg(); $("cc-login-go").disabled = false; $("cc-login-quick").disabled = false; $("cc-remote-rest").disabled = false; drawHeld(); drawRest(); }
   }
   // One Mend over the mesh inside the login: the lines, the rows read back, ok or failed per row (CFG-31g).
   async function meshMendRun(guarded, { plan, changed }) {
@@ -958,7 +1154,7 @@ function init(root) {
     const before = state.rows;
     const asked = Object.fromEntries(changed.map((k) => { const row = before.find((r) => r.key === k); const c = state.choices[k]?.choice ?? row.choice; return [k, { choice: c, lines: row.fix(c) }]; }));
     const r = await mendOverMesh(guarded, plan.commands, { rules: state.rules, rows: before, board: state.read.settings.board ?? null, session: { txChanges: 0 },
-      before: state.read, changed, onProgress: (p) => {
+      before: state.read, changed, onRead: { onPlan: (plan) => { state.prog?.replace("rb", plan.map((c) => readStep(c.key, c.cmd))); drawProg(); }, onProgress: barRead }, onProgress: (p) => {
         if (p.state === "sending") { status.textContent = fill(t.sending, { i: p.index + 1, n: p.total, cmd: p.command }); return; }
         log.append(el("li", { class: p.state, text: `${p.command}${p.reply ? " → " + p.reply : ""}${p.error ? " → " + p.error : ""}` }));
       } });
@@ -993,16 +1189,26 @@ function init(root) {
     state.overMesh = false;
     state.link = watch(link);
     link.onGone = () => { if (state.link === link) state.link = null; companionGone(); };
-    for (const id of ["cc-report-step", "cc-mend-step", "cc-after-step", "cc-comp-mend"]) $(id).hidden = true;
+    for (const id of ["cc-report-step", "cc-mend-step", "cc-after-step", "cc-comp-mend", "cc-companion-step", "cc-remote-step"]) $(id).hidden = true;
     resetRemote();
-    const result = await readCompanion(link, { selfInfo: frame, onProgress: (key) => { $("cc-status").textContent = fill(t.reading, { cmd: STEP[key] }); } });
-    state.companion = result;
-    state.channels = result.readings.channels.value || [];
-    drawCompanion(result);
-    $("cc-companion-step").hidden = false;
-    $("cc-status").textContent = t.compDone;
-    $("cc-companion-step").scrollIntoView({ block: "start" });
+    state.path = null;
+    // CFG-36: only SELF_INFO (the name, and the preset a repeater it reaches shares); the visitor chooses the rest.
+    const s = await readSelf(link, { selfInfo: frame });
+    state.selfFrame = s.frame;
+    state.companion = { readings: { self: s.self } };
+    state.channels = [];
+    const name = s.self.value?.name || "";
+    drawDevice("companion", name);
+    $("cc-pick-comp-note").textContent = fill(t.chooseCompNote, { name: name || t.deviceCompanion });
+    drawChoice(null);
+    $("cc-connect-step").classList.add("cc-connected");
+    $("cc-status").textContent = name ? t.choosing : t.noSelf;
   }
+  // Back to the full step 1: both connect buttons and their notes. The companion stays connected until one is used.
+  $("cc-again").addEventListener("click", () => {
+    $("cc-connect-step").classList.remove("cc-connected");
+    $("cc-connect").focus();
+  });
   // CFG-29c: a USB device that comes back after a restart may be a new port (the same USB ids): opened, or null.
   async function reopenUsb(old) {
     const info = old.port.getInfo?.() || {};
@@ -1023,9 +1229,9 @@ function init(root) {
     const status = $("cc-status");
     status.classList.remove("cc-bad");
     $("cc-nover").hidden = true;
+    $("cc-connect-step").classList.remove("cc-connected");
     drawDevice(null);
-    $("cc-companion-step").hidden = true;
-    $("cc-comp-mend").hidden = true;
+    for (const id of ["cc-companion-step", "cc-comp-mend", "cc-choice-step", "cc-remote-step"]) $(id).hidden = true;
     state.companion = null;
     if (!countyChosen()) { gate(); return; }
     try {
@@ -1063,6 +1269,10 @@ function init(root) {
       if (found.kind === "companion") { await companionFound(found.link, found.frame); return; }
       state.link = watch(usbLink);
       state.overMesh = false;
+      setPath("usb");
+      state.remoteSaid = null;
+      $("cc-remote-status").hidden = true;
+      $("cc-meshprog").hidden = true;
       state.read = await read();
       if (state.read.stopped) {
         // CFG-29c: a companion that restarted when the port opened answers only now.
@@ -1084,6 +1294,7 @@ function init(root) {
       $("cc-log").replaceChildren();
       $("cc-mend-status").textContent = "";
       status.textContent = fill(t.readDone, { n: Object.values(state.read.readings).filter((x) => x.state === "ok").length });
+      drawDevice("repeater", readName(state.read));
       $("cc-report-step").scrollIntoView({ block: "start" });
       heard();
     } catch (err) {
@@ -1166,6 +1377,7 @@ function init(root) {
     state.choices = {};
     pickFromSite();
     rebuild();
+    drawDevice("repeater", readName(state.read));
     $("cc-status").textContent = "";
     const rows = compare(before, state.rows, changed);
     $("cc-compare-body").replaceChildren(...rows.map(({ key, before: b, after: a }) => el("tr", {},

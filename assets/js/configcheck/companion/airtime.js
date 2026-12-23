@@ -105,9 +105,11 @@ export function rawRemote(cmd, reply, hidden = "hidden") {
 // The remote link (remote.js RemoteLink) behind the guard, with the interface readNode uses. `hops` is the
 // contact's path after the login. A refusal throws an Error with `code` "flooded" or "budget" and nothing is sent;
 // a command the companion sent by flood is counted as a flood and then stops the session ("flooded").
+// CFG-37: `onSend(cmd)` as each try goes, `onRetry(cmd)` before a read's second try, `onReply(cmd, reply, error)` once
+// a command is through (reply null: none came, or the guard refused it: error.code), for the progress bar.
 export class GuardedLink {
-  constructor(remote, guard, { hops, radio = PRESET, onRaw = () => {}, hidden = "hidden" }) {
-    Object.assign(this, { remote, guard, hops, radio, onRaw, hidden, kind: "remote", road: remote.road, stopped: null });
+  constructor(remote, guard, { hops, radio = PRESET, onRaw = () => {}, hidden = "hidden", onSend = () => {}, onRetry = () => {}, onReply = () => {} }) {
+    Object.assign(this, { remote, guard, hops, radio, onRaw, hidden, onSend, onRetry, onReply, kind: "remote", road: remote.road, stopped: null });
   }
 
   get busy() { return this.remote.busy; }
@@ -118,6 +120,7 @@ export class GuardedLink {
     if (why) { this.stopped = why.why; throw stop(why.why); }
     const key = this.remote.key;
     this.remote.last = null;
+    this.onSend(cmd);
     let reply = null, error = null;
     try { reply = await this.remote.send(cmd); } catch (e) { error = e; }
     const sent = this.remote.last;
@@ -132,12 +135,16 @@ export class GuardedLink {
   }
 
   async send(cmd) {
+    let reply;
     try {
-      return await this._once(cmd);
+      reply = await this._once(cmd);
     } catch (e) {
-      if (e?.message !== "timeout" || !isRead(cmd)) throw e;
-      return this._once(cmd);
+      if (e?.message !== "timeout" || !isRead(cmd)) { this.onReply(cmd, null, e); throw e; }
+      this.onRetry(cmd);
+      try { reply = await this._once(cmd); } catch (e2) { this.onReply(cmd, null, e2); throw e2; }
     }
+    this.onReply(cmd, reply, null);
+    return reply;
   }
 
   sendText(cmd) { return this.send(cmd); }

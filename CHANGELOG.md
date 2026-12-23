@@ -4,6 +4,13 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.104.0 — 2026-12-23
+
+- Konfigkollen asks before it reads a companion (CFG-36). After a companion connects, the page reads only its name and asks "Vad vill du kontrollera?": this companion, or a repeater through it. The choice then shows as one line with the other road as a link, and step 1 shrinks to the device, the status and "Anslut en annan nod". The repeater's road is numbered 3 Välj repeater och logga in, 4 Rapport, 5 Rätta via meshen; the companion's is 3 Rapport, 4 Rätta. A repeater over USB is unchanged.
+- Only one report and one Mend show at a time (CFG-38). After a read over the mesh, the status sits at the top of the repeater's report and says "i tabellen här under"; it mentions Mend only when Mend has something to change over the mesh. Before, the repeater's report showed above the companion's, both were numbered step 2, and the status pointed to a report "nedan".
+- The check over the mesh has a progress bar (CFG-37): one segment for the login, then one for each command the read actually plans. Beneath it: "Läser N av M: <the setting in words> (<command>)", the wait for the reply, a retry, lost replies and the airtime used of the 180 s budget, with every step listed under "Alla steg". Read the rest and Mend's read-back use the same bar. It is a progressbar with aria-valuenow and aria-valuetext, its line is aria-live, and it does not animate under prefers-reduced-motion.
+- "Ansluten enhet" names the node: "Companion (SE-JKP-Kompis)", or the repeater's name after a USB read (CFG-35).
+
 ## v0.103.1 — 2026-12-23
 
 - Konfigkollen's intro says plainly how to connect: a USB cable, or a companion over Bluetooth, with the buttons below; and that nothing goes out on the air over USB and Bluetooth (the check over the mesh does transmit). The old text told the reader to open the page they were already on.

@@ -70,7 +70,7 @@ export function quickPlan(rows, { name, pos }) {
 // the shortcode; true means the part may show (its own rule, e.g. Beacon's box, still decides whether it does).
 export const NEW_ONLY = ["cc-quick-notice", "cc-quick"];
 export const ALWAYS = ["cc-identity", "cc-role"];
-export const FULL_ONLY = ["cc-county-status", "cc-sitecounty", "cc-summary", "cc-rules-date", "cc-rows", "cc-heard", "cc-jump", "cc-mend-step"];
+export const FULL_ONLY = ["cc-remote-status", "cc-county-status", "cc-sitecounty", "cc-summary", "cc-rules-date", "cc-rows", "cc-heard", "cc-jump", "cc-mend-step"];
 export function reportParts(isNew) {
   const parts = {};
   for (const id of NEW_ONLY) parts[id] = Boolean(isNew);

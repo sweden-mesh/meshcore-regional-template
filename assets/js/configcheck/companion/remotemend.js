@@ -92,7 +92,8 @@ async function write(link, cmd) {
 // and `board` for the power's guard; `session` counts the power changes of this login ({ txChanges }); `before`: the
 // read the rows came from. Returns { results, read, txBack, stopped }: `results` one per line (refused lines with
 // `refused`), `read` the read with the changed rows read back, `txBack` "ok", "failed" or null (no power sent).
-export async function mendOverMesh(link, commands, { rules, rows, board = null, session = { txChanges: 0 }, before, changed = [], onProgress = () => {} }) {
+// CFG-37: `onRead`, readOverMesh's onPlan and onProgress for the read-back, so the progress bar follows it.
+export async function mendOverMesh(link, commands, { rules, rows, board = null, session = { txChanges: 0 }, before, changed = [], onProgress = () => {}, onRead = {} }) {
   const results = [];
   let stopped = null, failed = false, txBack = null, txReading = null;
   const order = meshOrder(commands);
@@ -118,7 +119,7 @@ export async function mendOverMesh(link, commands, { rules, rows, board = null, 
   const drop = (from, ks) => ({ ...from, readings: Object.fromEntries(Object.entries(from.readings).filter(([k]) => !ks.includes(k))) });
   let read = before;
   // CFG-32c: after a quick check the read back stays quick, so it reads only the rows Mend changed.
-  if (keys.length && !stopped) read = await readOverMesh(link, { from: drop(before, keys), quick: Boolean(before.quick) });
+  if (keys.length && !stopped) read = await readOverMesh(link, { from: drop(before, keys), quick: Boolean(before.quick), ...onRead });
   for (const cmd of power) {
     if (failed || stopped) { results.push({ command: cmd, ok: false, refused: "stopped" }); break; }
     const why = meshWritable(cmd) ? txRefusal(rules, txRow, Number(cmd.match(TX)[1]), { board, changes: session.txChanges }) : "gate";

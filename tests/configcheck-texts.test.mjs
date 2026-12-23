@@ -135,9 +135,10 @@ test("CFG-29f: a companion's tooltips in a companion's words, sv and en; its rep
       }
     }
   }
-  const step = (id) => shortcode.match(new RegExp(`id="${id}" hidden>\\s*<legend><span class="wz-num">(\\d)</span> \\{\\{ T "([a-z_]+)" \\}\\}`))?.slice(1);
+  // CFG-36: the companion's report and Mend come after the choice (step 2), so they are 3 and 4; ui.js numbers each path.
+  const step = (id) => shortcode.match(new RegExp(`id="${id}" hidden>\\s*<legend><span class="wz-num">(\\d)</span> (?:<span id="cc-mend-title">)?\\{\\{ T "([a-z_]+)" \\}\\}`))?.slice(1);
   assert.deepEqual(step("cc-report-step"), ["2", "cc_step_report"]);
   assert.deepEqual(step("cc-mend-step"), ["3", "cc_step_mend"]);
-  assert.deepEqual(step("cc-companion-step"), step("cc-report-step"));
-  assert.deepEqual(step("cc-comp-mend"), step("cc-mend-step"));
+  assert.deepEqual(step("cc-companion-step"), ["3", "cc_step_report"]);
+  assert.deepEqual(step("cc-comp-mend"), ["4", "cc_step_mend"]);
 });

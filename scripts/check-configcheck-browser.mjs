@@ -137,7 +137,7 @@ function fakeSerial() {
   const CHANNELS = ["Public", "#test-se-jkp", "", "#wardriving"];
   // CFG-29f: the settings it keeps (window.__cc.comp), changed by the writes Mend sends (companion/mend.js), as
   // MyMesh.cpp applies them to _prefs at once; __ccCompCr: it starts on another coding rate (a fault).
-  const comp = { tx: 22, name: "SE-JKP-Kompis", freq: 869618, bw: 62500, sf: 8, cr: window.__ccCompCr || 8, scope: "se-jkp", written: [] };
+  const comp = { tx: 22, name: window.__ccCompName || "SE-JKP-Kompis", freq: 869618, bw: 62500, sf: 8, cr: window.__ccCompCr || 8, scope: "se-jkp", written: [] };
   window.__cc.comp = comp;
   const selfInfo = () => Uint8Array.from([5, 1, comp.tx, 30, ...Array.from({ length: 32 }, (_, i) => i + 1), ...u32(57782600), ...u32(14161800), 0, 0, 0, 0,
     ...u32(comp.freq), ...u32(comp.bw), comp.sf, comp.cr, ...enc.encode(comp.name)]);
@@ -196,6 +196,8 @@ function fakeSerial() {
       const a = answer(text);
       // CFG-31f: __ccLose: commands whose replies the mesh loses.
       if (window.__ccLose?.includes(text)) return [Uint8Array.from([6, 0, 5, 6, 7, 8, ...u32(400)])];
+      // CFG-37: __ccLoseOnce: commands whose first reply only is lost (the page's one retry gets the second).
+      if (window.__ccLoseOnce?.includes(text)) { window.__ccLoseOnce = window.__ccLoseOnce.filter((x) => x !== text); return [Uint8Array.from([6, 0, 5, 6, 7, 8, ...u32(400)])]; }
       const reply = enc.encode(tagged + (a.text ?? a.reply ?? ""));
       queue.push(Uint8Array.from([0x10, 30, 0, 0, ...p.slice(7, 13), 1, 1, ...u32(Math.floor(Date.now() / 1000)), ...reply]));
       return [Uint8Array.from([6, 0, 5, 6, 7, 8, ...u32(400)]), Uint8Array.of(0x83)];
@@ -345,7 +347,7 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
   ok(await page.$eval("#cc-nover", (e) => e.hidden), `${width}: the causes hidden once ver answers`);
   // CFG-29b: each USB connect tried the companion's APP_START first, then read the console; the page says Repeater.
   const probed = await page.evaluate(() => ({ probes: window.__cc.probes.length, device: document.getElementById("cc-device").textContent, shown: !document.getElementById("cc-device").hidden }));
-  ok(probed.probes === 2 && probed.shown && /Repeater$/.test(probed.device), `${width}: the companion probe once a connect, then the console; the page says Repeater: ${JSON.stringify(probed)}`);
+  ok(probed.probes === 2 && probed.shown && /Repeater \(Torpa repeater\)$/.test(probed.device), `${width}: the companion probe once a connect, then the console; the page says Repeater and its name (CFG-35): ${JSON.stringify(probed)}`);
   const first = await page.evaluate(() => window.__ccFirstList);
   ok(first?.[0] === "ok" && first.length > 10 && first.slice(1).every((x) => x === "waiting" || x === "sending") && first.filter((x) => x === "sending").length <= 1, `${width}: after ver, the commands listed and waiting: ${first?.length}`);
   const states = await page.evaluate(() => window.__ccStates);
@@ -755,6 +757,8 @@ async function runCompanion(road, en, variant = "") {
   const tag = `companion ${road}${en ? " en" : ""}${variant ? ` ${variant}` : ""}`;
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900 });
+  // CFG-37: the mend run asks for reduced motion, so the bar is seen standing still too.
+  if (variant === "mend") await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });
@@ -786,6 +790,31 @@ async function runCompanion(road, en, variant = "") {
     await page.close();
     return;
   }
+  // CFG-36: after the connect only SELF_INFO is read: the name, in parentheses (CFG-35), and the choice; nothing judged.
+  await page.waitForFunction(() => !document.getElementById("cc-choice-step").hidden, { timeout: 30000 });
+  const chosen = await page.evaluate(() => {
+    const pick = document.getElementById("cc-pick-remote"), box = pick.getBoundingClientRect();
+    return { device: document.getElementById("cc-device").textContent, name: document.querySelector("#cc-device .cc-devname")?.textContent,
+      status: document.getElementById("cc-status").textContent, sent: window.__cc.probes.map((x) => x.replace(/^ble /, "")),
+      steps: ["cc-companion-step", "cc-comp-mend", "cc-remote-step", "cc-report-step", "cc-mend-step"].filter((id) => !document.getElementById(id).hidden),
+      buttons: [...document.querySelectorAll("#cc-choice button")].filter((b) => b.checkVisibility()).map((b) => b.querySelector("strong").textContent),
+      note: document.getElementById("cc-pick-comp-note").textContent, legend: document.querySelector("#cc-choice-step > legend").textContent.trim(),
+      bottom: Math.round(box.bottom + scrollY), log: window.__cc.log.length };
+  });
+  ok((en ? /^Connected device: Companion \(SE-JKP-Kompis\)$/ : /^Ansluten enhet: Companion \(SE-JKP-Kompis\)$/).test(chosen.device) && chosen.name === "SE-JKP-Kompis",
+    `${tag}: the device and its name in parentheses: ${chosen.device}`);
+  ok(chosen.sent.length === (variant === "boot" ? chosen.sent.length : 1) && chosen.sent.every((x) => x.startsWith("0103")) && chosen.log === 0 && !chosen.steps.length,
+    `${tag}: after the connect nothing but APP_START (the name) was sent, and nothing shows but the choice: ${JSON.stringify(chosen.sent)} ${JSON.stringify(chosen.steps)}`);
+  ok(chosen.buttons.length === 2 && chosen.legend === (en ? "2 What do you want to check?" : "2 Vad vill du kontrollera?") && chosen.note.includes("SE-JKP-Kompis") && /(steg 2|step 2)/.test(chosen.status),
+    `${tag}: the choice, two buttons, step 2: ${JSON.stringify([chosen.buttons, chosen.legend, chosen.status])}`);
+  ok(chosen.bottom <= 900, `${tag}: the repeater path's button is on the first screen at 1440x900: its bottom at ${chosen.bottom} px`);
+  if (shots && !variant) {
+    await page.screenshot({ path: `${shots}/choice-${road}${en ? "-en" : ""}.png`, fullPage: false });
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
+    await page.screenshot({ path: `${shots}/choice-${road}${en ? "-en" : ""}-dark.png`, fullPage: false });
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
+  }
+  await page.click("#cc-pick-comp");
   if (variant === "drop") {
     await page.waitForFunction(() => document.getElementById("cc-status").classList.contains("cc-bad"), { timeout: 8000 });
     const r = await page.evaluate(() => ({ status: document.getElementById("cc-status").textContent, step: document.getElementById("cc-companion-step").hidden, dropped: window.__cc.bleDropped === true }));
@@ -800,7 +829,7 @@ async function runCompanion(road, en, variant = "") {
       { found: [...x.querySelector(".cc-found").childNodes].filter((n) => !n.classList?.contains("cc-sr")).map((n) => n.textContent).join(""), answer: x.querySelector(".cc-verdict").textContent, expected: x.querySelector(".cc-expected").textContent, state: x.dataset.verdict, shown: x.checkVisibility() }]));
     return { device: document.getElementById("cc-device").textContent, status: document.getElementById("cc-status").textContent,
       bad: document.getElementById("cc-status").classList.contains("cc-bad"), soon: document.getElementById("cc-companion-soon").textContent,
-      hidden: ["cc-report-step", "cc-mend-step", "cc-after-step"].every((id) => document.getElementById(id).hidden),
+      hidden: ["cc-report-step", "cc-mend-step", "cc-after-step", "cc-remote-step"].every((id) => document.getElementById(id).hidden),
       identity: Object.fromEntries([...document.querySelectorAll("#cc-comp-identity > div")].map((d) => [d.querySelector("dt").textContent, d.querySelector("dd").textContent])),
       legends: ["cc-report-step", "cc-companion-step", "cc-mend-step", "cc-comp-mend"].map((id) => document.querySelector(`#${id} > legend`).textContent),
       summary: document.getElementById("cc-comp-summary").textContent, date: document.getElementById("cc-comp-rules-date").textContent,
@@ -809,7 +838,7 @@ async function runCompanion(road, en, variant = "") {
       log: window.__cc.log.slice(), probes: window.__cc.probes.slice(), raw: document.getElementById("cc-raw-log").textContent, secrets: window.__cc.secrets, rows,
       head: document.querySelector("#cc-companion-rows .cc-head")?.textContent || "" };
   });
-  ok(/Companion$/.test(r.device) && !r.bad && r.status.length > 5, `${tag}: the page says Companion and that it is read: ${r.device} / ${r.status}`);
+  ok(/Companion \(SE-JKP-Kompis\)$/.test(r.device) && !r.bad && r.status.length > 5, `${tag}: the page says Companion and its name, and that it is read: ${r.device} / ${r.status}`);
   ok(/(riktlinjer|guideline)/.test(r.soon), `${tag}: a line that four settings are held against the county guideline: ${r.soon}`);
   ok(r.hidden && r.log.length === 0, `${tag}: no console command, no repeater report, no Mend: ${JSON.stringify(r.log)}`);
   const f = (k) => r.rows[k]?.found || "";
@@ -817,7 +846,8 @@ async function runCompanion(road, en, variant = "") {
   ok(f("name") === "SE-JKP-Kompis" && id[0] === "v1.19.0 (3 Dec 2026)" && id[1] === "Heltec V4" && /^01020304…$/.test(id[2]),
     `${tag}: name read; firmware, board and key above the table, as for a repeater: ${JSON.stringify([f("name"), r.identity])}`);
   // CFG-29f: the repeater's layout: step 2 Report, step 3 Mend, the summary, the guidelines' date, five columns.
-  ok(r.legends[0] === r.legends[1] && r.legends[2] === r.legends[3] && r.legends[0] !== r.legends[2] && /\d{4}-\d\d-\d\d/.test(r.date) && r.cols[0] === 5 && r.cols[1] === 5
+  const word = (l) => l.replace(/^\d\s*/, "").trim();
+  ok(word(r.legends[0]) === word(r.legends[1]) && word(r.legends[2]) === word(r.legends[3]) && word(r.legends[0]) !== word(r.legends[2]) && /^3\s/.test(r.legends[1]) && /^4\s/.test(r.legends[3]) && /\d{4}-\d\d-\d\d/.test(r.date) && r.cols[0] === 5 && r.cols[1] === 5
     && r.summary === (variant === "stock" ? (en ? "Faults: 1. Advice: 1." : "Fel: 1. Råd: 1.") : (en ? "Faults: 0. Advice: 1." : "Fel: 0. Råd: 1.")),
     `${tag}: the steps, summary, date and columns as for a repeater: ${JSON.stringify([r.legends, r.summary, r.date, r.cols])}`);
   ok(/869[.,]618 MHz · BW 62[.,]5 kHz · SF8 · CR(8|5)/.test(f("radio")) && /^22 dBm .*30 dBm\)$/.test(f("tx")) && /57[.,]7826, 14[.,]1618/.test(f("position")),
@@ -859,8 +889,13 @@ async function runCompanion(road, en, variant = "") {
     `${tag}: the table read back: ${JSON.stringify(mended.st)} ${mended.tx} / ${mended.summary}`);
   // CFG-31c: "Check a repeater over the mesh": the contacts read with 04 alone, the three repeaters listed by name
   // with key and path, search by name and key, the advice for one that is missing, a pick kept and nothing sent.
-  await page.click("#cc-remote-open");
+  // CFG-36: the other road, from the line the choice left: the companion's report and Mend go, the repeater's step 3 comes.
+  await page.click("#cc-choice-other");
   await page.waitForFunction(() => !document.getElementById("cc-remote-body").hidden, { timeout: 15000 });
+  const swapped = await page.evaluate(() => ({ gone: ["cc-companion-step", "cc-comp-mend"].every((id) => document.getElementById(id).hidden),
+    legend: document.querySelector("#cc-remote-step > legend").textContent.trim(), line: document.getElementById("cc-choice-done").textContent.trim() }));
+  ok(swapped.gone && /^3\s/.test(swapped.legend) && (en ? /^A repeater through the companion\. Check the companion instead$/ : /^En repeater genom companionen\. Kontrollera companionen i stället$/).test(swapped.line),
+    `${tag}: switched to the repeater: the companion's report and Mend gone, step 3 shown: ${JSON.stringify(swapped)}`);
   const items = () => [...document.querySelectorAll("#cc-remote-list li")].map((li) => li.textContent.replace(/\s+/g, " ").trim());
   const listed = await page.evaluate(items);
   const sv = !en;
@@ -928,7 +963,33 @@ async function runCompanion(road, en, variant = "") {
   if (!dropping) await page.evaluate(() => { window.__ccQueue.length = 0; });
   const DURING = "kaffe? /Anna";
   await page.evaluate((m) => { window.__ccDuring = m; }, DURING);
+  // CFG-37: every text the progress bar's line shows during the session.
+  const cliBefore = await page.evaluate(() => {
+    window.__ccNow = [];
+    const now = document.getElementById("cc-now");
+    new MutationObserver(() => { if (window.__ccNow.at(-1) !== now.textContent) window.__ccNow.push(now.textContent); }).observe(now, { childList: true, subtree: true, characterData: true });
+    // The segment being sent: how it moves, with motion allowed or reduced.
+    window.__ccBlink = null;
+    const bar = document.getElementById("cc-bar");
+    window.__ccAria = [];
+    new MutationObserver(() => { const v = bar.getAttribute("aria-valuenow"), d = [...bar.children].filter((x) => ["done", "skipped", "lost"].includes(x.dataset.state)).length;
+      if (window.__ccAria.at(-1)?.[0] !== v) window.__ccAria.push([v, d, bar.getAttribute("aria-valuemax")]); }).observe(bar, { attributes: true, attributeFilter: ["aria-valuenow"] });
+    new MutationObserver(() => { const n = bar.querySelector('[data-state="now"]'); if (n && !window.__ccBlink) window.__ccBlink = { anim: getComputedStyle(n).animationName, still: matchMedia("(prefers-reduced-motion: reduce)").matches }; }).observe(bar, { childList: true, subtree: true, attributes: true });
+    return window.__cc.log.length;
+  });
   await page.click(dropping ? "#cc-queue-drop" : "#cc-queue-retry");
+  if (shots && road === "usb" && !variant) {
+    // The bar mid-read, at 1440 and 390 px, light and dark.
+    await page.waitForFunction(() => /^Läser 1\d /.test(document.getElementById("cc-now").textContent), { timeout: 20000 });
+    for (const [w, dark] of [[1440, false], [1440, true], [390, true], [390, false]]) {
+      await page.setViewport({ width: w, height: 900 });
+      await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }]);
+      await page.$eval("#cc-meshprog", (e) => e.scrollIntoView({ block: "center" }));
+      await page.screenshot({ path: `${shots}/bar-${w}-${dark ? "dark" : "light"}.png` });
+    }
+    await page.setViewport({ width: 1440, height: 900 });
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
+  }
   await page.waitForFunction(() => /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent), { timeout: 20000 });
   const after = await page.evaluate(() => ({ status: document.getElementById("cc-login-status").textContent, clock: document.getElementById("cc-login-clock").textContent,
     field: document.getElementById("cc-login-pw").value, raw: document.getElementById("cc-raw-log").textContent, url: location.href,
@@ -937,9 +998,49 @@ async function runCompanion(road, en, variant = "") {
   const loginSent = after.probes.slice(b2.sent.length).map((x) => x.replace(/^ble /, "").slice(0, 2));
   const queueSent = dropping ? "01 0a 0a 01 0a" : "01 0a";
   const head = `${queueSent} 05 1a 04`;
-  ok(/^(Inloggad som admin\.|Logged in as admin\.) (Läst via meshen|Read over the mesh): \d+ .* (Sidan har loggat ut\.|The page has logged out\.)$/.test(after.status)
+  ok(/^(Inloggad som admin\. Sidan har loggat ut\.|Logged in as admin\. The page has logged out\.)$/.test(after.status)
     && loginSent.join(" ").startsWith(head) && loginSent.at(-1) === "1d" && loginSent.filter((x) => x === "02").length === 28,
     `${tag}: logged in as admin, the path read (04), 28 commands, logged out: ${after.status} / ${loginSent.join(" ")}`);
+  const tx32 = await page.$eval("#cc-texts", (e) => JSON.parse(e.dataset.texts));
+  // CFG-38: one report and one Mend, numbered 4 and 5; the read's status first in the report, above the rows, pointing
+  // at the table just below, Mend named because it has something to change; nothing says "below" of a report above.
+  const shape = await page.evaluate((c) => {
+    const st = document.getElementById("cc-remote-status"), bar = document.getElementById("cc-bar");
+    return { legends: [...document.querySelectorAll("#config-check > fieldset")].filter((f) => f.checkVisibility()).map((f) => f.querySelector("legend").textContent.trim()),
+      status: st.textContent, first: [...document.getElementById("cc-report-step").children].find((e) => e.tagName !== "LEGEND" && e.checkVisibility())?.id,
+      above: Boolean(st.compareDocumentPosition(document.getElementById("cc-rows")) & Node.DOCUMENT_POSITION_FOLLOWING),
+      bar: { role: bar.getAttribute("role"), max: bar.getAttribute("aria-valuemax"), now: bar.getAttribute("aria-valuenow"), text: bar.getAttribute("aria-valuetext"),
+        states: [...bar.children].map((x) => x.dataset.state), login: bar.children[0]?.classList.contains("login"), shown: bar.checkVisibility(),
+        inLogin: Boolean(bar.closest("#cc-login")) },
+      steps: [...document.querySelectorAll("#cc-steps li")].map((li) => ({ cmd: li.dataset.cmd, text: li.textContent })),
+      live: document.getElementById("cc-now").getAttribute("aria-live"), now: window.__ccNow.slice(), blink: window.__ccBlink, aria: window.__ccAria.slice(), asked: window.__cc.log.slice(c),
+      remoteTexts: Object.entries(JSON.parse(document.getElementById("cc-texts").dataset.texts)).filter(([k]) => /^remote|^mesh/.test(k)).map(([, v]) => v) };
+  }, cliBefore);
+  const stepWords = en ? ["Report", "Mend"] : ["Rapport", "Rätta"];
+  ok(shape.aria.length > 10 && shape.aria.every(([v, d]) => Number(v) === d) && shape.aria.some(([v, , m]) => Number(v) < Number(m)),
+    `${tag}: aria-valuenow counts the finished segments as the bar moves: ${JSON.stringify(shape.aria.slice(0, 6))}`);
+  ok(shape.blink && shape.blink.anim === (shape.blink.still ? "none" : "cc-blink"), `${tag}: the segment being sent blinks, and stands still under reduced motion: ${JSON.stringify(shape.blink)}`);
+  ok(JSON.stringify(shape.legends.slice(1)) === JSON.stringify(en ? ["2 What do you want to check?", "3 Choose the repeater and log in", "4 Report", "5 Mend over the mesh"]
+    : ["2 Vad vill du kontrollera?", "3 Välj repeater och logga in", "4 Rapport", "5 Rätta via meshen"]) && stepWords.every((w) => shape.legends.filter((l) => l.includes(w)).length === 1),
+    `${tag}: one report and one Mend, numbered for the repeater's road: ${JSON.stringify(shape.legends)}`);
+  ok(shape.first === "cc-remote-status" && shape.above && (en ? /^Logged in as admin\. Read over the mesh: \d+ settings\. Airtime about [\d.]+ s of 180 s\. The page has logged out\. Faults: \d+, advice: \d+, in the table just below\. Mend in the next step can change \d+ of them over the mesh;/
+    : /^Inloggad som admin\. Läst via meshen: \d+ inställningar\. Sändtid ungefär [\d,]+ s av 180 s\. Sidan har loggat ut\. Fel: \d+, råd: \d+, i tabellen här under\. Rätta i nästa steg kan ändra \d+ av dem via meshen;/).test(shape.status),
+    `${tag}: the status at the top of the report, above the rows, pointing at the table just below: ${shape.status}`);
+  ok(![shape.status, after.status, ...shape.remoteTexts].some((x) => /nedan|report below|shown below/.test(x)), `${tag}: no "nedan" ("in the report below") in the status or the texts over the mesh`);
+  // CFG-37: the bar: the login, then one segment per command the read planned and sent, each named in words, stepped
+  // through one by one; accessible as a progress bar with its text in a live line.
+  const NOW = en ? /^Reading (\d+) of (\d+): (.+) \((.+)\)$/ : /^Läser (\d+) av (\d+): (.+) \((.+)\)$/;
+  const nows = shape.now.map((x) => x.match(NOW)).filter(Boolean);
+  const label = (k) => tx32.label[k];
+  ok(shape.bar.role === "progressbar" && shape.bar.login && shape.bar.inLogin && shape.bar.shown && shape.bar.states.length === shape.steps.length && shape.bar.states.length === 1 + 28
+    && JSON.stringify(shape.steps.slice(1).map((x) => x.cmd)) === JSON.stringify(shape.asked) && shape.bar.states.every((x) => x === "done")
+    && shape.bar.max === "29" && shape.bar.now === "29" && shape.bar.text === tx32.nowDone.replace("{n}", "28") && shape.live === "polite",
+    `${tag}: the bar: the login and one segment a command sent (${shape.asked.length}), all done, aria ${JSON.stringify(shape.bar)}`);
+  const idx = nows.map((m) => Number(m[1]));
+  ok(shape.now[0] === tx32.nowLogin.replace("{name}", "SE-JKG-LOUTEST") && shape.now[1] === tx32.nowFirst.replace("{what}", tx32.firmware).replace("{cmd}", "(ver)")
+    && nows.length === 27 && idx.every((v, i) => v === i + 2) && nows.every((m) => m[2] === "28") && nows[0][4] === "board" && nows.find((m) => m[4] === "get tx")?.[3] === label("tx") && nows.find((m) => m[4] === "get mqtt.iata")?.[3] === label("iata"),
+    `${tag}: the line steps through every command, the setting in words and the command: ${shape.now.slice(0, 4).join(" | ")} … (${nows.length})`);
+  ok(shape.steps.find((x) => x.cmd === "get tx")?.text.startsWith(label("tx")) && shape.steps[0].text === tx32.barLogin, `${tag}: All steps lists each in words: ${shape.steps.slice(0, 3).map((x) => x.text).join(" | ")}`);
   // CFG-31e: the read over the mesh is the report; the quick setup and the hint stay off; the airtime used is shown.
   // CFG-31g: Mend is on over the mesh.
   const meshRead = await page.evaluate(() => ({ report: !document.getElementById("cc-report-step").hidden, mend: document.getElementById("cc-mend-step").checkVisibility(),
@@ -962,9 +1063,8 @@ async function runCompanion(road, en, variant = "") {
   ok(![after.raw, after.url, after.local, after.session].some((x) => x.includes(MSG) || x.includes(DURING)), `${tag}: the message in no raw log, URL or storage`);
   // CFG-32d: the slow-and-unreliable text, a plain paragraph under the heading, before the first button.
   // CFG-32a: role, key and name from the contact, not asked (its position is 0, 0: asked); the rows say so.
-  const tx32 = await page.$eval("#cc-texts", (e) => JSON.parse(e.dataset.texts));
   const lean = await page.evaluate(() => {
-    const box = document.getElementById("cc-remote"), p = box.querySelector("h3 + p");
+    const box = document.getElementById("cc-remote-step"), p = box.querySelector("legend + p");
     return { p: p?.textContent || "", plain: p?.className === "" && !p.querySelector("*"), before: Boolean(p && p.compareDocumentPosition(document.getElementById("cc-remote-open")) & Node.DOCUMENT_POSITION_FOLLOWING),
       log: window.__cc.log.slice(), name: document.querySelector('#cc-rows [data-key="name"] .cc-note')?.textContent || "", role: document.getElementById("cc-identity").textContent };
   });
@@ -983,7 +1083,7 @@ async function runCompanion(road, en, variant = "") {
       await page.click("#cc-login-go");
       await page.waitForFunction((k) => /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && window.__cc.remote > k, { timeout: 30000 }, sentBefore);
       await page.waitForFunction(() => !document.getElementById("cc-login-go").disabled, { timeout: 10000 });
-      const r = await page.evaluate((k) => ({ status: document.getElementById("cc-login-status").textContent, air: document.getElementById("cc-remote-airtime").textContent, n: window.__cc.remote - k }), sentBefore);
+      const r = await page.evaluate((k) => ({ status: `${document.getElementById("cc-login-status").textContent} ${document.getElementById("cc-remote-status").textContent}`, air: document.getElementById("cc-remote-airtime").textContent, n: window.__cc.remote - k }), sentBefore);
       const usedN = Number((r.air.match(/(\d+(?:[.,]\d)?) s (av|of) 180 s/) || [])[1]?.replace(",", "."));
       if (n === 2) ok(r.n === 28 && usedN > used && usedN <= 180, `${tag}: login 2, direct: the whole read again: ${r.n} commands, ${r.air}`);
       else ok(r.n > 0 && r.n < 28 && usedN <= 180 && /(sändtidsbudget|airtime budget)/.test(r.status), `${tag}: login 3: the read stops at the budget after ${r.n} commands: ${r.status} / ${r.air}`);
@@ -1008,7 +1108,7 @@ async function runCompanion(road, en, variant = "") {
     await page.click("#cc-login-go");
     // The status still says "logged out" from the first login until this one has sent something.
     await page.waitForFunction((k) => window.__cc.remote > k && /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 120000 }, k2);
-    const part = await page.evaluate((k) => ({ status: document.getElementById("cc-login-status").textContent, n: window.__cc.remote - k,
+    const part = await page.evaluate((k) => ({ status: `${document.getElementById("cc-login-status").textContent} ${document.getElementById("cc-remote-status").textContent}`, n: window.__cc.remote - k,
       rows: Object.fromEntries([...document.querySelectorAll("#cc-rows .cc-row")].map((x) => [x.dataset.key, { v: x.dataset.verdict, word: x.querySelector(".cc-verdict").textContent, note: x.querySelector(".cc-note")?.textContent || "", tick: !!x.querySelector("input[type=checkbox]") }])),
       rest: document.getElementById("cc-remote-rest-box").checkVisibility(), mend: document.getElementById("cc-mend-step").checkVisibility() }), k2);
     const notRead = Object.entries(part.rows).filter(([, x]) => x.v === "notread").map(([k]) => k);
@@ -1018,6 +1118,14 @@ async function runCompanion(road, en, variant = "") {
       `${tag}: the report: what was read, "not read over the mesh" for the rest: ${notRead.join(" ")}`);
     ok(/(may be incomplete|kan vara ofullständig)/.test(part.rows.regions.note) && !part.rows.regions.tick && !part.rows.home.tick && part.rest && part.mend,
       `${tag}: the cut region tree marked, no region tick; Read the rest offered: ${JSON.stringify(part.rows.regions)}`);
+    // CFG-37: the three lost replies on the bar and beneath it; the rest of the plan left, the line says where it stopped.
+    const lostBar = await page.evaluate(() => ({ states: [...document.getElementById("cc-bar").children].map((x) => x.dataset.state), lost: document.getElementById("cc-fact-lost").textContent,
+      now: document.getElementById("cc-now").textContent, radio: document.querySelector('#cc-steps li[data-cmd="get radio"]')?.textContent || "",
+      texts: JSON.parse(document.getElementById("cc-texts").dataset.texts) }));
+    ok(lostBar.states.filter((x) => x === "lost").length === 3 && lostBar.states.filter((x) => x === "waiting").length > 5
+      && lostBar.lost === lostBar.texts.lostValue.replace("{retried}", "0").replace("{lost}", "3") && lostBar.radio.endsWith(lostBar.texts.stepLost)
+      && lostBar.now.startsWith(lostBar.texts.nowStopped.split("{i}")[0]),
+      `${tag}: three lost replies on the bar, said beneath it and in All steps: ${JSON.stringify({ ...lostBar, texts: undefined })}`);
     // CFG-32a: the path is 2 hops now, so the leaner read (28 commands) still meets the budget.
     await page.evaluate(() => { window.__ccLose = null; window.__ccContacts.find((c) => c[1] === 0xf4)[35] = 2; });
     const k3 = await page.evaluate(() => window.__cc.remote);
@@ -1029,7 +1137,7 @@ async function runCompanion(road, en, variant = "") {
     await page.click("#cc-remote-rest");
     await page.waitForFunction((k) => window.__cc.remote > k && /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 60000 }, k3);
     const rest = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), rest: document.getElementById("cc-remote-rest-box").checkVisibility(),
-      notread: document.querySelectorAll('#cc-rows .cc-row[data-verdict="notread"]').length, status: document.getElementById("cc-login-status").textContent,
+      notread: document.querySelectorAll('#cc-rows .cc-row[data-verdict="notread"]').length, status: `${document.getElementById("cc-login-status").textContent} ${document.getElementById("cc-remote-status").textContent}`,
       mqtt: document.querySelector('#cc-rows .cc-row[data-key="mqtt"] .cc-found')?.textContent || "", air: document.getElementById("cc-remote-airtime").textContent }), cli);
     // An Observer build is 28 commands over the mesh: after the weak-link read and a new login, Read the rest meets the 180 s
     // budget at the optional reads (CFG-31k: MQTT slots 3-6, read last), here one short (get mqtt6.preset). Every other row
@@ -1052,7 +1160,7 @@ async function runCompanion(road, en, variant = "") {
     await page.type("#cc-login-pw", PW);
     await page.click("#cc-login-quick");
     await page.waitForFunction((x) => window.__cc.remote > x && /(logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-quick").disabled, { timeout: 60000 }, k);
-    const q = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), status: document.getElementById("cc-login-status").textContent,
+    const q = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), status: `${document.getElementById("cc-login-status").textContent} ${document.getElementById("cc-remote-status").textContent}`,
       rows: Object.fromEntries([...document.querySelectorAll("#cc-rows .cc-row")].map((x) => [x.dataset.key, { v: x.dataset.verdict, found: x.querySelector(".cc-found").textContent, note: [...x.querySelectorAll(".cc-note")].map((n) => n.textContent).join(" ") }])),
       rest: document.getElementById("cc-remote-rest-box").checkVisibility(), note: document.getElementById("cc-login-quicknote").textContent }), cli);
     const QUICK = ["region", "region default", "get tx", "get flood.max.unscoped", "get flood.advert.interval", "get path.hash.mode", "get mqtt.iata"];
@@ -1101,9 +1209,29 @@ async function runCompanion(road, en, variant = "") {
     ok(nopw.status === texts.meshMendPw && nopw.sent === 0, `${tag}: no password: asked for it, nothing sent: ${nopw.status}`);
     const done = (k) => page.waitForFunction((x) => window.__cc.remote > x && /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 120000 }, k);
     let cli = await page.evaluate(() => window.__cc.log.length), k = await page.evaluate(() => window.__cc.remote);
+    // CFG-37: the IATA's read-back loses its first reply; the retry gets it. What the wait line says meanwhile.
+    await page.evaluate(() => {
+      window.__ccLoseOnce = ["get mqtt.iata"];
+      window.__ccWait = [];
+      const w = document.getElementById("cc-wait");
+      new MutationObserver(() => { if (window.__ccWait.at(-1) !== w.textContent) window.__ccWait.push(w.textContent); }).observe(w, { childList: true, subtree: true, characterData: true });
+    });
     await page.type("#cc-login-pw", PW);
     await page.click("#cc-send");
     await done(k);
+    const mb = await page.evaluate((c) => ({ asked: [...new Set(window.__cc.log.slice(c))], inMend: Boolean(document.getElementById("cc-meshprog").closest("#cc-mend-step")) && document.getElementById("cc-meshprog").checkVisibility(),
+      head: document.getElementById("cc-meshprog-head").textContent,
+      steps: [...document.querySelectorAll("#cc-steps li")].map((li) => [li.dataset.cmd, li.dataset.state, li.classList.contains("retried")]),
+      lost: document.getElementById("cc-fact-lost").textContent, now: document.getElementById("cc-now").textContent, wait: window.__ccWait.slice() }), cli);
+    ok(JSON.stringify(mb.steps.filter(([c, st]) => c !== "login" && st !== "skipped").map(([c]) => c)) === JSON.stringify(mb.asked),
+      `${tag}: Mend's bar lists exactly the commands sent, the read-back as the read planned it: ${mb.asked.join(", ")}`);
+    const iataStep = mb.steps.find(([c]) => c === "get mqtt.iata");
+    ok(mb.inMend && mb.head === texts.meshMendHead.replace("{name}", "SE-JKG-LOUTEST") && mb.steps[0][0] === "login" && mb.steps.at(-2)[0] === "set tx 14" && mb.steps.at(-1)[0] === "get tx"
+      && mb.steps.some(([c]) => c === "set mqtt.iata JKG") && iataStep?.[1] === "done" && iataStep[2] && mb.steps.every(([, st]) => st === "done" || st === "skipped")
+      && mb.lost === texts.lostValue.replace("{retried}", "1").replace("{lost}", "0") && mb.now === texts.nowDone.replace("{n}", String(mb.steps.length - 1)),
+      `${tag}: the same bar in step 5 for Mend: the login, the lines, the read-backs, the power and its read-back; the lost reply fetched again: ${JSON.stringify(mb)}`);
+    ok(mb.wait.some((x) => x.startsWith(texts.barRetry.split("{s}")[0])) && mb.wait.some((x) => x.startsWith(texts.barWaitWrite.split("{s}")[0])),
+      `${tag}: the wait line said a retry and a write's wait: ${[...new Set(mb.wait.map((x) => x.slice(0, 30)))].join(" | ")}`);
     const m = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), dev: { tx: window.__cc.dev.tx, iata: window.__cc.dev.iata, home: window.__cc.dev.home },
       rows: [...document.querySelectorAll("#cc-log li[data-row]")].map((li) => [li.dataset.row, li.className]), status: document.getElementById("cc-mend-status").textContent,
       compare: !document.getElementById("cc-compare").hidden, after: document.getElementById("cc-after-step").checkVisibility(), login: document.getElementById("cc-login-status").textContent }), cli);
@@ -1125,10 +1253,34 @@ async function runCompanion(road, en, variant = "") {
       send: document.getElementById("cc-send").disabled, tx: document.querySelector('#cc-log li[data-row="tx"]')?.className }), cli);
     ok(f.status === texts.meshTxFailed && f.bad && f.send && f.tx === "error" && f.asked.filter((x) => x.startsWith("set ")).length === 1 && f.asked.filter((x) => x === "get tx").length === 2,
       `${tag}: the power's read-back lost: said, no other write offered: ${f.asked.join(", ")} / ${f.status}`);
+    // CFG-38: Mend has nothing it may offer now, so the report's status no longer names it.
+    const st38 = await page.$eval("#cc-remote-status", (e) => e.textContent);
+    ok(st38 && !st38.includes(texts.remoteMend.split("{n}")[0]) && st38.includes(texts.remoteTable.split("{faults}")[0]), `${tag}: the status names Mend only when it has something to change: ${st38}`);
     await page.evaluate(() => { window.__ccLose = null; });
   }
   if (shots) await page.screenshot({ path: `${shots}/remote-${road}${en ? "-en" : ""}${variant ? `-${variant}` : ""}.png`, fullPage: true });
   ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`);
+  await page.close();
+}
+
+// CFG-35: a companion whose name holds markup: shown as text after the kind, in parentheses, and nowhere run as HTML.
+async function runName() {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 390, height: 844, hasTouch: true });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const NAME = '<img src=x onerror="window.__xss=1">Kompis';
+  await page.evaluateOnNewDocument((n) => { window.__ccBluetooth = true; window.__ccCompName = n; }, NAME);
+  await page.evaluateOnNewDocument(fakeSerial);
+  await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
+  await page.goto(base + "/wizard/konfigkoll/", { waitUntil: "networkidle0" });
+  await page.click("#cc-connect-ble");
+  await page.waitForFunction(() => !document.getElementById("cc-choice-step").hidden, { timeout: 20000 });
+  const r = await page.evaluate(() => ({ text: document.getElementById("cc-device").textContent, imgs: document.querySelectorAll("#config-check img").length,
+    span: document.querySelector("#cc-device .cc-devname")?.textContent, note: document.getElementById("cc-pick-comp-note").textContent, xss: window.__xss === 1 }));
+  ok(r.text === `Ansluten enhet: Companion (${NAME})` && r.span === NAME && r.note.includes(NAME) && !r.imgs && !r.xss, `name with markup: shown as text: ${JSON.stringify(r)}`);
+  if (shots) await page.screenshot({ path: `${shots}/choice-390.png`, fullPage: false });
+  ok(!errors.length, `name with markup: no errors: ${errors.join(" | ")}`);
   await page.close();
 }
 
@@ -1192,6 +1344,7 @@ try {
   await runNoBle(FIREFOX, true, 1440, true, "Firefox cannot connect with Bluetooth. Use Chrome or Edge on a computer or Android.");
   await runNoBle(IPHONE, false, 390, false, "Ingen webbläsare på iPhone eller iPad kan ansluta med Bluetooth. Använd Chrome eller Edge på en dator eller Android.");
   await runNoBle(IPHONE, true, 390, true, "No browser on iPhone or iPad can connect with Bluetooth. Use Chrome or Edge on a computer or Android.");
+  await runName();
   await runCompanion("usb", false);
   await runCompanion("bluetooth", true);
   await runCompanion("usb", true, "stock");

@@ -86,7 +86,7 @@ test("CFG-31c: the path in words, sv and en", () => {
     assert.equal(pathText(1, t), lang === "sv" ? "direkt, 1 hopp" : "direct, 1 hop");
     assert.equal(pathText(2, t), lang === "sv" ? "direkt, 2 hopp" : "direct, 2 hops");
     assert.equal(pathText(0, t), lang === "sv" ? "direkt, 0 hopp" : "direct, 0 hops");
-    for (const k of ["cc_remoteopen", "cc_remotesearch", "cc_remotemissing", "cc_remotenomatch", "cc_remotenone", "cc_remotepicked", "cc_remoteunreadable", "cc_remotereading", "cc_remote_title"]) {
+    for (const k of ["cc_remoteopen", "cc_remotesearch", "cc_remotemissing", "cc_remotenomatch", "cc_remotenone", "cc_remotepicked", "cc_remoteunreadable", "cc_remotereading", "cc_step_remote"]) {
       assert.ok(s[k]?.length > 3, `${lang} ${k}`);
       assert.doesNotMatch(s[k], /—/, `${lang} ${k}: no em dash`);
     }
