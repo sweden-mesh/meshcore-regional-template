@@ -13,13 +13,14 @@ Utöver MeshCore-projektets egen firmware finns lou: firmware för repeatrar och
 MeshCore och lägger till funktioner som hjälper nätet att mäta sig självt. Allt annat fungerar som
 i vanlig MeshCore, och noder med och utan lou pratar med varandra som vanligt.
 
-Den senaste släppta versionen är `v1.19.0-lou-22`, byggd på MeshCore 1.19.0.
+Den senaste släppta versionen är `v1.19.0-lou-24`, byggd på MeshCore 1.19.0.
 
 ## Varianterna
 
 Från lou-22 finns allt i en fil per kort, `asarrc`. Varje del är avstängd tills en inställning slår
-på den. Tre av STM32WLE5-korten (Wio-E5, RAK3172 och Tiny Relay) får `asar` och `asrc` i stället,
-eftersom allt inte får plats. Wio-E5 mini får bara `asar`.
+på den. På sju kort får allt inte plats: Xiao C3, Tenstar C3 (SX1262 och SX1268), Wio-E5, Wio-E5 mini,
+RAK3172 och Tiny Relay. Från lou-24 har de flera filer med olika kombinationer, och
+firmwareväljaren visar vilka det är.
 
 Auto-scope (`as`)
 : Repeatern talar om för companions i närheten vilken region de ska använda. Du ställer in den en
@@ -53,8 +54,9 @@ noder](https://mccontrol.meshcoresverige.se/?demo=1). Du behöver ingen nyckel, 
 
 ## Välj och installera
 
-Gå till [firmwareväljaren]({{< param "firmware.picker" >}}) och välj typ av nod, grundfirmware
-(Utan wifi, Observer eller Observer-gdpr), funktioner och ditt kort. Du får en fil och instruktioner för just den. Väljer du inga extra funktioner leder den
+Gå till [firmwareväljaren]({{< param "firmware.picker" >}}) och välj typ av nod, ditt kort,
+grundfirmware (Utan wifi, Observer eller Observer-gdpr) och funktioner. Väljaren visar bara det som finns för
+kortet och säger varför resten inte går. Du får en fil och instruktioner för just den. Väljer du inga extra funktioner leder den
 dig till MeshCores egen flasher. Själva flashningen beskrivs i
 [Flasha firmware](../flasha-firmware/).
 
@@ -77,7 +79,7 @@ Repeaterguiderna under [Wizard](../../wizard/) kan skicka dem åt dig.
 ## Fjärrstyrning utan wifi
 
 Filen `asarrc` för vanliga repeaterkort (nRF52, RP2040, STM32 och ESP32 utan Observer) tar emot
-signerade kommandon över meshen, och på STM32WLE5-korten gör `asrc` det. I lou-20 och lou-21 hette
+signerade kommandon över meshen, och på korten där allt inte får plats gör filerna med `rc` i namnet det. I lou-20 och lou-21 hette
 filerna `rc` och `arrc`.
 
 Något måste föra kommandona vidare över radio. Det kan vara en Observer-repeater med fjärrstyrning

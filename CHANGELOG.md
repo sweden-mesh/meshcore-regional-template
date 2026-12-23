@@ -4,6 +4,12 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## Unreleased: ships with lou-24
+
+- The site flasher (`/flasha/`, off by default) offers the images of lou-22 and later: the full image `asarrc`, and on the boards where not everything fits (three ESP32-C3 boards) one choice per combination that does, with a line that says why there are several (FP-5). Before, it knew only `ar`, `rc` and `arrc`, so with lou-22 hosted no board had anything to choose. A board with only a companion image is no longer listed, and changing the board shows that board's own choices.
+- The lou guide and the lou questions (which variant, which boards, without Wi-Fi) say what the boards without room for everything get from lou-24, and that the firmware picker asks for the board before the features.
+- Konfigkollen over the mesh says that a repeater with lou-24 answers in one go, with a link to a new lou question that explains why (CFG-32g). Both show from 2026-12-26.
+
 ## v0.111.0 — 2026-12-23
 
 - Konfigkollen over the mesh: a direct login that gets no answer is tried once more by itself, once each time the page is opened (CFG-49). It is not one of the page's 3 logins, its airtime counts, and a flooded login is never repeated. The text for no answer names the radio before the password.

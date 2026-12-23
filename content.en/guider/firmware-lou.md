@@ -14,13 +14,14 @@ Swedish meshes. It is based on MeshCore and adds features that help the mesh mea
 Everything else works as in ordinary MeshCore, and nodes with and without lou talk to each other as
 usual.
 
-The latest released version is `v1.19.0-lou-22`, built on MeshCore 1.19.0.
+The latest released version is `v1.19.0-lou-24`, built on MeshCore 1.19.0.
 
 ## The variants {#varianterna}
 
 From lou-22 everything is in one file per board, `asarrc`. Each part is off until a setting switches
-it on. Three of the STM32WLE5 boards (Wio-E5, RAK3172 and Tiny Relay) get `asar` and `asrc`
-instead, as not everything fits. Wio-E5 mini gets `asar` only.
+it on. On seven boards not everything fits: Xiao C3, Tenstar C3 (SX1262 and SX1268), Wio-E5, Wio-E5 mini,
+RAK3172 and Tiny Relay. From lou-24 they have several files with different combinations, and the
+firmware picker shows which.
 
 Auto-scope (`as`)
 : The repeater tells companions nearby which region to use. Set it once with
@@ -55,8 +56,9 @@ nodes](https://mccontrol.meshcoresverige.se/?demo=1). You need no key, and nothi
 
 ## Choose and install {#välj-och-installera}
 
-Go to the [firmware picker]({{< param "firmware.picker" >}}) and choose the type of node, the
-base firmware (Without Wi-Fi, Observer or Observer-gdpr), the features and your board. You get a file and instructions for exactly that. If you choose no extra
+Go to the [firmware picker]({{< param "firmware.picker" >}}) and choose the type of node, your
+board, the base firmware (Without Wi-Fi, Observer or Observer-gdpr) and the features. The picker offers only what
+the board has, and says why the rest cannot be chosen. You get a file and instructions for exactly that. If you choose no extra
 features, it sends you to MeshCore's own flasher. The flashing itself is described in
 [Flash firmware](../flasha-firmware/).
 
@@ -79,7 +81,7 @@ The lines below apply to lou-20 and later. On lou-18 and older they are called `
 ## Remote control without Wi-Fi {#fjärrstyrning-utan-wifi}
 
 The `asarrc` file for ordinary repeater boards (nRF52, RP2040, STM32, and ESP32 without Observer)
-takes signed commands over the mesh, and on the STM32WLE5 boards `asrc` does. In lou-20 and lou-21
+takes signed commands over the mesh, and on the boards where not everything fits the files with `rc` in their name do. In lou-20 and lou-21
 the files were called `rc` and `arrc`.
 
 Something has to pass the commands on over radio. It can be an Observer repeater with remote control

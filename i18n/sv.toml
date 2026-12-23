@@ -1130,6 +1130,28 @@ other = "Välj ditt kort"
 other = "Version {tag}."
 [fl_variant]
 other = "Firmware"
+[fl_split]
+other = "Alla funktioner får inte plats samtidigt på det här kortet. Varje val är en egen fil: vill du byta funktioner senare flashar du en annan."
+[fl_v_core-asarrc]
+other = "Repeater med auto-scope, autosvar och fjärrstyrning"
+[fl_v_core-asarrc_d]
+other = "Allt i en fil. Varje del är avstängd tills du slår på den. Behöver inget wifi."
+[fl_v_core-asar]
+other = "Repeater med auto-scope och autosvar"
+[fl_v_core-asar_d]
+other = "Talar om för companions vilken region de ska använda och svarar på test. Utan fjärrstyrning."
+[fl_v_core-asrc]
+other = "Repeater med auto-scope och fjärrstyrning"
+[fl_v_core-asrc_d]
+other = "Talar om för companions vilken region de ska använda och tar signerade kommandon över meshen. Utan autosvar."
+[fl_v_core-as]
+other = "Repeater med auto-scope"
+[fl_v_core-as_d]
+other = "Talar om för companions vilken region de ska använda. Utan autosvar och fjärrstyrning."
+[fl_v_observer-asarrc]
+other = "Observer med auto-scope, autosvar och fjärrstyrning"
+[fl_v_observer-asarrc_d]
+other = "Allt i en fil, och rapporterar det den hör till kartan över wifi och MQTT. Varje del är avstängd tills du slår på den."
 [fl_v_core-ar]
 other = "Repeater med autosvar"
 [fl_v_core-ar_d]
