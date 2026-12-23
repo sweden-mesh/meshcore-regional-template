@@ -1730,7 +1730,7 @@ other = "The check over the mesh is slow and sometimes unreliable. Each setting 
 [cc_loginquick]
 other = "Log in and run a quick check"
 [cc_loginquicknote]
-other = "The quick check reads only what can give a Fault and what Mend can change over the mesh. The radio is shown as the companion has it. Log in reads everything."
+other = "The quick check reads what can give a Fault. The radio is shown as the companion has it. Log in reads everything. On lou-24 and later, both read everything at once."
 [cc_fromcontact]
 other = "From the companion's contact for the repeater, not read over the mesh."
 [cc_fromcontactshort]
@@ -1866,7 +1866,7 @@ other = "Faults: {faults}, advice: {advice}, in the table just below."
 [cc_remotetableok]
 other = "Everything follows the guidelines, see the table just below."
 [cc_remotemend]
-other = "Mend in the next step can change {n} of them over the mesh; the radio, the path hash size and the quick setup only over USB."
+other = "Mend in the next step can change {n} of them over the mesh; the radio and the quick setup only over USB."
 [cc_remoteretried]
 other = "Replies that were lost and fetched again: {n}."
 [cc_remoteair]
@@ -2155,6 +2155,8 @@ other = "Contact"
 other = "The radio settings change. After the restart the repeater hears only nodes on the new settings."
 [cc_warn_iata]
 other = "The Observer code changes. The repeater then moves to another area on the maps."
+[cc_warn_rxgain]
+other = "RX gain is turned off. The repeater may then hear less, and you may lose contact with it over the mesh."
 [cc_warn_restart]
 other = "Some changes take effect only after a restart, in step 4."
 [cc_why_home_region]

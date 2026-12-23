@@ -29,11 +29,13 @@ export function writable(line) {
 
 // CFG-31g: the third gate, over the mesh only: what Mend may write there (companion/remotemend.js). Region lines and
 // `region save`, the two flood settings, name, relay, mqtt.iata, and the power behind its own guard (txRefusal).
-// Never the radio, path.hash.mode, restart or advert: a line must pass all three gates.
+// Operator 2026-12-23: also path.hash.mode, loop.detect, radio.rxgain (off too) and advert.interval, no limits.
+// Never the radio, restart or advert: a line must pass all three gates.
 const MESH = [
   /^region (allowf \*|def [a-z0-9|* -]+|home [a-z0-9-]+|default [a-z0-9-]+|save)$/,
   /^set flood\.max\.unscoped \d+$/, /^set flood\.advert\.interval \d+$/, /^set mqtt\.iata [A-Z0-9]{2,7}$/,
   /^set name [^\r\n]+$/, /^set relay (off|own|any)$/, /^set tx \d{1,2}$/,
+  /^set path\.hash\.mode [0-3]$/, /^set loop\.detect (off|minimal|moderate|strict)$/, /^set radio\.rxgain (on|off)$/, /^set advert\.interval \d+$/,
 ];
 export const meshWritable = (line) => writable(line) && MESH.some((r) => r.test(line));
 

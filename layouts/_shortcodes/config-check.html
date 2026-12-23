@@ -62,7 +62,7 @@
   "verdict" (slice "ok" "fault" "advice" "note" "absent" "unreadable" "info" "county" "notread" "notquick")
   "group" (slice "regions" "radio" "airtime" "options" "name" "owner" "position")
   "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "loop" "beacon" "cmd" "cmdKey" "relay" "iata" "mqtt" "name" "owner")
-  "warn" (slice "radio" "iata" "restart")
+  "warn" (slice "radio" "iata" "restart" "rxgain")
   "relay" (slice "own" "any" "off")
   "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "advert_interval" "path_hash_mode" "loop_detect" "rx_gain" "remote_control" "observer_iata" "mqtt_slots" "name" "owner_info" "position" "info" "comp_radio" "comp_scope") -}}
   {{- $m := dict }}{{ range $list }}{{ $m = merge $m (dict . (T (printf "cc_%s_%s" $group (lower .)))) }}{{ end -}}

@@ -222,7 +222,7 @@ test("CFG-42: the quick setup turns the zero-hop advert off, and the report judg
   const off = buildRows(rules, factory(OBS_VER, { "get advert.interval": "> 0" }), rules.counties["06"]);
   assert.equal(off.find((r) => r.key === "advert").verdict, "ok");
   assert.ok(!quick(factory(OBS_VER, { "get advert.interval": "> 0" })).commands.some((l) => l.startsWith("set advert.interval")));
-  assert.ok(writable("set advert.interval 0") && !meshWritable("set advert.interval 0"), "USB only, as the radio");
+  assert.ok(writable("set advert.interval 0") && meshWritable("set advert.interval 0"), "over the mesh too");
 });
 
 test("CFG-39: the airtime is said once, in the progress bar: the old line under the login is gone", () => {

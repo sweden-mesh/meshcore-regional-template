@@ -140,7 +140,7 @@ export function check(rules, s, { radioFix = false } = {}) {
   if (s.pathHashMode != null) {
     const m = s.pathHashMode;
     out.push(finding("path_hash_mode", { weight: m === rules.pathHashMode ? null : (weightOf(rules, "path_hash_mode", String(m)) ?? weightOf(rules, "path_hash_mode", "differs")),
-      fix: [`set path.hash.mode ${rules.pathHashMode}`], restart: true }));
+      fix: [`set path.hash.mode ${rules.pathHashMode}`] })); // no restart: the firmware reads it at every send
   }
   if (read(s, "defaultRegion")) {
     out.push(finding("default_region", { weight: s.defaultRegion === rules.defaultRegion ? null : weightOf(rules, "default_region", "differs"),

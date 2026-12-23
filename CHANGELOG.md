@@ -4,6 +4,13 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.110.0 — 2026-12-23
+
+- Konfigkollen's Mend over the mesh can also change the path hash size, loop detection, RX gain (off too) and the local advert interval. Each is read back and said ok or failed. Turning RX gain off shows a warning that the repeater may hear less and be lost over the mesh, and it is sent after the other lines, just before the power. A radio without the gain is skipped, as over USB. Only the radio and the quick setup are still USB only.
+- The path hash size no longer asks for a restart: the firmware reads it at every send. The shared check vectors are changed to match; copied from meshcoresverige.
+- The quick check's note says that on lou-24 and later both checks read everything at once.
+- CI: `COMPARE_BASE` moved to v0.110.0.
+
 ## v0.109.0 — 2026-12-23
 
 - Konfigkollen's check of a repeater over the mesh reads `get config` after `ver` on lou builds from lou-24 (CFG-32e): the whole configuration in one answer, or a few pages, in place of one command a setting (2 commands instead of 23 on the test repeater LOUTEST), for the quick check too. The values go into the same readings, so the judge, the report and Mend are unchanged. The answer decides: `??: config`, another format, or pages whose CRC is wrong twice, and the page reads setting by setting as before. Stock builds, other forks and older lou builds are not asked. Regions are read as a set, whatever their order. A setting the build lacks is shown as not in this firmware, without a command of its own.

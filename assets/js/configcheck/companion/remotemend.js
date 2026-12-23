@@ -1,8 +1,8 @@
 // CFG-31g: Mend over the mesh, with the remote list. The plan is planning/meshcore-jkp.se/over-the-mesh-check-20261222.md,
 // "What Mend may write over the mesh". Mend's own two gates (report.js NEVER and WRITABLE) stay; over the mesh a
 // third, smaller list applies (report.js meshWritable): region lines and `region save`, flood.max.unscoped,
-// flood.advert.interval, name, relay, mqtt.iata, and the transmit power behind its own guard. USB only: the radio,
-// path.hash.mode, the quick setup; never: restart, advert.
+// flood.advert.interval, name, relay, mqtt.iata, path.hash.mode, loop.detect, radio.rxgain, advert.interval, and the
+// transmit power behind its own guard. USB only: the radio, the quick setup; never: restart, advert.
 //
 // The transmit power (operator 2026-12-22): only to a value inside the county rule (at most 22 dBm, the amplified
 // board's value on a known amplified board), never above the value read unless the read value is itself the fault
@@ -14,6 +14,7 @@
 // The batch stops at the first write that fails, as over USB (wizard/apply.js). Then only the rows Mend changed are
 // read back (remoteread.js with `from`), and each row is said ok or failed.
 import { isError } from "../../wizard/serial.js";
+import { OPTIONAL } from "../../wizard/apply.js";
 import { meshWritable } from "../report.js";
 import { boardLimit } from "../judge.js";
 import { COMMANDS, reading, toSettings } from "../reader.js";
@@ -21,6 +22,7 @@ import { readOverMesh } from "./remoteread.js";
 
 export const TX_TOP = 22;
 const TX = /^set tx (\d{1,2})$/;
+const GAIN_OFF = "set radio.rxgain off";
 const GUARD = new Set(["budget", "flooded"]);
 const TX_CMD = COMMANDS.find((c) => c.key === "tx");
 
@@ -47,15 +49,18 @@ export function meshRows(rules, rows, { board = null } = {}) {
     if (row.key === "tx" && choices) choices = choices.filter((c) => !txRefusal(rules, row, c, { board }));
     const ok = (c) => { const out = row.fix(c); return out.length > 0 && out.every(meshWritable); };
     const keep = row.key === "name" || (choices ? choices.some(ok) : ok(row.choice));
+    // Gain off is allowed, but the repeater hears less with it: said before it is sent.
+    if (keep && row.fix(row.choice).includes(GAIN_OFF)) return { ...row, warn: "rxgain" };
     if (keep) return choices === row.choices ? row : { ...row, choices, choice: choices.includes(row.choice) ? row.choice : choices[0] };
     const judged = (row.verdict === "fault" || row.verdict === "advice") && row.fix(row.choice).length > 0;
     return { ...row, choices: null, ticked: false, fix: () => [], usb: judged };
   });
 }
 
-// The plan's lines in the order sent over the mesh: everything else first, the power last.
+// The plan's lines in the order sent over the mesh: everything else first, then gain off, the power last.
 export function meshOrder(commands) {
-  return [...commands.filter((l) => !TX.test(l)), ...commands.filter((l) => TX.test(l))];
+  const at = (l) => (TX.test(l) ? 2 : l === GAIN_OFF ? 1 : 0);
+  return [0, 1, 2].flatMap((n) => commands.filter((l) => at(l) === n));
 }
 
 // Which readings to drop so that `readOverMesh(link, { from })` reads back only what Mend changed: a region row
@@ -68,20 +73,24 @@ export function readBackKeys(changed) {
 }
 
 // Each changed row, ok or failed: a line of it failed or was not sent, it was not read back, the value read back is
-// not the one asked for (power, relay, name, default region), or the judge still faults it.
+// not the one asked for (power, relay, name, default region, path hash size), or the judge still faults it. Loop
+// detection, gain and the advert interval are only ever set to the guideline's value, so advice left is a failure.
 export function rowOutcome(key, choice, after, lines) {
   if (!lines.length || lines.some((l) => !l.ok)) return "failed";
   if (!after || !["ok", "info", "note", "county", "advice", "fault"].includes(after.verdict)) return "failed";
-  if (key === "tx") return after.found === Number(choice) ? "ok" : "failed";
+  if (key === "tx" || key === "pathHash") return after.found === Number(choice) ? "ok" : "failed";
   if (key === "relay") return after.found === choice ? "ok" : "failed";
   if (key === "name") return after.found === String(choice).trim() ? "ok" : "failed";
   if (key === "default") return after.found === choice ? "ok" : "failed";
+  if (["loop", "rxgain", "advert"].includes(key)) return after.verdict === "ok" ? "ok" : "failed";
   return after.verdict === "fault" ? "failed" : "ok";
 }
 
 async function write(link, cmd) {
   try {
     const reply = await link.send(cmd);
+    // A radio without the gain answers an error: skipped, as over USB, and the rest is still sent.
+    if (OPTIONAL.test(cmd) && isError(reply)) return { command: cmd, reply, ok: true, skipped: true };
     return { command: cmd, reply, ok: !isError(reply) };
   } catch (e) {
     return { command: cmd, error: e?.message || String(e), ok: false, stop: GUARD.has(e?.code) ? e.code : null, gone: e?.message === "disconnected" };
@@ -103,7 +112,7 @@ export async function mendOverMesh(link, commands, { rules, rows, board = null, 
     const r = await write(link, cmd);
     if (r.gone) throw new Error("disconnected");
     results.push(r);
-    onProgress({ index: i, total: order.length, command: cmd, state: r.ok ? "done" : "error", reply: r.reply, error: r.error });
+    onProgress({ index: i, total: order.length, command: cmd, state: r.skipped ? "skipped" : r.ok ? "done" : "error", reply: r.reply, error: r.error });
     if (r.stop) stopped = r.stop;
     if (!r.ok) failed = true;
     return r;

@@ -1243,8 +1243,8 @@ async function runCompanion(road, en, variant = "") {
     await page.evaluate(() => { window.__ccVer = null; });
   }
   if (variant === "mend") {
-    // CFG-31g: Mend over the mesh. The radio and path hash faults say "change this over USB" and have no box; the
-    // home region and the IATA are ticked; the plan has no radio, path hash, restart or advert line. Without the
+    // CFG-31g: Mend over the mesh. The radio fault says "change this over USB" and has no box; the home region,
+    // the IATA and the path hash size are ticked; the plan has no radio, restart or advert line. Without the
     // password nothing is sent. With it: one login, each write once, the power last and read back with get tx, only
     // the changed rows read back, ok per row; the fake repeater keeps what it is told. Then a power change whose
     // read-back is lost: the page says so and offers no other write over the mesh.
@@ -1252,9 +1252,9 @@ async function runCompanion(road, en, variant = "") {
     const rowsNow = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#cc-rows .cc-row")].map((x) => [x.dataset.key,
       { box: !!x.querySelector("input[type=checkbox]"), ticked: !!x.querySelector("input[type=checkbox]")?.checked, note: [...x.querySelectorAll(".cc-note")].map((n) => n.textContent).join(" ") }])));
     const pre = { rows: await rowsNow(), ...(await page.evaluate(() => ({ commands: document.getElementById("cc-commands").textContent, send: document.getElementById("cc-send").disabled }))) };
-    ok(["radio", "pathHash"].every((k) => !pre.rows[k].box && pre.rows[k].note.includes(texts.meshUsb)) && pre.rows.home.ticked && pre.rows.iata.ticked && pre.rows.tx.box && !pre.send
-      && !/set radio|path\.hash|reboot|advert/.test(pre.commands) && /set mqtt\.iata JKG/.test(pre.commands),
-      `${tag}: Mend over the mesh offers the remote list; radio and path hash over USB: ${JSON.stringify(pre)}`);
+    ok(["radio"].every((k) => !pre.rows[k].box && pre.rows[k].note.includes(texts.meshUsb)) && pre.rows.home.ticked && pre.rows.iata.ticked && pre.rows.pathHash.ticked && pre.rows.tx.box && !pre.send
+      && !/set radio |reboot|advert/.test(pre.commands) && /set path\.hash\.mode 2/.test(pre.commands) && /set mqtt\.iata JKG/.test(pre.commands),
+      `${tag}: Mend over the mesh offers the remote list; the radio over USB: ${JSON.stringify(pre)}`);
     await page.click("#cc-tick-tx");
     const plan = await page.$eval("#cc-commands", (e) => e.textContent.split("\n"));
     ok(plan.at(-1) === "set tx 14", `${tag}: the power last in the plan: ${plan.join(" | ")}`);
@@ -1287,15 +1287,15 @@ async function runCompanion(road, en, variant = "") {
       `${tag}: the same bar in step 5 for Mend: the login, the lines, the read-backs, the power and its read-back; the lost reply fetched again: ${JSON.stringify(mb)}`);
     ok(mb.wait.some((x) => x.startsWith(texts.barRetry.split("{s}")[0])) && mb.wait.some((x) => x.startsWith(texts.barWaitWrite.split("{s}")[0])),
       `${tag}: the wait line said a retry and a write's wait: ${[...new Set(mb.wait.map((x) => x.slice(0, 30)))].join(" | ")}`);
-    const m = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), dev: { tx: window.__cc.dev.tx, iata: window.__cc.dev.iata, home: window.__cc.dev.home },
+    const m = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), dev: { tx: window.__cc.dev.tx, pathHash: window.__cc.dev.pathHash, iata: window.__cc.dev.iata, home: window.__cc.dev.home },
       rows: [...document.querySelectorAll("#cc-log li[data-row]")].map((li) => [li.dataset.row, li.className]), status: document.getElementById("cc-mend-status").textContent,
       compare: !document.getElementById("cc-compare").hidden, after: document.getElementById("cc-after-step").checkVisibility(), login: document.getElementById("cc-login-status").textContent }), cli);
     const writes = m.asked.filter((x) => /^set |^region \S+ \S|^region save$/.test(x));
     ok(writes.length >= 4 && new Set(writes).size === writes.length && m.asked.at(-2) === "set tx 14" && m.asked.at(-1) === "get tx" && writes.at(-1) === "set tx 14"
-      && !m.asked.some((x) => /^(ver|get radio|get path\.hash\.mode|reboot|advert|set radio|set path)/.test(x)),
+      && !m.asked.some((x) => /^(ver|get radio|reboot|advert|set radio)/.test(x)) && m.asked.includes("get path.hash.mode"),
       `${tag}: each write once, the power last and read back, only changed rows read back: ${m.asked.join(", ")}`);
-    ok(m.dev.tx === 14 && m.dev.iata === "JKG" && m.dev.home === "se-jkp", `${tag}: the fake repeater kept what it was told: ${JSON.stringify(m.dev)}`);
-    ok(m.rows.length === 3 && m.rows.every(([, c]) => c === "done") && ["home", "iata", "tx"].every((x) => m.rows.some(([r]) => r === x)) && m.status === texts.mended && m.compare && !m.after
+    ok(m.dev.tx === 14 && m.dev.iata === "JKG" && m.dev.home === "se-jkp" && m.dev.pathHash === 2, `${tag}: the fake repeater kept what it was told: ${JSON.stringify(m.dev)}`);
+    ok(m.rows.length === 4 && m.rows.every(([, c]) => c === "done") && ["home", "iata", "pathHash", "tx"].every((x) => m.rows.some(([r]) => r === x)) && m.status === texts.mended && m.compare && !m.after
       && m.login.includes(texts.meshMendDone), `${tag}: ok per row, before and after, no restart step: ${JSON.stringify(m.rows)} / ${m.status} / ${m.login}`);
     // The power again, its read-back lost: said, and no other write over the mesh.
     await page.click("#cc-tick-tx");

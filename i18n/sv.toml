@@ -1728,7 +1728,7 @@ other = "Kontrollen över meshen är långsam och ibland opålitlig. Varje inst�
 [cc_loginquick]
 other = "Logga in och gör en snabbkontroll"
 [cc_loginquicknote]
-other = "Snabbkontrollen läser bara det som kan ge Fel och det som Rätta kan ändra via meshen. Radion visas som companionen har den. Logga in läser allt."
+other = "Snabbkontrollen läser det som kan ge Fel. Radion visas som companionen har den. Logga in läser allt. På lou-24 och senare läser båda allt på en gång."
 [cc_fromcontact]
 other = "Från companionens kontakt för repeatern, inte läst via meshen."
 [cc_fromcontactshort]
@@ -1864,7 +1864,7 @@ other = "Fel: {faults}, råd: {advice}, i tabellen här under."
 [cc_remotetableok]
 other = "Allt följer riktlinjerna, se tabellen här under."
 [cc_remotemend]
-other = "Rätta i nästa steg kan ändra {n} av dem via meshen; radion, sökvägshashen och snabbkonfigurationen bara via USB."
+other = "Rätta i nästa steg kan ändra {n} av dem via meshen; radion och snabbkonfigurationen bara via USB."
 [cc_remoteretried]
 other = "Svar som gick förlorade och hämtades igen: {n}."
 [cc_remoteair]
@@ -2153,6 +2153,8 @@ other = "Kontaktuppgift"
 other = "Radioinställningen ändras. Efter omstart hör repeatern bara noder på den nya inställningen."
 [cc_warn_iata]
 other = "Observer-koden ändras. Repeatern flyttar då till ett annat område på kartorna."
+[cc_warn_rxgain]
+other = "Mottagarförstärkningen stängs av. Repeatern kan då höra sämre, och du kan tappa kontakten med den via meshen."
 [cc_warn_restart]
 other = "Några ändringar gäller först efter omstart, i steg 4."
 [cc_why_home_region]
