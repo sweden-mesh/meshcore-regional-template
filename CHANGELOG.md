@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.102.2 — 2026-12-23
+
+- Konfigkollen: a failed Bluetooth connection is explained in the page's language, with what to try, instead of the browser's raw English; repeaters with the same name in the over-the-mesh list show how long ago each last adverted, newest first.
+
 ## v0.102.1 — 2026-12-23
 
 - Konfigkollen over the mesh: MQTT slots 3-6 are optional and read last, so on a weak link every required setting fits the airtime budget; a slot the budget left unread says "Inte läst via meshen", and "Read the rest" is hidden when no logins or airtime remain.
