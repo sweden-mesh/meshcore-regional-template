@@ -4,10 +4,15 @@ url: /en/faq/lou/source/
 category: louinstall
 weight: 340
 date: 2026-11-21
-lastmod: 2026-12-17
+lastmod: 2026-12-23
 ---
 
-At [github.com/sweden-mesh/MeshCore-lou](https://github.com/sweden-mesh/MeshCore-lou/releases). Every release lists all its files and
+The source code is in one repository per base firmware: [MeshCore-lou-core](https://github.com/sweden-mesh/MeshCore-lou-core) (without Wi-Fi),
+[MeshCore-lou-observer](https://github.com/sweden-mesh/MeshCore-lou-observer) and [MeshCore-lou-gdpr](https://github.com/sweden-mesh/MeshCore-lou-gdpr). The code they share and the documentation are in
+[lou-lib](https://github.com/sweden-mesh/lou-lib/tree/main/docs).
+
+The new repositories have no releases yet. The releases so far are at
+[github.com/sweden-mesh/MeshCore-lou](https://github.com/sweden-mesh/MeshCore-lou/releases). Every release lists all its files and
 what changed. The file name says what the file is, for example
 `...-esp32s3-v1.19.0-lou-22-asarrc-...`: the chip, the MeshCore version, the lou version and the
 variant.

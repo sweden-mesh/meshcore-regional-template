@@ -6,7 +6,7 @@ url: /en/troubleshooting/firmware-picker-old-version/
 category: flasha
 weight: 25
 date: 2026-11-13
-lastmod: 2026-11-16
+lastmod: 2026-12-23
 ---
 
 ## Likely causes {#troliga-orsaker}
@@ -18,7 +18,8 @@ lastmod: 2026-11-16
 ## Check {#kontrollera}
 
 Compare the version the page selects with the latest one on the
-[releases page on GitHub](https://github.com/sweden-mesh/MeshCore-lou/releases).
+[releases page on GitHub](https://github.com/sweden-mesh/MeshCore-lou/releases). It holds
+the releases so far; the new repositories for each base firmware have no releases yet.
 
 ## Fix {#åtgärda}
 

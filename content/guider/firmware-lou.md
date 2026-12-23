@@ -5,11 +5,11 @@ description: "Vad sweden-mesh:s lou-firmware är, vilka varianter som finns (aut
 weight: 45
 group: repeater
 date: 2026-11-12
-lastmod: 2026-12-19
+lastmod: 2026-12-23
 ---
 
 Utöver MeshCore-projektets egen firmware finns lou: firmware för repeatrar och companions som byggs av
-[sweden-mesh](https://github.com/sweden-mesh/MeshCore-lou) för de svenska näten. Den bygger på
+[sweden-mesh](https://github.com/sweden-mesh) för de svenska näten. Den bygger på
 MeshCore och lägger till funktioner som hjälper nätet att mäta sig självt. Allt annat fungerar som
 i vanlig MeshCore, och noder med och utan lou pratar med varandra som vanligt.
 
@@ -53,8 +53,8 @@ noder](https://mccontrol.meshcoresverige.se/?demo=1). Du behöver ingen nyckel, 
 
 ## Välj och installera
 
-Gå till [firmwareväljaren]({{< param "firmware.picker" >}}) och välj typ av nod, funktioner och
-ditt kort. Du får en fil och instruktioner för just den. Väljer du inga extra funktioner leder den
+Gå till [firmwareväljaren]({{< param "firmware.picker" >}}) och välj typ av nod, grundfirmware
+(Utan wifi, Observer eller Observer-gdpr), funktioner och ditt kort. Du får en fil och instruktioner för just den. Väljer du inga extra funktioner leder den
 dig till MeshCores egen flasher. Själva flashningen beskrivs i
 [Flasha firmware](../flasha-firmware/).
 
@@ -190,7 +190,11 @@ Korta svar på det folk brukar undra finns i [Frågor om lou-firmwaren](../../fr
   är avstängda tills du slår på dem.
 - **Blandade versioner fungerar.** Nätet klarar att vissa noder har lou och andra inte; en nod
   utan auto-svar svarar bara inte på `test`.
-- **Källkod och versioner** finns på
-  [github.com/sweden-mesh/MeshCore-lou](https://github.com/sweden-mesh/MeshCore-lou/releases),
-  med en lista över varje fil och vad den innehåller.
+- **Källkod och dokumentation** finns i ett repo per grundfirmware: [MeshCore-lou-core](https://github.com/sweden-mesh/MeshCore-lou-core) (utan wifi),
+  [MeshCore-lou-observer](https://github.com/sweden-mesh/MeshCore-lou-observer) och [MeshCore-lou-gdpr](https://github.com/sweden-mesh/MeshCore-lou-gdpr). Koden de delar och dokumentationen finns i
+  [lou-lib](https://github.com/sweden-mesh/lou-lib/tree/main/docs). De nya repona har inga versioner än. Versionerna som släppts hittills, med en
+  lista över varje fil och vad den innehåller, finns på
+  [github.com/sweden-mesh/MeshCore-lou](https://github.com/sweden-mesh/MeshCore-lou/releases). Filerna hämtar du
+  i [firmwareväljaren]({{< param "firmware.picker" >}}), där du väljer grundfirmware: Utan wifi, Observer
+  eller Observer-gdpr.
 - **Om något krånglar:** [Auto-svaret svarar inte i länets testkanal](../../felsokning/auto-svar-legacy/) och [Firmwareväljaren erbjuder inte den senaste versionen](../../felsokning/firmwarevaljaren-gammal-version/).

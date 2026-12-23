@@ -4,10 +4,10 @@ url: /en/faq/lou/what-is-lou/
 category: lougrunder
 weight: 10
 date: 2026-11-21
-lastmod: 2026-12-17
+lastmod: 2026-12-23
 ---
 
-Firmware for repeaters and companions built by [sweden-mesh](https://github.com/sweden-mesh/MeshCore-lou) for the Swedish meshes. It is ordinary MeshCore
+Firmware for repeaters and companions built by [sweden-mesh](https://github.com/sweden-mesh) for the Swedish meshes. It is ordinary MeshCore
 with four additions: **auto-scope**, **auto-reply**, **remote control** and **signed updates**.
 From lou-22 lou exists for companions too.
 
