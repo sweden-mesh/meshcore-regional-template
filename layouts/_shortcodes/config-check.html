@@ -26,7 +26,7 @@
 {{- /* CFG-31c: the repeater to check over the mesh, from the companion's contacts. */ -}}
 {{- $keys = $keys | append (slice "remoteOpen" "remoteSearch" "remoteNoMatch" "remoteNone" "remotePicked" "remoteUnreadable" "remoteReading" "remotePathNone" "remotePathOne" "remotePathMany") -}}
 {{- /* CFG-31d: the admin password and the login. */ -}}
-{{- $keys = $keys | append (slice "loginEmpty" "loginLong" "loginSending" "loginClockBehind" "loginAdmin" "loginGuest" "loginFailed" "loginSilent" "loginNotContact" "loginRefused" "loginLoggedOut" "loginNoLogout") -}}
+{{- $keys = $keys | append (slice "loginEmpty" "loginLong" "loginSending" "loginClockBehind" "loginAdmin" "loginGuest" "loginFailed" "loginSilent" "loginAgain" "loginNotContact" "loginRefused" "loginLoggedOut" "loginNoLogout") -}}
 {{- /* CFG-31h: the owner's messages on the companion's queue. */ -}}
 {{- $keys = $keys | append (slice "queueWhat" "queueUnreadable" "queueDropped" "heldChannel") -}}
 {{- /* CFG-31e: the airtime guard. */ -}}

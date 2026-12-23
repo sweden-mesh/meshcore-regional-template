@@ -26,6 +26,10 @@ if (process.env.CC_HEADERS) {
   delete HEADERS["Strict-Transport-Security"];   // served over http here
 }
 const RULES = JSON.stringify(JSON.parse(readFileSync(new URL("../tests/data/node-rules-vectors.json", import.meta.url), "utf8")).rules);
+// CFG-51: the channels the companion's quick setup offers in the county the runs pick (06): the site's own, from its
+// data beside its public/, then the region's test channel.
+const LAN = join(ROOT, "../data/lan/06.toml");
+const OFFERED = [...(existsSync(LAN) ? [...readFileSync(LAN, "utf8").matchAll(/^\[\[channels\]\]\s*\n(?:(?!\[)[^\n]*\n)*?\s*name\s*=\s*"([^"]+)"/gm)].map((m) => m[1]) : []), "#test-se-jkp"];
 const BEACON = "https://beacon.meshcoresverige.se/api/v1";
 // CFG-25: the position's map is the front page's: its library from the site, its basemap from the tile host
 // (exampleNational's params.map), the one other origin the page may ask. The tiles are fetched for real.
@@ -212,6 +216,9 @@ function fakeSerial() {
       const c = CONTACTS.find((x) => x[0] === 3 && x[1] === p[1] && x[2] === p[2]);
       if (!c) return [Uint8Array.of(1, 2)];
       const flood = c[35] === 0xff;
+      // CFG-49: __ccLoseLogin: how many logins get no answer.
+      window.__cc.logins = (window.__cc.logins || 0) + 1;
+      if (window.__ccLoseLogin > 0) { window.__ccLoseLogin--; return [Uint8Array.from([6, flood ? 1 : 0, 1, 2, 3, 4, ...u32(400)])]; }
       c[35] = flood ? 1 : c[35];   // CFG-31e: a flooded login teaches the companion the path back (1 hop)
       return [Uint8Array.from([6, flood ? 1 : 0, 1, 2, 3, 4, ...u32(400)]), Uint8Array.from([0x85, 1, ...p.slice(1, 7), 0, 0, 0, 0])];
     }
@@ -1134,8 +1141,15 @@ async function runCompanion(road, en, variant = "") {
     // a fourth login is refused with nothing sent.
     for (const n of [2, 3]) {
       const sentBefore = await page.evaluate(() => window.__cc.remote);
+      // CFG-49: the second login's first try is lost: the page says so, tries once more by itself, and it is not one of the 3.
+      const logins = await page.evaluate((lost) => { window.__ccLoseLogin = lost; return window.__cc.logins; }, n === 2 ? 1 : 0);
       await page.type("#cc-login-pw", PW);
       await page.click("#cc-login-go");
+      if (n === 2) {
+        const again = await page.waitForFunction(() => /(en gång till|once more)/.test(document.getElementById("cc-login-status").textContent) && document.getElementById("cc-login-status").textContent, { timeout: 30000 }).then((h) => h.jsonValue(), () => "");
+        await page.waitForFunction((k) => window.__cc.remote > k, { timeout: 30000 }, sentBefore);
+        ok(again && await page.evaluate(() => window.__cc.logins) === logins + 2, `${tag}: a lost login is tried once more: ${again}`);
+      }
       await page.waitForFunction((k) => /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && window.__cc.remote > k, { timeout: 30000 }, sentBefore);
       await page.waitForFunction(() => !document.getElementById("cc-login-go").disabled, { timeout: 10000 });
       const r = await page.evaluate((k) => ({ status: `${document.getElementById("cc-login-status").textContent} ${document.getElementById("cc-remote-status").textContent}`, air: document.getElementById("cc-fact-air").textContent, n: window.__cc.remote - k }), sentBefore);
@@ -1610,12 +1624,15 @@ async function runCompanionQuick(road, en, where, { pos = null, width = 1440, da
   ok(/01020304/.test(v.why) && v.why.split(",").length === 3, `${tag}: the three signs: ${v.why}`);
   ok(v.name === "" && v.placeholder === "SE-JKP-…" && v.go && v.sent === 0, `${tag}: the name empty, the county's prefix its placeholder; nothing to send, nothing sent: ${JSON.stringify([v.name, v.placeholder])}`);
   // CFG-44: the box off by default, and it already says which channel would go where.
-  const chWant = channels === "add" || channels === "off" ? [`off:#test-se-jkp ${en ? "in slot" : "på plats"} 2`] : [`ok:#test-se-jkp ${en ? "is already there" : "finns redan"}`];
+  const slots = channels === "add" || channels === "off" ? ["Public", "", "#mine", ""] : ["Public", "#test-se-jkp", "", "#wardriving"];
+  const chans = OFFERED.map((name) => { const there = slots.includes(name), at = there ? -1 : slots.indexOf(""); if (at >= 0) slots[at] = name; return { name, there, at }; });
+  const adds = chans.filter((c) => !c.there), ticked = channels === "add" || channels === "have" ? adds : [];
+  const chWant = chans.map((c) => (c.there ? `ok:${c.name} ${en ? "is already there" : "finns redan"}` : `off:${c.name} ${en ? "in slot" : "på plats"} ${c.at + 1}`));
   ok(!v.box && JSON.stringify(v.chlist) === JSON.stringify(chWant), `${tag}: the channels box off; what it would add shown: ${JSON.stringify(v.chlist)}`);
   if (channels === "add" || channels === "have") {
     await page.click("#cc-cquick-ch");
     const shown = await page.$$eval("#cc-cquick-chlist li", (l) => l.map((x) => x.dataset.state));
-    ok(JSON.stringify(shown) === (channels === "add" ? '["set"]' : '["ok"]'), `${tag}: ticked: ${JSON.stringify(shown)}`);
+    ok(JSON.stringify(shown) === JSON.stringify(chans.map((c) => (c.there ? "ok" : "set"))), `${tag}: ticked: ${JSON.stringify(shown)}`);
   }
   await shot("1-form");
   await page.focus("#cc-cquick-name");
@@ -1643,7 +1660,7 @@ async function runCompanionQuick(road, en, where, { pos = null, width = 1440, da
   ok(!(await page.$eval("#cc-cquick-go", (b) => b.disabled)), `${tag}: a name: the button is on`);
   await page.click("#cc-cquick-go");
   const plan = await page.$$eval("#cc-cquick-plan li", (l) => l.map((x) => x.dataset.key || "note"));
-  const planWant = ["name", "radio", "pathHash", "scope", ...(pos ? ["position"] : []), ...(channels === "add" ? ["channel"] : []), ...(pos ? ["note"] : [])];
+  const planWant = ["name", "radio", "pathHash", "scope", ...(pos ? ["position"] : []), ...ticked.map(() => "channel"), ...(pos ? ["note"] : [])];
   ok(JSON.stringify(plan) === JSON.stringify(planWant), `${tag}: the confirm lists what is set: ${JSON.stringify(plan)}`);
   ok((await page.evaluate(() => window.__cc.comp.written.length)) === 0, `${tag}: nothing written before the confirm`);
   await shot("3-confirm");
@@ -1655,7 +1672,7 @@ async function runCompanionQuick(road, en, where, { pos = null, width = 1440, da
     name: document.querySelector('#cc-companion-rows .cc-row[data-key="name"] .cc-found')?.textContent || "",
     slots: [0, 1, 2, 3].map((i) => (window.__ccCompChannelsNow ? window.__ccCompChannelsNow()[i] : null)), reread: window.__cc.probes.filter((x) => /^(ble )?0103/.test(x)).length, legend: document.querySelector("#cc-companion-step > legend").textContent.trim() }));
   const codes = after.written.map((h) => h.slice(0, 2));
-  const wantCodes = ["08", "3d", "3f", ...(pos ? ["0e", "26"] : []), ...(channels === "add" ? ["20"] : []), "0b"];
+  const wantCodes = ["08", "3d", "3f", ...(pos ? ["0e", "26"] : []), ...ticked.map(() => "20"), "0b"];
   ok(JSON.stringify(codes) === JSON.stringify(wantCodes), `${tag}: the frames sent, the radio last: ${JSON.stringify(codes)}`);
   const hexName = [...new TextEncoder().encode("Kalle")].map((b) => b.toString(16).padStart(2, "0")).join("");
   ok(after.written[0] === `08${hexName}` && after.written[1] === "3d0002" && after.written.at(-1).startsWith("0bf2440d0024f400000808"), `${tag}: name, path hash and radio byte for byte: ${after.written.join(" ")}`);
@@ -1664,11 +1681,12 @@ async function runCompanionQuick(road, en, where, { pos = null, width = 1440, da
     ok(after.written[3] === `0e${i32(want.lat)}${i32(want.lon)}` && after.written[4] === "2601150101", `${tag}: the rounded position, and sharing it with the other bytes kept: ${after.written[3]} ${after.written[4]}`);
   }
   if (channels === "add") {
-    const key = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("#test-se-jkp")))].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
-    const f = after.written.find((h) => h.startsWith("20"));
-    const nameHex = [...new TextEncoder().encode("#test-se-jkp")].map((b) => b.toString(16).padStart(2, "0")).join("");
-    ok(f === `2001${nameHex.padEnd(64, "0")}${key}` && JSON.stringify(after.slots.slice(0, 3)) === '["Public","#test-se-jkp","#mine"]',
-      `${tag}: the region's channel into the empty slot only, its hashtag key; the owner's own channel kept: ${f} ${JSON.stringify(after.slots)}`);
+    const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const frames = await Promise.all(adds.map(async (c) => { const n = new TextEncoder().encode(c.name);
+      return `20${hex([c.at])}${hex(n).padEnd(64, "0")}${hex(new Uint8Array(await crypto.subtle.digest("SHA-256", n)).slice(0, 16))}`; }));
+    const f = after.written.filter((h) => h.startsWith("20"));
+    ok(JSON.stringify(f) === JSON.stringify(frames) && JSON.stringify(after.slots.map((s) => s || "")) === JSON.stringify(slots),
+      `${tag}: the channels into empty slots only, their hashtag keys; the owner's own channel kept: ${f.join(" ")} ${JSON.stringify(after.slots)}`);
   }
   if (channels === "off") ok(!after.written.some((h) => h.startsWith("20")) && JSON.stringify(after.slots.slice(0, 3)) === '["Public","","#mine"]',
     `${tag}: the box off: no channel frame, the empty slot left empty: ${JSON.stringify(after.slots)}`);

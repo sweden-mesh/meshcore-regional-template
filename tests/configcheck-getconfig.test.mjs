@@ -117,7 +117,7 @@ test("CFG-32e: one page: `ver` and `get config` give the judge and the report wh
   assert.deepEqual(bundled.r.settings, single.r.settings);
   assert.deepEqual(rows(bundled.r), rows(single.r));
   assert.deepEqual([bundled.r.unread, bundled.r.halted, bundled.r.config], [[], null, { state: "ok" }]);
-  assert.ok(bundled.guard.usedS(KEY) < 3.4 && single.guard.usedS(KEY) > 6 * bundled.guard.usedS(KEY), `${bundled.guard.usedS(KEY)} s against ${single.guard.usedS(KEY)} s`);
+  assert.ok(bundled.guard.usedS(KEY) < 5.9 && single.guard.usedS(KEY) > 5 * bundled.guard.usedS(KEY), `${bundled.guard.usedS(KEY)} s against ${single.guard.usedS(KEY)} s`);
 });
 
 test("CFG-32e: the quick check uses it too, and leaves nothing for Read the rest", async () => {
@@ -254,7 +254,7 @@ test("CFG-32e: the first page never answered: the single commands, which are sho
 test("CFG-32f: a page is counted whole before it is asked for: no room for it, nothing sent; Read the rest goes on there", async () => {
   assert.ok(isConfigCommand("07|get config 1") && isRead("get config") && isRead("07|get config a") && !isConfigCommand("get configx"));
   const g = new AirtimeGuard(), page = g.cost("get config", "x".repeat(155), {});
-  assert.ok(page > 1.9 && page < 2, `${page} s`);
+  assert.ok(page > 3.5 && page < 3.6, `${page} s`);
   assert.deepEqual(new AirtimeGuard({ limits: { budgetS: page - 0.01 } }).canSend(KEY, "get config", {}), { why: "budget" });
   assert.equal(new AirtimeGuard({ limits: { budgetS: page + 0.01 } }).canSend(KEY, "get config", {}), null);
   const v = vector("heavy"), whole = await read({ ...SINGLE, ...paged(v) });

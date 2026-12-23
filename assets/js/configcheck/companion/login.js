@@ -65,8 +65,9 @@ export const rawLogin = (result) => `login → ${result}`;
 // then the logout. `password` is used once and not kept. Returns { result, clock, loggedOut }.
 // `remote` is a RemoteLink on `companion`; `onClock(secs, nowMs)` gets the clock before the login is sent,
 // `onRaw(text)` the raw log's login line, `onLogin(sent)` the login's 06 SENT ({ flood, timeoutMs }) once it went
-// on the air, whatever its answer (CFG-31e counts its airtime), `onFloodWait(ms)` the wait after a flooded login.
-export async function loginSession({ companion, remote, key, password, now = () => Date.now(), onClock = () => {}, onRaw = () => {}, onLogin = () => {}, onFloodWait = () => {}, floodWaitMs = FLOOD_WAIT_MS, work = async () => {} }) {
+// on the air, whatever its answer (CFG-31e counts its airtime; `again` true for the second try), `onRetry()` after a
+// direct login that got no answer says whether it goes once more (CFG-49: one lost packet), `onFloodWait(ms)` the wait after a flooded login.
+export async function loginSession({ companion, remote, key, password, now = () => Date.now(), onClock = () => {}, onRaw = () => {}, onLogin = () => {}, onRetry = () => false, onFloodWait = () => {}, floodWaitMs = FLOOD_WAIT_MS, work = async () => {} }) {
   const problem = passwordProblem(password);
   if (problem) return { result: problem, clock: null, loggedOut: false };
   const clock = await readClock(companion);
@@ -74,10 +75,14 @@ export async function loginSession({ companion, remote, key, password, now = () 
   onClock(clock, clockAt);
   let result, flooded = false;
   try {
-    const r = await remote.login(key, password);
+    let r = await remote.login(key, password);
+    onLogin({ flood: r.flood, timeoutMs: r.timeoutMs, again: false });
+    if (r.result === "silent" && !r.flood && onRetry()) {
+      r = await remote.login(key, password);
+      onLogin({ flood: r.flood, timeoutMs: r.timeoutMs, again: true });
+    }
     result = r.result;
     flooded = r.flood;
-    onLogin({ flood: r.flood, timeoutMs: r.timeoutMs });
   } catch (e) {
     if (e?.message === "disconnected") throw e;
     result = e?.code === "not-contact" ? "not-contact" : "refused";

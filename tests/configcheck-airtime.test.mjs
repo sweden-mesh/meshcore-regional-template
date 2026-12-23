@@ -62,6 +62,11 @@ test("CFG-31e: a flood costs R transmissions, a direct packet relays + 1", () =>
   near(new AirtimeGuard({ limits: { floodRelays: 10 } }).loginCost({ flood: true }), one * 10, 1e-9, "R is a setting");
   near(g.cost("get tx", "> 22", { hops: 2 }), 3 * (timeOnAir(textBytes("get tx", 2)) + timeOnAir(textBytes("> 22", 2))), 1e-9, "2 relays: 3 times");
   near(g.cost("get tx", null, { hops: 0 }), timeOnAir(textBytes("get tx", 0)), 1e-9, "no reply, no relay");
+  // CFG-48: the way back is not known, so a reply to a direct command is reckoned over one relay.
+  near(g.cost("get tx", "> 22", { hops: 0 }), timeOnAir(textBytes("get tx", 0)) + 2 * timeOnAir(textBytes("> 22", 1)), 1e-9, "out direct, back over one relay");
+  near(g.loginCost({ flood: false, hops: 0 }), timeOnAir(LOGIN_BYTES) + 2 * timeOnAir(LOGIN_REPLY_BYTES + 1), 1e-9, "and a login's answer");
+  // The measured quick check on LOUTEST, 2026-12-23: 5.87 s on the air (planning note CFG-32f), 3.35 s before CFG-48.
+  near(g.cost("ver", "x".repeat(71), { hops: 0 }) + g.cost("01|get config", "x".repeat(143), { hops: 0 }), 5.87, 0.6, "LOUTEST");
   g.loginSent(KEY, { flood: true });
   near(g.usedS(KEY), one * 30, 1e-9, "counted for that repeater");
   assert.equal(g.usedS(OTHER), 0);
@@ -151,6 +156,23 @@ test("CFG-31e: the raw log's line for a command over the mesh hides the owner ke
 });
 
 test("CFG-31e: the limits are the plan's: 180 s, 3 logins, 5 minutes between flooded logins, R = 30", () => {
-  assert.deepEqual({ ...LIMITS }, { budgetS: 180, logins: 3, floodGapMs: 300000, floodRelays: 30 });
-  assert.deepEqual({ ...new AirtimeGuard().limits }, { budgetS: 180, logins: 3, floodGapMs: 300000, floodRelays: 30 });
+  assert.deepEqual({ ...LIMITS }, { budgetS: 180, logins: 3, loginRetries: 1, floodGapMs: 300000, floodRelays: 30 });
+  assert.deepEqual({ ...new AirtimeGuard().limits }, { budgetS: 180, logins: 3, loginRetries: 1, floodGapMs: 300000, floodRelays: 30 });
+});
+
+test("CFG-49: one more try of a lost login a page load, not one of the 3 logins, and inside the budget", () => {
+  const g = new AirtimeGuard(), way = { flood: false, hops: 1 };
+  g.loginSent(KEY, way);
+  const one = g.usedS(KEY);
+  assert.equal(g.canRetryLogin(KEY, way), true);
+  g.loginSent(KEY, { ...way, again: true });
+  near(g.usedS(KEY), 2 * one, 1e-9, "its airtime counts");
+  assert.equal(g.logins, 1, "not one of the owner's logins");
+  assert.equal(g.canRetryLogin(OTHER, way), false, "once a page load, whichever repeater");
+  g.loginSent(KEY, way); g.loginSent(KEY, way);
+  assert.deepEqual(g.canLogin(KEY, way), { why: "logins" });
+  assert.ok(LIMITS.logins + LIMITS.loginRetries < 5, "under the lou repeater's 5 wrong passwords in 10 minutes");
+  const full = new AirtimeGuard();
+  full._add(KEY, LIMITS.budgetS - full.loginCost(way) + 0.001);
+  assert.equal(full.canRetryLogin(KEY, way), false, "no airtime left");
 });

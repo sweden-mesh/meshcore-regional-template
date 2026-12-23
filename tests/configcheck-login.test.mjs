@@ -16,7 +16,7 @@ const strings = (f) => {
   return Object.fromEntries([...s.matchAll(/^\[([a-z0-9_]+)\]\nother = "((?:[^"\\]|\\.)*)"$/gm)].map((m) => [m[1], m[2]]));
 };
 // The page's texts as the shortcode hands them over: cc_loginclockbehind -> loginClockBehind.
-const KEYS = ["loginClockBehind", "loginAdmin", "loginGuest", "loginFailed", "loginSilent", "loginNotContact", "loginRefused", "loginEmpty", "loginLong"];
+const KEYS = ["loginClockBehind", "loginAdmin", "loginGuest", "loginFailed", "loginSilent", "loginAgain", "loginNotContact", "loginRefused", "loginEmpty", "loginLong"];
 const texts = (f) => { const s = strings(f); return Object.fromEntries(KEYS.map((k) => [k, s[`cc_${k.toLowerCase()}`]])); };
 const SV = texts("sv.toml"), EN = texts("en.toml");
 
@@ -26,8 +26,8 @@ const NOW = 1_800_000_000_000;
 const u32 = (n) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, true); return b; };
 const later = (fn, ms = 3) => setTimeout(fn, ms);
 
-// `login`: "admin" | "guest" | "failed" | "silent"; `clock` the companion's seconds (null: 05 unsupported).
-function fakeMesh({ login = "admin", clock = NOW / 1000, flood = 1 } = {}) {
+// `login`: "admin" | "guest" | "failed" | "silent"; `lost` the first logins that get no answer; `clock` the companion's seconds (null: 05 unsupported).
+function fakeMesh({ login = "admin", lost = 0, clock = NOW / 1000, flood = 1 } = {}) {
   const frames = [];
   let onFrame = null;
   const emit = (f) => later(() => onFrame?.(f));
@@ -41,6 +41,7 @@ function fakeMesh({ login = "admin", clock = NOW / 1000, flood = 1 } = {}) {
       if (p[0] === 0x1a) {
         if (toHex(p.subarray(1, 33), true) !== KEY) return emit(Uint8Array.of(1, 2));
         emit(concat(Uint8Array.of(6, flood), u32(0x01020304), u32(40)));
+        if (lost-- > 0) return;   // the login or its answer lost on the air
         if (login === "admin" || login === "guest") later(() => onFrame(concat(Uint8Array.of(0x85, login === "admin" ? 1 : 0), PREFIX, Uint8Array.of(0, 0, 0, 0))), 6);
         if (login === "failed") later(() => onFrame(concat(Uint8Array.of(0x86, 0), PREFIX)), 6);
         return;
@@ -94,7 +95,7 @@ test("CFG-31d: each result worded as in the plan, sv and en", () => {
     admin: ["Inloggad som admin.", "Logged in as admin."],
     guest: ["Det här lösenordet är inte adminlösenordet: kontrollen behöver admin.", "This password is not the admin password: the check needs admin."],
     failed: ["Inloggningen misslyckades.", "The login failed."],
-    silent: ["Inget svar: fel lösenord, eller så nådde radion inte fram.", "No answer: wrong password, or the radio did not reach it."],
+    silent: ["Inget svar: radion nådde inte fram, eller så är lösenordet fel.", "No answer: the radio did not reach it, or the password is wrong."],
     "not-contact": ["Companionen har inte den här repeatern bland sina kontakter. Läs kontakterna igen.", "The companion does not have this repeater among its contacts. Read the contacts again."],
     refused: ["Companionen skickade inte inloggningen. Anslut igen och försök en gång till.", "The companion did not send the login. Connect again and try once more."],
   };
@@ -188,7 +189,7 @@ test("CFG-31e: onLogin gets the login's 06 SENT for every answer once it went on
   for (const login of ["admin", "guest", "failed", "silent"]) {
     const seen = [];
     await session({ login }, { onLogin: (s) => seen.push(s) });
-    assert.deepEqual(seen, [{ flood: true, timeoutMs: 40 }], login);
+    assert.deepEqual(seen, [{ flood: true, timeoutMs: 40, again: false }], login);
   }
   const seen = [];
   await session({}, { key: "CD".repeat(32), onLogin: (s) => seen.push(s) });
@@ -209,4 +210,19 @@ test("CFG-32f: after a flooded login the first command waits for the mesh; a dir
   assert.deepEqual([direct.waits, direct.at.length], [[], 1]);
   const failed = await run({ login: "failed" });
   assert.deepEqual([failed.waits, failed.at.length], [[], 0]);
+});
+
+test("CFG-49: a direct login with no answer goes once more when the guard allows it; a flooded one never", async () => {
+  const run = async (opts, allow = true) => {
+    const sent = []; let asked = 0;
+    const s = await session(opts, { onLogin: (x) => sent.push(x.again), onRetry: () => { asked++; return allow; } });
+    return [s.r.result, s.worked, sent, asked, s.mesh.frames.filter((f) => f.startsWith("1a")).length];
+  };
+  assert.deepEqual(await run({ flood: 0, lost: 1 }), ["admin", 1, [false, true], 1, 2], "one lost packet, then in");
+  assert.deepEqual(await run({ flood: 0, lost: 1, login: "guest" }), ["guest", 0, [false, true], 1, 2]);
+  assert.deepEqual(await run({ flood: 0, login: "silent" }), ["silent", 0, [false, true], 1, 2], "twice, no more");
+  assert.deepEqual(await run({ flood: 0, lost: 1 }, false), ["silent", 0, [false], 1, 1], "the guard says no");
+  assert.deepEqual(await run({ flood: 1, lost: 1 }), ["silent", 0, [false], 0, 1], "flooded: not asked");
+  assert.deepEqual(await run({ flood: 0 }), ["admin", 1, [false], 0, 1], "an answer: no second login");
+  assert.deepEqual(await run({ flood: 0, login: "failed" }), ["failed", 0, [false], 0, 1], "a refusal is an answer");
 });

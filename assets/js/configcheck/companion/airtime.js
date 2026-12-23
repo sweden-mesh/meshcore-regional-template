@@ -3,9 +3,12 @@
 //
 //   1. CLI commands go direct only: no path after the login, or a command the companion sent by flood, stops.
 //   2. At most one flooded login per 5 minutes.
-//   3. At most 3 logins (keeps a typing owner under the lou repeater's 5 wrong passwords in 10 minutes).
+//   3. At most 3 logins (keeps a typing owner under the lou repeater's 5 wrong passwords in 10 minutes), and one
+//      more try of a direct login that got no answer (CFG-49), once a page load: 4 at most.
 //   4. An estimated 180 s of mesh airtime per repeater: each packet's time on air at the radio preset, times
-//      (relays + 1) direct, or times R flooded (R a setting, 30 for now: plan, open question 1).
+//      (relays + 1) direct, or times R flooded (R a setting, 30 for now: plan, open question 1). The contact holds
+//      only the way out, so a reply is reckoned over at least one relay (CFG-48: LOUTEST, out direct, answered
+//      over one on 2026-12-23, and the page said 3.35 s for a reading that took 5.87 s).
 //   5. One retry of a read that timed out, none of a write (the page reads a setting back instead).
 //
 // The budget is derived from the packets, not a count of commands, so a longer path gets fewer commands, not
@@ -15,7 +18,7 @@ import { COMMANDS } from "../reader.js";
 import { takesTag } from "./remote.js";
 import { isConfigCommand, CONFIG_PAGE_BYTES } from "./getconfig.js";
 
-export const LIMITS = Object.freeze({ budgetS: 180, logins: 3, floodGapMs: 5 * 60 * 1000, floodRelays: 30 });
+export const LIMITS = Object.freeze({ budgetS: 180, logins: 3, loginRetries: 1, floodGapMs: 5 * 60 * 1000, floodRelays: 30 });
 // The login request (the sender's key inside) and its reply, from the plan's table.
 export const LOGIN_BYTES = 70;
 export const LOGIN_REPLY_BYTES = 42;
@@ -49,16 +52,21 @@ const expected = (cmd) => (isConfigCommand(cmd) ? "x".repeat(3 + CONFIG_PAGE_BYT
 
 export class AirtimeGuard {
   constructor({ limits = LIMITS, now = () => Date.now() } = {}) {
-    Object.assign(this, { limits: { ...LIMITS, ...limits }, now, logins: 0, lastFlood: null, used: new Map() });
+    Object.assign(this, { limits: { ...LIMITS, ...limits }, now, logins: 0, loginRetries: 0, lastFlood: null, used: new Map() });
   }
 
   usedS(key) { return this.used.get(String(key).toUpperCase()) || 0; }
   _add(key, s) { const k = String(key).toUpperCase(); this.used.set(k, (this.used.get(k) || 0) + s); }
-  _times(flood, hops) { return flood ? this.limits.floodRelays : Math.max(0, hops) + 1; }
+  // One exchange: `out` and `back` give a packet's bytes over that many relays; `back` null when no reply came.
+  _exchange(out, back, { flood, hops, radio }) {
+    if (flood) return (timeOnAir(out(0), radio) + (back ? timeOnAir(back(0), radio) : 0)) * this.limits.floodRelays;
+    const there = Math.max(0, hops), home = Math.max(1, hops);
+    return timeOnAir(out(there), radio) * (there + 1) + (back ? timeOnAir(back(home), radio) * (home + 1) : 0);
+  }
 
   // Both ways: a flooded login's answer floods too (measured 2026-12-23: 13.4 s and 9.0 s over 15 and 19 relays).
   loginCost({ flood, hops = 0, radio = PRESET }) {
-    return (timeOnAir(LOGIN_BYTES + (flood ? 0 : hops), radio) + timeOnAir(LOGIN_REPLY_BYTES + (flood ? 0 : hops), radio)) * this._times(flood, hops);
+    return this._exchange((r) => LOGIN_BYTES + r, (r) => LOGIN_REPLY_BYTES + r, { flood, hops, radio });
   }
 
   // Why a login to `key` may not go now, or null: { why: "logins" }, { why: "flood-wait", waitMs }, { why: "budget" }.
@@ -73,16 +81,20 @@ export class AirtimeGuard {
     return null;
   }
 
-  // A login that went on the air (06 SENT said whether it flooded), whatever its answer.
-  loginSent(key, { flood, hops = 0, radio = PRESET }) {
-    this.logins++;
+  // Whether a direct login that got no answer may be tried once more: it is not one of the owner's logins.
+  canRetryLogin(key, { hops = 0, radio = PRESET }) {
+    return this.loginRetries < this.limits.loginRetries && this.usedS(key) + this.loginCost({ flood: false, hops, radio }) <= this.limits.budgetS;
+  }
+
+  // A login that went on the air (06 SENT said whether it flooded), whatever its answer. `again`: the one more try.
+  loginSent(key, { flood, hops = 0, radio = PRESET, again = false }) {
+    if (again) this.loginRetries++; else this.logins++;
     if (flood) this.lastFlood = this.now();
     this._add(key, this.loginCost({ flood, hops, radio }));
   }
 
   cost(cmd, reply, { flood = false, hops = 0, radio = PRESET, hash = 1 }) {
-    const r = flood ? 0 : hops;
-    return (timeOnAir(textBytes(cmd, r, hash), radio) + (reply == null ? 0 : timeOnAir(textBytes(reply, r, hash), radio))) * this._times(flood, hops);
+    return this._exchange((r) => textBytes(cmd, r, hash), reply == null ? null : (r) => textBytes(reply, r, hash), { flood, hops, radio });
   }
 
   // Why `cmd` may not go to `key`, or null: { why: "flooded" } (commands go direct only) or { why: "budget" } (the

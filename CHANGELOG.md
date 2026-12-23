@@ -4,6 +4,13 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.111.0 — 2026-12-23
+
+- Konfigkollen over the mesh: a direct login that gets no answer is tried once more by itself, once each time the page is opened (CFG-49). It is not one of the page's 3 logins, its airtime counts, and a flooded login is never repeated. The text for no answer names the radio before the password.
+- The airtime over the mesh is no longer shown too low (CFG-48): the companion knows only the way out, so a reply is reckoned over at least one relay. The reading of LOUTEST that took 5.87 s on the air is now shown as 5.8 s, not 3.4 s. A repeater the companion reaches directly gets fewer commands inside the 180 s.
+- The browser check of the companion's quick setup follows the channels of the site it checks (CFG-51).
+- CI: `COMPARE_BASE` moved to v0.111.0.
+
 ## v0.110.0 — 2026-12-23
 
 - Konfigkollen's Mend over the mesh can also change the path hash size, loop detection, RX gain (off too) and the local advert interval. Each is read back and said ok or failed. Turning RX gain off shows a warning that the repeater may hear less and be lost over the mesh, and it is sent after the other lines, just before the power. A radio without the gain is skipped, as over USB. Only the radio and the quick setup are still USB only.

@@ -1671,7 +1671,9 @@ other = "This password is not the admin password: the check needs admin."
 [cc_loginfailed]
 other = "The login failed."
 [cc_loginsilent]
-other = "No answer: wrong password, or the radio did not reach it."
+other = "No answer: the radio did not reach it, or the password is wrong."
+[cc_loginagain]
+other = "No answer from {name}. The page tries once more."
 [cc_loginnotcontact]
 other = "The companion does not have this repeater among its contacts. Read the contacts again."
 [cc_loginrefused]

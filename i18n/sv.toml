@@ -1669,7 +1669,9 @@ other = "Det här lösenordet är inte adminlösenordet: kontrollen behöver adm
 [cc_loginfailed]
 other = "Inloggningen misslyckades."
 [cc_loginsilent]
-other = "Inget svar: fel lösenord, eller så nådde radion inte fram."
+other = "Inget svar: radion nådde inte fram, eller så är lösenordet fel."
+[cc_loginagain]
+other = "Inget svar från {name}. Sidan försöker en gång till."
 [cc_loginnotcontact]
 other = "Companionen har inte den här repeatern bland sina kontakter. Läs kontakterna igen."
 [cc_loginrefused]

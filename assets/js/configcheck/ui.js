@@ -1264,7 +1264,13 @@ function init(root) {
       const r = await loginSession({ companion: link, remote: state.remoteLink, key: pick.key, password,
         onClock: (secs, now) => { clock.textContent = clockWarning(secs, now, t); },
         onRaw: (text) => addRaw(performance.now(), text),
-        onLogin: (sent) => { guard.loginSent(pick.key, { flood: sent.flood, hops: pick.hops, radio }); drawProg(); },
+        onLogin: (sent) => { guard.loginSent(pick.key, { flood: sent.flood, hops: pick.hops, radio, again: sent.again }); drawProg(); },
+        onRetry: () => {
+          if (!guard.canRetryLogin(pick.key, { hops: pick.hops, radio })) return false;
+          status.textContent = fill(t.loginAgain, { name: pick.name });
+          barHooks.onRetry("login");
+          return true;
+        },
         onFloodWait: (ms) => { bar.quietAt = Date.now() + ms; p.reply("login", true); drawProg(); },
         work: async () => {
           p.reply("login", true);
