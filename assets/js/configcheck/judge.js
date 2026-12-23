@@ -8,7 +8,7 @@
 //
 // Settings: a key that is absent was not read; null is "none" (region home `*`, region default <null>).
 //   radio {freq, bw, sf, cr}, pathHashMode, defaultRegion, floodMaxUnscoped, homeRegion, allowedRegions [],
-//   name, observerIata, txPower, board, floodAdvertInterval, loopDetect, rxGain, remoteControl {on, key},
+//   name, observerIata ("" when not set), txPower, board, floodAdvertInterval, advertInterval, loopDetect, rxGain, remoteControl {on, key},
 //   mqttSlots [the preset of mqtt1..mqtt6, null where not read]
 //   ownerInfo ("" when empty)
 // A finding: {setting, weight: "fault"|"advice"|null, fix: [lines], restart, expected, extra: []}.
@@ -52,6 +52,7 @@ export function parseRules(json) {
       amplifiedBoards: n.amplified_boards || {},
       floodAdvertInterval: Number.isFinite(n.flood_advert_interval) ? n.flood_advert_interval : null,
       floodAdvertRange: Array.isArray(n.flood_advert_interval_range) ? n.flood_advert_interval_range : null,
+      advertInterval: Number.isFinite(n.advert_interval) ? n.advert_interval : null,
       loopDetect: typeof n.loop_detect === "string" ? n.loop_detect : null,
       rxGain: typeof n.rx_gain === "string" ? n.rx_gain : null,
       rxGainOffBoards: Array.isArray(n.rx_gain_off_boards) ? n.rx_gain_off_boards.map(String) : [],
@@ -153,7 +154,8 @@ export function check(rules, s, { radioFix = false } = {}) {
     out.push(finding("name", { weight: nameFollows(county, s.name) ? null : weightOf(rules, "name", "pattern"),
       fix: [`set name ${suggestedName(county, s.name)}`], expected: `${county.namePrefixes[0]}-<place>` }));
   }
-  if (s.observerIata != null && county && has(rules, "observer_iata")) {
+  // CFG-40: a county with no map code is not judged; the quick setup says MQTT stays off until one is set.
+  if (s.observerIata != null && county?.iata && has(rules, "observer_iata")) {
     out.push(finding("observer_iata", { weight: s.observerIata === county.iata ? null : weightOf(rules, "observer_iata", "differs"), expected: county.iata }));
   }
   if (s.radio != null) {
@@ -172,6 +174,11 @@ export function check(rules, s, { radioFix = false } = {}) {
     const h = s.floodAdvertInterval, [lo, hi] = rules.floodAdvertRange || [h, h];
     out.push(finding("flood_advert_interval", { weight: h < lo || h > hi ? weightOf(rules, "flood_advert_interval", "outside") : h !== rules.floodAdvertInterval ? weightOf(rules, "flood_advert_interval", "differs") : null,
       fix: [`set flood.advert.interval ${rules.floodAdvertInterval}`], expected: String(rules.floodAdvertInterval) }));
+  }
+  // CFG-42: the local zero-hop advert, in minutes; 0 (off) is the firmware's documented default and the guide's value.
+  if (s.advertInterval != null && rules.advertInterval != null && has(rules, "advert_interval")) {
+    out.push(finding("advert_interval", { weight: s.advertInterval === rules.advertInterval ? null : weightOf(rules, "advert_interval", "differs"),
+      fix: [`set advert.interval ${rules.advertInterval}`], expected: String(rules.advertInterval) }));
   }
   // CONTENT-SV-36: loop detection, any other mode than the guideline's is advice.
   if (s.loopDetect != null && rules.loopDetect != null && has(rules, "loop_detect")) {

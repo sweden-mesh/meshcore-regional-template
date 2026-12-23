@@ -4,6 +4,13 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.105.0 — 2026-12-23
+
+- Konfigkollen's quick setup sets `mqtt.iata` on an Observer build (lou -observer- or -gdpr-), with the map code of the county in the header (from the rule set's county data), so MQTT starts after the restart (CFG-40). Where the site knows no code for the county, the confirm says MQTT stays off until one is set, and the row is not judged. A core build gets no mqtt line. Setting a first code no longer warns that the repeater moves on the maps.
+- An empty `get mqtt.iata` answer reads as "Inte satt" / "Not set", not "Kunde inte läsas" (CFG-41); an empty MQTT slot reads as none, as the bridge treats it.
+- The local zero-hop advert (`advert.interval`) is judged: 0, off, is the guideline (the firmware's documented default; a new install starts at 2 minutes). Other values are advice, and the quick setup sends `set advert.interval 0` (CFG-42). Mend writes it over USB only. The Repeater guide says so in one sentence. Needs `advert_interval` in the rule set (meshcoresverige's node-rules.mjs); without it the row stays information.
+- Over the mesh, the airtime used shows once, in the progress bar: the old "Sändtid i meshen för …" line under the login is gone (CFG-39). The browser check waits for the page to stop scrolling before it presses Mend's send (it timed out once in CI on v0.104.0).
+
 ## v0.104.0 — 2026-12-23
 
 - Konfigkollen asks before it reads a companion (CFG-36). After a companion connects, the page reads only its name and asks "Vad vill du kontrollera?": this companion, or a repeater through it. The choice then shows as one line with the other road as a link, and step 1 shrinks to the device, the status and "Anslut en annan nod". The repeater's road is numbered 3 Välj repeater och logga in, 4 Rapport, 5 Rätta via meshen; the companion's is 3 Rapport, 4 Rätta. A repeater over USB is unchanged.

@@ -11,7 +11,7 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten and shortened; radio and region from the site's settings; the base values and the table of transmit delays reproduced with source; test and checklist rewritten."
 date: 2026-11-12
-lastmod: 2026-12-22
+lastmod: 2026-12-23
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -273,7 +273,8 @@ This is optional, but it helps where there are many repeaters.
 > [!NOTE]- How often the repeater announces itself
 > A repeater sends a flood advert every 47 hours by default, according to the CLI reference;
 > MeshCore's FAQ says every 12 hours [^cli] [^faq]. Change the value with
-> `set flood.advert.interval <hours>` (3–168).
+> `set flood.advert.interval <hours>` (3–168). The local zero-hop advert should be off,
+> `set advert.interval 0`, the firmware's default according to the CLI reference [^cli].
 
 ## 5. Check that it is heard {#5-kontrollera-att-den-hörs}
 
@@ -329,7 +330,7 @@ Do this with the repeater on the table, or wherever you can easily reach it.
 
 ## Sources {#källor}
 
-[^cli]: MeshCore, [CLI reference](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `loop.detect`, `radio.rxgain`, `owner.info`.
+[^cli]: MeshCore, [CLI reference](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `advert.interval`, `loop.detect`, `radio.rxgain`, `owner.info`.
 [^own]: MeshCore, [the repeater's source code](https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp): `ANON_REQ_TYPE_OWNER` answers without a login with the repeater's name and `owner.info`.
 [^rx]: MeshCore, [CommonCLI.cpp](https://github.com/meshcore-dev/MeshCore/blob/main/src/helpers/CommonCLI.cpp): `rx_boosted_gain` moved from byte 79 to the end of the settings file in 1.15, so that an upgrade keeps the default.
 [^g2]: MeshCore, [the Station G2 build file](https://github.com/meshcore-dev/MeshCore/blob/main/variants/station_g2/platformio.ini): `SX126X_RX_BOOSTED_GAIN=0`, "Must be OFF for the Station G2"; the same for the Station G3.

@@ -108,6 +108,7 @@ function init(root) {
       case "cmd": return v.on ? (v.key === false ? t.rcNoKey : v.key ? t.rcKey : t.on) : t.off;
       case "mqtt": return v.map((x) => `${x.n}: ${x.notread ? t.verdict.notread : x.preset ?? "?"}`).join(" · ");
       case "position": return v ? `${coord(v.lat)}, ${coord(v.lon)}` : t.posUnset;
+      case "iata": return v || t.notSet; // CFG-41
       default: return none(v);
     }
   }
@@ -404,7 +405,7 @@ function init(root) {
   $("cc-quick-go").addEventListener("click", () => {
     const plan = quickNow();
     $("cc-quick-commands").textContent = plan.commands.join("\n");
-    $("cc-quick-warn").replaceChildren(...[...plan.warn.map((w) => t.warn[w]), plan.restart ? t.warn.restart : null].filter(Boolean).map((w) => el("li", { text: w })));
+    $("cc-quick-warn").replaceChildren(...[...plan.warn.map((w) => t.warn[w]), plan.restart ? t.warn.restart : null, plan.noIata ? t.quickNoIata : null].filter(Boolean).map((w) => el("li", { text: w })));
     $("cc-quick-confirm").hidden = false;
     $("cc-quick-go").hidden = true;
     $("cc-quick-yes").focus();
@@ -612,7 +613,7 @@ function init(root) {
     if (!li) return;
     li.dataset.state = rd.state;
     if (rd.state === "sending") { li.querySelector(".cc-pv").replaceChildren(); return; }
-    const v = rd.key === "cmdKey" && rd.state === "ok" ? (rd.value.set ? t.keySet : t.keyNotSet) : shortValue(rd.key, rd);
+    const v = rd.key === "cmdKey" && rd.state === "ok" ? (rd.value.set ? t.keySet : t.keyNotSet) : rd.key === "iata" && rd.value === "" ? t.notSet : shortValue(rd.key, rd);
     const from = rd.from ? ` (${fill(t.followsFrom, { from: t.label[rd.from] || rd.from })})` : "";
     li.querySelector(".cc-pv").replaceChildren(...(rd.state === "ok" ? [el("span", { class: "cc-sr", text: `${t.progressDone}: ` }), `${v ?? ""}${from}`]
       : [rd.state === "skipped" ? fill(t.followsFrom, { from: t.label[rd.from] || rd.from }) : t.verdict[rd.state] || ""]));
@@ -920,7 +921,6 @@ function init(root) {
   const guardText = (g) => (g.why === "logins" ? fill(t.guardLogins, { n: guard.limits.logins })
     : g.why === "flood-wait" ? fill(t.guardFloodWait, { m: Math.ceil(g.waitMs / 60000) })
     : g.why === "flooded" ? t.guardFlooded : g.why === "nopath" ? t.guardNoPath : fill(t.guardBudget, { budget: guard.limits.budgetS }));
-  const drawAirtime = (pick) => { $("cc-remote-airtime").textContent = fill(t.guardUsed, { name: pick.name, used: num(Math.round(guard.usedS(pick.key) * 10) / 10), budget: guard.limits.budgetS }); };
   // CFG-37: the progress bar over the mesh (companion/progress.js MeshProgress, in state.prog). One step for the login,
   // one per command of the session's plan; GuardedLink's hooks move them, readOverMesh's plan adds the read's. Beneath
   // it: the step in words and its command, the wait for the reply, the airtime used and the lost replies.
@@ -1101,7 +1101,7 @@ function init(root) {
       const r = await loginSession({ companion: link, remote: state.remoteLink, key: pick.key, password,
         onClock: (secs, now) => { clock.textContent = clockWarning(secs, now, t); },
         onRaw: (text) => addRaw(performance.now(), text),
-        onLogin: (sent) => { guard.loginSent(pick.key, { flood: sent.flood, hops: pick.hops, radio }); drawAirtime(pick); },
+        onLogin: (sent) => { guard.loginSent(pick.key, { flood: sent.flood, hops: pick.hops, radio }); drawProg(); },
         work: async () => {
           p.reply("login", true);
           drawProg();
@@ -1119,7 +1119,7 @@ function init(root) {
           } finally {
             await state.remoteLink.settle(pick.key.slice(0, 12)).catch(() => {});
             stopped = got?.halted || guarded.stopped;
-            drawAirtime(pick);
+            drawProg();
           }
         } });
       password = null;

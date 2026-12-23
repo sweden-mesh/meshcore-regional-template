@@ -19,11 +19,12 @@ export function parseVer(reply) {
   const id = text.replace(/\s*\(Build:[^)]*\)\s*$/, "").trim();
   const version = id.match(/v\d+\.\d+(?:\.\d+)?/)?.[0] || "";
   const lou = id.match(/-lou-(\d+)(rc\d*)?((?:-[a-z]+)*?)(?:-([0-9a-f]{6,}))?$/);
-  if (!lou) return { text, id, build, version, kind: version ? "stock" : "unknown", flavours: [], observer: /observer/i.test(id) };
+  // CFG-40: an Observer build, the GDPR edition (-gdpr-) included: both have mqtt.iata and the MQTT slots.
+  if (!lou) return { text, id, build, version, kind: version ? "stock" : "unknown", flavours: [], observer: /observer|gdpr/i.test(id) };
   const words = lou[3].split("-").filter(Boolean);
   const flavours = [];
   for (const w of words) if (/^(as|ar|rc)+$/.test(w)) for (const code of w.match(/as|ar|rc/g)) if (!flavours.includes(code)) flavours.push(code);
-  return { text, id, build, version, kind: "lou", lou: Number(lou[1]), rc: lou[2] || "", flavours, observer: words.includes("observer") };
+  return { text, id, build, version, kind: "lou", lou: Number(lou[1]), rc: lou[2] || "", flavours, observer: words.includes("observer") || words.includes("gdpr") };
 }
 
 // One line of the bare `region` tree: "* F", " se F", "  se-jkp^ F" (a child one space under its parent,
@@ -136,11 +137,13 @@ export function reading(c, reply) {
     case "pubkey": { const v = strip(reply).toLowerCase(); return ok(reply.startsWith(">") && /^[0-9a-f]{64}$/.test(v) ? v : null); }
     // "> 57.78260" (StrHelper::ftoa); unset is 0.
     case "lat": case "lon": { const v = strip(reply); return ok(reply.startsWith(">") && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : null); }
-    case "iata": return ok(reply.startsWith(">") ? strip(reply).toUpperCase() || null : null);
-    // "> analyzer-eu", "> none", "> custom" (a preset name has no spaces).
+    // CFG-41: "> " is an IATA that is not set (CommonCLI_Observer.cpp prints "> %s"): a value, "", not a failed read.
+    case "iata": return reply.startsWith(">") ? { state: "ok", reply, value: strip(reply).toUpperCase() } : { state: "unreadable", reply };
+    // "> analyzer-eu", "> none", "> custom" (a preset name has no spaces). "> " is a slot with no preset (slots 4-6
+    // after an upgrade from the old prefs): none, as the bridge treats it.
     case "mqtt1": case "mqtt2": case "mqtt3": case "mqtt4": case "mqtt5": case "mqtt6": {
       const v = strip(reply);
-      return ok(reply.startsWith(">") && /^[\w.-]+$/.test(v) ? v : null);
+      return ok(reply.startsWith(">") && (v === "" || /^[\w.-]+$/.test(v)) ? v || "none" : null);
     }
     default: return ok(reply.startsWith(">") ? strip(reply) || null : null);
   }
@@ -162,6 +165,7 @@ export function toSettings(r) {
   if (v("tx") !== undefined) s.txPower = v("tx");
   if (v("board") !== undefined) s.board = v("board");
   if (v("floodAdvert") !== undefined) s.floodAdvertInterval = v("floodAdvert");
+  if (v("advert") !== undefined) s.advertInterval = v("advert");
   if (v("loop") !== undefined) s.loopDetect = v("loop");
   if (v("rxgain") !== undefined) s.rxGain = v("rxgain");
   if (v("owner") !== undefined) s.ownerInfo = v("owner");

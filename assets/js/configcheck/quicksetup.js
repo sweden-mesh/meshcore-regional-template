@@ -61,7 +61,11 @@ export function quickPlan(rows, { name, pos }) {
   const plan = mendPlan(rows, state);
   const position = positionReady(pos) ? [`set lat ${coord(pos.lat)}`, `set lon ${coord(pos.lon)}`].filter((l) => POSITION.test(l)) : [];
   const changed = rows.filter((row) => state[row.key]?.ticked && row.fix(state[row.key].choice ?? row.choice).length).map((r) => r.key);
-  return { ...plan, commands: [...plan.commands, ...position], changed: position.length ? [...changed, "position"] : changed };
+  // CFG-40: an Observer build (it answered mqtt.iata) with no code set, in a county the page knows no code for: MQTT
+  // stays off, and the page says so. A core build has no such row, and so no line and no note.
+  const iata = rows.find((row) => row.key === "iata");
+  const noIata = Boolean(iata && iata.found === "" && !iata.expected);
+  return { ...plan, commands: [...plan.commands, ...position], changed: position.length ? [...changed, "position"] : changed, noIata };
 }
 
 // CFG-28: what steps 2 and 3 show. A repeater that looks new shows only the notice with its jump to the quick

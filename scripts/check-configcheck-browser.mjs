@@ -47,7 +47,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 // bare `region` and `neighbors` print several lines, the first after the reply marker: "  -> * F").
 function fakeSerial() {
   const dev = { name: window.__ccName || "Torpa repeater", radio: "869.525,250.0,11,5", tx: 22, pathHash: 0, floodAdvert: 12, floodMax: 8, loop: "off", home: null, def: null,
-    regions: [{ name: "*", parent: null }, { name: "se-sth", parent: null }], iata: "GOT", relay: "own" };
+    regions: [{ name: "*", parent: null }, { name: "se-sth", parent: null }], iata: window.__ccIata ?? "GOT", relay: "own", advert: window.__ccAdvert ?? 0 };
   const log = [], wire = [], probes = [];
   const OWNER = "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"; // the owner key: must never show
   window.__cc = { dev, log, wire, OWNER, probes };
@@ -62,7 +62,7 @@ function fakeSerial() {
     log.push(cmd);
     const gets = { ver: window.__ccVer || "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-915d25df (Build: 20 Dec 2026)", board: "Heltec V4.3 TFT", "get role": "> repeater",
       "get name": `> ${dev.name}`, "get lat": `> ${window.__ccPos?.lat ?? "0.0"}`, "get lon": `> ${window.__ccPos?.lon ?? "0.0"}`, "get public.key": "> F415473DD701A5B949A039991C672FCF119C564799F0ADE1E1B73150696F66A7", "get radio": `> ${dev.radio}`, "get tx": `> ${dev.tx}`, "get af": "> 1.0", "get flood.max.unscoped": `> ${dev.floodMax}`,
-      "get flood.advert.interval": `> ${dev.floodAdvert}`, "get advert.interval": "> 0", "get path.hash.mode": `> ${dev.pathHash}`, "get loop.detect": `> ${dev.loop}`, "get owner.info": "> ",
+      "get flood.advert.interval": `> ${dev.floodAdvert}`, "get advert.interval": `> ${dev.advert}`, "get path.hash.mode": `> ${dev.pathHash}`, "get loop.detect": `> ${dev.loop}`, "get owner.info": "> ",
       "region beacon": " beacon every 0 min (0: off)", "get cmd": "> on, counter 0, no slot", "get cmd.pubkey": `> ${OWNER}`,
       "get relay": `> ${dev.relay}, forwarded 0`, "get mqtt.iata": `> ${dev.iata}`, "region home": ` home is ${dev.home || "*"}`,
       "region default": ` default scope is ${dev.def || "<null>"}`, advert: "OK - Advert sent", "region save": "OK", "region allowf *": "OK",
@@ -76,7 +76,7 @@ function fakeSerial() {
     // CFG-26: the quick setup writes the position.
     if ((m = cmd.match(/^set (lat|lon) (-?\d+\.\d+)$/))) { window.__ccPos = { lat: "0.0", lon: "0.0", ...window.__ccPos, [m[1]]: m[2] }; return { reply: "OK" }; }
     if ((m = cmd.match(/^set (\S+) (.+)$/))) {
-      const k = { name: "name", radio: "radio", tx: "tx", "path.hash.mode": "pathHash", "flood.advert.interval": "floodAdvert", "flood.max.unscoped": "floodMax", "loop.detect": "loop", "mqtt.iata": "iata", relay: "relay" }[m[1]];
+      const k = { name: "name", radio: "radio", tx: "tx", "path.hash.mode": "pathHash", "flood.advert.interval": "floodAdvert", "flood.max.unscoped": "floodMax", "loop.detect": "loop", "mqtt.iata": "iata", relay: "relay", "advert.interval": "advert" }[m[1]];
       if (!k) return { reply: `unknown config: ${m[1]}` };
       dev[k] = /^\d+$/.test(m[2]) ? Number(m[2]) : m[2];
       return { reply: m[1] === "radio" ? "OK - reboot to apply" : "OK" };
@@ -510,6 +510,13 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
   ok(faults.length > 0 && faults.every(([text, sign]) => !sign && text === (path.startsWith("/wizard") ? "Fel" : "Fault")), `${width}: a fault stays a word`);
   // An unset repeater given a position by hand (in Göteborg) before Mend: the read-back judges it.
   if (!pos) await page.evaluate(() => { window.__ccPos = { lat: "57.70890", lon: "11.97460" }; });
+  // CFG-39: the hint's eased scroll may still run here (it timed out once in CI): a click is aimed at where the button
+  // was, so wait until the page has stopped moving and the button is on.
+  await page.waitForFunction(() => new Promise((done) => {
+    let y = scrollY, still = 0;
+    const tick = () => { still = scrollY === y ? still + 1 : 0; y = scrollY; if (still >= 6) done(!document.getElementById("cc-send").disabled); else requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }), { timeout: 10000 });
   await page.click("#cc-send");
   await page.waitForFunction(() => !document.getElementById("cc-compare").hidden, { timeout: 30000 });
   if (!pos) {
@@ -648,8 +655,10 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
 
 // CFG-26: a fresh repeater (a build's default name, 0,0, no home region): the notice, the quick setup, its map
 // click (number fields with the map library blocked), one confirmed batch, the read-back.
-async function runFresh(width, dark, en, noMap = false) {
-  const tag = `${width} new${noMap ? " no map" : ""}`;
+// CFG-40/41/42: the fake is a factory-reset Observer: no IATA ("> "), the zero-hop advert every 2 minutes. `noIata`: the
+// site knows no code for the header's county (the rule set's county 06 without one): the confirm says MQTT stays off.
+async function runFresh(width, dark, en, noMap = false, noIata = false) {
+  const tag = `${width} new${noMap ? " no map" : ""}${noIata ? " no iata" : ""}`;
   const page = await browser.newPage();
   await page.setViewport({ width, height: 900, hasTouch: width < 500 });
   await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }, { name: "prefers-reduced-motion", value: dark ? "reduce" : "no-preference" }]);
@@ -658,13 +667,14 @@ async function runFresh(width, dark, en, noMap = false) {
   page.on("request", (r) => {
     if (noMap && /maplibre-gl\.mjs$/.test(r.url())) { r.abort(); return; }
     if (r.url().startsWith(BEACON)) { r.respond({ status: 404, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: '{"error":{"code":"not_found"}}' }); return; }
+    if (noIata && r.url() === `${base}/data/node-rules.json`) { const x = JSON.parse(RULES); x.counties["06"].iata = ""; r.respond({ status: 200, contentType: "application/json", body: JSON.stringify(x) }); return; }
     if (!r.url().startsWith(base) && !r.url().startsWith("data:") && !r.url().startsWith(TILES)) foreign.push(r.url());
     r.continue();
   });
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });
   page.on("response", (r) => { if (r.status() >= 400 && !r.url().endsWith("/p/s.js") && !r.url().startsWith(BEACON)) errors.push(`${r.status()} ${r.url()}`); });
-  await page.evaluateOnNewDocument(() => { window.__ccName = "Heltec Repeater"; });
+  await page.evaluateOnNewDocument(() => { window.__ccName = "Heltec Repeater"; window.__ccIata = ""; window.__ccAdvert = 2; });
   await page.evaluateOnNewDocument(fakeSerial);
   await page.evaluateOnNewDocument(() => { try { localStorage.setItem("lan", "06"); } catch { /* blocked */ } });
   await page.goto(base + (en ? "/en/wizard/config-check/" : "/wizard/konfigkoll/"), { waitUntil: "networkidle0" });
@@ -690,6 +700,9 @@ async function runFresh(width, dark, en, noMap = false) {
   ok(q.block && q.head === head && q.above, `${tag}: the block, above the report's rows`);
   ok(/Heltec Repeater/.test(q.why) && q.why.split(",").length === 3, `${tag}: the three signs said: ${q.why}`);
   ok(q.name === "SE-JKP-" && q.go, `${tag}: the name starts with the county's pattern, the place empty; nothing to send yet`);
+  // CFG-41: the empty IATA was read: not set, not "could not be read".
+  const iataRead = await page.$eval('#cc-progress li[data-key="iata"]', (li) => ({ state: li.dataset.state, text: li.textContent }));
+  ok(iataRead.state === "ok" && iataRead.text.includes(en ? "Not set" : "Inte satt"), `${tag}: an empty IATA is read as not set: ${JSON.stringify(iataRead)}`);
   const v = await onScreen(page);
   ok(JSON.stringify(v.step2) === NEW_VIEW && !v.step3 && !v.jump && v.maps === 0, `${tag}: only the notice, the firmware box and the quick setup: ${JSON.stringify(v)}`);
   if (!noMap) await page.waitForSelector('#cc-quick-map[data-ready="true"]', { timeout: 20000 });
@@ -726,12 +739,20 @@ async function runFresh(width, dark, en, noMap = false) {
   const lat = shown[0].toFixed(5), lon = shown[1].toFixed(5);
   ok(!(await page.$eval("#cc-quick-confirm", (e) => e.hidden)) && ["set name SE-JKP-Torpa", `set lat ${lat}`, `set lon ${lon}`, "region home se-jkp", "region default se", "set radio 869.618,62.5,8,8", "set path.hash.mode 2", "set tx 16"].every((l) => cmds.includes(l)),
     `${tag}: the confirm lists the batch: ${cmds.join(" | ")}`);
+  // CFG-40: the Observer's map code from the header's county, or, where the site knows none, the plain note; CFG-42: the
+  // zero-hop advert off.
+  const warns = await page.$eval("#cc-quick-warn", (e) => e.textContent);
+  const noCode = en ? "MQTT stays off until it is set" : "MQTT förblir avstängt tills den är satt";
+  ok(noIata ? !cmds.some((l) => /mqtt/.test(l)) && warns.includes(noCode) : cmds.includes("set mqtt.iata JKG") && !warns.includes(noCode),
+    `${tag}: ${noIata ? "no mqtt line, MQTT said to stay off" : "set mqtt.iata JKG, no note"}: ${warns}`);
+  ok(cmds.includes("set advert.interval 0"), `${tag}: the zero-hop advert turned off`);
+  if (noIata) { ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`); await page.close(); return; }
   ok(!(await page.evaluate(() => window.__cc.log.some((c) => !c.startsWith("get ") && !["ver", "board", "region", "region home", "region default", "region beacon"].includes(c)))), `${tag}: nothing sent before the confirm`);
   await shot("2-confirm");
   await page.click("#cc-quick-yes");
   await page.waitForFunction(() => !document.getElementById("cc-after-step").hidden, { timeout: 30000 });
   const dev = await page.evaluate(() => ({ ...window.__cc.dev, pos: window.__ccPos }));
-  ok(dev.name === "SE-JKP-Torpa" && dev.home === "se-jkp" && dev.radio === "869.618,62.5,8,8" && dev.tx === 16 && dev.pos?.lat === lat && dev.pos?.lon === lon, `${tag}: the batch written: ${JSON.stringify(dev)}`);
+  ok(dev.name === "SE-JKP-Torpa" && dev.home === "se-jkp" && dev.radio === "869.618,62.5,8,8" && dev.tx === 16 && dev.iata === "JKG" && dev.advert === 0 && dev.pos?.lat === lat && dev.pos?.lon === lon, `${tag}: the batch written: ${JSON.stringify(dev)}`);
   const after = await page.evaluate(() => ({ block: document.getElementById("cc-quick").hidden, notice: document.getElementById("cc-quick-notice").hidden,
     compare: document.getElementById("cc-compare-body").textContent, rows: document.getElementById("cc-compare-body").children.length,
     reread: window.__cc.log.filter((c) => c === "ver").length }));
@@ -1045,8 +1066,11 @@ async function runCompanion(road, en, variant = "") {
   // CFG-31g: Mend is on over the mesh.
   const meshRead = await page.evaluate(() => ({ report: !document.getElementById("cc-report-step").hidden, mend: document.getElementById("cc-mend-step").checkVisibility(),
     quick: document.getElementById("cc-quick").checkVisibility(), jump: document.getElementById("cc-jump").checkVisibility(), rows: document.querySelectorAll("#cc-rows .cc-row").length,
-    air: document.getElementById("cc-remote-airtime").textContent, raw: document.getElementById("cc-raw-log").textContent, owner: window.__cc.OWNER }));
+    air: document.getElementById("cc-fact-air").textContent, raw: document.getElementById("cc-raw-log").textContent, owner: window.__cc.OWNER }));
   ok(meshRead.report && meshRead.mend && !meshRead.quick && !meshRead.jump && meshRead.rows >= 14, `${tag}: the report from the mesh, Mend, no quick setup, no hint: ${JSON.stringify({ ...meshRead, raw: undefined })}`);
+  // CFG-39: the airtime used is the progress bar's fact only; the old line under the login is gone.
+  const oldAir = await page.evaluate(() => ({ el: Boolean(document.getElementById("cc-remote-airtime")), text: /Sändtid i meshen för|Airtime used on the mesh for/.test(document.getElementById("config-check").textContent) }));
+  ok(!oldAir.el && !oldAir.text, `${tag}: the airtime shows once, in the progress bar: ${JSON.stringify(oldAir)}`);
   const used = Number((meshRead.air.match(/(\d+(?:[.,]\d)?) s (av|of) 180 s/) || [])[1]?.replace(",", "."));
   ok(used > 60 && used < 130, `${tag}: the airtime used, a flooded login and 28 direct commands over 1 hop: ${meshRead.air}`);
   ok(meshRead.raw.includes("> get tx\n> 22") && meshRead.raw.includes("> get cmd.pubkey") && !meshRead.raw.toLowerCase().includes(meshRead.owner), `${tag}: the raw log has the commands as text, no owner key`);
@@ -1083,7 +1107,7 @@ async function runCompanion(road, en, variant = "") {
       await page.click("#cc-login-go");
       await page.waitForFunction((k) => /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && window.__cc.remote > k, { timeout: 30000 }, sentBefore);
       await page.waitForFunction(() => !document.getElementById("cc-login-go").disabled, { timeout: 10000 });
-      const r = await page.evaluate((k) => ({ status: `${document.getElementById("cc-login-status").textContent} ${document.getElementById("cc-remote-status").textContent}`, air: document.getElementById("cc-remote-airtime").textContent, n: window.__cc.remote - k }), sentBefore);
+      const r = await page.evaluate((k) => ({ status: `${document.getElementById("cc-login-status").textContent} ${document.getElementById("cc-remote-status").textContent}`, air: document.getElementById("cc-fact-air").textContent, n: window.__cc.remote - k }), sentBefore);
       const usedN = Number((r.air.match(/(\d+(?:[.,]\d)?) s (av|of) 180 s/) || [])[1]?.replace(",", "."));
       if (n === 2) ok(r.n === 28 && usedN > used && usedN <= 180, `${tag}: login 2, direct: the whole read again: ${r.n} commands, ${r.air}`);
       else ok(r.n > 0 && r.n < 28 && usedN <= 180 && /(sändtidsbudget|airtime budget)/.test(r.status), `${tag}: login 3: the read stops at the budget after ${r.n} commands: ${r.status} / ${r.air}`);
@@ -1138,7 +1162,7 @@ async function runCompanion(road, en, variant = "") {
     await page.waitForFunction((k) => window.__cc.remote > k && /(utloggad|logged out|loggat ut)/i.test(document.getElementById("cc-login-status").textContent) && !document.getElementById("cc-login-go").disabled, { timeout: 60000 }, k3);
     const rest = await page.evaluate((c) => ({ asked: window.__cc.log.slice(c), rest: document.getElementById("cc-remote-rest-box").checkVisibility(),
       notread: document.querySelectorAll('#cc-rows .cc-row[data-verdict="notread"]').length, status: `${document.getElementById("cc-login-status").textContent} ${document.getElementById("cc-remote-status").textContent}`,
-      mqtt: document.querySelector('#cc-rows .cc-row[data-key="mqtt"] .cc-found')?.textContent || "", air: document.getElementById("cc-remote-airtime").textContent }), cli);
+      mqtt: document.querySelector('#cc-rows .cc-row[data-key="mqtt"] .cc-found')?.textContent || "", air: document.getElementById("cc-fact-air").textContent }), cli);
     // An Observer build is 28 commands over the mesh: after the weak-link read and a new login, Read the rest meets the 180 s
     // budget at the optional reads (CFG-31k: MQTT slots 3-6, read last), here one short (get mqtt6.preset). Every other row
     // is read. CFG-31l: the slot left is shown as not read, and Read the rest is gone: the page's 3 logins are used.
@@ -1359,6 +1383,7 @@ try {
   await runFresh(1440, true, false);
   await runFresh(390, false, true);
   await runFresh(390, true, false, true);
+  await runFresh(1440, false, true, true, true);
 } finally {
   await browser.close();
   server.close();

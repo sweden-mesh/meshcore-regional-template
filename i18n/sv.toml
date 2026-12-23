@@ -1710,8 +1710,6 @@ other = "Companionen skickade ett kommando som flood, så sidan stannade: via me
 other = "Efter inloggningen har companionen ingen väg till repeatern, och sidan skickar aldrig ett kommando som flood. Inget lästes."
 [cc_guardbudget]
 other = "Sidan stannade: nästa kommando skulle använda mer än repeaterns sändtidsbudget på {budget} s i meshen, varje gång sidan öppnas."
-[cc_guardused]
-other = "Sändtid i meshen för {name}: ungefär {used} s av {budget} s."
 [cc_remotereaddone]
 other = "Läst via meshen: {n} inställningar."
 # CFG-31f: delvisa läsningar över en svag länk.
@@ -2167,6 +2165,8 @@ other = "Gränsen är 500 mW ERP. De flesta kort ger högst 22 dBm och håller s
 other = "Gränsen för hur många hopp trafik utan region får gå. Den hindrar sådan trafik från att floodas över ett större område än någon behöver."
 [cc_why_flood_advert_interval]
 other = "En repeater skickar en flood-advert var 47:e timme som standard, och det är det rekommenderade värdet. Firmwaren tar 3 till 168 timmar."
+[cc_why_advert_interval]
+other = "Den lokala adverten utan hopp ska vara av (0), som är firmwarens standard. Den hörs bara av grannarna, och varje advert tar sändtid. Firmwaren tar 0 eller 60 till 240 minuter."
 [cc_why_path_hash_mode]
 other = "Väg-id på 1 byte räcker inte: många repeatrar delar då samma id och förväxlas. Riktlinjen är 3 byte (läge 2), och 2 byte är det minsta."
 [cc_why_loop_detect]
@@ -2259,6 +2259,10 @@ other = "ingen position"
 other = "ingen hemregion"
 [cc_quicknopos]
 other = "Ingen plats vald än."
+[cc_quicknoiata]
+other = "Sidan känner inte till någon IATA-kod för länet, så snabbkonfigurationen sätter inte mqtt.iata. MQTT förblir avstängt tills den är satt: set mqtt.iata <kod>."
+[cc_notset]
+other = "Inte satt"
 [cc_quickinside]
 other = "I {county}."
 [cc_quickfieldshelp]

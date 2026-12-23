@@ -30,7 +30,7 @@
 {{- /* CFG-31h: the owner's messages on the companion's queue. */ -}}
 {{- $keys = $keys | append (slice "queueWhat" "queueUnreadable" "queueDropped" "heldChannel") -}}
 {{- /* CFG-31e: the airtime guard. */ -}}
-{{- $keys = $keys | append (slice "guardLogins" "guardFloodWait" "guardFlooded" "guardNoPath" "guardBudget" "guardUsed" "remoteReadDone") -}}
+{{- $keys = $keys | append (slice "guardLogins" "guardFloodWait" "guardFlooded" "guardNoPath" "guardBudget" "remoteReadDone") -}}
 {{- /* CFG-31f: partial reads over a weak link. */ -}}
 {{- $keys = $keys | append (slice "remoteUnanswered" "remotePartial" "remotePartialEnd" "remoteRestPw" "regionsIncomplete") -}}
 {{- /* CFG-32: readings from the contact and the companion, stock builds too old, the quick check. */ -}}
@@ -38,7 +38,7 @@
 {{- /* CFG-31g: Mend over the mesh. */ -}}
 {{- $keys = $keys | append (slice "meshUsb" "meshMendPw" "meshMendDone" "meshRefused" "meshTxFailed" "meshRowOk" "meshRowFailed" "meshNotMended" "meshOtherRepeater") -}}
 {{- /* CFG-26: the quick setup for a repeater that looks new. */ -}}
-{{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp") -}}
+{{- $keys = $keys | append (slice "quickWhy" "quickSigName" "quickSigPos" "quickSigHome" "quickNoPos" "quickInside" "quickFieldsHelp" "quickNoIata" "notSet") -}}
 {{- /* CFG-31j: a Bluetooth failure in the page's words (transport.js bluetoothError); same-name contacts' adverts. */ -}}
 {{- $keys = $keys | append (slice "bleConnect" "bleDenied" "bleGatt" "bleNoService" "bleOther" "remoteAdvertAgo" "remoteAdvertNone" "days") -}}
 {{- /* CFG-35..38: the choice after a companion connects, the name after the device's kind, the progress bar over the
@@ -59,7 +59,7 @@
   "label" (slice "home" "regions" "default" "radio" "tx" "rxgain" "af" "floodMax" "floodAdvert" "advert" "pathHash" "loop" "beacon" "cmd" "cmdKey" "relay" "iata" "mqtt" "name" "owner")
   "warn" (slice "radio" "iata" "restart")
   "relay" (slice "own" "any" "off")
-  "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "path_hash_mode" "loop_detect" "rx_gain" "remote_control" "observer_iata" "mqtt_slots" "name" "owner_info" "position" "info" "comp_radio" "comp_name" "comp_scope") -}}
+  "why" (slice "home_region" "regions" "regions_star" "default_region" "radio" "tx_power" "flood_max_unscoped" "flood_advert_interval" "advert_interval" "path_hash_mode" "loop_detect" "rx_gain" "remote_control" "observer_iata" "mqtt_slots" "name" "owner_info" "position" "info" "comp_radio" "comp_name" "comp_scope") -}}
   {{- $m := dict }}{{ range $list }}{{ $m = merge $m (dict . (T (printf "cc_%s_%s" $group (lower .)))) }}{{ end -}}
   {{- $sub = merge $sub (dict $group $m) -}}
 {{- end -}}
@@ -154,7 +154,6 @@
         <div class="cc-legend" aria-hidden="true"><span class="l-done">{{ T "cc_legdone" }}</span><span class="l-retried">{{ T "cc_legretried" }}</span><span class="l-lost">{{ T "cc_leglost" }}</span><span class="l-now">{{ T "cc_legnow" }}</span><span>{{ T "cc_legleft" }}</span></div>
         <details class="cc-steps"><summary>{{ T "cc_allsteps" }}</summary><ol id="cc-steps"></ol></details>
       </section>
-      <p class="muted" id="cc-remote-airtime" role="status"></p>
       <div id="cc-remote-rest-box" hidden>
         <p class="wz-actions"><button type="button" class="button" id="cc-remote-rest" aria-describedby="cc-remote-rest-note">{{ T "cc_remoterest" }}</button></p>
         <p class="muted" id="cc-remote-rest-note">{{ T "cc_remoterestnote" }}</p>

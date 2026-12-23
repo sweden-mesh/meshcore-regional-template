@@ -10,7 +10,7 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven och förkortad; radio och region från sidans inställningar; grundvärdena och tabellen över sändfördröjningar återgivna med källa; test och checklista omskrivna."
 date: 2026-11-12
-lastmod: 2026-12-22
+lastmod: 2026-12-23
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -269,7 +269,8 @@ Det här är frivilligt, men gör nytta där det finns många repeatrar.
 > [!NOTE]- Hur ofta repeatern berättar att den finns
 > En repeater skickar en flood-advert var 47:e timme som standard, enligt CLI-referensen;
 > MeshCores FAQ säger var 12:e timme [^cli] [^faq]. Värdet ändras med
-> `set flood.advert.interval <timmar>` (3–168).
+> `set flood.advert.interval <timmar>` (3–168). Den lokala adverten utan hopp ska vara av,
+> `set advert.interval 0`, som är firmwarens standard enligt CLI-referensen [^cli].
 
 ## 5. Kontrollera att den hörs
 
@@ -325,7 +326,7 @@ Gör det här med repeatern på bordet, eller där du lätt når den.
 
 ## Källor
 
-[^cli]: MeshCore, [CLI-referensen](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `loop.detect`, `radio.rxgain`, `owner.info`.
+[^cli]: MeshCore, [CLI-referensen](https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md): `set radio`, `set dutycycle`, `password`, `txdelay`, `direct.txdelay`, `path.hash.mode`, `agc.reset.interval`, `multi.acks`, `rxdelay`, `flood.advert.interval`, `advert.interval`, `loop.detect`, `radio.rxgain`, `owner.info`.
 [^own]: MeshCore, [repeaterns källkod](https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp): `ANON_REQ_TYPE_OWNER` svarar utan inloggning med repeaterns namn och `owner.info`.
 [^rx]: MeshCore, [CommonCLI.cpp](https://github.com/meshcore-dev/MeshCore/blob/main/src/helpers/CommonCLI.cpp): `rx_boosted_gain` flyttad från byte 79 till slutet av inställningsfilen i 1.15, så att en uppgradering behåller standardvärdet.
 [^g2]: MeshCore, [Station G2:s byggfil](https://github.com/meshcore-dev/MeshCore/blob/main/variants/station_g2/platformio.ini): `SX126X_RX_BOOSTED_GAIN=0`, "Must be OFF for the Station G2"; samma för Station G3.

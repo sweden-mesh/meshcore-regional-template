@@ -132,7 +132,7 @@ test("a whole read of LOUTEST: every setting, nothing written, the key not kept"
   assert.ok(!JSON.stringify(r).includes("0f1e2d3c"), "the key is dropped");
   assert.deepEqual(r.settings, {
     homeRegion: "se-jkp", defaultRegion: "se", allowedRegions: ["*", "eu", "se", "se-jkp", "europe"], name: "SE-JKP-LOUTEST", observerIata: "JKG",
-    radio: { freq: 869.618, bw: 62.5, sf: 8, cr: 8 }, pathHashMode: 2, floodMaxUnscoped: 16, txPower: 22, board: "Heltec V3", floodAdvertInterval: 47, loopDetect: "moderate",
+    radio: { freq: 869.618, bw: 62.5, sf: 8, cr: 8 }, pathHashMode: 2, floodMaxUnscoped: 16, txPower: 22, board: "Heltec V3", floodAdvertInterval: 47, advertInterval: 0, loopDetect: "moderate",
     remoteControl: { on: true, key: true }, mqttSlots: ["meshat.se", "none", "mccontrol", "none", "none", "none"] });
 });
 
@@ -144,7 +144,7 @@ test("a stock repeater: core groups only, the missing setting absent, none as nu
   assert.ok(!sent.includes("get mqtt.iata") && !sent.includes("get cmd") && !sent.some((c) => /^get mqtt\d/.test(c)), "no Observer slot on a build without the Observer");
   assert.equal(r.readings.floodMax.state, "absent");
   assert.deepEqual(r.settings, { homeRegion: null, defaultRegion: null, allowedRegions: ["*"], name: "Torpa repeater",
-    radio: { freq: 869.525, bw: 250, sf: 11, cr: 5 }, pathHashMode: 0, txPower: 22, board: "Heltec V4.3 TFT", floodAdvertInterval: 12, loopDetect: "off", rxGain: "on" });
+    radio: { freq: 869.525, bw: 250, sf: 11, cr: 5 }, pathHashMode: 0, txPower: 22, board: "Heltec V4.3 TFT", floodAdvertInterval: 12, advertInterval: 0, loopDetect: "off", rxGain: "on" });
   assert.equal(toSettings({}).homeRegion, undefined);
 });
 

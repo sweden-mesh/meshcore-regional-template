@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseRules } from "../assets/js/configcheck/judge.js";
 import { reading, toSettings, parseVer, commandsFor } from "../assets/js/configcheck/reader.js";
-import { buildRows, never } from "../assets/js/configcheck/report.js";
+import { buildRows, never, writable, meshWritable } from "../assets/js/configcheck/report.js";
 import { DEFAULT_NAMES } from "../assets/js/configcheck/default-names.js";
 import { newSignals, looksNew, isDefaultName, namePrefix, nameReady, positionReady, quickPlan, POSITION, reportParts, NEW_ONLY, ALWAYS, FULL_ONLY } from "../assets/js/configcheck/quicksetup.js";
 
@@ -151,4 +151,85 @@ test("CFG-28: every part the rule names is in the page, and every part of steps 
   const top = [...step2.matchAll(/\n    <(?!\/)[a-z0-9]+[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
   assert.ok(top.length >= 9, `found ${top.length}`);
   for (const id of top) assert.ok(ids.includes(id), `${id} in step 2 is not in the rule`);
+});
+
+// CFG-40/41/42: a factory-reset Observer, as LOUTEST read on 2026-12-23: the build's name, 0,0, no home region, no
+// IATA ("> "), the zero-hop advert every 2 minutes. The same on a GDPR build, and on a core build (no mqtt.iata).
+const OBS_VER = "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-b7450802 (Build: 21 Dec 2026)";
+const GDPR_VER = "esp32s3-v1.19.0-lou-24rc6-asarrc-gdpr-1a2b3c4d (Build: 23 Dec 2026)";
+const CORE_VER = "esp32s3-v1.19.0-lou-24rc6-asarrc-1a2b3c4d (Build: 23 Dec 2026)";
+const factory = (ver, o = {}) => readOf({ ...C.loutest, ver, "get name": "> MQTT Observer", "get lat": "> 0.0", "get lon": "> 0.0",
+  "region home": " home is *", region: "*^ F\n", "get mqtt.iata": "> ", "get advert.interval": "> 2", ...o });
+// A core build has no mqtt commands: they answer "??", as anything the console lacks.
+const coreFactory = () => readOf(Object.fromEntries(Object.entries({ ...C.loutest, ver: CORE_VER, "get name": "> MQTT Observer",
+  "get lat": "> 0.0", "get lon": "> 0.0", "region home": " home is *", region: "*^ F\n", "get advert.interval": "> 2" }).filter(([k]) => !/mqtt/.test(k))));
+const quick = (read, county = rules.counties["06"]) => quickPlan(buildRows(rules, read, county), { name: "SE-JKP-Torpa", pos: { lat: 57.7826, lon: 14.1618 } });
+
+test("CFG-40: an Observer and a GDPR build: the quick setup sets mqtt.iata from the header's county; a core build gets no mqtt line", () => {
+  for (const [ver, tag] of [[OBS_VER, "observer"], [GDPR_VER, "gdpr"]]) {
+    const read = factory(ver);
+    assert.ok(read.ver.observer, `${tag}: an Observer build`);
+    assert.ok(looksNew(read), `${tag}: looks new`);
+    const plan = quick(read);
+    assert.ok(plan.commands.includes("set mqtt.iata JKG"), `${tag}: ${plan.commands.join(" | ")}`);
+    assert.ok(plan.changed.includes("iata") && !plan.noIata, tag);
+    assert.ok(!plan.warn.includes("iata"), `${tag}: a first code moves nothing on the maps: no warning`);
+    // The county comes from the header when the repeater has none: another county, its code.
+    assert.ok(quick(read, rules.counties["14"]).commands.includes(`set mqtt.iata ${rules.counties["14"].iata}`), `${tag}: Västra Götaland's code`);
+  }
+  const core = coreFactory();
+  assert.ok(!core.ver.observer && !("iata" in core.readings && core.readings.iata.state === "ok"));
+  const plan = quick(core);
+  assert.ok(!plan.commands.some((l) => /mqtt/.test(l)) && !plan.noIata, plan.commands.join(" | "));
+});
+
+test("CFG-40: an Observer in a county with no IATA code: no mqtt line, and the plan says MQTT stays off", () => {
+  // A site whose county file has no code (the national site's build refuses that; another site's may not).
+  const bare = structuredClone(V.rules); bare.counties["06"].iata = "";
+  const noCode = parseRules(bare), county = noCode.counties["06"];
+  const read = factory(OBS_VER);
+  const rows = buildRows(noCode, read, county);
+  const plan = quickPlan(rows, { name: "SE-JKP-Torpa", pos: { lat: 57.7826, lon: 14.1618 } });
+  assert.ok(!plan.commands.some((l) => /mqtt/.test(l)) && plan.noIata, plan.commands.join(" | "));
+  // The report agrees: the row is not judged, and offers nothing.
+  const iata = rows.find((r) => r.key === "iata");
+  assert.equal(iata.verdict, "info");
+  assert.deepEqual(iata.fix(), []);
+  // An IATA already set: MQTT is not off, nothing said.
+  assert.ok(!quickPlan(buildRows(noCode, factory(OBS_VER, { "get mqtt.iata": "> GOT" }), county), { name: "SE-JKP-Torpa", pos: null }).noIata);
+});
+
+test("CFG-41: an empty mqtt.iata is read, as not set, and the report judges it as the quick setup sets it", () => {
+  const c = commandsFor(parseVer(OBS_VER)).find((x) => x.key === "iata");
+  assert.deepEqual(reading(c, "> "), { state: "ok", reply: "> ", value: "" });
+  assert.deepEqual(reading(c, ">"), { state: "ok", reply: ">", value: "" });
+  assert.equal(reading(c, "> jkg").value, "JKG");
+  assert.equal(reading(c, null).state, "unreadable");
+  const row = buildRows(rules, factory(OBS_VER), rules.counties["06"]).find((r) => r.key === "iata");
+  assert.ok(row.found === "" && row.verdict === "fault" && row.ticked && row.expected === "JKG");
+  assert.deepEqual(row.fix(), ["set mqtt.iata JKG"]);
+  // An empty MQTT slot is no preset, as the bridge treats it; not a failed read.
+  const slot = commandsFor(parseVer(OBS_VER)).find((x) => x.key === "mqtt4");
+  assert.deepEqual(reading(slot, "> "), { state: "ok", reply: "> ", value: "none" });
+});
+
+test("CFG-42: the quick setup turns the zero-hop advert off, and the report judges the same value", () => {
+  const read = factory(OBS_VER);
+  const row = buildRows(rules, read, rules.counties["06"]).find((r) => r.key === "advert");
+  assert.equal(rules.advertInterval, 0);
+  assert.ok(row.found === 2 && row.verdict === "advice" && !row.ticked && row.expected === 0, JSON.stringify(row));
+  assert.ok(quick(read).commands.includes("set advert.interval 0"));
+  const off = buildRows(rules, factory(OBS_VER, { "get advert.interval": "> 0" }), rules.counties["06"]);
+  assert.equal(off.find((r) => r.key === "advert").verdict, "ok");
+  assert.ok(!quick(factory(OBS_VER, { "get advert.interval": "> 0" })).commands.some((l) => l.startsWith("set advert.interval")));
+  assert.ok(writable("set advert.interval 0") && !meshWritable("set advert.interval 0"), "USB only, as the radio");
+});
+
+test("CFG-39: the airtime is said once, in the progress bar: the old line under the login is gone", () => {
+  const html = readFileSync(new URL("../layouts/_shortcodes/config-check.html", import.meta.url), "utf8");
+  const ui = readFileSync(new URL("../assets/js/configcheck/ui.js", import.meta.url), "utf8");
+  const T = { sv: strings("sv.toml"), en: strings("en.toml") };
+  assert.ok(!html.includes("cc-remote-airtime") && !ui.includes("cc-remote-airtime") && !/"guardUsed"/.test(html));
+  for (const lang of ["sv", "en"]) assert.equal(T[lang].cc_guardused, undefined, lang);
+  assert.ok(html.includes('id="cc-fact-air"'), "the bar's airtime stays");
 });

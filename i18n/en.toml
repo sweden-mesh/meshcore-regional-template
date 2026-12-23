@@ -1712,8 +1712,6 @@ other = "The companion sent a command by flood, so the page stopped: over the me
 other = "After the login the companion has no path to the repeater, and the page never sends a command by flood. Nothing was read."
 [cc_guardbudget]
 other = "The page stopped: the next command would use more than this repeater's airtime budget of {budget} s on the mesh, each time the page is opened."
-[cc_guardused]
-other = "Airtime used on the mesh for {name}: about {used} s of {budget} s."
 [cc_remotereaddone]
 other = "Read over the mesh: {n} settings."
 # CFG-31f: partial reads over a weak link.
@@ -2169,6 +2167,8 @@ other = "The limit is 500 mW ERP. Most boards give at most 22 dBm and stay insid
 other = "The limit on how many hops traffic without a region may travel. It keeps such traffic from being flooded over a larger area than anyone needs."
 [cc_why_flood_advert_interval]
 other = "A repeater sends a flood advert every 47 hours by default, and that is the recommended value. The firmware accepts 3 to 168 hours."
+[cc_why_advert_interval]
+other = "The local zero-hop advert should be off (0), the firmware's default. Only the neighbours hear it, and every advert uses airtime. The firmware accepts 0 or 60 to 240 minutes."
 [cc_why_path_hash_mode]
 other = "A 1-byte path id is not enough: many repeaters then share an id and are mixed up. The guideline is 3 bytes (mode 2), and 2 bytes is the least."
 [cc_why_loop_detect]
@@ -2261,6 +2261,10 @@ other = "no position"
 other = "no home region"
 [cc_quicknopos]
 other = "No place chosen yet."
+[cc_quicknoiata]
+other = "The page knows no IATA code for this county, so quick setup does not set mqtt.iata. MQTT stays off until it is set: set mqtt.iata <code>."
+[cc_notset]
+other = "Not set"
 [cc_quickinside]
 other = "In {county}."
 [cc_quickfieldshelp]
