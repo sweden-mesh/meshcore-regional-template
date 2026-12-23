@@ -56,6 +56,30 @@ test("pick: update writes the app image, a new install the merged one, nRF52 the
   assert.equal(imageUrl("https://fw.example/", index, pick(index, "RAK_4631", "core-ar", false)), "https://fw.example/fw/v1.18.0-lou-18/RAK_4631_repeater-ar.zip");
 });
 
+// hosted.json from the lou repositories (L24-57): a path per image, each lineage in its own folder;
+// the Observer and gdpr files share a name, and the gdpr lineage is not offered here.
+const lineages = {
+  tag: "v1.19.0-lou-24", base: "fw/v1.19.0-lou-24/",
+  images: ["observer", "gdpr"].flatMap((lineage) => ["bin", "merged"].map((form) => {
+    const file = `Heltec_v3_repeater_observer_mqtt-esp32s3-v1.19.0-lou-24-ar-1a2b3c4${form === "merged" ? "-merged" : ""}.bin`;
+    return { hw: "Heltec_v3", base: "observer", features: "ar", mcu: "esp32s3", form, file, sha256: lineage, lineage, path: `fw/${lineage}/v1.19.0-lou-24/${file}` };
+  })).concat([{ hw: "Heltec_v3", base: "core", features: "ar", mcu: "esp32s3", form: "bin", file: "Heltec_v3_repeater-ar.bin", sha256: "c", lineage: "core", path: "fw/core/v1.18.9-lou-24/Heltec_v3_repeater-ar.bin" }]),
+};
+
+test("hosted.json per lineage: each image from its own path, gdpr not offered, the old shape still read", () => {
+  // gdpr rows first: a flasher picking the first match would take them
+  lineages.images.sort((a, b) => (a.lineage === "gdpr" ? -1 : 0) - (b.lineage === "gdpr" ? -1 : 0));
+  assert.deepEqual(variants(lineages, "Heltec_v3").map((v) => v.key), ["core-ar", "observer-ar"]);
+  const obs = pick(lineages, "Heltec_v3", "observer-ar", false);
+  assert.equal(obs.lineage, "observer");
+  assert.equal(imageUrl("https://fw.example/", lineages, obs), "https://fw.example/fw/observer/v1.19.0-lou-24/Heltec_v3_repeater_observer_mqtt-esp32s3-v1.19.0-lou-24-ar-1a2b3c4.bin");
+  assert.equal(imageUrl("https://fw.example/", lineages, pick(lineages, "Heltec_v3", "observer-ar", true)).includes("/fw/observer/"), true);
+  assert.equal(imageUrl("https://fw.example/", lineages, pick(lineages, "Heltec_v3", "core-ar", false)), "https://fw.example/fw/core/v1.18.9-lou-24/Heltec_v3_repeater-ar.bin");
+  assert.deepEqual(boards({ images: lineages.images.filter((i) => i.lineage === "gdpr") }), []);
+  // the old hosted.json (no path, no lineage): base + file, as before
+  assert.equal(imageUrl("https://fw.example/", index, pick(index, "heltec_v4", "observer-ar", false)), "https://fw.example/fw/v1.18.0-lou-18/heltec_v4_repeater_observer_mqtt-ar.bin");
+});
+
 // The ESP32 flasher is a copy of the firmware page's flasher.js (sweden-mesh/firmware 7e8ae7b),
 // changed in one place: the esptool-js URL comes from the page. Pinned so the two cannot drift.
 test("esp32.js is the firmware page's flasher.js but for the esptool URL", () => {

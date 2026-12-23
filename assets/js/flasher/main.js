@@ -11,10 +11,14 @@ import { readPackage, touch, flash as flashDfu } from "./dfu.js";
 
 export const familyOf = (mcu) => (/^esp32/.test(mcu) ? "esp32" : /^nrf52/.test(mcu) ? "nrf52" : null);
 
+// The rows this flasher offers: core and Observer. From the lou repositories (L24-57) hosted.json
+// also lists the Observer-gdpr lineage, whose files carry the Observer names; it is not offered here.
+const offered = (index) => (index.images || []).filter((i) => i.lineage !== "gdpr");
+
 // The boards in the index: [{ hw, family, label }], ESP32 first, then nRF52, by label.
 export function boards(index) {
   const seen = new Map();
-  for (const i of index.images || []) {
+  for (const i of offered(index)) {
     const family = familyOf(i.mcu);
     if (family && !seen.has(i.hw)) seen.set(i.hw, { hw: i.hw, family, label: i.hw.replace(/_/g, " ") });
   }
@@ -26,14 +30,14 @@ export function boards(index) {
 // the Observer builds.
 const ORDER = ["core-ar", "core-arrc", "core-rc", "observer-ar", "observer-arrc", "observer-rc"];
 export function variants(index, hw) {
-  const keys = new Set((index.images || []).filter((i) => i.hw === hw).map((i) => `${i.base}-${i.features}`));
+  const keys = new Set(offered(index).filter((i) => i.hw === hw).map((i) => `${i.base}-${i.features}`));
   return ORDER.filter((k) => keys.has(k)).map((k) => { const [base, features] = k.split("-"); return { key: k, base, features }; });
 }
 
 // The image for a choice: ESP32 update → the app .bin, new install → -merged.bin; nRF52 → .zip.
 export function pick(index, hw, key, fresh) {
   const [base, features] = key.split("-");
-  const rows = (index.images || []).filter((i) => i.hw === hw && i.base === base && i.features === features);
+  const rows = offered(index).filter((i) => i.hw === hw && i.base === base && i.features === features);
   const family = rows[0] && familyOf(rows[0].mcu);
   const form = family === "nrf52" ? "zip" : fresh ? "merged" : "bin";
   return rows.find((i) => i.form === form) || null;
@@ -42,7 +46,9 @@ export function pick(index, hw, key, fresh) {
 // Remote control without the Observer: the mesh is the node's only road, set up with two lines.
 export const meshOnly = (key) => key === "core-rc" || key === "core-arrc";
 
-export const imageUrl = (flashIndex, index, img) => new URL(index.base + img.file, flashIndex).href;
+// An image's own `path` (fw/<lineage>/<tag>/ from the lou repositories, L24-57); a hosted.json
+// from before has only the release folder `base`.
+export const imageUrl = (flashIndex, index, img) => new URL(img.path || index.base + img.file, flashIndex).href;
 
 // The page ---------------------------------------------------------------------------------------
 
