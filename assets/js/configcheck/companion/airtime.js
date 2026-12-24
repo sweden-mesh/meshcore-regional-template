@@ -129,6 +129,7 @@ export class GuardedLink {
   }
 
   get busy() { return this.remote.busy; }
+  get clock() { return this.remote.clock ?? null; }
 
   async _once(cmd) {
     if (this.stopped) throw stop(this.stopped);

@@ -77,6 +77,9 @@ export const COMMANDS = [
   { key: "pathHash", cmd: "get path.hash.mode", group: "airtime", since: "v1.14.0", quick: true },
   { key: "loop", cmd: "get loop.detect", group: "airtime", since: "v1.14.0" },
   { key: "owner", cmd: "get owner.info", group: "owner", since: "v1.12.0" },
+  // CFG-51: "10:05 - 24/12/2026 UTC", in every release. The only read whose answer depends on when it was asked.
+  // Over USB only: over the mesh every answer carries it (companion/remoteread.js).
+  { key: "clock", cmd: "clock", group: "clock" },
   { key: "beacon", cmd: "region beacon", group: "as", flavour: "as" },
   { key: "cmd", cmd: "get cmd", group: "rc", flavour: "rc" },
   { key: "cmdKey", cmd: "get cmd.pubkey", group: "rc", flavour: "rc" },
@@ -107,9 +110,16 @@ export function olderThan(c, ver) {
   return null;
 }
 
+// CFG-51: how many seconds the clock in a `clock` answer is ahead of `now` (negative: behind), or null. The answer has
+// whole minutes (CommonCLI.cpp "%02d:%02d - %d/%d/%d UTC", day first), so half a minute is added: right within 30 s.
+export function clockOff(reply, now) {
+  const m = String(reply ?? "").match(/(\d\d):(\d\d) - (\d{1,2})\/(\d{1,2})\/(\d{4}) UTC/);
+  return m ? Math.round((Date.UTC(+m[5], m[4] - 1, +m[3], +m[1], +m[2], 30) - now) / 1000) : null;
+}
+
 // What a reply holds: ok with a value, absent (not in this firmware), or unreadable (no answer, an error,
 // or an answer of the wrong shape).
-export function reading(c, reply) {
+export function reading(c, reply, now = Date.now()) {
   if (reply == null) return { state: "unreadable", reply: "" };
   if (notInFirmware(reply)) return { state: "absent", reply };
   const ok = (value) => (value == null ? { state: "unreadable", reply } : { state: "ok", reply, value });
@@ -132,6 +142,7 @@ export function reading(c, reply) {
     // CONTENT-SV-37: "> text" with each new line as `|`, "> " when empty (1.12 and later); older answers "??: owner.info".
     case "owner": return reply.startsWith(">") ? { state: "ok", reply, value: strip(reply) } : { state: "unreadable", reply };
     case "loop": { const v = strip(reply); return ok(reply.startsWith(">") && LOOP_MODES.includes(v) ? v : null); }
+    case "clock": { const off = clockOff(reply, now); return ok(off); }
     case "beacon": { const m = reply.match(/beacon every (\d+)/); return ok(m ? Number(m[1]) : null); }
     // The public key (CFG-9): asked of the site's Beacon after the read, never shown or sent elsewhere.
     case "pubkey": { const v = strip(reply).toLowerCase(); return ok(reply.startsWith(">") && /^[0-9a-f]{64}$/.test(v) ? v : null); }
@@ -169,6 +180,7 @@ export function toSettings(r) {
   if (v("loop") !== undefined) s.loopDetect = v("loop");
   if (v("rxgain") !== undefined) s.rxGain = v("rxgain");
   if (v("owner") !== undefined) s.ownerInfo = v("owner");
+  if (v("clock") !== undefined) s.clockOff = v("clock");
   const slots = Array.from({ length: MQTT_SLOTS }, (_, i) => v(`mqtt${i + 1}`) ?? null);
   if (slots.some((x) => x != null)) s.mqttSlots = slots;
   if (v("cmd") !== undefined && (v("cmdKey") !== undefined || v("cmd") === "off")) s.remoteControl = { on: v("cmd") === "on", key: v("cmdKey")?.set ?? null };
@@ -207,6 +219,7 @@ export function shortValue(key, rd) {
     case "default": return v.region ?? "<null>";
     case "radio": return `${v.freq},${v.bw},${v.sf},${v.cr}`;
     case "pubkey": return `${v.slice(0, 8)}…`;
+    case "clock": return rd.reply.replace(/^>\s?/, "").trim();
     default: return String(v);
   }
 }

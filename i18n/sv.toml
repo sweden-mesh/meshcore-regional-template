@@ -2199,6 +2199,24 @@ other = "Alla i nätet använder samma radioinställning. En companion på en an
 other = "Regionen (scope) är den som companionens meddelanden skickas med. Riktlinjen är länets region, så att länets repeatrar skickar dem vidare."
 [cc_why_info]
 other = "Ingen guide ger ett värde för den här inställningen, så den visas men bedöms inte."
+[cc_group_clock]
+other = "Klocka"
+[cc_label_clock]
+other = "Klocka"
+[cc_why_clock]
+other = "Repeatern stämplar sina adverts med sin egen klocka. Går den mer än 10 minuter fel visar kartor och appar fel tid för när repeatern hördes, och en advert som ser gammal ut kan kastas. Kollen jämför med klockan i din dator eller telefon."
+[cc_clockright]
+other = "rätt"
+[cc_clockdays]
+other = "dygn"
+[cc_clockisahead]
+other = "{n} före"
+[cc_clockisbehind]
+other = "{n} efter"
+[cc_clocklimit]
+other = "högst {n} min fel"
+[cc_clockaheadnote]
+other = "Firmwaren kan inte ställa tillbaka en klocka. Skicka kommandot clkreboot till repeatern: den startar om med klockan ställd på maj 2024. Kör sedan kollen igen och bocka i att klockan ska ställas."
 [cc_group_position]
 other = "Position"
 [cc_poslat]

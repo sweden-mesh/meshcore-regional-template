@@ -18,7 +18,7 @@ const WRITABLE = [
   /^set radio [\d.]+,[\d.]+,\d+,\d+$/, /^set tx \d{1,2}$/, /^set path\.hash\.mode [0-3]$/,
   /^region (allowf \*|def [a-z0-9|* -]+|home [a-z0-9-]+|default [a-z0-9-]+|save)$/,
   /^set flood\.max\.unscoped \d+$/, /^set flood\.advert\.interval \d+$/, /^set advert\.interval \d+$/, /^set loop\.detect (off|minimal|moderate|strict)$/, /^set radio\.rxgain (on|off)$/, /^set mqtt\.iata [A-Z0-9]{2,7}$/,
-  /^set name [^\r\n]+$/, /^set relay (off|own|any)$/,
+  /^set name [^\r\n]+$/, /^set relay (off|own|any)$/, /^time \d{10}$/,
 ];
 // Two gates, each enough alone: the never-list, and the writable list.
 export const never = (line) => NEVER.test(line);
@@ -36,10 +36,11 @@ const MESH = [
   /^set flood\.max\.unscoped \d+$/, /^set flood\.advert\.interval \d+$/, /^set mqtt\.iata [A-Z0-9]{2,7}$/,
   /^set name [^\r\n]+$/, /^set relay (off|own|any)$/, /^set tx \d{1,2}$/,
   /^set path\.hash\.mode [0-3]$/, /^set loop\.detect (off|minimal|moderate|strict)$/, /^set radio\.rxgain (on|off)$/, /^set advert\.interval \d+$/,
+  /^time \d{10}$/, // CFG-51: a clock that is behind
 ];
 export const meshWritable = (line) => writable(line) && MESH.some((r) => r.test(line));
 
-export const GROUPS = ["regions", "radio", "airtime", "options", "name", "owner", "position"];
+export const GROUPS = ["regions", "radio", "airtime", "options", "name", "owner", "clock", "position"];
 
 // The rows. read: readNode()'s result; county: the one picked on the page when the home region gives
 // none (the county-bound rows are then judged as if the home region were its region). place: the county
@@ -139,6 +140,14 @@ export function buildRows(rules, read, picked = null, place = {}) {
   // CONTENT-SV-37: shown and judged (empty is the warning), never mended: only the owner knows the text.
   row("owner", "owner", { make: (v) => ({ found: v, finding: f("owner_info"), fixable: false }) });
 
+  // CFG-51: behind is mended with the time of the moment the lines are made (Mend makes them again when it sends);
+  // ahead only gets the words, since the firmware refuses to set a clock back.
+  row("clock", "clock", { make: (v) => {
+    const fd = rules.clockSlackMinutes == null ? undefined : f("clock"), behind = Boolean(fd?.weight) && v < 0;
+    return { found: v, expected: fd?.expected ?? "", finding: fd, fixable: behind, note: fd?.weight && v > 0 ? "clockAhead" : null,
+      fix: () => (behind ? [`time ${Math.floor(Date.now() / 1000)}`] : []) };
+  } });
+
   // CFG-23: no answer counts as unset. Never mended: the page does not write the position.
   if (r.lat || r.lon) {
     const pos = positionOf(r);
@@ -157,7 +166,7 @@ export function buildRows(rules, read, picked = null, place = {}) {
 export const RULE_OF = {
   home: "home_region", regions: "regions", default: "default_region", radio: "radio", tx: "tx_power",
   floodMax: "flood_max_unscoped", floodAdvert: "flood_advert_interval", advert: "advert_interval", pathHash: "path_hash_mode", loop: "loop_detect", rxgain: "rx_gain",
-  cmd: "remote_control", iata: "observer_iata", mqtt: "mqtt_slots", name: "name", owner: "owner_info", position: "position",
+  cmd: "remote_control", iata: "observer_iata", mqtt: "mqtt_slots", name: "name", owner: "owner_info", clock: "clock", position: "position",
 };
 export function whyKeys(row) {
   if (row.verdict === "info") return row.key === "position" ? [] : ["info"];

@@ -37,7 +37,7 @@ export function takesTag(verReply) {
 export class RemoteLink {
   constructor(companion, { minWaitMs = MIN_WAIT_MS, factor = WAIT_FACTOR, pollMs = POLL_MS } = {}) {
     Object.assign(this, { companion, minWaitMs, factor, pollMs, kind: "remote", road: companion.road, busy: false,
-      key: null, tagged: false, seq: 0, others: [], last: null, pending: false, wake: null });
+      key: null, tagged: false, seq: 0, others: [], last: null, pending: false, wake: null, clock: null });
     // Pushes come to us first (83 message waiting, 85/86 the login's answer), then to whoever listened before.
     const before = companion.onPush;
     companion.onPush = (frame) => { this._push(frame); before?.(frame); };
@@ -75,6 +75,7 @@ export class RemoteLink {
     const key = String(keyHex).toUpperCase();
     this.loginPrefix = key.slice(0, 12);
     this.loginGot = null;
+    this.clock = null;
     const sent = await this._sent(sendLogin(key, password));
     this.last = sent;
     const deadline = Date.now() + this._waitMs(sent);
@@ -93,7 +94,11 @@ export class RemoteLink {
       const f = parseFrame(await this.companion.send(syncNext()));
       if (f.kind === "message" && f.from === prefix && f.type === TXT_TYPE_CLI) {
         const text = f.text.replace(/\0+$/, "");
-        if (tag ? text.startsWith(tag) : !TAGGED.test(text)) return tag ? text.slice(tag.length) : text;
+        if (tag ? text.startsWith(tag) : !TAGGED.test(text)) {
+          // CFG-51: the repeater stamps its answer with its own clock (simple_repeater/MyMesh.cpp, onPeerDataRecv).
+          this.clock = { secs: f.ts, at: Date.now() };
+          return tag ? text.slice(tag.length) : text;
+        }
       } else if (f.kind === "message" || f.kind === "channelMessage") {
         this.others.push(f.kind === "message" ? { kind: "contact", from: f.from, ts: f.ts, text: f.text }
           : { kind: "channel", channel: f.channel, ts: f.ts, text: f.text });

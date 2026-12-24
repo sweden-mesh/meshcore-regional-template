@@ -11,6 +11,7 @@
 //   name, observerIata ("" when not set), txPower, board, floodAdvertInterval, advertInterval, loopDetect, rxGain, remoteControl {on, key},
 //   mqttSlots [the preset of mqtt1..mqtt6, null where not read]
 //   ownerInfo ("" when empty)
+//   clockOff (seconds the clock is ahead of the right time, negative when behind)
 // A finding: {setting, weight: "fault"|"advice"|null, fix: [lines], restart, expected, extra: []}.
 
 const SCOPE = /^se[0-9a-z-]*$/;
@@ -56,6 +57,7 @@ export function parseRules(json) {
       loopDetect: typeof n.loop_detect === "string" ? n.loop_detect : null,
       rxGain: typeof n.rx_gain === "string" ? n.rx_gain : null,
       rxGainOffBoards: Array.isArray(n.rx_gain_off_boards) ? n.rx_gain_off_boards.map(String) : [],
+      clockSlackMinutes: Number.isFinite(n.clock_slack_minutes) ? n.clock_slack_minutes : null,
       observerPresets: Array.isArray(n.observer_presets) ? n.observer_presets.map((x) => String(x).toLowerCase()) : [],
       checks: json.checks || {},
       neverChecked: json.never_checked || [],
@@ -209,6 +211,13 @@ export function check(rules, s, { radioFix = false } = {}) {
   // since only the owner knows what to write.
   if (s.ownerInfo != null && has(rules, "owner_info")) {
     out.push(finding("owner_info", { weight: s.ownerInfo.trim() ? null : weightOf(rules, "owner_info", "empty") }));
+  }
+  // CFG-51: the clock. No fix line here: the line that sets it holds the time of sending, and a clock that is ahead
+  // cannot be set back (the firmware refuses it).
+  if (s.clockOff != null && rules.clockSlackMinutes != null && has(rules, "clock")) {
+    const off = s.clockOff, limit = rules.clockSlackMinutes * 60;
+    out.push(finding("clock", { weight: off > limit ? weightOf(rules, "clock", "ahead") : off < -limit ? weightOf(rules, "clock", "behind") : null,
+      expected: String(rules.clockSlackMinutes) }));
   }
   return out;
 }

@@ -2201,6 +2201,24 @@ other = "Everyone on the mesh uses the same radio setting. A companion on anothe
 other = "The region (scope) is the one the companion's messages are sent with. The guideline is the county's region, so the county's repeaters forward them."
 [cc_why_info]
 other = "No guide gives a value for this setting, so it is shown but not judged."
+[cc_group_clock]
+other = "Clock"
+[cc_label_clock]
+other = "Clock"
+[cc_why_clock]
+other = "The repeater stamps its adverts with its own clock. When it is more than 10 minutes wrong, maps and apps show the wrong time for when the repeater was heard, and an advert that looks old can be dropped. The check compares it with the clock in your computer or phone."
+[cc_clockright]
+other = "right"
+[cc_clockdays]
+other = "days"
+[cc_clockisahead]
+other = "{n} ahead"
+[cc_clockisbehind]
+other = "{n} behind"
+[cc_clocklimit]
+other = "at most {n} min wrong"
+[cc_clockaheadnote]
+other = "The firmware cannot set a clock back. Send the command clkreboot to the repeater: it restarts with the clock set to May 2024. Then run the check again and tick the box that sets the clock."
 [cc_group_position]
 other = "Position"
 [cc_poslat]

@@ -24,6 +24,8 @@
 // missing are "not read over the mesh", and Read the rest asks for them alone. `single`: never ask it (Mend's read
 // back, where a short command costs less than a page).
 //
+// CFG-51: `clock` is never sent. The repeater stamps every answer with its own clock, so the last answer gives it.
+//
 // A `region` reply of 155 bytes or more may be cut by the repeater's 160-byte limit (src/helpers/CommonCLI.cpp
 // writes the tree with that limit): the reading says `incomplete`, and the report offers no region Mend from it.
 import { COMMANDS, commandsFor, reading, follows, toSettings, parseVer, olderThan } from "../reader.js";
@@ -83,6 +85,7 @@ export async function readOverMesh(link, { from = null, contact = null, quick = 
     return rd;
   };
   const done = (stopped = false) => {
+    if (link.clock) readings.clock = { state: "ok", reply: "", value: Math.round(link.clock.secs - link.clock.at / 1000) };
     const unread = Object.keys(readings).filter((k) => readings[k].state === NOT_READ || readings[k].state === NOT_QUICK || readings[k].from === "companion");
     return { ver: readings.ver?.state === "ok" ? readings.ver.value : parseVer(""), readings, settings: stopped ? {} : toSettings(readings), stopped, halted, unread, quick, config,
       incomplete: Boolean(readings.regions?.incomplete) };
@@ -94,7 +97,7 @@ export async function readOverMesh(link, { from = null, contact = null, quick = 
   onProgress({ key: "ver", ...readings.ver });
   if (readings.ver.state !== "ok") return done(true);
   const ver = readings.ver.value;
-  const list = commandsFor(ver).slice(1);
+  const list = commandsFor(ver).slice(1).filter((c) => c.key !== "clock");
   const wanted = list.filter((c) => CONFIG_KEYS.has(c.key) && !readings[c.key] && (!quick || c.quick));
   if (!single && mayHaveConfig(ver) && (config?.state === "partial" || (!["ok", "none"].includes(config?.state) && wanted.length >= CONFIG_MIN))) {
     const { fields, ...got } = await fetchConfig(async (cmd) => {

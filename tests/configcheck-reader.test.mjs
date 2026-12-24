@@ -126,7 +126,7 @@ test("a whole read of LOUTEST: every setting, nothing written, the key not kept"
   const link = new SerialLink(fakePort(C.loutest, sent), fast);
   await link.open();
   const r = await readNode(link);
-  assert.ok(sent.every((c) => c === "ver" || c === "board" || c.startsWith("get ") || c.startsWith("region")), "reads only");
+  assert.ok(sent.every((c) => c === "ver" || c === "board" || c === "clock" || c.startsWith("get ") || c.startsWith("region")), "reads only");
   assert.ok(!sent.some((c) => /^(set|region (put|save|def |home |default |beacon ))/.test(c)));
   assert.equal(r.readings.rxgain.state, "absent");
   assert.ok(!JSON.stringify(r).includes("0f1e2d3c"), "the key is dropped");
@@ -209,28 +209,28 @@ test("CFG-13: each skip only when its condition holds, and the counts before and
   assert.ok(!sent.includes("region home") && sent.includes("get cmd.pubkey") && sent.includes("get relay"));
   assert.deepEqual(r.readings.home, { state: "ok", reply: "", value: { region: "se-jkp" }, from: "regions" });
   assert.equal(r.settings.homeRegion, "se-jkp");
-  assert.equal(sent.length, 30);
+  assert.equal(sent.length, 31);
   // The tree without ^: region home is asked.
   ({ sent, r } = await run({ ...L, region: L.region.replace("^", "") }));
-  assert.ok(sent.includes("region home")); assert.equal(r.readings.home.from, undefined); assert.equal(sent.length, 31);
+  assert.ok(sent.includes("region home")); assert.equal(r.readings.home.from, undefined); assert.equal(sent.length, 32);
   // The wildcard marked: no home region, still not asked.
   ({ sent, r } = await run({ ...L, region: "*^ F\n se F\n" }));
   assert.ok(!sent.includes("region home")); assert.equal(r.settings.homeRegion, null);
   // Remote control off: neither the key nor the relay.
   ({ sent, r } = await run({ ...L, "get cmd": "> off, counter 0, no slot" }));
-  assert.ok(!sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 28);
+  assert.ok(!sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 29);
   assert.deepEqual(r.readings.relay, { state: "skipped", reply: "", from: "cmd" });
   assert.deepEqual(r.settings.remoteControl, { on: false, key: null });
   // On without a key: the key read, the relay not.
   ({ sent, r } = await run({ ...L, "get cmd.pubkey": "> (not set)" }));
-  assert.ok(sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 29);
+  assert.ok(sent.includes("get cmd.pubkey") && !sent.includes("get relay")); assert.equal(sent.length, 30);
   assert.equal(r.readings.relay.from, "cmdKey");
   // Remote control unreadable: nothing follows from it.
   ({ sent } = await run({ ...L, "get cmd": "garbled" }));
   assert.ok(sent.includes("get cmd.pubkey") && sent.includes("get relay"));
-  // Stock: its tree has no ^, so 20 (with get lat and get lon, CFG-23, and get owner.info, CONTENT-SV-37); with ^, 19.
-  assert.equal((await run(C.stock)).sent.length, 20);
-  assert.equal((await run({ ...C.stock, region: "*^ F\n offgrid\n" })).sent.length, 19);
+  // Stock: its tree has no ^, so 21 (with get lat and get lon, CFG-23, get owner.info, CONTENT-SV-37, and clock, CFG-51); with ^, 20.
+  assert.equal((await run(C.stock)).sent.length, 21);
+  assert.equal((await run({ ...C.stock, region: "*^ F\n offgrid\n" })).sent.length, 20);
 });
 
 test("CFG-31k: the optional reads (MQTT slots 3-6) come last in every build's list", () => {

@@ -171,3 +171,14 @@ test("CFG-31b: readNode runs on the remote link unchanged", async () => {
   assert.equal(await link.logout(), true);
   assert.ok(mesh.log.frames.at(-1).startsWith("1d"));
 });
+
+test("CFG-51: the link keeps the clock its last answer was stamped with, and forgets it at a new login", async () => {
+  const { link } = await remote();
+  await link.login(KEY, "x");
+  assert.equal(link.clock, null);
+  await link.send("ver");
+  assert.equal(link.clock.secs, 1000);
+  assert.ok(Math.abs(link.clock.at - Date.now()) < 2000);
+  await link.login(KEY, "x");
+  assert.equal(link.clock, null);
+});

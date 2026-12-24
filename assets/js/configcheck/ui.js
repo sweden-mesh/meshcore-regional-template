@@ -104,6 +104,13 @@ function init(root) {
   // Values as words.
   const none = (v) => (v == null || v === "" ? t.none : v);
   const radioText = (r) => (r ? `${num(r.freq)} MHz · BW ${num(r.bw)} kHz · SF${r.sf}${r.cr == null ? "" : ` · CR${r.cr}`}` : "");
+  // CFG-51: "28 h ahead", in the largest unit that is at least 2 (the answer has whole minutes: under 1 is right).
+  function clockText(off) {
+    const min = Math.round(Math.abs(off) / 60);
+    if (min < 1) return t.clockRight;
+    const [n, unit] = min < 120 ? [min, "min"] : min < 2880 ? [Math.round(min / 60), "h"] : [Math.round(min / 1440), t.clockDays];
+    return fill(off > 0 ? t.clockIsAhead : t.clockIsBehind, { n: `${n} ${unit}` });
+  }
   function foundText(row) {
     const v = row.found;
     switch (row.key) {
@@ -119,6 +126,7 @@ function init(root) {
       case "mqtt": return v.map((x) => `${x.n}: ${x.notread ? t.verdict.notread : x.preset ?? "?"}`).join(" · ");
       case "position": return v ? `${coord(v.lat)}, ${coord(v.lon)}` : t.posUnset;
       case "iata": return v || t.notSet; // CFG-41
+      case "clock": return clockText(v);
       default: return none(v);
     }
   }
@@ -129,6 +137,7 @@ function init(root) {
       case "radio": return `${state.rules.radioName ? state.rules.radioName + ": " : ""}${radioText(e)}`;
       case "tx": return fill(t.atMost, { n: e });
       case "floodAdvert": return `${e} h`;
+      case "clock": return fill(t.clockLimit, { n: e });
       case "floodMax": return fill(t.hops, { n: e });
       case "pathHash": return fill(t.bytes, { n: e + 1 });
       default: return String(e);
@@ -443,6 +452,7 @@ function init(root) {
     const out = [];
     if (row.note === "amplified") out.push(t.amplified);
     if (row.note === "incomplete") out.push(t.regionsIncomplete);
+    if (row.note === "clockAhead") out.push(t.clockAheadNote);
     // CFG-32a, CFG-32c: a reading taken without a command says where it came from.
     if (row.from === "contact") out.push(t.fromContact);
     if (row.from === "companion") out.push(t.radioFromCompanion);

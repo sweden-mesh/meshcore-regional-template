@@ -48,7 +48,10 @@ function fakeRepeater({ board = "Heltec V3", tx = 22, drop = () => false, ignore
       sent.push(cmd);
       this.last = { flood: false, timeoutMs: 10, tag: "" };
       if (drop(cmd, sent.filter((c) => c === cmd).length)) throw new Error("timeout");
-      return answer(cmd);
+      const m = cmd.match(/^time (\d+)$/);
+      if (m) dev.off = Number(m[1]) - Date.now() / 1000;
+      if (dev.off != null) this.clock = { secs: Date.now() / 1000 + dev.off, at: Date.now() };
+      return m ? "OK - clock set" : answer(cmd);
     } };
 }
 const link = (remote, guard = new AirtimeGuard()) => new GuardedLink(remote, guard, { hops: 1 });
@@ -247,4 +250,21 @@ test("a radio without the gain: skipped over the mesh as over USB, the rest stil
   const r = await mendOverMesh(link(remote), ["set radio.rxgain on", "set relay off"], { rules: FOUR, rows, before: read, changed: [] });
   assert.ok(r.results[0].ok && r.results[0].skipped);
   assert.equal(remote.dev.relay, "off");
+});
+
+test("CFG-51: over the mesh the clock comes with the answers: no command for it, behind is mended, ahead gets the words", async () => {
+  const remote = fakeRepeater({ more: { off: -7200 } });
+  const { read, rows, by } = await report(remote);
+  assert.ok(!remote.sent.includes("clock"));
+  assert.deepEqual([by.clock.found, by.clock.verdict, by.clock.ticked], [-7200, "fault", true]);
+  const plan = mendPlan(rows, Object.fromEntries(rows.filter((r) => r.key !== "clock").map((r) => [r.key, { ticked: false }])), { mesh: true });
+  assert.match(plan.commands.join(), /^time \d{10}$/);
+  remote.sent.length = 0;
+  const r = await mendOverMesh(link(remote), plan.commands, { rules: RULES, rows, before: read, changed: ["clock"] });
+  assert.deepEqual(remote.sent, plan.commands, "one write, nothing sent to read it back");
+  const after = buildRows(RULES, r.read, JKP).find((x) => x.key === "clock");
+  assert.equal(after.verdict, "ok");
+  assert.equal(rowOutcome("clock", undefined, after, r.results), "ok");
+  const ahead = (await report(fakeRepeater({ more: { off: 100800 } }))).by.clock;
+  assert.deepEqual([ahead.verdict, ahead.ticked, ahead.note, ahead.fix()], ["fault", false, "clockAhead", []]);
 });

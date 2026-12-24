@@ -146,7 +146,7 @@ test("CFG-31e: the budget stops a read over a long path; nothing is sent past it
   const near2 = fakeRemote((c) => (c === "ver" ? "v1.19.0 (Build: 1 Dec 2026)" : "> 1"));
   const g2 = new AirtimeGuard();
   await readNode(new GuardedLink(near2, g2, { hops: 2 }));
-  assert.equal(near2.sent.length, 20, "ver and the 19 core reads");
+  assert.equal(near2.sent.length, 21, "ver and the 20 core reads");
   assert.ok(g2.usedS(KEY) > 40 && g2.usedS(KEY) < 90, `used ${g2.usedS(KEY)}`);
 });
 

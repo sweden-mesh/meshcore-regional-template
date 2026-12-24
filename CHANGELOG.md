@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.112.0 — 2026-12-24
+
+- Konfigkollen for a repeater says when its clock is wrong (CFG-51): more than the rule set's `clock_slack_minutes` (10) off is a fault. A clock that is behind is ticked in Mend, which sends `time` with the time of sending; one that is ahead gets the words (`clkreboot`, then the check again), since the firmware refuses to set a clock back. Over USB the clock is read with `clock`; over the mesh it is taken from the stamp on the repeater's own answers, so it costs no airtime. A rule set without the value shows the clock and does not judge it.
+
 ## v0.111.0 — 2026-12-23
 
 - Konfigkollen over the mesh: a direct login that gets no answer is tried once more by itself, once each time the page is opened (CFG-49). It is not one of the page's 3 logins, its airtime counts, and a flooded login is never repeated. The text for no answer names the radio before the password.
