@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { crc16, hciPacket, packets, readPackage, flash } from "../assets/js/flasher/dfu.js";
+import { crc16, hciPacket, packets, readPackage, touch, flash } from "../assets/js/flasher/dfu.js";
 import { unzip } from "../assets/js/flasher/zip.js";
 
 const ref = JSON.parse(readFileSync(new URL("./data/dfu-reference.json", import.meta.url)));
@@ -63,20 +63,26 @@ test("readPackage reads an application package, stored and deflated", async () =
 });
 
 // A fake bootloader: checks each frame's CRC, answers with an ACK frame.
-function fakePort({ failAt = -1 } = {}) {
+// A board in its bootloader, with real streams as Web Serial gives them. `end` is what it does after
+// STOP: "restart" loses the device, "close" ends the stream, "stay" keeps the port, as a bootloader
+// does that has thrown the image away.
+function fakePort({ failAt = -1, end = "restart" } = {}) {
   const got = [];
-  let pending = [];
+  let line;
   const port = {
     opened: [], closed: 0,
     async open(o) { this.opened.push(o.baudRate); },
-    async close() { this.closed++; },
-    readable: { getReader: () => ({ read: async () => { await null; const v = pending.shift(); return v ? { value: v, done: false } : { value: new Uint8Array(), done: false }; }, releaseLock() {} }) },
-    writable: { getWriter: () => ({ write: async (b) => {
+    async close() { if (this.readable.locked || this.writable.locked) throw new TypeError("locked"); this.closed++; },
+    readable: new ReadableStream({ start(c) { line = c; } }),
+    writable: new WritableStream({ write(b) {
       got.push(hex(b));
       if (got.length - 1 === failAt) return;
-      const seq = b[1] & 7;
-      pending.push(new Uint8Array([0xc0, ((seq + 1) % 8) << 3, 0, 0, 0, 0xc0]));
-    }, releaseLock() {} }) },
+      line.enqueue(new Uint8Array([0xc0, (((b[1] & 7) + 1) % 8) << 3, 0, 0, 0, 0xc0]));
+      if (got.length < ref.packets.length) return;
+      if (end === "restart") setTimeout(() => line.error(new Error("The device has been lost.")), 5);
+      if (end === "close") setTimeout(() => line.close(), 5);
+      if (end === "stay") line.enqueue(new Uint8Array([0xc0]));   // a stray byte is no restart
+    } }),
   };
   return { port, got };
 }
@@ -93,4 +99,35 @@ test("flash sends every packet, waits for each ACK and reports progress", async 
 test("flash stops on a missing ACK", async () => {
   const { port } = fakePort({ failAt: 1 });
   await assert.rejects(flash(port, { firmware: fromHex(ref.firmware), dat: fromHex(ref.dat) }, { sleep: async () => {}, ackTimeoutMs: 50 }), /dfu-timeout/);
+});
+
+test("flash: a board that ends its port after the last packet has restarted too", async () => {
+  const { port, got } = fakePort({ end: "close" });
+  await flash(port, { firmware: fromHex(ref.firmware), dat: fromHex(ref.dat) }, { sleep: async () => {} });
+  assert.equal(got.length, ref.packets.length);
+  assert.equal(port.closed, 1);
+});
+
+test("flash: every packet acknowledged and no restart is a failed update, and the port is let go", async () => {
+  const { port, got } = fakePort({ end: "stay" });
+  await assert.rejects(flash(port, { firmware: fromHex(ref.firmware), dat: fromHex(ref.dat) }, { sleep: async () => {}, startTimeoutMs: 40 }), /dfu-not-started/);
+  assert.equal(got.length, ref.packets.length);
+  assert.equal(port.closed, 1);
+});
+
+// The restart into the bootloader: opened at 1200 baud and closed, nothing sent.
+const touchPort = (over = {}) => { const calls = []; return { calls, open: async (o) => { calls.push(o); }, close: async () => { calls.push("close"); }, ...over }; };
+
+test("touch opens at 1200 baud, waits, and closes", async () => {
+  const p = touchPort();
+  await touch(p, async (ms) => { p.calls.push(ms); });
+  assert.deepEqual(p.calls, [{ baudRate: 1200 }, 100, "close"]);
+});
+
+test("touch: a board that is gone before its port is closed has restarted, which is no fault", async () => {
+  await touch(touchPort({ close: async () => { throw new Error("The device has been lost."); } }), async () => {});
+});
+
+test("touch: a port another program holds is a fault", async () => {
+  await assert.rejects(touch(touchPort({ open: async () => { throw new Error("Failed to open serial port."); } }), async () => {}), /Failed to open/);
 });

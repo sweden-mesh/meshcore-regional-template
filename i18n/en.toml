@@ -1230,7 +1230,9 @@ other = "The file ({size} bytes) does not fit the board's app slot ({app} bytes)
 [dfu_timeout]
 other = "The bootloader does not answer. Double-press reset, tick that the board is in update mode and try again."
 [dfu_closed]
-other = "The port closed during the transfer. Try again; the bootloader is still there."
+other = "The transfer was cut off. The board keeps no firmware until it is done again: double-press reset, tick that the board is in update mode, and flash again."
+[dfu_not_started]
+other = "The board took the whole file but did not start it. Double-press reset, tick that the board is in update mode, and flash again."
 [dfu_crc]
 other = "The file is damaged (the package checksum does not match). Nothing has been written."
 [dfu_not_app]

@@ -81,11 +81,13 @@ export async function readPackage(zipBytes) {
   return { firmware, dat, initData: app.init_packet_data || {} };
 }
 
-// Ask the running application to restart into its bootloader.
+// Ask the running application to restart into its bootloader. The board may be gone before its port
+// is closed: that is the restart, not a fault. A port that cannot be opened (another program has
+// it) is one.
 export async function touch(port, sleep = (ms) => new Promise((r) => setTimeout(r, ms))) {
   await port.open({ baudRate: 1200 });
   await sleep(100);
-  await port.close();
+  try { await port.close(); } catch { /* the board restarted */ }
 }
 
 // Read one SLIP frame (an ACK) from the bootloader; resolves with its ack number.
@@ -112,9 +114,25 @@ async function readAck(reader, timeoutMs) {
   return (out[0] >> 3) & 0x07;
 }
 
+// The board leaves the port when it starts the new image: a pending read then ends or fails.
+async function leaves(reader, timeoutMs) {
+  let timer;
+  const late = new Promise((r) => { timer = setTimeout(() => r(false), timeoutMs); });
+  const gone = (async () => {
+    try { while (!(await reader.read()).done); } catch { /* the device is lost */ }
+    return true;
+  })();
+  try { return await Promise.race([gone, late]); } finally { clearTimeout(timer); }
+}
+
 // Send the package to a board already in its bootloader, on `port` (not yet open).
 // progress(sentBytes, totalBytes).
-export async function flash(port, { firmware, dat }, { progress = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), ackTimeoutMs = 3000 } = {}) {
+//
+// An ACK says that a packet arrived, not that it was used: a bootloader still inside a transfer
+// that was cut off acknowledges a whole new one and throws it away (seen on a XIAO nRF52840,
+// 2026-12-24). So the update has worked only when the board leaves the port to start the image;
+// "dfu-not-started" otherwise. The way out is a reset, after which a new transfer is taken.
+export async function flash(port, { firmware, dat }, { progress = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), ackTimeoutMs = 3000, startTimeoutMs } = {}) {
   await port.open({ baudRate: 115200 });
   const reader = port.readable.getReader(), writer = port.writable.getWriter();
   try {
@@ -128,8 +146,9 @@ export async function flash(port, { firmware, dat }, { progress = () => {}, slee
       if (i >= 2 && i < list.length - 1) sent = Math.min(firmware.length, sent + PACKET_MAX);
       progress(sent, firmware.length);
     }
-    // The bootloader checks the image and starts it; give it the time nrfutil gives it.
-    await sleep(Math.max(500, (Math.floor(firmware.length / PAGE) + 1) * (PAGE_ERASE_MS + PAGE_WRITE_MS)));
+    // The bootloader checks the image and starts it: the time nrfutil gives it, and 10 s more.
+    const start = startTimeoutMs ?? 10_000 + (Math.floor(firmware.length / PAGE) + 1) * (PAGE_ERASE_MS + PAGE_WRITE_MS);
+    if (!await leaves(reader, start)) throw new Error("dfu-not-started");
   } finally {
     try { reader.releaseLock(); writer.releaseLock(); await port.close(); } catch { /* the board restarted */ }
   }

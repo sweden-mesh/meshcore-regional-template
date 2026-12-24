@@ -1227,7 +1227,9 @@ other = "Filen ({size} byte) får inte plats i kortets programplats ({app} byte)
 [dfu_timeout]
 other = "Bootloadern svarar inte. Dubbeltryck på reset, kryssa i att kortet står i uppdateringsläge och försök igen."
 [dfu_closed]
-other = "Porten stängdes under överföringen. Försök igen; bootloadern finns kvar."
+other = "Överföringen avbröts. Kortet har ingen firmware förrän den görs om: dubbeltryck på reset, kryssa i att kortet står i uppdateringsläge och flasha igen."
+[dfu_not_started]
+other = "Kortet tog emot hela filen men startade den inte. Dubbeltryck på reset, kryssa i att kortet står i uppdateringsläge och flasha igen."
 [dfu_crc]
 other = "Filen är skadad (kontrollsumman i paketet stämmer inte). Inget har skrivits."
 [dfu_not_app]
