@@ -218,7 +218,7 @@ other = "positionen får inte plats i samma advert"
 [wz_suffix]
 other = "nyckelns fyra tecken läggs till när radion är ansluten"
 [wz_key_suffix]
-other = "Lägg till nyckelns fyra första tecken (som -FD70). Behövs bara om flera repeatrar står på samma plats, så att namnen inte krockar."
+other = "Lägg till nyckelns fyra första tecken (som -5C1E). Behövs bara om flera repeatrar står på samma plats, så att namnen inte krockar."
 [wz_region]
 other = "Region"
 [wz_region_help]

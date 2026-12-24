@@ -3,21 +3,17 @@
   {
    "id": "015d5cdb-ce03-46a0-a06d-89741bcc9172",
    "displayName": "SE-JKP-Näsby-S",
-   "observerType": "meshcore/v1.18.0.6-observer-860011d",
+   "observerType": "meshcore/v1.18.0.0-observer-0000000",
    "iata": "JKG",
    "status": "online",
    "radio": "869.618,62.5,8",
    "scopes": [
     "#se",
-    "#se-jkg",
-    "#se-jkp",
-    "#se03",
-    "#se20",
-    "#se22"
+    "#se-jkp"
    ]
   }
  ],
- "nextCursor": 1794495639243,
+ "nextCursor": 1792095671058,
  "hasMore": true,
- "nextPageCursor": "v1:1794495639243143:015d5cdb-ce03-46a0-a06d-89741bcc9172"
+ "nextPageCursor": "v1:1792095671058853:015d5cdb-ce03-46a0-a06d-89741bcc9172"
 }

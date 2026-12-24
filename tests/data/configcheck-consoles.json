@@ -40,7 +40,7 @@
   "get name": "> Torpa repeater",
   "get lat": "> 0.0",
   "get lon": "> 0.0",
-  "get public.key": "> 13B58595AA000000000000000000000000000000000000000000000000000000",
+  "get public.key": "> F08DB22FD293056A3170FAB23D90FBAC32833106536E95DF40B2D002CC92D33D",
   "region": "* F\n offgrid\n",
   "region home": " home is *",
   "region default": " default scope is <null>",

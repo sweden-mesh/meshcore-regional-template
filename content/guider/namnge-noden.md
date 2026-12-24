@@ -55,7 +55,7 @@ in Sweden](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden).
   var repeatern står, inte vem som äger den.
 - Hoppa över `å`, `ä` och `ö` om namnet blir för långt{{< naming-ascii >}}.
 - Står flera repeatrar på samma plats? Lägg då till de fyra första tecknen av nodens publika
-  nyckel (som `-FD70`), så krockar inte namnen. Står den ensam behövs de inte.
+  nyckel (som `-5C1E`), så krockar inte namnen. Står den ensam behövs de inte.
 
 ## Namnge din companion
 

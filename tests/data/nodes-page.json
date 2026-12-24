@@ -2,7 +2,7 @@
  "items": [
   {
    "id": "1146bc66-8789-4286-b973-a751f55375df",
-   "publicKey": "d3d0c02c3b05c0ba4e8a2a340cde88cd9c63e498109684e141839daf8d3786c3",
+   "publicKey": "d7d0c02c3b05c0ba4e8a2a340cde88cd9c63e498109684e141839daf8d3786c3",
    "nodeType": 2,
    "nodeTypeName": "repeater",
    "name": "SE-JKP-Ulvhult",
@@ -11,43 +11,33 @@
    "lng": 14.36094,
    "iatas": [
     {
-     "iata": "MMX",
-     "lastHeard": 1794495446060
-    },
-    {
-     "iata": "HAD",
-     "lastHeard": 1794484641288
-    },
-    {
-     "iata": "GOT",
-     "lastHeard": 1793966222439
-    },
-    {
-     "iata": "RNB",
-     "lastHeard": 1793933803811
-    },
-    {
      "iata": "JKG",
-     "lastHeard": 1793875936236
+     "lastHeard": 1790437551329
     },
     {
-     "iata": "KLR",
-     "lastHeard": 1793843531415
+     "iata": "ARN",
+     "lastHeard": 1790385048504
+    },
+    {
+     "iata": "LPI",
+     "lastHeard": 1790426240055
     }
    ],
-   "knownNeighborCount": 3,
+   "knownNeighborCount": 5,
    "neighborIds": [
-    "42c03d7d-1496-42b8-94f2-36338e4b1435",
-    "a956fc51-5be4-41c5-a208-2d47fe96a744",
-    "fb20e827-0de2-46da-80da-9bad0cadbed0"
+    "e6bbe1ad-b4a2-483a-9fd8-4aaf0d62cb8e",
+    "9cd32889-9de8-44f1-94bb-04fae6d3af11",
+    "6ab4015b-7566-411e-bba5-de3db9507624",
+    "72373c81-527b-4001-95bb-df34e74b75aa",
+    "7ce13925-37ea-4872-bae0-a535ba475d81"
    ],
-   "lastSeen": 1794495446058,
+   "lastSeen": 1790437551329,
    "stale": false,
    "possiblyForeign": true
   },
   {
    "id": "d273f38e-930a-41cd-9bd0-e67074d0a9dd",
-   "publicKey": "3889e649ea81d6c8c928b9624036aa4a8a96f8a93058d8afb7818b2aa9fde44f",
+   "publicKey": "0789e649ea81d6c8c928b9624036aa4a8a96f8a93058d8afb7818b2aa9fde44f",
    "nodeType": 2,
    "nodeTypeName": "repeater",
    "name": "SE-JKP-Tallmon",
@@ -57,58 +47,46 @@
    "radio": "869.618,62.5,8",
    "iatas": [
     {
-     "iata": "MMX",
-     "lastHeard": 1794494961939
-    },
-    {
-     "iata": "RNB",
-     "lastHeard": 1794469766871
-    },
-    {
-     "iata": "KLR",
-     "lastHeard": 1794037795823
-    },
-    {
-     "iata": "HAD",
-     "lastHeard": 1793922605679
-    },
-    {
      "iata": "GOT",
-     "lastHeard": 1793893790600
+     "lastHeard": 1790437492390
     },
     {
      "iata": "JKG",
-     "lastHeard": 1793836199764
+     "lastHeard": 1790360160108
     },
     {
-     "iata": "VXO",
-     "lastHeard": 1793432985752
+     "iata": "NRK",
+     "lastHeard": 1790384835446
+    },
+    {
+     "iata": "ORB",
+     "lastHeard": 1790194289926
+    },
+    {
+     "iata": "VST",
+     "lastHeard": 1790357717798
     }
    ],
    "defaultScope": "#se",
-   "knownNeighborCount": 12,
+   "knownNeighborCount": 8,
    "neighborIds": [
-    "266abe7c-fa9e-4baf-a6d3-4ba337fb0050",
-    "27fffceb-c177-4982-944b-1b499193ae9a",
-    "2d60eef3-1152-462e-9c1f-a8baf0681bc6",
-    "3fd53bd7-bb9b-44bd-b263-8de3a95a4a7e",
-    "42d10cae-b52d-4743-a72d-ca7df42ff3df",
-    "744b5abf-f938-4ae0-bf07-e0d34f6cc841",
-    "8d17cd5c-b0f2-40b6-84a8-9c5e159368a1",
-    "97c07b6c-6e65-437a-9b0f-cdffd64560d0",
-    "b13772af-f7a6-4e9a-b7ef-ede77e083a2e",
-    "b1809f5b-be73-497c-942d-34a08a0366d3",
-    "bb9502ac-1d14-4224-9182-ca7388dcc205",
-    "f9a447b4-7812-4904-bf66-12ce60296803"
+    "4c1a4404-33fa-45a0-84b2-1e7d5d7f4d8a",
+    "b7ebc062-e6eb-4d52-9210-867367da7aa0",
+    "624fa5e2-33d7-4194-89a7-41ef4cbcbd62",
+    "4360379a-2f06-4eb8-86df-4204f5aa7327",
+    "13dc9ddf-0f43-4061-a619-94c09252015a",
+    "7fa13cc1-88be-4be3-9569-ff18bc381e46",
+    "9da08009-04e5-41ad-bb62-8be2eda362b4",
+    "951aef02-0bc3-4cac-844e-7224770e249c"
    ],
-   "lastSeen": 1794494961937,
+   "lastSeen": 1790437492390,
    "stale": false,
    "possiblyForeign": false
   }
  ],
- "nextCursor": 1794494961937,
+ "nextCursor": 1790437492390,
  "hasMore": true,
- "nextPageCursor": "v1:1794494961937956:d273f38e-930a-41cd-9bd0-e67074d0a9dd",
+ "nextPageCursor": "v1:1790437492390037:d273f38e-930a-41cd-9bd0-e67074d0a9dd",
  "sort": "lastSeen",
  "order": "desc"
 }

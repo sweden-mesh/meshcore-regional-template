@@ -39,17 +39,17 @@ test("the recent list escapes summaries from the air", () => {
 const live = JSON.parse(readFileSync(new URL("./data/live-observations.json", import.meta.url))).map((m) => m.data);
 
 test("facts: hop count, relays by name where resolved and by byte where not, the last hop's signal", () => {
-  const f = packetFacts(live[4]); // 4a0770: Ekbacken, unresolved 07, Rosenhult
+  const f = packetFacts(live[4]); // Ekbacken, one unresolved relay, Rosenhult
   assert.equal(f.hops, 3);
-  assert.deepEqual(f.relays, ["SE-JKP-Ekbacken-0057", "07", "SE-JKP-Rosenhult-99AC"]);
-  assert.deepEqual(f.signal, { snr: -10.8, rssi: -113 });
+  assert.deepEqual(f.relays, ["SE-JKP-Ekbacken-0057", "C4", "SE-JKP-Rosenhult-99AC"]);
+  assert.deepEqual(f.signal, { snr: -7.5, rssi: -106 });
   assert.equal(f.origin, null);
 });
 
 test("facts: a resolved source gives the origin's name and first 3 bytes; 0/0 is no signal", () => {
   const f = packetFacts({ observation: { snr: 0, rssi: 0, pathBytes: "", pathLength: { hashSize: 1, hopCount: 0 },
-    resolvedSource: { confidence: "high", nodes: [{ name: "SE-JKG-Lindby-4D38 ", publicKey: "4d387d7b16" }] } } });
-  assert.deepEqual(f.origin, { name: "SE-JKG-Lindby-4D38", short: "4D387D" });
+    resolvedSource: { confidence: "high", nodes: [{ name: "SE-JKG-Lindby-47AA ", publicKey: "47aa2dbad9" }] } } });
+  assert.deepEqual(f.origin, { name: "SE-JKG-Lindby-47AA", short: "47AA2D" });
   assert.equal(f.signal, null);
   assert.equal(f.hops, 0);
   const amb = packetFacts({ observation: { resolvedSource: { confidence: "ambiguous", nodes: [{ name: "x" }, { name: "y" }] } } });
@@ -69,8 +69,8 @@ test("the list: type, relays, signal; selected packet pressed; values escaped", 
   r.add(live[4]);
   const html = recentListHtml(r.items, { selected: r.items[0].hash, now: r.items[0].last + 5 * 60e3 });
   assert.match(html, /aria-pressed="true"/);
-  assert.match(html, /3 hopp: SE-JKP-Ekbacken-0057 › 07 › SE-JKP-Rosenhult-99AC/);
-  assert.match(html, /SNR −10,8 dB, RSSI −113 dBm/);
+  assert.match(html, /3 hopp: SE-JKP-Ekbacken-0057 › C4 › SE-JKP-Rosenhult-99AC/);
+  assert.match(html, /SNR −7,5 dB, RSSI −106 dBm/);
   assert.match(html, /5 min sedan/);
   const evil = recentListHtml([{ hash: "x", type: "ADVERT", count: 1, facts: { origin: { name: "<i>x</i>", short: "AB" }, relays: [] }, channel: "<b>" }]);
   assert.ok(!evil.includes("<i>x") && !evil.includes("<b>"));

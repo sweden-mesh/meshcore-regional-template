@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { band, toGeoJSON, RAMP, coveragePopupHtml, coverageLegend, creditHtml } from "../assets/js/map/coverage.js";
 
-// The example site's fixture: a real MeshMapper answer (32 squares). The compact rows are built
+// The example site's fixture: the shape of a MeshMapper answer (32 squares), its times, counts and signals made up. The compact rows are built
 // here the way the Hugo partial builds them.
 const raw = JSON.parse(readFileSync(new URL("../exampleSite/assets/meshmapper-fixture.json", import.meta.url)));
 const types = ["BIDIR", "DISC", "TX", "RX", "DEAD", "DROP"];
@@ -30,12 +30,12 @@ test("bands follow the quartile cuts, dead and old squares are flagged", () => {
   assert.deepEqual([0, 9, 10, 17, 18, 22, 23, 30].map(band), [0, 0, 1, 1, 2, 2, 3, 3]);
   const fc = toGeoJSON(data);
   const at = (id) => fc.features[raw.grid_squares.findIndex((s) => s.grid_id === id)].properties;
-  assert.deepEqual(at("21400_3688"), { kind: "w", band: 2, eff10: 19, old: false, ageDays: 4, type: "BIDIR", pings: 294, date: "2026-11-11" }); // 1.93, 4 days
+  assert.deepEqual(at("21400_3688"), { kind: "w", band: 2, eff10: 19, old: false, ageDays: 19, type: "BIDIR", pings: 23, date: "2026-10-27" }); // 1.93, 4 days
   assert.equal(at("21397_3681").band, 3);  // effective 3
-  assert.equal(at("21397_3681").old, true); // 98 days
+  assert.equal(at("21397_3681").old, true);
   assert.equal(at("21400_3685").band, 0);   // 0.86
   assert.equal(at("21416_3674").kind, "d"); // DEAD
-  assert.equal(at("21416_3674").old, false); // 65 days
+  assert.equal(at("21416_3674").old, false);
   assert.equal(fc.features.filter((f) => f.properties.old).length, raw.grid_squares.filter((s) => day(raw.generated_at) - day(s.timestamp) > 90).length);
 });
 
@@ -55,7 +55,7 @@ test("the popup names quality, best type, pings and the date of the newest ping"
   const fc = toGeoJSON(data);
   raw.grid_squares.forEach((s, i) => assert.equal(fc.features[i].properties.date, new Date(s.timestamp * 1000).toISOString().slice(0, 10)));
   const p = fc.features[raw.grid_squares.findIndex((s) => s.grid_id === "21400_3688")].properties;
-  assert.equal(coveragePopupHtml(p), '<div class="node-popup"><h3>Täckning</h3><p>Kvalitet: god</p><p>Bästa kontakt: tvåvägs</p><p>Pingar: 294</p><p>Senast uppmätt: 2026-11-11</p></div>');
+  assert.equal(coveragePopupHtml(p), '<div class="node-popup"><h3>Täckning</h3><p>Kvalitet: god</p><p>Bästa kontakt: tvåvägs</p><p>Pingar: 23</p><p>Senast uppmätt: 2026-10-27</p></div>');
 });
 
 test("legend: four bands and the fade, all with the layer", () => {

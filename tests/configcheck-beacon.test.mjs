@@ -20,7 +20,7 @@ test("the node: exactly this key, any case, else none", () => {
 test("neighbours: newest first, a missing SNR stays missing", () => {
   const n = neighbours(load("neighbors"));
   assert.equal(n.length, 6);
-  assert.deepEqual(n[0], { name: "SE-JKP-Rosenhult-99AC", snr: 11.5, count: 5928, lastSeen: 1797799151861 });
+  assert.deepEqual(n[0], { name: "SE-JKP-Rosenhult-99AC", snr: 14.75, count: 4546, lastSeen: 1795851801871 });
   assert.ok(n.every((x, i) => i === 0 || n[i - 1].lastSeen >= x.lastSeen));
   assert.equal(n.find((x) => x.name === "SE-JKP-Kvarnhult-8E6D").snr, null);
   assert.deepEqual(neighbours(null), []);
@@ -28,13 +28,13 @@ test("neighbours: newest first, a missing SNR stays missing", () => {
 });
 
 test("the newest advert among the observations, first heard", () => {
-  assert.deepEqual(latestAdvert(load("observations")), { hash: "d5d75effb7f48fc1", heardAt: 1797799921541 });
+  assert.deepEqual(latestAdvert(load("observations")), { hash: "d5d75effb7f48fc1", heardAt: 1795852110965 });
   assert.equal(latestAdvert({ items: [{ payloadType: 7, packetHash: "x", heardAt: 9 }] }), null);
   assert.deepEqual(latestAdvert({ items: [{ payloadType: 4, packetHash: "a", heardAt: 1 }, { payloadType: 4, packetHash: "b", heardAt: 5 }, { payloadType: 4, packetHash: "b", heardAt: 3 }] }), { hash: "b", heardAt: 3 });
 });
 
 test("hearings: one per observer, the node's own left out, direct before relayed", () => {
-  assert.deepEqual(hearings(load("packet"), OWN), [{ observer: "SE-JKP-LouHome-AA04 🧙‍", snr: 12.75, hops: 0, heardAt: 1797799922244 }]);
+  assert.deepEqual(hearings(load("packet"), OWN), [{ observer: "SE-JKP-LouHome-AA04 🧙‍", snr: 14.25, hops: 0, heardAt: 1795852112037 }]);
   assert.equal(hearings(load("packet"), null).length, 2);
   const p = { observations: [
     { observerId: "a", observerName: "A", snr: -3, pathLength: { hopCount: 2 }, heardAt: 3 },
@@ -57,7 +57,7 @@ test("howHeard: only the key goes out, four requests, the result", async () => {
   assert.deepEqual(c.asked[0][1], { pubkey: KEY });
   assert.equal(r.found, true);
   assert.equal(r.neighbours.length, 6);
-  assert.equal(r.advert.heardAt, 1797799921541);
+  assert.equal(r.advert.heardAt, 1795852110965);
   assert.deepEqual(r.advert.hearings.map((h) => h.observer), ["SE-JKP-LouHome-AA04 🧙‍"], "its own observer left out");
 });
 

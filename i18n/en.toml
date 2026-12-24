@@ -221,7 +221,7 @@ other = "the position won't fit in the same advert"
 [wz_suffix]
 other = "the key's four characters are added when the radio is connected"
 [wz_key_suffix]
-other = "Add the first four characters of the key (like -FD70). Only needed when several repeaters stand at the same place, so the names do not collide."
+other = "Add the first four characters of the key (like -5C1E). Only needed when several repeaters stand at the same place, so the names do not collide."
 [wz_region]
 other = "Region"
 [wz_region_help]

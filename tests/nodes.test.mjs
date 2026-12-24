@@ -35,7 +35,7 @@ test("companions are left out unless the site opts in", () => {
 });
 import { shortId } from "../assets/js/map/nodes.js";
 test("shortId is the key's first 3 bytes in upper case", () => {
-  assert.equal(shortId("0206800f16dc"), "020680");
+  assert.equal(shortId("3ce1268c9c80"), "3CE126");
   assert.equal(shortId(undefined), "");
 });
 

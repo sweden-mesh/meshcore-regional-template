@@ -4,14 +4,14 @@ import { readFileSync } from "node:fs";
 import { repeaterCommands, validateRepeater, companionSettings, repeaterReview } from "../assets/js/wizard/commands.js";
 
 const radio = { preset: "EU/UK (Narrow)", freq: 869.618, bw: 62.5, sf: 8, cr: 8 };
-const base = { name: "SE-JKP-Braneryd-FD70", lat: 57.76162, lon: "14,13347", password: "hemligt123", tx: 22, radio, scope: "se-jkp" };
+const base = { name: "SE-JKP-Ekeberg-5C1E", lat: 57.71234, lon: "14,21568", password: "hemligt123", tx: 22, radio, scope: "se-jkp" };
 
 test("a full repeater setup in order, reboot last", () => {
   const { commands, errors } = repeaterCommands(base);
   assert.deepEqual(errors, []);
   assert.deepEqual(commands, [
-    "set radio 869.618,62.5,8,8", "set tx 22", "set name SE-JKP-Braneryd-FD70",
-    "set lat 57.7616", "set lon 14.1335", "set flood.max.unscoped 16", "region allowf *",
+    "set radio 869.618,62.5,8,8", "set tx 22", "set name SE-JKP-Ekeberg-5C1E",
+    "set lat 57.7123", "set lon 14.2157", "set flood.max.unscoped 16", "region allowf *",
     "region def eu|* europe|eu se se-jkp", "region home se-jkp", "region default se", "region save",
     "set flood.advert.interval 47", "set path.hash.mode 2", "set loop.detect moderate", "set radio.rxgain on",
     "set dutycycle 10", "password hemligt123", "advert", "reboot"]);
@@ -30,7 +30,7 @@ test("CONTENT-SV-37: the owner contact text is sent only when filled in, trimmed
   assert.ok(!repeaterCommands({ ...base, owner: "   " }).commands.some((c) => c.startsWith("set owner.info")));
   const c = repeaterCommands({ ...base, owner: " repeater@example.se|Discord: torpa " }).commands;
   assert.ok(c.includes("set owner.info repeater@example.se|Discord: torpa"));
-  assert.equal(c.indexOf("set owner.info repeater@example.se|Discord: torpa"), c.indexOf("set lon 14.1335") + 1);
+  assert.equal(c.indexOf("set owner.info repeater@example.se|Discord: torpa"), c.indexOf("set lon 14.2157") + 1);
   assert.deepEqual(repeaterCommands({ ...base, owner: "å".repeat(59) + "a" }).errors, [], "119 bytes fits");
   assert.deepEqual(repeaterCommands({ ...base, owner: "å".repeat(60) }).errors, [{ field: "owner", code: "too-long" }]);
   assert.deepEqual(repeaterCommands({ ...base, owner: "a\nb" }).errors, [{ field: "owner", code: "newline" }]);
@@ -56,7 +56,7 @@ test("validation: name limits, ranges, password", () => {
   assert.deepEqual(codes({ password: "två ord" }), ["password:whitespace"]);
   assert.deepEqual(codes({ tx: 40 }), ["tx:range"]);
   assert.deepEqual(codes({ scope: "SE JKP" }), ["scope:invalid"]);
-  const w = validateRepeater({ ...base, name: "SE-JKP-Bråneryd-Lång-FD70" }).warnings;
+  const w = validateRepeater({ ...base, name: "SE-JKP-Ekebåck-Lång-5C1E" }).warnings;
   assert.deepEqual(w.map((x) => x.code), ["no-room-for-position"]);
 });
 

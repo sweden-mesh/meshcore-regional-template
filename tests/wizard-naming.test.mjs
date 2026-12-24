@@ -9,14 +9,14 @@ test("the rule's prefix and key suffix", () => {
   assert.equal(namePrefix(""), "");
 });
 test("names are built from the place and the key", () => {
-  assert.equal(buildName("SE-JKP-Plats-ABCD", " Bråneryd  Norra ", "fd70aa"), "SE-JKP-BrånerydNorra-FD70");
-  assert.equal(buildName("SE-JKP-Plats-ABCD", "Bråneryd", null), "SE-JKP-Bråneryd");
-  assert.equal(buildName("", "Taberg", "fd70"), "Taberg");
+  assert.equal(buildName("SE-JKP-Plats-ABCD", " Ekebåck  Norra ", "5c1eaa"), "SE-JKP-EkebåckNorra-5C1E");
+  assert.equal(buildName("SE-JKP-Plats-ABCD", "Ekebåck", null), "SE-JKP-Ekebåck");
+  assert.equal(buildName("", "Taberg", "5c1e"), "Taberg");
   assert.equal(cleanPlace("Taberg!? 2"), "Taberg2");
-  assert.equal(buildName("SE-JKP-Plats-ABCD", "", "fd70"), "");
+  assert.equal(buildName("SE-JKP-Plats-ABCD", "", "5c1e"), "");
 });
 test("the key suffix is opt-in: only when the owner ticks it", () => {
-  assert.equal(buildName("SE-JKP-Plats", "Taberg", "fd70aa"), "SE-JKP-Taberg");
-  assert.equal(buildName("SE-JKP-Plats", "Taberg", "fd70aa", true), "SE-JKP-Taberg-FD70");
-  assert.equal(buildName("SE-JKP-Plats-ABCD", "Taberg", "fd70aa", false), "SE-JKP-Taberg");
+  assert.equal(buildName("SE-JKP-Plats", "Taberg", "5c1eaa"), "SE-JKP-Taberg");
+  assert.equal(buildName("SE-JKP-Plats", "Taberg", "5c1eaa", true), "SE-JKP-Taberg-5C1E");
+  assert.equal(buildName("SE-JKP-Plats-ABCD", "Taberg", "5c1eaa", false), "SE-JKP-Taberg");
 });

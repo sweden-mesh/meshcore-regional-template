@@ -56,7 +56,7 @@ in Sweden](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden).
   where the repeater is, not who owns it.
 - Skip `å`, `ä` and `ö` if the name gets too long{{< naming-ascii >}}.
 - Several repeaters at the same place? Then add the first four characters of the node's public
-  key (like `-FD70`), so the names don't clash. If it stands alone, they are not needed.
+  key (like `-5C1E`), so the names don't clash. If it stands alone, they are not needed.
 
 ## Name your companion {#namnge-din-companion}
 
