@@ -7,7 +7,7 @@ import { isKey, nodeFor, neighbours, latestAdvert, hearings, howHeard } from "..
 
 const load = (f) => JSON.parse(readFileSync(new URL(`./data/configcheck-beacon-${f}.json`, import.meta.url), "utf8"));
 const KEY = "f415473dd701a5b949a039991c672fcf119c564799f0ade1e1b73150696f66a7";
-const OWN = "2576cf4e-bcaf-4b28-8bd2-f7c409d16bea";
+const OWN = "5f500f40-7774-4ddf-b678-6464e7ed9cb5";
 
 test("the node: exactly this key, any case, else none", () => {
   assert.equal(nodeFor(load("lookup"), KEY.toUpperCase()).name, "SE-JKP-LOUTEST");
@@ -20,15 +20,15 @@ test("the node: exactly this key, any case, else none", () => {
 test("neighbours: newest first, a missing SNR stays missing", () => {
   const n = neighbours(load("neighbors"));
   assert.equal(n.length, 6);
-  assert.deepEqual(n[0], { name: "SE-JKP-Norrängen-7016", snr: 11.5, count: 5928, lastSeen: 1797799151861 });
+  assert.deepEqual(n[0], { name: "SE-JKP-Rosenhult-99AC", snr: 11.5, count: 5928, lastSeen: 1797799151861 });
   assert.ok(n.every((x, i) => i === 0 || n[i - 1].lastSeen >= x.lastSeen));
-  assert.equal(n.find((x) => x.name === "SE-JKP-Väster-65c1").snr, null);
+  assert.equal(n.find((x) => x.name === "SE-JKP-Kvarnhult-8E6D").snr, null);
   assert.deepEqual(neighbours(null), []);
   assert.equal(neighbours([{ publicKey: "abcdef0123", lastSeen: 1 }])[0].name, "ABCDEF01");
 });
 
 test("the newest advert among the observations, first heard", () => {
-  assert.deepEqual(latestAdvert(load("observations")), { hash: "f8179e7706ca2ae5", heardAt: 1797799921541 });
+  assert.deepEqual(latestAdvert(load("observations")), { hash: "d5d75effb7f48fc1", heardAt: 1797799921541 });
   assert.equal(latestAdvert({ items: [{ payloadType: 7, packetHash: "x", heardAt: 9 }] }), null);
   assert.deepEqual(latestAdvert({ items: [{ payloadType: 4, packetHash: "a", heardAt: 1 }, { payloadType: 4, packetHash: "b", heardAt: 5 }, { payloadType: 4, packetHash: "b", heardAt: 3 }] }), { hash: "b", heardAt: 3 });
 });
@@ -50,10 +50,10 @@ function fakeClient(answers) {
 }
 
 test("howHeard: only the key goes out, four requests, the result", async () => {
-  const id = "253241d6-5e4a-45bd-851c-904636e7a337";
-  const c = fakeClient({ "/nodes": load("lookup"), [`/nodes/${id}/neighbors`]: load("neighbors"), [`/nodes/${id}/observations`]: load("observations"), "/packets/f8179e7706ca2ae5": load("packet") });
+  const id = "ce47fe54-bf1c-447e-ba25-1dd3e7f7a1e7";
+  const c = fakeClient({ "/nodes": load("lookup"), [`/nodes/${id}/neighbors`]: load("neighbors"), [`/nodes/${id}/observations`]: load("observations"), "/packets/d5d75effb7f48fc1": load("packet") });
   const r = await howHeard(c, KEY.toUpperCase());
-  assert.deepEqual(c.asked.map((a) => a[0]), ["/nodes", `/nodes/${id}/neighbors`, `/nodes/${id}/observations`, "/packets/f8179e7706ca2ae5"]);
+  assert.deepEqual(c.asked.map((a) => a[0]), ["/nodes", `/nodes/${id}/neighbors`, `/nodes/${id}/observations`, "/packets/d5d75effb7f48fc1"]);
   assert.deepEqual(c.asked[0][1], { pubkey: KEY });
   assert.equal(r.found, true);
   assert.equal(r.neighbours.length, 6);
@@ -66,7 +66,7 @@ test("howHeard: not heard, and no key", async () => {
   assert.deepEqual(await howHeard(c, KEY), { found: false, neighbours: [], advert: null });
   assert.equal(c.asked.length, 1);
   await assert.rejects(howHeard(c, "f415473d"));
-  const none = fakeClient({ "/nodes": load("lookup"), "/nodes/253241d6-5e4a-45bd-851c-904636e7a337/observations": { items: [] } });
+  const none = fakeClient({ "/nodes": load("lookup"), "/nodes/ce47fe54-bf1c-447e-ba25-1dd3e7f7a1e7/observations": { items: [] } });
   assert.equal((await howHeard(none, KEY)).advert, null);
   assert.equal(none.asked.length, 3, "no packet asked without an advert");
 });

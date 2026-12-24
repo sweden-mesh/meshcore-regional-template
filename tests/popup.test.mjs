@@ -16,7 +16,7 @@ test("a captured repeater renders type, observer, radio and key prefix", () => {
   assert.match(html, /Repeater · observatör/);
   assert.match(html, /JKG 5 min sedan/);
   assert.match(html, /869,618 MHz · BW 62,5 kHz · SF8/);
-  assert.match(html, /<code>0206800F<\/code>/);
+  assert.match(html, /<code>02B24CD2<\/code>/);
 });
 test("ago and formatRadio", () => {
   assert.equal(ago(1000, 1000 + 30e3), "nyss");

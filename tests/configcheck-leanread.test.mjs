@@ -22,14 +22,14 @@ const RULES = parseRules(V.rules);
 const LOUTEST = "esp32s3-v1.19.0-lou-23rc2-asarrc-observer-915d25df (Build: 20 Dec 2026)";
 const REPLIES = {
   ver: LOUTEST, board: "Xiao S3 WIO", "get role": "> repeater", "get name": "> SE-JKP-LOUTEST",
-  "get lat": "> 57.81432", "get lon": "> 14.2797", "get public.key": `> ${KEY.toLowerCase()}`, region: "*\n eu\n  se F\n   se-jkp^ F\n  europe",
+  "get lat": "> 57.70432", "get lon": "> 14.1797", "get public.key": `> ${KEY.toLowerCase()}`, region: "*\n eu\n  se F\n   se-jkp^ F\n  europe",
   "region default": " default scope is se", "get radio": "> 869.618,62.5,8,8", "get tx": "> 22", "get radio.rxgain": "> on",
   "get af": "> 1.0", "get flood.max.unscoped": "> 16", "get flood.advert.interval": "> 47", "get advert.interval": "> 0", "get path.hash.mode": "> 1",
   "get loop.detect": "> off", "get owner.info": "> ", "region beacon": "beacon every 10 min", "get cmd": "> off", "get mqtt.iata": "> JKG",
   "get mqtt1.preset": "> analyzer-us", "get mqtt2.preset": "> analyzer-eu", "get mqtt3.preset": "> none", "get mqtt4.preset": "> none",
   "get mqtt5.preset": "> none", "get mqtt6.preset": "> none",
 };
-const CONTACT = { publicKey: KEY, type: 2, name: "SE-JKP-LOUTEST", hops: 0, lat: 57.81432, lon: 14.2797 };
+const CONTACT = { publicKey: KEY, type: 2, name: "SE-JKP-LOUTEST", hops: 0, lat: 57.70432, lon: 14.1797 };
 const RADIO = { freq: 869.618, bw: 62.5, sf: 8, cr: 8 };
 
 function fakeRemote(replies = REPLIES) {
@@ -45,11 +45,11 @@ const rowsOf = (r) => buildRows(RULES, r, null, {});
 test("CFG-32a: the contact frame's position, int32 x 10^-6 at bytes 136-143; none in a short frame", () => {
   const f = contactFrame(0x7a, 2, 0, "SE-JKP-LOUTEST");
   const v = new DataView(f.buffer);
-  v.setInt32(136, 57814320, true);
-  v.setInt32(140, -14279700, true);
+  v.setInt32(136, 57704320, true);
+  v.setInt32(140, -14179700, true);
   const p = parseFrame(f);
-  assert.equal(p.lat, 57.81432);
-  assert.equal(p.lon, -14.2797, "signed");
+  assert.equal(p.lat, 57.70432);
+  assert.equal(p.lon, -14.1797, "signed");
   const short = parseFrame(f.subarray(0, 140));
   assert.deepEqual([short.lat, short.lon], [0, 0]);
 });

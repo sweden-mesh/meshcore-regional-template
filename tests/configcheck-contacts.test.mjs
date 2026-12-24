@@ -20,11 +20,11 @@ export function contactFrame(first, type, plen, name) {
 }
 // Three repeaters (one with no path), one room server and one chat contact: the browser check's set too.
 export const CONTACTS = [
-  contactFrame(0x7d, 2, 2, "SE-JKG-Lekeryd-7D75"),
+  contactFrame(0x7d, 2, 2, "SE-JKG-Lindby-7D75"),
   contactFrame(0xaa, 1, 0, "SE-JKG-LouHome-AA04"),
   contactFrame(0xf4, 2, 0xff, "SE-JKG-LOUTEST"),
-  contactFrame(0x30, 3, 1, "Rabbitwalker BBS"),
-  contactFrame(0x01, 2, 1, "se-jkg-gräshagen"),
+  contactFrame(0x30, 3, 1, "Exempel BBS"),
+  contactFrame(0x01, 2, 1, "se-jkg-björkhult"),
 ];
 
 // A companion behind a pipe: 04 answered by 02 n, the contacts, 04 (or by `answer`); pushes mixed in.
@@ -47,7 +47,7 @@ test("CFG-31c: the contacts are read with 04 alone, every contact kept", async (
   const r = await readContacts(link);
   assert.equal(r.state, "ok");
   assert.deepEqual(written, ["04"], "nothing but CMD_GET_CONTACTS");
-  assert.deepEqual(r.value.map((c) => [c.name, c.type]), [["SE-JKG-Lekeryd-7D75", 2], ["SE-JKG-LouHome-AA04", 1], ["SE-JKG-LOUTEST", 2], ["Rabbitwalker BBS", 3], ["se-jkg-gräshagen", 2]]);
+  assert.deepEqual(r.value.map((c) => [c.name, c.type]), [["SE-JKG-Lindby-7D75", 2], ["SE-JKG-LouHome-AA04", 1], ["SE-JKG-LOUTEST", 2], ["Exempel BBS", 3], ["se-jkg-björkhult", 2]]);
 });
 
 test("CFG-31c: an error or no end is unreadable, not an empty list", async () => {
@@ -67,8 +67,8 @@ test("CFG-31c: the list holds repeaters only, by name whatever the case, with th
   await link.open();
   const list = repeaterList((await readContacts(link)).value);
   assert.deepEqual(list.map((r) => [r.name, r.short, r.hops]), [
-    ["se-jkg-gräshagen", "01020304", 1],
-    ["SE-JKG-Lekeryd-7D75", "7D7E7F80", 2],
+    ["se-jkg-björkhult", "01020304", 1],
+    ["SE-JKG-Lindby-7D75", "7D7E7F80", 2],
     ["SE-JKG-LOUTEST", "F4F5F6F7", -1],
   ]);
   assert.equal(list[0].key.length, 64);
@@ -94,10 +94,10 @@ test("CFG-31c: the path in words, sv and en", () => {
 });
 
 test("CFG-31c: search by name or by key", () => {
-  const list = repeaterList([{ publicKey: "7D75335D" + "00".repeat(28), type: 2, name: "SE-JKG-Lekeryd-7D75", hops: 2 },
+  const list = repeaterList([{ publicKey: "7D75AAAA" + "00".repeat(28), type: 2, name: "SE-JKG-Lindby-7D75", hops: 2 },
     { publicKey: "F415473D" + "11".repeat(28), type: 2, name: "SE-JKG-LOUTEST", hops: -1 }]);
-  assert.deepEqual(searchRepeaters(list, "").map((r) => r.name), ["SE-JKG-Lekeryd-7D75", "SE-JKG-LOUTEST"]);
-  assert.deepEqual(searchRepeaters(list, "  lekeryd ").map((r) => r.name), ["SE-JKG-Lekeryd-7D75"]);
+  assert.deepEqual(searchRepeaters(list, "").map((r) => r.name), ["SE-JKG-Lindby-7D75", "SE-JKG-LOUTEST"]);
+  assert.deepEqual(searchRepeaters(list, "  lindby ").map((r) => r.name), ["SE-JKG-Lindby-7D75"]);
   assert.deepEqual(searchRepeaters(list, "f415 47").map((r) => r.name), ["SE-JKG-LOUTEST"], "a key with a space");
   assert.deepEqual(searchRepeaters(list, "473d").map((r) => r.name), ["SE-JKG-LOUTEST"]);
   assert.deepEqual(searchRepeaters(list, "zz"), []);
@@ -126,9 +126,9 @@ test("CFG-31j: same-name repeaters are marked and listed newest advert first; a 
   const list = repeaterList([
     { publicKey: "F415473D" + "11".repeat(28), type: 2, name: "SE-JKP-LOUTEST", hops: 0, lastAdvert: now - 2 * 86400 },
     { publicKey: "7AF720A8" + "22".repeat(28), type: 2, name: "se-jkp-loutest", hops: -1, lastAdvert: now - 600 },
-    { publicKey: "0106809E" + "33".repeat(28), type: 2, name: "SE-JKG-Gräshagen", hops: 1, lastAdvert: now },
+    { publicKey: "0106BBBB" + "33".repeat(28), type: 2, name: "SE-JKG-Björkhult", hops: 1, lastAdvert: now },
   ]);
-  assert.deepEqual(list.map((r) => [r.short, r.twin]), [["0106809E", false], ["7AF720A8", true], ["F415473D", true]]);
+  assert.deepEqual(list.map((r) => [r.short, r.twin]), [["0106BBBB", false], ["7AF720A8", true], ["F415473D", true]]);
   // No advert stored sorts last among the twins.
   const none = repeaterList([{ publicKey: "AA".repeat(32), type: 2, name: "x", hops: 0 }, { publicKey: "BB".repeat(32), type: 2, name: "x", hops: 0, lastAdvert: 5 }]);
   assert.deepEqual(none.map((r) => r.short), ["BBBBBBBB", "AAAAAAAA"]);

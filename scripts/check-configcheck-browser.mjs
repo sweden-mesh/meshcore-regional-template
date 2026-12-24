@@ -35,10 +35,10 @@ const BEACON = "https://beacon.meshcoresverige.se/api/v1";
 // (exampleNational's params.map), the one other origin the page may ask. The tiles are fetched for real.
 const TILES = new URL(readFileSync(new URL("../hugo.toml", import.meta.url), "utf8").match(/style_light = "([^"]+)"/)[1]).origin;
 const KEY = "f415473dd701a5b949a039991c672fcf119c564799f0ade1e1b73150696f66a7";
-const ID = "253241d6-5e4a-45bd-851c-904636e7a337";
+const ID = "ce47fe54-bf1c-447e-ba25-1dd3e7f7a1e7";
 const fixture = (f) => readFileSync(new URL(`../tests/data/configcheck-beacon-${f}.json`, import.meta.url), "utf8");
 const BEACON_ANSWERS = { [`/nodes?pubkey=${KEY}`]: fixture("lookup"), [`/nodes/${ID}/neighbors`]: fixture("neighbors"),
-  [`/nodes/${ID}/observations?limit=200`]: fixture("observations"), "/packets/f8179e7706ca2ae5": fixture("packet") };
+  [`/nodes/${ID}/observations?limit=200`]: fixture("observations"), "/packets/d5d75effb7f48fc1": fixture("packet") };
 const shots = process.argv.includes("--shots") ? process.argv[process.argv.indexOf("--shots") + 1] : null;
 if (shots) mkdirSync(shots, { recursive: true });
 const mod = await import(process.env.PUPPETEER || "puppeteer");
@@ -169,8 +169,8 @@ function fakeSerial() {
   const contact = (first, type, plen, name, ago = 0) => Uint8Array.from([3, ...Array.from({ length: 32 }, (_, i) => (first + i) & 0xff), type, 0, plen,
     ...new Array(64).fill(0), ...pad(name, 32), ...(ago ? u32(Math.floor(Date.now() / 1000) - ago) : [0, 0, 0, 0]), ...new Array(12).fill(0)]);
   // CFG-31j: LOUTEST twice, as on 2026-12-22: the key heard three hours ago and a stale one from three days back.
-  const CONTACTS = [contact(0x7d, 2, 2, "SE-JKG-Lekeryd-7D75"), contact(0xaa, 1, 0, "SE-JKG-LouHome-AA04"), contact(0x7a, 2, 0xff, "SE-JKG-LOUTEST", 3 * 86400),
-    contact(0xf4, 2, 0xff, "SE-JKG-LOUTEST", 3 * 3600), contact(0x30, 3, 1, "Rabbitwalker BBS"), contact(0x01, 2, 1, "se-jkg-gräshagen")];
+  const CONTACTS = [contact(0x7d, 2, 2, "SE-JKG-Lindby-7D75"), contact(0xaa, 1, 0, "SE-JKG-LouHome-AA04"), contact(0x7a, 2, 0xff, "SE-JKG-LOUTEST", 3 * 86400),
+    contact(0xf4, 2, 0xff, "SE-JKG-LOUTEST", 3 * 3600), contact(0x30, 3, 1, "Exempel BBS"), contact(0x01, 2, 1, "se-jkg-björkhult")];
   window.__ccContacts = CONTACTS;   // CFG-32: a scenario may lengthen a path (byte 35)
   // CFG-31h: the companion's queue, kept as the lou fork keeps it: a message leaves only when the app asks for the
   // next one, and APP_START starts that afresh. __ccMsg(text): a message from the chat contact LouHome.
@@ -501,7 +501,7 @@ async function run(path, width, full, dark = false, lan = null, pos = null, noMa
   await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }, { name: "prefers-reduced-motion", value: dark ? "reduce" : "no-preference" }]);
   await page.waitForFunction(() => document.querySelectorAll("#cc-heard-body li").length === 7, { timeout: 10000 });
   const heard = await page.$eval("#cc-heard-body", (e) => e.textContent);
-  ok(/Norrängen-7016/.test(heard) && /LouHome-AA04/.test(heard) && /12,75 dB|12\.75 dB/.test(heard) && !/LOUTEST:/.test(heard), `${width}: Beacon's neighbours and the advert's hearings, its own observer left out`);
+  ok(/Rosenhult-99AC/.test(heard) && /LouHome-AA04/.test(heard) && /12,75 dB|12\.75 dB/.test(heard) && !/LOUTEST:/.test(heard), `${width}: Beacon's neighbours and the advert's hearings, its own observer left out`);
   ok(beacon.length === 4 && beacon.every((p) => Object.hasOwn(BEACON_ANSWERS, p)), `${width}: Beacon asked four times, with the public key only: ${beacon.join(" ")}`);
   await page.$eval("#cc-heard", (e) => e.scrollIntoView());
   await shot("1-report");
@@ -958,7 +958,7 @@ async function runCompanion(road, en, variant = "") {
   const items = () => [...document.querySelectorAll("#cc-remote-list li")].map((li) => li.textContent.replace(/\s+/g, " ").trim());
   const listed = await page.evaluate(items);
   const sv = !en;
-  ok(listed.length === 4 && /^se-jkg-gräshagen 01020304 (direkt|direct), 1 (hopp|hop)$/.test(listed[0]) && /^SE-JKG-Lekeryd-7D75 7D7E7F80 (direkt, 2 hopp|direct, 2 hops)$/.test(listed[1]),
+  ok(listed.length === 4 && /^se-jkg-björkhult 01020304 (direkt|direct), 1 (hopp|hop)$/.test(listed[0]) && /^SE-JKG-Lindby-7D75 7D7E7F80 (direkt, 2 hopp|direct, 2 hops)$/.test(listed[1]),
     `${tag}: the repeaters, by name, key and path; no room, no chat: ${JSON.stringify(listed)}`);
   // CFG-31j: the two LOUTEST contacts told apart by their last advert, the one heard last first; a lone name has none.
   ok((sv ? /^SE-JKG-LOUTEST F4F5F6F7 ingen väg: inloggningen floodas, senaste advert för 3 h sedan$/ : /^SE-JKG-LOUTEST F4F5F6F7 no path: the login floods, last advert 3 h ago$/).test(listed[2])
@@ -966,14 +966,14 @@ async function runCompanion(road, en, variant = "") {
     && !/advert/.test(listed[0] + listed[1]), `${tag}: same-name repeaters by their last advert, newest first: ${JSON.stringify(listed.slice(2))}`);
   const missing = await page.$eval("#cc-remote-missing", (x) => ({ text: x.textContent, shown: x.checkVisibility() }));
   ok(missing.shown && /advert/.test(missing.text) && /(MeshCore-appen|MeshCore app)/.test(missing.text), `${tag}: what to do when the repeater is missing: ${missing.text}`);
-  await page.type("#cc-remote-search", "lekeryd");
+  await page.type("#cc-remote-search", "lindby");
   const byName = await page.evaluate(items);
   await page.$eval("#cc-remote-search", (x) => { x.value = ""; });
   await page.type("#cc-remote-search", "f4f5");
   const byKey = await page.evaluate(items);
   await page.type("#cc-remote-search", "zz");
   const none = await page.evaluate(() => ({ n: document.querySelectorAll("#cc-remote-list li").length, empty: document.getElementById("cc-remote-empty").textContent, shown: !document.getElementById("cc-remote-empty").hidden }));
-  ok(byName.length === 1 && byName[0].startsWith("SE-JKG-Lekeryd") && byKey.length === 1 && byKey[0].startsWith("SE-JKG-LOUTEST") && none.n === 0 && none.shown && none.empty.length > 5,
+  ok(byName.length === 1 && byName[0].startsWith("SE-JKG-Lindby") && byKey.length === 1 && byKey[0].startsWith("SE-JKG-LOUTEST") && none.n === 0 && none.shown && none.empty.length > 5,
     `${tag}: search by name, by key, and no match: ${JSON.stringify([byName, byKey, none])}`);
   await page.$eval("#cc-remote-search", (x) => { x.value = ""; x.dispatchEvent(new Event("input")); });
   await page.click("#cc-remote-list li:nth-child(3) input");

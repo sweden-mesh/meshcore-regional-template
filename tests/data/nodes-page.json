@@ -1,14 +1,14 @@
 {
  "items": [
   {
-   "id": "52e4a5fb-620c-42e8-a849-7e285e394d9b",
-   "publicKey": "d3d5cb22269f2592ab41a734d15d1622389ed921440edbeab85c5bf4a294405b",
+   "id": "1146bc66-8789-4286-b973-a751f55375df",
+   "publicKey": "d3d0c02c3b05c0ba4e8a2a340cde88cd9c63e498109684e141839daf8d3786c3",
    "nodeType": 2,
    "nodeTypeName": "repeater",
-   "name": "SKYNET 5330 MUNKEBO",
+   "name": "SE-JKP-Ulvhult",
    "isObserver": false,
-   "lat": 55.456135,
-   "lng": 10.546938,
+   "lat": 57.94179,
+   "lng": 14.36094,
    "iatas": [
     {
      "iata": "MMX",
@@ -46,14 +46,14 @@
    "possiblyForeign": true
   },
   {
-   "id": "67eb2b89-f69d-42ed-bd41-05aed62c988a",
-   "publicKey": "38fea5b0c9ba00f58a0ff58a364ca4962cd8e99b1739a9d4e8356089cceb7c3e",
+   "id": "d273f38e-930a-41cd-9bd0-e67074d0a9dd",
+   "publicKey": "3889e649ea81d6c8c928b9624036aa4a8a96f8a93058d8afb7818b2aa9fde44f",
    "nodeType": 2,
    "nodeTypeName": "repeater",
-   "name": "SE1290-VAE01-OffGrid-JH",
+   "name": "SE-JKP-Tallmon",
    "isObserver": false,
-   "lat": 55.999803,
-   "lng": 14.088757,
+   "lat": 57.98281,
+   "lng": 14.35973,
    "radio": "869.618,62.5,8",
    "iatas": [
     {
@@ -108,7 +108,7 @@
  ],
  "nextCursor": 1794494961937,
  "hasMore": true,
- "nextPageCursor": "v1:1794494961937956:67eb2b89-f69d-42ed-bd41-05aed62c988a",
+ "nextPageCursor": "v1:1794494961937956:d273f38e-930a-41cd-9bd0-e67074d0a9dd",
  "sort": "lastSeen",
  "order": "desc"
 }
