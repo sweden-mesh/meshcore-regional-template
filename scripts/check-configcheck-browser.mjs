@@ -784,7 +784,7 @@ async function runFresh(width, dark, en, noMap = false, noIata = false) {
     `${tag}: ${noIata ? "no mqtt line, MQTT said to stay off" : "set mqtt.iata JKG, no note"}: ${warns}`);
   ok(cmds.includes("set advert.interval 0"), `${tag}: the zero-hop advert turned off`);
   if (noIata) { ok(!errors.length, `${tag}: no errors: ${errors.join(" | ")}`); await page.close(); return; }
-  ok(!(await page.evaluate(() => window.__cc.log.some((c) => !c.startsWith("get ") && !["ver", "board", "region", "region home", "region default", "region beacon"].includes(c)))), `${tag}: nothing sent before the confirm`);
+  ok(!(await page.evaluate(() => window.__cc.log.some((c) => !c.startsWith("get ") && !["ver", "board", "clock", "region", "region home", "region default", "region beacon"].includes(c)))), `${tag}: nothing sent before the confirm`);
   await shot("2-confirm");
   await page.click("#cc-quick-yes");
   await page.waitForFunction(() => !document.getElementById("cc-after-step").hidden, { timeout: 30000 });
