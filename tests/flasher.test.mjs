@@ -80,12 +80,13 @@ test("hosted.json per lineage: each image from its own path, gdpr not offered, t
   assert.equal(imageUrl("https://fw.example/", index, pick(index, "heltec_v4", "observer-ar", false)), "https://fw.example/fw/v1.18.0-lou-18/heltec_v4_repeater_observer_mqtt-ar.bin");
 });
 
-// The ESP32 flasher is a copy of the firmware page's flasher.js (sweden-mesh/firmware 7e8ae7b),
-// changed in one place: the esptool-js URL comes from the page. Pinned so the two cannot drift.
+// The ESP32 flasher is a copy of the firmware page's flasher.js (sweden-mesh/firmware 7e8ae7b), changed in two
+// places: the esptool-js URL comes from the page, and a download without a connection is said as one, as there.
+// Pinned so the two cannot drift.
 test("esp32.js is the firmware page's flasher.js but for the esptool URL", () => {
   const src = readFileSync(new URL("../assets/js/flasher/esp32.js", import.meta.url), "utf8");
   const back = src.replace(/\/\/ The vendored esptool-js bundle; the template passes its fingerprinted URL \(setEsptool\)\.\nlet ESPTOOL = "";\nexport function setEsptool\(url\)\{ ESPTOOL = url; \}/, "const ESPTOOL = './vendor/esptool-js-0.7.0/bundle.js';");
-  assert.equal(createHash("sha256").update(back).digest("hex"), "85598e31151c7c57ca9cd3d39f683a9fc66e9712b796339ac632d95ecfe28ecd");
+  assert.equal(createHash("sha256").update(back).digest("hex"), "187f01b71975b88dbaefa9b67d1467bc3c95232ff2e618f3ac665516848a2239");
   const bundle = readFileSync(new URL("../assets/lib/esptool-js-0.7.0/bundle.js", import.meta.url));
   assert.equal(bundle.length, 313171);
 });
@@ -136,6 +137,27 @@ test("the page: one flashing at a time, and the port is asked for once per click
     await first;
     assert.equal(el("[data-status]").textContent, "fl_noport");
     assert.equal(go.disabled, false);
+    // nRF52: the port is asked for before the download, while the click still counts.
+    let fetched = 0;
+    globalThis.fetch = async () => { fetched += 1; throw new TypeError("Failed to fetch"); };
+    board.value = "RAK_4631";
+    board.on.change();
+    const second = go.on.click();
+    await tick();
+    assert.deepEqual([asked, fetched], [2, 0]);
+    choose(new DOMException("No port selected by the user.", "NotFoundError"));
+    await second;
+    assert.equal(fetched, 0);
+    // A board in its bootloader needs no port yet; a download without a connection is said as one.
+    el("#fl-inboot").checked = true;
+    await go.on.click();
+    assert.deepEqual([asked, fetched], [2, 1]);
+    assert.equal(el("[data-status]").textContent, "fl_fetch_fail");
+    // A file that is not the one in the index stops before the board is touched.
+    globalThis.fetch = async () => new Response("other bytes");
+    await go.on.click();
+    assert.equal(el("[data-status]").textContent, "fl_sha");
+    assert.equal(asked, 2);
   } finally {
     for (const [k, d] of Object.entries(kept)) d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k];
   }

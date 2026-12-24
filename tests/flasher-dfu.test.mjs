@@ -128,6 +128,16 @@ test("touch: a board that is gone before its port is closed has restarted, which
   await touch(touchPort({ close: async () => { throw new Error("The device has been lost."); } }), async () => {});
 });
 
+test("touch: a port that opens after the limit is a fault, and is closed so the next try can have it", async () => {
+  let opened;
+  const p = touchPort({ open: () => new Promise((r) => { opened = r; }) });
+  await assert.rejects(touch(p, async () => {}, 5), /dfu-timeout/);
+  assert.deepEqual(p.calls, []);
+  opened();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(p.calls, ["close"]);
+});
+
 test("touch: a port another program holds is a fault", async () => {
   await assert.rejects(touch(touchPort({ open: async () => { throw new Error("Failed to open serial port."); } }), async () => {}), /Failed to open/);
 });

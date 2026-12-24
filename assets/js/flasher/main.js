@@ -139,16 +139,18 @@ function start(root) {
         const port = await navigator.serial.requestPort();
         await flashEsp32({ port, img, url, fresh, t: (k, v) => t(k.replace(/\./g, "_"), v), onStep: step, onProgress: (f) => { bar.value = f; }, onLog: (l) => { log.textContent += l; } });
       } else {
+        restarted = q("#fl-inboot").checked;
+        // Before the download: the browser opens its port window only a few seconds after the click.
+        const app = restarted ? null : await navigator.serial.requestPort();
         step(t("fl_fetch"));
-        const r = await fetch(url, { cache: "no-cache" });
+        const lost = () => { throw new Error(t("fl_fetch_fail", { status: "offline" })); };
+        const r = await fetch(url, { cache: "no-cache" }).catch(lost);
         if (!r.ok) throw new Error(t("fl_fetch_fail", { status: r.status }));
-        const bytes = new Uint8Array(await r.arrayBuffer());
+        const bytes = new Uint8Array(await r.arrayBuffer().catch(lost));
         step(t("fl_check"));
         if (await sha256(bytes) !== img.sha256) throw new Error(t("fl_sha"));
         const pkg = await readPackage(bytes);
-        restarted = q("#fl-inboot").checked;
-        if (!restarted) {
-          const app = await navigator.serial.requestPort();
+        if (app) {
           step(t("fl_touch"));
           await touch(app);
           restarted = true;
