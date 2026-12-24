@@ -5,13 +5,14 @@ description: "Vad sweden-mesh:s lou-firmware är, vilka varianter som finns (aut
 weight: 45
 group: repeater
 date: 2026-11-12
-lastmod: 2026-12-23
+lastmod: 2026-12-24
 ---
 
 Utöver MeshCore-projektets egen firmware finns lou: firmware för repeatrar och companions som byggs av
 [sweden-mesh](https://github.com/sweden-mesh) för de svenska näten. Den bygger på
 MeshCore och lägger till funktioner som hjälper nätet att mäta sig självt. Allt annat fungerar som
-i vanlig MeshCore, och noder med och utan lou pratar med varandra som vanligt.
+i vanlig MeshCore, och noder med och utan lou pratar med varandra som vanligt. Hur lou skiljer sig från
+andra firmware ser du i [Jämför firmware](../jamfor-firmware/).
 
 Den senaste släppta versionen är `v1.19.0-lou-22`, byggd på MeshCore 1.19.0.
 

@@ -387,6 +387,9 @@ div.hero-actions { overflow: clip; overflow-clip-margin: 4px; }
 .prose .table-wrap { display: flex; overflow-x: auto; margin: 1rem 0; }
 .prose .table-wrap > table { margin: 0; }
 .wide-tables .prose .table-wrap > table { flex: 1; } /* front matter wideTables: tables as wide as the text (B-336i) */
+@media (max-width: 48em) { /* front matter stickyNames: the row names stay in view while the table scrolls sideways */
+  .sticky-names .prose .table-wrap :is(th, td):first-child { position: sticky; inset-inline-start: 0; background: var(--bg); min-width: 6.5rem; }
+}
 /* A soft shadow at an edge with more table beyond it, driven by the scroll position; browsers
    without scroll-driven animations show none and keep the scrollbar as the cue. */
 .table-wrap::before, .table-wrap::after { content: ""; position: sticky; flex: none; inline-size: .75rem; z-index: 1; pointer-events: none; opacity: 0; animation: table-shadow linear both; animation-timeline: scroll(self inline); }
