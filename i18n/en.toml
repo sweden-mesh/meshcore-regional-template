@@ -1187,12 +1187,16 @@ other = "Log"
 other = "Restarting the board in update mode…"
 [fl_pick_boot]
 other = "Press Choose the port again and pick the board's new port."
+[fl_start]
+other = "Everything is sent. Checking that the board starts. Leave the cable in and do not press reset."
 [fl_done]
 other = "Done. The board restarts with the new firmware."
 [fl_after]
 other = "Set the node up now: [guided settings]({{ .Wizard }}) over the same cable."
 [fl_after_mesh]
 other = "Remote control needs two lines on the console: `set cmd.pubkey <your public key>` and `set cmd on`. The wizard sends them if you tick Remote control. Then add the node in [mccontrol](https://mccontrol.meshcoresverige.se) by its public key."
+[fl_nopick]
+other = "No port was chosen. Double-press reset, tick that the board is in update mode, and flash again."
 [fl_noport]
 other = "No port was chosen."
 [fl_index_fail]
@@ -1228,7 +1232,7 @@ other = "The board has no app slot at 0x10000: it runs something other than Mesh
 [fl_toobig]
 other = "The file ({size} bytes) does not fit the board's app slot ({app} bytes). Choose New install."
 [dfu_timeout]
-other = "The bootloader does not answer. Double-press reset, tick that the board is in update mode and try again."
+other = "The board does not answer. Close other programs that use the port. Double-press reset, tick that the board is in update mode and try again."
 [dfu_closed]
 other = "The transfer was cut off. The board keeps no firmware until it is done again: double-press reset, tick that the board is in update mode, and flash again."
 [dfu_not_started]

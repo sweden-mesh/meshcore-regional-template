@@ -50,6 +50,18 @@ export const meshOnly = (key) => key === "core-rc" || key === "core-arrc";
 // from before has only the release folder `base`.
 export const imageUrl = (flashIndex, index, img) => new URL(img.path || index.base + img.file, flashIndex).href;
 
+// The text for what stopped the flashing, or null when the error says it itself. The browser's own error
+// (the cable came out, another program has the port) is not written for the person. A board that has
+// begun to take the file has no firmware, and one that has restarted waits: both need the way out.
+export function errorKey(e, { family, writing = false, restarted = false }) {
+  if (e?.name === "NotFoundError") return restarted ? "fl_nopick" : "fl_noport";
+  const own = /^dfu-/.test(e?.message || "");
+  if (!own && !(e instanceof DOMException)) return null;
+  if (family === "esp32") return "fl_noanswer";
+  if (own && e.message !== "dfu-timeout") return e.message.replace(/-/g, "_");
+  return writing ? "dfu_closed" : "dfu_timeout";
+}
+
 // The page ---------------------------------------------------------------------------------------
 
 const root = globalThis.document?.getElementById("flasher");
@@ -64,7 +76,7 @@ function start(root) {
   const hasSerial = "serial" in navigator;
   q("[data-noserial]").hidden = hasSerial;
 
-  let index = null;
+  let index = null, busy = false;
   const board = q("#fl-board"), variant = q("[data-variants]"), modeBox = q("[data-mode]"), go = q("#fl-go");
   const status = q("[data-status]"), bar = q("progress"), log = q("[data-log]"), dl = q("[data-download]");
   const step = (text) => { status.textContent = text; log.textContent += text + "\n"; };
@@ -94,7 +106,7 @@ function start(root) {
     q("[data-nrf]").hidden = fam !== "nrf52";
     q("[data-newwarn]").hidden = !(fam === "esp32" && current().fresh);
     const now = current().img;
-    go.disabled = !now || !hasSerial;
+    go.disabled = busy || !now || !hasSerial;
     dl.hidden = !now;
     if (now) { dl.href = imageUrl(flashIndex, index, now); dl.textContent = t("fl_download", { file: now.file }); }
   };
@@ -115,13 +127,15 @@ function start(root) {
 
   go.addEventListener("click", async () => {
     const { img, fresh, key } = current();
-    if (!img) return;
+    if (!img || busy) return;
     if (fresh && !confirm(t("fl_new_confirm"))) return;
-    go.disabled = true; log.textContent = ""; bar.value = 0; bar.hidden = false;
+    const again = q("[data-again]"), family = familyOf(img.mcu);
+    let writing = false, restarted = false;
+    busy = go.disabled = true; log.textContent = ""; bar.value = 0; bar.hidden = false;
     q("[data-done]").hidden = true; q("[data-done-mesh]").hidden = true;
     try {
       const url = imageUrl(flashIndex, index, img);
-      if (familyOf(img.mcu) === "esp32") {
+      if (family === "esp32") {
         const port = await navigator.serial.requestPort();
         await flashEsp32({ port, img, url, fresh, t: (k, v) => t(k.replace(/\./g, "_"), v), onStep: step, onProgress: (f) => { bar.value = f; }, onLog: (l) => { log.textContent += l; } });
       } else {
@@ -132,31 +146,32 @@ function start(root) {
         step(t("fl_check"));
         if (await sha256(bytes) !== img.sha256) throw new Error(t("fl_sha"));
         const pkg = await readPackage(bytes);
-        if (!q("#fl-inboot").checked) {
+        restarted = q("#fl-inboot").checked;
+        if (!restarted) {
           const app = await navigator.serial.requestPort();
           step(t("fl_touch"));
           await touch(app);
+          restarted = true;
           await new Promise((res) => setTimeout(res, 1500));
         }
         step(t("fl_pick_boot"));
-        const again = q("[data-again]");
         again.hidden = false;
         const port = await new Promise((res, rej) => {
-          again.onclick = () => navigator.serial.requestPort().then(res, rej);
+          again.onclick = () => { again.hidden = true; navigator.serial.requestPort().then(res, rej); };
         });
-        again.hidden = true;
         step(t("fl_write"));
-        await flashDfu(port, pkg, { progress: (s, n) => { bar.value = n ? s / n : 0; } });
+        await flashDfu(port, pkg, { onSent: () => step(t("fl_start")), progress: (s, n) => { writing = true; bar.value = n ? s / n : 0; } });
       }
       bar.value = 1;
       step(t("fl_done"));
       q("[data-done]").hidden = false;
       q("[data-done-mesh]").hidden = !meshOnly(key);
     } catch (e) {
-      const k = String(e?.message || "").replace(/-/g, "_");
-      step(e?.name === "NotFoundError" ? t("fl_noport") : T[k] ? t(k) : String(e?.message || e));
+      const k = errorKey(e, { family, writing, restarted });
+      step(k ? t(k) : String(e?.message || e));
     } finally {
-      go.disabled = false;
+      busy = false;
+      render();
     }
   });
 }

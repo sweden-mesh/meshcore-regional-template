@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { boards, variants, pick, imageUrl, familyOf, meshOnly } from "../assets/js/flasher/main.js";
+import { boards, variants, pick, imageUrl, familyOf, meshOnly, errorKey } from "../assets/js/flasher/main.js";
 
 // A slice of the hosted index (fw/hosted.json, lou-18).
 const index = {
@@ -88,4 +88,55 @@ test("esp32.js is the firmware page's flasher.js but for the esptool URL", () =>
   assert.equal(createHash("sha256").update(back).digest("hex"), "85598e31151c7c57ca9cd3d39f683a9fc66e9712b796339ac632d95ecfe28ecd");
   const bundle = readFileSync(new URL("../assets/lib/esptool-js-0.7.0/bundle.js", import.meta.url));
   assert.equal(bundle.length, 313171);
+});
+
+test("what stopped the flashing is said for a person, by how far the board had come", () => {
+  const nrf = (e, at = {}) => errorKey(e, { family: "nrf52", ...at });
+  const gone = new DOMException("The device has been lost.", "NetworkError");
+  const cancelled = new DOMException("No port selected by the user.", "NotFoundError");
+  assert.equal(nrf(cancelled), "fl_noport");
+  assert.equal(nrf(cancelled, { restarted: true }), "fl_nopick");
+  assert.equal(errorKey(cancelled, { family: "esp32" }), "fl_noport");
+  assert.equal(nrf(gone), "dfu_timeout");
+  assert.equal(nrf(gone, { restarted: true, writing: true }), "dfu_closed");
+  assert.equal(nrf(new Error("dfu-timeout")), "dfu_timeout");
+  assert.equal(nrf(new Error("dfu-timeout"), { writing: true }), "dfu_closed");
+  assert.equal(nrf(new Error("dfu-not-started"), { writing: true }), "dfu_not_started");
+  assert.equal(errorKey(gone, { family: "esp32" }), "fl_noanswer");
+  assert.equal(nrf(new Error("The file could not be fetched (404).")), null);
+  assert.equal(errorKey(undefined, { family: "esp32" }), null);
+});
+
+// The page itself, with stand-ins for its elements and for the serial port.
+test("the page: one flashing at a time, and the port is asked for once per click", async () => {
+  const els = new Map();
+  const el = (s) => els.get(s) || els.set(s, { hidden: false, disabled: false, textContent: "", innerHTML: "", value: "", checked: false, on: {},
+    addEventListener(k, f) { this.on[k] = f; }, querySelector: () => ({ value: "core-ar" }), querySelectorAll: () => [{ checked: true, value: "core-ar" }] }).get(s);
+  let asked = 0, choose;
+  const said = { document: { getElementById: () => ({ dataset: { t: "{}", index: "https://fw.example/", esptool: "" }, querySelector: el }) },
+    navigator: { serial: { requestPort: () => { asked += 1; return new Promise((_, rej) => { choose = rej; }); } } },
+    fetch: async () => ({ ok: true, json: async () => index }) };
+  const kept = Object.fromEntries(Object.keys(said).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  for (const [k, value] of Object.entries(said)) Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  const tick = () => new Promise((r) => setTimeout(r, 5));
+  try {
+    await import("../assets/js/flasher/main.js?page");
+    await tick();
+    const go = el("#fl-go"), board = el("#fl-board");
+    board.value = "heltec_v4";
+    board.on.change();
+    assert.equal(go.disabled, false);
+    const first = go.on.click();
+    assert.equal(go.disabled, true);
+    board.on.change(); // another choice while it runs must not open the button
+    assert.equal(go.disabled, true);
+    await go.on.click();
+    assert.equal(asked, 1);
+    choose(new DOMException("No port selected by the user.", "NotFoundError"));
+    await first;
+    assert.equal(el("[data-status]").textContent, "fl_noport");
+    assert.equal(go.disabled, false);
+  } finally {
+    for (const [k, d] of Object.entries(kept)) d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k];
+  }
 });

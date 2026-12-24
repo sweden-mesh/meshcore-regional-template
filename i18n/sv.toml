@@ -1184,12 +1184,16 @@ other = "Logg"
 other = "Startar om kortet i uppdateringsläge…"
 [fl_pick_boot]
 other = "Tryck på Välj porten igen och välj kortets nya port."
+[fl_start]
+other = "Allt är skickat. Kontrollerar att kortet startar. Låt kabeln sitta kvar och tryck inte på reset."
 [fl_done]
 other = "Klart. Kortet startar om med den nya firmwaren."
 [fl_after]
 other = "Ställ in noden nu: [guidade inställningar]({{ .Wizard }}) över samma kabel."
 [fl_after_mesh]
 other = "Fjärrstyrningen behöver två rader i konsolen: `set cmd.pubkey <din publika nyckel>` och `set cmd on`. Guiden skickar dem om du kryssar i Fjärrstyrning. Lägg sedan till noden i [mccontrol](https://mccontrol.meshcoresverige.se) med nodens publika nyckel."
+[fl_nopick]
+other = "Ingen port valdes. Dubbeltryck på reset, kryssa i att kortet står i uppdateringsläge och flasha igen."
 [fl_noport]
 other = "Ingen port valdes."
 [fl_index_fail]
@@ -1225,7 +1229,7 @@ other = "Kortet har ingen programplats på 0x10000: det kör något annat än Me
 [fl_toobig]
 other = "Filen ({size} byte) får inte plats i kortets programplats ({app} byte). Välj Ny installation."
 [dfu_timeout]
-other = "Bootloadern svarar inte. Dubbeltryck på reset, kryssa i att kortet står i uppdateringsläge och försök igen."
+other = "Kortet svarar inte. Stäng andra program som använder porten. Dubbeltryck på reset, kryssa i att kortet står i uppdateringsläge och försök igen."
 [dfu_closed]
 other = "Överföringen avbröts. Kortet har ingen firmware förrän den görs om: dubbeltryck på reset, kryssa i att kortet står i uppdateringsläge och flasha igen."
 [dfu_not_started]
