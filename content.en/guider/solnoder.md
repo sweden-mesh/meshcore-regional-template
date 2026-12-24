@@ -150,8 +150,8 @@ Want to work out a different panel or a different number of cells? Use
 [the solar calculator](/wizard/solcell/): choose tree line, board and firmware, and drag the sliders.
 
 Everything here applies to lithium-ion, 18650 cells or LiPo. LiFePO4 lasts more cycles and lead-acid
-can be charged below freezing, but LiFePO4 sits below the voltage the nRF52 boards start at and needs
-a different charger, and lead-acid needs about two and a half times as much battery and weighs many
+can be charged below freezing, but LiFePO4 needs a different charger from the one in this guide and sits
+below the voltage some nRF52 boards start at, and lead-acid needs about two and a half times as much battery and weighs many
 times more. The reasons are in [the method description](/wizard/solcell/metod/#litiumjon).
 
 ### By battery capacity {#efter-batteriets-kapacitet}

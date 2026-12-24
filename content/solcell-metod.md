@@ -442,7 +442,7 @@ behov [mAh] = nivå [Ah] / (0.92 × 0.85 × 0.90) / (1 − 0.03 × D/30) × 1000
 | Faktor | Värde | Betydelse | Grund | Riktning |
 |---|---|---|---|---|
 | Kyla | 0,92 | Kapacitet kvar med cellen vid −20 °C vid den här mycket låga strömmen | Vid så låga strömmar bestäms förlusten av cellens tomgångsspänning, inte dess resistans (Ji, Zhang och Wang 2013, cell vid C/1000 och −20 °C). −20 °C är ungefär mediannatten med lägst temperatur en vinter vid Jönköpings flygplats. | Försiktig i söder, optimistisk i norra inlandet (B.12) |
-| Användbart fönster | 0,85 | Andel av kapaciteten mellan fullt (4,2 V) och 3,4 V | Bedömning ur urladdningskurvorna för LG MJ1 och Samsung 35E, som ger cirka 88–90 % över 3,4 V. 3,4 V är en planeringsgräns strax över 3,3 V, exempelgränsen för omstartsspärr i MeshCores dokumentation om strömhantering på nRF52. | Endera |
+| Användbart fönster | 0,85 | Andel av kapaciteten mellan fullt (4,2 V) och 3,4 V | Bedömning ur urladdningskurvorna för LG MJ1 och Samsung 35E, som ger cirka 88–90 % över 3,4 V. 3,4 V är en planeringsgräns. Under den finns bara 10–12 % kvar, och många nRF52-kort med MeshCore 1.12–1.17 som startar om under 3,3 V kommer inte igång igen. | Endera |
 | Åldrande | 0,90 | Kapacitet kvar batteriets tredje vinter | Bedömning | Optimistisk efter tredje vintern |
 | Självurladdning | 3 % per månad | Förlust under episoden på D dygn | Battery University: cirka 2 % per månad vid 0 °C och halv laddning, cirka 6 % vid full laddning. | Troligen försiktig vid låg temperatur |
 
@@ -799,9 +799,12 @@ har mest energi per kilo. Beslutat 2026-11-17 (B-295); ingen tabell ändrades av
 **Vad LiFePO4 har för sig.** Den tål tusentals djupa cykler [PSL], [EVE], är svårare att få att
 brinna och behåller kapaciteten bra i kyla enligt tillverkarnas siffror. Men en solnod gör en djup
 cykel om året, så livslängden spelar liten roll, och den laddar lika lite som litiumjon under 0 °C.
-Det som stoppar den här är spänningen: nRF52-korten startar inte under 3,3 V (MeshCores
-`PWRMGT_VOLTAGE_BOOTLOCK`), och LiFePO4 ligger på 3,2–3,3 V större delen av sin kapacitet. Den
-kräver dessutom en annan laddare, så modellens steg från panel till laddning (B.4) gäller inte.
+Det som stoppar den här är laddaren: CN3791 laddar till 4,2 V, och cellen tål högst 3,7 V [PSL]. Med
+en annan laddare gäller inte modellens steg från panel till laddning (B.4). Spänningen är ett hinder
+bara med vissa versioner. Med MeshCore 1.12–1.17 startar många nRF52-kort inte under 3,3 V, och LiFePO4
+ligger på 3,2–3,3 V större delen av sin kapacitet. Från 1.18 är spärren avstängd på de flesta kort,
+just för att den stoppade andra batterier än litiumjon. I 1.19 finns den kvar på Heltec RC52 (3,3 V)
+och på Heltec T1, Heltec Tower V2 och Muzi Base (3,1 V).
 
 **Vad blysyra har för sig.** Den är billig, tål laddning ned till −15 °C [NP7] och självurladdar
 lite i kyla. Men den behöver cirka 2,5 gånger så mycket lagrad energi för samma vinter (sämre
@@ -1045,7 +1048,7 @@ den troligen.
 
 - [modell] EasySkyMesh-releaser från IoTThinks: PowerSaving 17.1 (<https://github.com/IoTThinks/EasySkyMesh/releases/tag/PowerSaving17.1>), PowerSaving 17 (<https://github.com/IoTThinks/EasySkyMesh/releases/tag/PowerSaving17>) och wikisidan <https://github.com/IoTThinks/EasySkyMesh/wiki/PowerSaving>. 4,5 mA gäller release 17.1.3 med `rxps max`; den nyare PowerSaving 18 (22 oktober 2026) är inte bedömd.
 - [modell] IoTThinks/MeshCore pull request 11, "Added RX duty-cycle power saving support": <https://github.com/IoTThinks/MeshCore/pull/11>. Källan till mätningen 6,92 mA bakom 7,1 mA.
-- [modell] MeshCores dokumentation om strömhantering på nRF52, omstartsspärren vid 3,3 V bakom planeringsgränsen 3,4 V: <https://github.com/meshcore-dev/MeshCore/blob/main/docs/nrf52_power_management.md>
+- [modell] MeshCore, ändringen som från 1.18 stängde av startspärren vid 3,3 V på de flesta nRF52-kort, med skälet: <https://github.com/meshcore-dev/MeshCore/commit/3984b872ca4a0b4c7bddb48e089e52e608f1dc3b>. Spärren beskrivs i <https://github.com/meshcore-dev/MeshCore/blob/main/docs/nrf52_power_management.md>, som inte är uppdaterad efter ändringen (läst 2026-12-24).
 - [kontroll] Meshtastic-diskussion 478, strömmätningar på samma hårdvara med Meshtastic: <https://github.com/orgs/meshtastic/discussions/478>. Bara för att jämföra storleksordningen; dess siffror används inte.
 - [bakgrund] MeshCore: <https://github.com/meshcore-dev/MeshCore>, pull requests 1238, 1353, 1562 och 2286 om strömsparande på nRF52.
 

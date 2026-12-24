@@ -448,7 +448,7 @@ need [mAh] = level [Ah] / (0.92 × 0.85 × 0.90) / (1 − 0.03 × D/30) × 1000
 | Factor | Value | Meaning | Basis | Direction |
 |---|---|---|---|---|
 | Cold | 0.92 | Capacity left with the cell at −20 °C at this very low current | At such low currents the loss is set by the cell's open-circuit voltage, not its resistance (Ji, Zhang and Wang 2013, cell at C/1000 and −20 °C). −20 °C is roughly the median coldest night of a winter at Jönköping airport. | Cautious in the south, optimistic in the northern inland (B.12) |
-| Usable window | 0.85 | Share of the capacity between full (4.2 V) and 3.4 V | Assessment from the discharge curves for LG MJ1 and Samsung 35E, which give about 88–90 % above 3.4 V. 3.4 V is a planning limit just above 3.3 V, the example boot-lock limit in MeshCore's documentation on power management on nRF52. | Either |
+| Usable window | 0.85 | Share of the capacity between full (4.2 V) and 3.4 V | Assessment from the discharge curves for LG MJ1 and Samsung 35E, which give about 88–90 % above 3.4 V. 3.4 V is a planning limit. Only 10–12 % is left below it, and many nRF52 boards with MeshCore 1.12–1.17 that restart below 3.3 V do not come up again. | Either |
 | Aging | 0.90 | Capacity left in the battery's third winter | Assessment | Optimistic after the third winter |
 | Self-discharge | 3 % per month | Loss during the episode of D days | Battery University: about 2 % per month at 0 °C and half charge, about 6 % at full charge. | Probably cautious at low temperature |
 
@@ -815,9 +815,12 @@ it.
 **What LiFePO4 has going for it.** It tolerates thousands of deep cycles [PSL], [EVE], is harder to
 set on fire and keeps its capacity well in the cold according to the manufacturers' figures. But a
 solar node does one deep cycle a year, so lifetime matters little, and like lithium-ion it cannot be
-charged below 0 °C. What stops it here is the voltage: the nRF52 boards do not start below 3.3 V
-(MeshCore's `PWRMGT_VOLTAGE_BOOTLOCK`), and LiFePO4 sits at 3.2–3.3 V for most of its capacity. It
-also needs a different charger, so the model's step from panel to charge (B.4) does not apply.
+charged below 0 °C. What stops it here is the charger: the CN3791 charges to 4.2 V, and the cell
+tolerates 3.7 V at most [PSL]. With a different charger, the model's step from panel to charge (B.4)
+does not apply. The voltage is an obstacle only with some versions. With MeshCore 1.12–1.17 many nRF52
+boards do not start below 3.3 V, and LiFePO4 sits at 3.2–3.3 V for most of its capacity. From 1.18 the
+lock is off on most boards, because it stopped batteries other than lithium-ion. In 1.19 it remains on
+the Heltec RC52 (3.3 V) and on the Heltec T1, Heltec Tower V2 and Muzi Base (3.1 V).
 
 **What lead-acid has going for it.** It is cheap, tolerates charging down to −15 °C [NP7] and
 self-discharges little in the cold. But it needs about 2.5 times as much stored energy for the same
@@ -1064,7 +1067,7 @@ sizing and sets no constant in the current model. All links were tested on 14 No
 
 - [model] EasySkyMesh releases from IoTThinks: PowerSaving 17.1 (<https://github.com/IoTThinks/EasySkyMesh/releases/tag/PowerSaving17.1>), PowerSaving 17 (<https://github.com/IoTThinks/EasySkyMesh/releases/tag/PowerSaving17>) and the wiki page <https://github.com/IoTThinks/EasySkyMesh/wiki/PowerSaving>. 4.5 mA applies to release 17.1.3 with `rxps max`; the newer PowerSaving 18 (22 October 2026) has not been assessed.
 - [model] IoTThinks/MeshCore pull request 11, "Added RX duty-cycle power saving support": <https://github.com/IoTThinks/MeshCore/pull/11>. The source of the 6.92 mA measurement behind 7.1 mA.
-- [model] MeshCore's documentation on power management on nRF52, the boot lock at 3.3 V behind the 3.4 V planning limit: <https://github.com/meshcore-dev/MeshCore/blob/main/docs/nrf52_power_management.md>
+- [model] MeshCore, the change that from 1.18 switched off the boot lock at 3.3 V on most nRF52 boards, with the reason: <https://github.com/meshcore-dev/MeshCore/commit/3984b872ca4a0b4c7bddb48e089e52e608f1dc3b>. The lock is described in <https://github.com/meshcore-dev/MeshCore/blob/main/docs/nrf52_power_management.md>, which has not been updated after the change (read 2026-12-24).
 - [check] Meshtastic discussion 478, current measurements on the same hardware with Meshtastic: <https://github.com/orgs/meshtastic/discussions/478>. Only for comparing the order of magnitude; its figures are not used.
 - [background] MeshCore: <https://github.com/meshcore-dev/MeshCore>, pull requests 1238, 1353, 1562 and 2286 on power saving on nRF52.
 
