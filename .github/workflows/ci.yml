@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: 144c13addaad50788f618fe11becc4230fab8149 # the naming guide has another example key start
+      COMPARE_BASE: v0.113.0 # a new guide compares firmwares, and the stylesheet has a rule for its table
     steps:
       - uses: actions/checkout@v4
         with:
