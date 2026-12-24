@@ -79,7 +79,7 @@ function fakePort({ failAt = -1, end = "restart" } = {}) {
       if (got.length - 1 === failAt) return;
       line.enqueue(new Uint8Array([0xc0, (((b[1] & 7) + 1) % 8) << 3, 0, 0, 0, 0xc0]));
       if (got.length < ref.packets.length) return;
-      if (end === "restart") setTimeout(() => line.error(new Error("The device has been lost.")), 5);
+      if (end === "restart") setTimeout(() => line.error(new DOMException("The device has been lost.", "NetworkError")), 5);
       if (end === "close") setTimeout(() => line.close(), 5);
       if (end === "stay") line.enqueue(new Uint8Array([0xc0]));   // a stray byte is no restart
     } }),
