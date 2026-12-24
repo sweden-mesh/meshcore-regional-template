@@ -18,11 +18,11 @@ const vector = (name) => V.vectors.find((v) => v.name === name);
 const enc = (s) => new TextEncoder().encode(s);
 const KEY = "7AF720A8" + "AB".repeat(28);
 const LOU24 = "esp32s3-v1.19.0-lou-24rc93-asarrc-observer-aa69225 (Build: 23 Dec 2026)";
-const CONTACT = { publicKey: KEY, type: 2, name: "SE-JKP-LOUTEST", hops: 0, lat: 57.81432, lon: 14.2797 };
+const CONTACT = { publicKey: KEY, type: 2, name: "SE-JKP-LOUTEST", hops: 0, lat: 57.70432, lon: 14.1797 };
 const RADIO = { freq: 869.618, bw: 62.5, sf: 8, cr: 8 };
 // LOUTEST's single answers for the "loutest" vector's settings.
 const SINGLE = {
-  ver: LOU24, board: "Xiao S3 WIO", "get role": "> repeater", "get name": "> SE-JKP-LOUTEST", "get lat": "> 57.81432", "get lon": "> 14.2797",
+  ver: LOU24, board: "Xiao S3 WIO", "get role": "> repeater", "get name": "> SE-JKP-LOUTEST", "get lat": "> 57.70432", "get lon": "> 14.1797",
   "get public.key": `> ${KEY}`, region: "* F\n eu F\n  se F\n   se-jkp^ F\n europe F", "region default": " default scope is se", "get radio": "> 869.618,62.5,8,8",
   "get tx": "> 22", "get radio.rxgain": "> on", "get af": "> 1.0", "get flood.max.unscoped": "> 16", "get flood.advert.interval": "> 47",
   "get advert.interval": "> 0", "get path.hash.mode": "> 2", "get loop.detect": "> minimal", "get owner.info": "> ", "region beacon": "beacon every 10 min (0: off)",
@@ -162,9 +162,9 @@ test("CFG-32e: what the answer does not settle is read singly", async () => {
 
 test("CFG-32e: no position in the config: the contact's is kept; one in the config wins over the contact", async () => {
   const line = vector("loutest").line;
-  const none = await read({ ...SINGLE, "get config": line.replace("57.81432,14.2797", "0,0") });
-  assert.deepEqual([none.r.readings.lat.value, none.r.readings.lat.from], [57.81432, "contact"]);
-  const moved = await read({ ...SINGLE, "get config": line.replace("57.81432,14.2797", "57.7,14.1") });
+  const none = await read({ ...SINGLE, "get config": line.replace("57.70432,14.1797", "0,0") });
+  assert.deepEqual([none.r.readings.lat.value, none.r.readings.lat.from], [57.70432, "contact"]);
+  const moved = await read({ ...SINGLE, "get config": line.replace("57.70432,14.1797", "57.7,14.1") });
   assert.deepEqual([moved.r.readings.lat.value, moved.r.readings.lon.value], [57.7, 14.1]);
 });
 
