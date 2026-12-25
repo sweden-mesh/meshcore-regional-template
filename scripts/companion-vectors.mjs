@@ -30,7 +30,7 @@ const remote = [
   "020300000000",                                           // CONTACTS_START, 3 contacts
   "0203",                                                   // CONTACTS_START cut short: no count
   contact(2, 2, "SE-JKG-LOUTEST"),                          // a repeater 2 hops away
-  contact(2, 0xff, "SE-JKG-Söder"),                         // a repeater with no path: the login floods
+  contact(2, 0xff, "SE-JKG-Näset"),                         // a repeater with no path: the login floods
   contact(1, 0x42, "Kompis"),                               // a chat contact, hop byte with high bits set
   hex(Uint8Array.from(contact(2, 2, "x").match(/../g).slice(0, 131).map((h) => parseInt(h, 16)))), // one byte short
   "04" + hex(Uint8Array.from(u32(1766400100))),             // END_OF_CONTACTS

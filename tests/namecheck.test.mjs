@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { utf8Bytes, verdict } from "../assets/js/namecheck.js";
 
 test("å, ä and ö take two bytes each", () => {
-  assert.equal(utf8Bytes("SE-JKP-Bråneryd"), 16);
+  assert.equal(utf8Bytes("SE-JKP-Gråneryd"), 16);
   assert.equal(utf8Bytes("ÅÄÖ"), 6);
 });
 test("verdicts at the 23- and 31-byte limits", () => {
