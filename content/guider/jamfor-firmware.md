@@ -7,7 +7,7 @@ group: repeater
 wideTables: true
 stickyNames: true
 date: 2026-12-24
-lastmod: 2026-12-24
+lastmod: 2026-12-25
 ---
 
 Alla fem fungerar i samma nät. Är du osäker, ta MeshCores egen: den finns för fler än hundra
@@ -30,6 +30,7 @@ källkod, läst den 24 december 2026. Vi har inte provkört alla. Vi som skriver
 | **Kort** | nRF52, ESP32, RP2040, STM32 | 99 kortvarianter för repeater, 90 för companion | 32 ESP32-kort med wifi, och 2 testkort med bara Ethernet | nRF52, ESP32, RP2040, STM32 | 40 kort, mest nRF52 och ESP32 |
 | **Processorn sover mellan paketen** | Ja, `powersaving on` | Som MeshCore, men inte i filerna med Observer | Nej | Ja, på nRF52 och ESP32. På från början vid ny installation | Ja, på från början på de kort som klarar det |
 | **Radion sover mellan lyssningarna** | Nej | Nej | Nej | Ja, på från början vid ny installation | Ja, `set rxduty 1`. Av från början |
+| **GPS:en vilar mellan mätningarna** | Ja, om du ställer in det, till exempel `gps period 1d`. Annars är den på hela tiden när du har slagit på den. Av från början | Som MeshCore | Som MeshCore | Ja, den vaknar en gång om dygnet när du har slagit på den, vid ny installation. Av från början | Ja, den vaknar varannan dag. På från början |
 | **Lågt batteri** | Heltec RC52, T1 och Tower V2 samt Muzi Base väntar med att starta tills batteriet har laddats. Inget för andra kort | Slutar skicka vidare vid 3,40 V, börjar igen vid 3,70 V. På från början | Inget eget | Slutar skicka vidare vid en gräns du väljer. Av från början | Inget eget för repeatrar |
 | **Uppdatera utan kabel** | På plats, med Bluetooth eller kortets eget wifi | Som MeshCore. Med wifi också över internet, av sig själv om du vill | På plats med wifi, eller över internet med `ota update` | Som MeshCore | På plats, med Bluetooth eller kortets eget wifi |
 | **Rapporterar till kartan** | Nej | Ja, i filerna med Observer | Ja, till upp till 6 servrar | Nej | Ja, på ESP32, men du måste bygga filen själv |
@@ -45,6 +46,7 @@ källkod, läst den 24 december 2026. Vi har inte provkört alla. Vi som skriver
   ESP32-kort slutar USB-porten svara när repeatern sover.
 - **lou:** fyra små STM32-kort får inte plats med allt, se [varianterna](../firmware-lou/#varianterna).
   Strömsparläget för radion finns inte i lou-22.
+- **GPS på RAK4631:** i MeshCores och lous vanliga filer har GPS-modulen RAK12501 ström även när den vilar.
 - **Observer:** nästan bara för kort med wifi, och wifi drar mycket mer än radion. Den passar där det finns el.
 
 ## Fler

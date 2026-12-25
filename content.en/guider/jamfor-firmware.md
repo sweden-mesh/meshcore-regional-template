@@ -8,7 +8,7 @@ group: repeater
 wideTables: true
 stickyNames: true
 date: 2026-12-24
-lastmod: 2026-12-24
+lastmod: 2026-12-25
 ---
 
 All five work in the same mesh. If you are unsure, take MeshCore's own: it exists for more than a
@@ -32,6 +32,7 @@ this also make lou.
 | **Boards** | nRF52, ESP32, RP2040, STM32 | 99 board variants for repeaters, 90 for companions | 32 ESP32 boards with Wi-Fi, and 2 test boards with Ethernet only | nRF52, ESP32, RP2040, STM32 | 40 boards, mostly nRF52 and ESP32 |
 | **The processor sleeps between packets** | Yes, `powersaving on` | As MeshCore, but not in the files with Observer | No | Yes, on nRF52 and ESP32. On from the start in a new installation | Yes, on from the start on the boards that can |
 | **The radio sleeps between listening windows** | No | No | No | Yes, on from the start in a new installation | Yes, `set rxduty 1`. Off from the start |
+| **The GPS rests between fixes** | Yes, if you set it, for example `gps period 1d`. Otherwise it stays on all the time once you have switched it on. Off from the start | As MeshCore | As MeshCore | Yes, it wakes once a day when you have switched it on, in a new installation. Off from the start | Yes, it wakes every other day. On from the start |
 | **Low battery** | The Heltec RC52, T1 and Tower V2 and the Muzi Base wait to start until the battery has charged. Nothing for other boards | Stops forwarding at 3.40 V, starts again at 3.70 V. On from the start | Nothing of its own | Stops forwarding at a limit you choose. Off from the start | Nothing of its own for repeaters |
 | **Updating without a cable** | On site, by Bluetooth or the board's own Wi-Fi | As MeshCore. With Wi-Fi also over the internet, by itself if you want | On site by Wi-Fi, or over the internet with `ota update` | As MeshCore | On site, by Bluetooth or the board's own Wi-Fi |
 | **Reports to the map** | No | Yes, in the files with Observer | Yes, to up to 6 servers | No | Yes, on ESP32, but you have to build the file yourself |
@@ -47,6 +48,7 @@ this also make lou.
   ESP32 boards the USB port stops answering while the repeater sleeps.
 - **lou:** four small STM32 boards do not have room for everything, see [the variants](../firmware-lou/#varianterna).
   Power saving for the radio is not in lou-22.
+- **GPS on the RAK4631:** in MeshCore's and lou's standard files, the GPS module RAK12501 stays powered even when it rests.
 - **Observer:** almost only for boards with Wi-Fi, and Wi-Fi draws much more than the radio. It suits a place with mains power.
 
 ## More
