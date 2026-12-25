@@ -51,7 +51,9 @@ jobs:
   # National mode (params.national) must leave every regional site's output unchanged: build the
   # example site and meshcore-jkp.se with COMPARE_BASE and with this commit, and compare public/.
   # Move COMPARE_BASE to a release that changes regional output on purpose.
+  # Not on a tag: a release that changes the output differs from the one before it by design.
   regional-unchanged:
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
