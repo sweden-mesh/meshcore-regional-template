@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.113.3 # the header is as wide as the map and the boxes
+      COMPARE_BASE: v0.114.0 # the firmware comparison table
     steps:
       - uses: actions/checkout@v4
         with:
