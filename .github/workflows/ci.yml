@@ -44,6 +44,9 @@ jobs:
       # The config check (B-381) with a fake repeater on Web Serial: read, report, Mend, restart, one advert.
       - name: Config check in a browser
         run: PUPPETEER=puppeteer-core CHROME="$(command -v google-chrome)" node scripts/check-configcheck-browser.mjs
+      # The firmware comparison's explanations: pointer, finger, keyboard, no script, no anchor positioning.
+      - name: Comparison table in a browser
+        run: PUPPETEER=puppeteer-core CHROME="$(command -v google-chrome)" node scripts/check-compare-browser.mjs
 
   # National mode (params.national) must leave every regional site's output unchanged: build the
   # example site and meshcore-jkp.se with COMPARE_BASE and with this commit, and compare public/.

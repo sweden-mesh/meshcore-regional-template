@@ -21,7 +21,7 @@ Choose another one when you need exactly this:
 - **Controlling the repeater remotely with your own key, or answering `test`:** lou.
 
 The table is about repeaters unless it says otherwise. It is based on the projects' own
-documentation and source code, read on 24 and 25 December 2026. We have not run all of them. We who write
+documentation and source code, read on 24 and 25 December 2026. For lou-24 it covers the test version lou-24rc95. We have not run all of them. We who write
 this also make lou.
 
 {{< firmware-table >}}
@@ -32,7 +32,7 @@ this also make lou.
 - **EasySkyMesh:** if you upgrade from an older version, you switch power saving on yourself. On some
   ESP32 boards the USB port stops answering while the repeater sleeps.
 - **lou:** four small STM32 boards do not have room for everything, see [the variants](../firmware-lou/#varianterna).
-  Power saving for the radio is not in lou-22.
+  Power saving for the radio is off from the start.
 - **GPS on the RAK4631:** in MeshCore's and lou's standard files, the GPS module RAK12501 stays powered even when it rests.
 - **Observer:** almost only for boards with Wi-Fi, and Wi-Fi draws much more than the radio. It suits a place with mains power.
 

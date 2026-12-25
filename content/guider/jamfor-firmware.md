@@ -20,7 +20,7 @@ Välj något annat när du behöver just det:
 - **Styra repeatern på distans med egen nyckel, eller svara på `test`:** lou.
 
 Tabellen gäller repeatrar om inget annat står. Den bygger på projektens egen dokumentation och
-källkod, läst den 24 och 25 december 2026. Vi har inte provkört alla. Vi som skriver här gör också lou.
+källkod, läst den 24 och 25 december 2026. För lou-24 gäller den testversionen lou-24rc95. Vi har inte provkört alla. Vi som skriver här gör också lou.
 
 {{< firmware-table >}}
 
@@ -30,7 +30,7 @@ källkod, läst den 24 och 25 december 2026. Vi har inte provkört alla. Vi som 
 - **EasySkyMesh:** uppgraderar du från en äldre version slår du själv på strömsparläget. På vissa
   ESP32-kort slutar USB-porten svara när repeatern sover.
 - **lou:** fyra små STM32-kort får inte plats med allt, se [varianterna](../firmware-lou/#varianterna).
-  Strömsparläget för radion finns inte i lou-22.
+  Strömsparläget för radion är av från början.
 - **GPS på RAK4631:** i MeshCores och lous vanliga filer har GPS-modulen RAK12501 ström även när den vilar.
 - **Observer:** nästan bara för kort med wifi, och wifi drar mycket mer än radion. Den passar där det finns el.
 

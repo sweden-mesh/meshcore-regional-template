@@ -2,14 +2,22 @@
 # languages, so a mark cannot say yes in one and no in the other. Every mark has its source in the
 # workspace: planning/meshcore-jkp.se/firmware-comparison-sources-20261224.md.
 #
-# A cell is a mark and at most a few words: "yes", "part" or "no", then what a reader must know at once.
-# A feature that is off from the start says so, in our own column too. The longer explanation is the row's note, shown under the table.
+# A cell is a mark, "yes", "part" or "no". Its text, when it has one, opens from the mark, which then carries
+# an asterisk. A feature that is off from the start says so there, in our own column too. The row's note is under the table.
 
 [[firmware]]
 id = "lou"
 name = "lou"
 version = "lou-22"
 own = true
+# Not released yet: the marks are read in the test version lou-24rc95 (core 24104599, Observer bd122f46). When
+# lou-24 is out, this column becomes lou's own and lou-22's goes.
+[[firmware]]
+id = "lou24"
+name = "lou-24"
+next = true
+sv = "Kommer snart…"
+en = "Coming soon…"
 [[firmware]]
 id = "meshcore"
 name = "MeshCore"
@@ -35,9 +43,10 @@ en = "Remote control and tests"
 id = "internet"
 sv = "Styra över internet"
 en = "Control over the internet"
-lou = { mark = "yes", sv = "med din nyckel", en = "with your key" }
+lou = { mark = "yes", sv = "Med kommandon som du signerar med din egen nyckel.", en = "With commands you sign with your own key." }
+lou24 = { mark = "yes", sv = "Med kommandon som du signerar med din egen nyckel.", en = "With commands you sign with your own key." }
 meshcore = { mark = "no" }
-observer = { mark = "part", sv = "på eget nät", en = "own network" }
+observer = { mark = "part", sv = "Från en webbsida, bara på ditt eget nät.", en = "From a web page, only on your own network." }
 easyskymesh = { mark = "no" }
 zephcore = { mark = "no" }
 note_sv = "Alla fem går att styra genom att logga in över meshen. Med lou skickar du också kommandon signerade med din egen nyckel, över internet eller meshen. Observer har en webbsida på ditt eget nät."
@@ -47,7 +56,8 @@ note_en = "All five can be controlled by logging in over the mesh. With lou you 
 id = "test"
 sv = "Svarar på `test`"
 en = "Answers `test`"
-lou = { mark = "yes", sv = "slå på själv", en = "switch it on" }
+lou = { mark = "yes", sv = "Av från början. Du slår på det med `set autoreply on`.", en = "Off from the start. You switch it on with `set autoreply on`." }
+lou24 = { mark = "yes", sv = "Av från början. Du slår på det med `set autoreply on`.", en = "Off from the start. You switch it on with `set autoreply on`." }
 meshcore = { mark = "no" }
 observer = { mark = "no" }
 easyskymesh = { mark = "no" }
@@ -59,7 +69,8 @@ note_en = "Write `test` in the county's test channel and the repeater answers wi
 id = "region"
 sv = "Berättar för companions vilken region som gäller"
 en = "Tells companions which region to use"
-lou = { mark = "yes", sv = "ställ in regionen", en = "set the region" }
+lou = { mark = "yes", sv = "När du har ställt in vilken region det är.", en = "Once you have set which region it is." }
+lou24 = { mark = "yes", sv = "När du har ställt in vilken region det är.", en = "Once you have set which region it is." }
 meshcore = { mark = "no" }
 observer = { mark = "no" }
 easyskymesh = { mark = "no" }
@@ -75,11 +86,12 @@ en = "Map and updates"
 id = "karta"
 sv = "Rapporterar till kartan"
 en = "Reports to the map"
-lou = { mark = "yes", sv = "med wifi", en = "with Wi-Fi" }
+lou = { mark = "yes", sv = "I filerna med Observer, på kort med wifi.", en = "In the files with Observer, on boards with Wi-Fi." }
+lou24 = { mark = "yes", sv = "I filerna med Observer, på kort med wifi.", en = "In the files with Observer, on boards with Wi-Fi." }
 meshcore = { mark = "no" }
-observer = { mark = "yes", sv = "med wifi", en = "with Wi-Fi" }
+observer = { mark = "yes", sv = "På kort med wifi.", en = "On boards with Wi-Fi." }
 easyskymesh = { mark = "no" }
-zephcore = { mark = "part", sv = "bygg själv", en = "build it yourself" }
+zephcore = { mark = "part", sv = "På ESP32, men du får bygga filen själv.", en = "On ESP32, but you have to build the file yourself." }
 note_sv = "lou gör det i filerna med Observer. Observer kan rapportera till upp till sex servrar. ZephCore kan det på ESP32, men det finns ingen färdig fil."
 note_en = "lou does it in the files with Observer. Observer can report to up to six servers. ZephCore can on ESP32, but there is no ready-made file."
 
@@ -87,9 +99,10 @@ note_en = "lou does it in the files with Observer. Observer can report to up to 
 id = "ota"
 sv = "Uppdateras över internet"
 en = "Updates over the internet"
-lou = { mark = "yes", sv = "med wifi", en = "with Wi-Fi" }
+lou = { mark = "yes", sv = "På kort med wifi.", en = "On boards with Wi-Fi." }
+lou24 = { mark = "yes", sv = "På kort med wifi.", en = "On boards with Wi-Fi." }
 meshcore = { mark = "no" }
-observer = { mark = "yes", sv = "med wifi", en = "with Wi-Fi" }
+observer = { mark = "yes", sv = "På kort med wifi.", en = "On boards with Wi-Fi." }
 easyskymesh = { mark = "no" }
 zephcore = { mark = "no" }
 note_sv = "lou kan också göra det av sig själv, om du slår på det. Den kontrollerar vår signatur innan den installerar. På plats går alla fem att uppdatera utan kabel, med Bluetooth eller kortets eget wifi."
@@ -103,11 +116,12 @@ en = "Keeping it running"
 id = "tystradio"
 sv = "Startar om en radio som tystnat"
 en = "Restarts a radio that has gone silent"
-lou = { mark = "yes", sv = "från början", en = "from the start" }
+lou = { mark = "yes", sv = "På från början. På kort med nRF52 startar lou-22 om sig själv var 48,5:e dag.", en = "On from the start. On nRF52 boards lou-22 restarts by itself every 48.5 days." }
+lou24 = { mark = "yes", sv = "På från början. Omstarten var 48,5:e dag på nRF52 är borta.", en = "On from the start. The restart every 48.5 days on nRF52 is gone." }
 meshcore = { mark = "no" }
-observer = { mark = "yes", sv = "från början", en = "from the start" }
+observer = { mark = "yes", sv = "På från början.", en = "On from the start." }
 easyskymesh = { mark = "no" }
-zephcore = { mark = "part", sv = "de flesta radiokretsar", en = "most radio chips" }
+zephcore = { mark = "part", sv = "Med de flesta radiokretsar.", en = "With most radio chips." }
 note_sv = "Fyra små STM32-kort med lou saknar det. I lou-22 har funktionen ett fel på kort med nRF52: repeatern startar om sig själv var 48,5:e dag, och klockan måste sedan ställas. Det rättas i lou-24. I MeshCore och EasySkyMesh kan du i stället låta radion nollställas med jämna mellanrum."
 note_en = "Four small STM32 boards with lou do not have it. In lou-22 it has a fault on nRF52 boards: the repeater restarts by itself every 48.5 days, and its clock must then be set. That is mended in lou-24. In MeshCore and EasySkyMesh you can have the radio reset at regular intervals instead."
 
@@ -119,10 +133,11 @@ en = "Power"
 id = "batteri"
 sv = "Vilar vid lågt batteri"
 en = "Rests on low battery"
-lou = { mark = "yes", sv = "från början", en = "from the start" }
-meshcore = { mark = "part", sv = "fyra kort", en = "four boards" }
+lou = { mark = "yes", sv = "På från början. Stannar vid 3,40 V, börjar igen vid 3,70 V.", en = "On from the start. Stops at 3.40 V, starts again at 3.70 V." }
+lou24 = { mark = "yes", sv = "På från början. Stannar vid 3,40 V, börjar igen vid 3,70 V.", en = "On from the start. Stops at 3.40 V, starts again at 3.70 V." }
+meshcore = { mark = "part", sv = "Bara på fyra kort, och bara innan de startar.", en = "Only on four boards, and only before they start." }
 observer = { mark = "no" }
-easyskymesh = { mark = "yes", sv = "slå på själv", en = "switch it on" }
+easyskymesh = { mark = "yes", sv = "Av från början. Du slår på det och väljer gränsen.", en = "Off from the start. You switch it on and choose the limit." }
 zephcore = { mark = "no" }
 note_sv = "lou slutar skicka vidare vid 3,40 V och börjar igen vid 3,70 V. I EasySkyMesh väljer du gränsen själv. Med MeshCore väntar Heltec RC52, T1 och Tower V2 samt Muzi Base med att starta tills batteriet har laddats."
 note_en = "lou stops forwarding at 3.40 V and starts again at 3.70 V. In EasySkyMesh you choose the limit. With MeshCore, the Heltec RC52, T1 and Tower V2 and the Muzi Base wait to start until the battery has charged."
@@ -131,11 +146,12 @@ note_en = "lou stops forwarding at 3.40 V and starts again at 3.70 V. In EasySky
 id = "processor"
 sv = "Processorn sover mellan paketen"
 en = "The processor sleeps between packets"
-lou = { mark = "yes", sv = "slå på själv", en = "switch it on" }
-meshcore = { mark = "yes", sv = "slå på själv", en = "switch it on" }
+lou = { mark = "yes", sv = "Av från början. Du slår på det med `powersaving on`. Inte i filerna med Observer.", en = "Off from the start. You switch it on with `powersaving on`. Not in the files with Observer." }
+lou24 = { mark = "yes", sv = "Av från början. Du slår på det med `powersaving on`. Inte i filerna med Observer.", en = "Off from the start. You switch it on with `powersaving on`. Not in the files with Observer." }
+meshcore = { mark = "yes", sv = "Av från början. Du slår på det med `powersaving on`.", en = "Off from the start. You switch it on with `powersaving on`." }
 observer = { mark = "no" }
-easyskymesh = { mark = "yes", sv = "från början", en = "from the start" }
-zephcore = { mark = "yes", sv = "från början", en = "from the start" }
+easyskymesh = { mark = "yes", sv = "På från början.", en = "On from the start." }
+zephcore = { mark = "yes", sv = "På från början.", en = "On from the start." }
 note_sv = "I lou och MeshCore slår du på det med `powersaving on`. lous filer med Observer kan det inte. EasySkyMesh gör det på nRF52 och ESP32, och ZephCore på de kort som klarar det."
 note_en = "In lou and MeshCore you switch it on with `powersaving on`. lou's files with Observer cannot. EasySkyMesh does it on nRF52 and ESP32, and ZephCore on the boards that can."
 
@@ -143,23 +159,25 @@ note_en = "In lou and MeshCore you switch it on with `powersaving on`. lou's fil
 id = "radio"
 sv = "Radion sover mellan lyssningarna"
 en = "The radio sleeps between listening windows"
-lou = { mark = "no" }
+lou = { mark = "part", sv = "Med radiokretsen SX1262 eller LR1110, inte i filerna med Observer. Du slår på det med `set radio.rxps balanced`.", en = "With the radio chip SX1262 or LR1110, not in the files with Observer. You switch it on with `set radio.rxps balanced`." }
+lou24 = { mark = "part", sv = "Med radiokretsen SX1262 eller LR1110, inte i filerna med Observer. Du slår på det med `set radio.rxps balanced`.", en = "With the radio chip SX1262 or LR1110, not in the files with Observer. You switch it on with `set radio.rxps balanced`." }
 meshcore = { mark = "no" }
 observer = { mark = "no" }
-easyskymesh = { mark = "yes", sv = "från början", en = "from the start" }
-zephcore = { mark = "yes", sv = "slå på själv", en = "switch it on" }
-note_sv = "Det sparar mest på en repeater som går på sol. EasySkyMesh har det på vid en ny installation. I ZephCore skriver du `set rxduty 1`."
-note_en = "This saves the most on a solar repeater. EasySkyMesh has it on in a new installation. In ZephCore you type `set rxduty 1`."
+easyskymesh = { mark = "yes", sv = "På från början i en ny installation.", en = "On from the start in a new installation." }
+zephcore = { mark = "yes", sv = "Av från början. Du slår på det med `set rxduty 1`.", en = "Off from the start. You switch it on with `set rxduty 1`." }
+note_sv = "Det sparar mest på en repeater som går på sol. lou och ZephCore har det av från början, EasySkyMesh har det på vid en ny installation."
+note_en = "This saves the most on a solar repeater. lou and ZephCore have it off from the start, EasySkyMesh has it on in a new installation."
 
 [[group.row]]
 id = "gps"
 sv = "GPS:en vilar mellan mätningarna"
 en = "The GPS rests between fixes"
-lou = { mark = "part", sv = "ställ in själv", en = "set it yourself" }
-meshcore = { mark = "part", sv = "ställ in själv", en = "set it yourself" }
-observer = { mark = "part", sv = "ställ in själv", en = "set it yourself" }
-easyskymesh = { mark = "yes" }
-zephcore = { mark = "yes" }
+lou = { mark = "part", sv = "Bara när du har ställt in hur ofta, till exempel `gps period 1d`.", en = "Only once you have set how often, for example `gps period 1d`." }
+lou24 = { mark = "part", sv = "Bara när du har ställt in hur ofta, till exempel `gps period 1d`.", en = "Only once you have set how often, for example `gps period 1d`." }
+meshcore = { mark = "part", sv = "Bara när du har ställt in hur ofta, till exempel `gps period 1d`.", en = "Only once you have set how often, for example `gps period 1d`." }
+observer = { mark = "part", sv = "Bara när du har ställt in hur ofta, till exempel `gps period 1d`.", en = "Only once you have set how often, for example `gps period 1d`." }
+easyskymesh = { mark = "yes", sv = "Mäter en gång om dygnet.", en = "Takes a fix once a day." }
+zephcore = { mark = "yes", sv = "Mäter varannan dag.", en = "Takes a fix every other day." }
 note_sv = "GPS:en är av från början i alla utom ZephCore. I lou, MeshCore och Observer är den på hela tiden när du har slagit på den, tills du ställer in till exempel `gps period 1d`. EasySkyMesh väcker den en gång om dygnet, ZephCore varannan dag."
 note_en = "The GPS is off from the start in all but ZephCore. In lou, MeshCore and Observer it stays on all the time once you switch it on, until you set for example `gps period 1d`. EasySkyMesh wakes it once a day, ZephCore every other day."
 
@@ -171,11 +189,12 @@ en = "Traffic and kinds of nodes"
 id = "filter"
 sv = "Egna filterregler"
 en = "Your own filter rules"
-lou = { mark = "yes", sv = "upp till 8", en = "up to 8" }
+lou = { mark = "yes", sv = "Upp till 8 regler.", en = "Up to 8 rules." }
+lou24 = { mark = "yes", sv = "Upp till 8 regler.", en = "Up to 8 rules." }
 meshcore = { mark = "no" }
 observer = { mark = "no" }
-easyskymesh = { mark = "yes", sv = "två uppsättningar", en = "two sets" }
-zephcore = { mark = "part", sv = "ett färdigt", en = "one built in" }
+easyskymesh = { mark = "yes", sv = "Två uppsättningar regler.", en = "Two sets of rules." }
+zephcore = { mark = "part", sv = "Ett färdigt filter, som stoppar frågor som aldrig får svar.", en = "One built-in filter, which stops requests that never get an answer." }
 note_sv = "Alla fem kan begränsa med regioner och antal hopp. ZephCores filter stoppar frågor som aldrig får svar."
 note_en = "All five can limit by region and number of hops. ZephCore's filter stops requests that never get an answer."
 
@@ -184,8 +203,9 @@ id = "companion"
 sv = "Finns för companion"
 en = "Exists for companions"
 lou = { mark = "yes" }
+lou24 = { mark = "yes" }
 meshcore = { mark = "yes" }
-observer = { mark = "part", sv = "testversion", en = "test version" }
+observer = { mark = "part", sv = "Som testversion.", en = "As a test version." }
 easyskymesh = { mark = "yes" }
 zephcore = { mark = "yes" }
 
@@ -194,9 +214,10 @@ id = "roomserver"
 sv = "Finns för room server"
 en = "Exists for room servers"
 lou = { mark = "no" }
+lou24 = { mark = "no" }
 meshcore = { mark = "yes" }
 observer = { mark = "yes" }
 easyskymesh = { mark = "yes" }
-zephcore = { mark = "part", sv = "bygg själv", en = "build it yourself" }
+zephcore = { mark = "part", sv = "Du får bygga filen själv.", en = "You have to build the file yourself." }
 note_sv = "En nod för sensorer finns färdig i EasySkyMesh. I MeshCore och ZephCore bygger du den själv."
 note_en = "A node for sensors is ready-made in EasySkyMesh. In MeshCore and ZephCore you build it yourself."

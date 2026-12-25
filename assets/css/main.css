@@ -391,25 +391,39 @@ div.hero-actions { overflow: clip; overflow-clip-margin: 4px; }
   .sticky-names .prose .table-wrap :is(th, td):first-child { position: sticky; inset-inline-start: 0; background: var(--bg); min-width: 6.5rem; }
 }
 /* The firmware comparison (firmware-table.html). Yes, partly and no differ in fill as well as in
-   word, and our own column is tinted from its heading to its last row. */
-.prose .fw-compare { table-layout: fixed; width: 100%; min-width: 46rem; font-size: .9rem; line-height: 1.3; background: var(--bg); }
-.fw-compare :is(thead td, tr > th:first-child) { width: 27%; }
+   word. Our own column is tinted from its heading to its last row; the coming version beside it has a
+   weaker tint and a gold frame. */
+.prose .fw-compare { --gold: #b8860b; table-layout: fixed; width: 100%; min-width: 46rem; font-size: .9rem; line-height: 1.3; background: var(--bg); }
+.fw-compare :is(thead td, tr > th:first-child) { width: 25%; }
 .prose .fw-compare :is(td, thead th) { text-align: center; }
 .prose .fw-compare :is(th, td) { padding: .55rem .4rem; background: var(--bg); }
 .prose .fw-compare th:first-child { padding-inline-start: .75rem; font-weight: 400; }
 .prose .fw-compare .fw-group > * { padding-top: 1.4rem; }
 .prose .fw-compare .fw-group th { font-weight: 600; }
-.fw-compare :is(thead th, td) span { display: block; margin-top: .2rem; font-size: .8rem; font-weight: 400; color: var(--muted); }
-.fw-compare td b { display: inline-block; min-width: 4rem; padding: .15rem .5rem; border: 1px solid transparent; border-radius: var(--radius-xs); font-weight: 600; }
-.fw-compare .fw-yes b { background: var(--accent-2); color: var(--bg); }
-.fw-compare .fw-part b { border-color: var(--accent-2); color: var(--accent-2); }
-.fw-compare .fw-no b { font-weight: 400; color: var(--muted); }
+.fw-compare thead span:not(.fw-star) { display: block; margin-top: .2rem; font-size: .8rem; font-weight: 400; color: var(--muted); }
+.fw-mark { position: relative; display: inline-block; font: inherit; font-weight: 600; color: inherit; background: none; border: 1px solid transparent; border-radius: var(--radius-xs); }
+button.fw-mark { cursor: pointer; }
+button.fw-mark::before { content: ""; position: absolute; inset: -.5rem -.3rem; } /* a finger's size */
+.fw-star { position: absolute; margin-inline-start: .1em; font-weight: 600; }
+.fw-compare thead .fw-mark { border: 0; padding: 0; }
+.fw-compare td .fw-mark { min-width: 4.5rem; padding: .15rem .5rem; }
+.fw-compare .fw-yes .fw-mark { background: var(--accent-2); color: var(--bg); }
+.fw-compare .fw-part .fw-mark { border-color: var(--accent-2); color: var(--accent-2); }
+.fw-compare .fw-no .fw-mark { font-weight: 400; color: var(--muted); }
 .prose .fw-compare :is(th, td).own { background: color-mix(in srgb, var(--accent) 13%, var(--bg)); }
-.fw-compare thead .own { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.prose .fw-compare :is(th, td).next { background: color-mix(in srgb, var(--accent) 6%, var(--bg)); border-inline: 2px solid var(--gold); }
+.prose .fw-compare thead .next { border-top: 2px solid var(--gold); }
+.prose .fw-compare tbody:last-child tr:last-child .next { border-bottom: 2px solid var(--gold); }
 @media (max-width: 48em) { /* about two columns beside the row names, the rest by scrolling */
-  .prose .fw-compare { min-width: 35rem; }
-  .fw-compare td b { min-width: 3.4rem; padding-inline: .3rem; }
+  .prose .fw-compare { min-width: 40rem; }
+  .prose .fw-compare thead th { padding-inline: .2rem; }
+  .fw-compare td .fw-mark { min-width: 4.2rem; padding-inline: .3rem; }
 }
+.fw-tip { width: max-content; max-width: min(18rem, calc(100vw - 1rem)); padding: .5rem .65rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); box-shadow: 0 4px 14px rgb(0 0 0 / .14); font-size: .85rem; font-weight: 400; line-height: 1.45; text-align: start; }
+@supports (position-area: block-end) {
+  .fw-tip { inset: auto; margin: .35rem .5rem; position-area: block-end; position-try-fallbacks: flip-block; }
+}
+.fw-key { font-size: .85rem; color: var(--muted); }
 .fw-notes summary { cursor: pointer; font-weight: 600; }
 .fw-notes dt { margin-top: .9rem; font-weight: 600; }
 .fw-notes dd { margin: .15rem 0 0; }

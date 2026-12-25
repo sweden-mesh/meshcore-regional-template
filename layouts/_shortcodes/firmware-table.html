@@ -1,35 +1,44 @@
-{{- /* The firmware comparison (data/firmware_compare.toml): one mark per cell, the details under the
-       table. The mark is a shape and a word, so it does not rest on colour alone. */ -}}
+{{- /* The firmware comparison (data/firmware_compare.toml): one mark per cell, the rows' notes under the
+       table. A mark with more to say is a button with an asterisk that opens its text (compare-tips.js
+       also opens it on hover and focus; without script a click or a tap does). The mark is a shape and a
+       word, so it does not rest on colour alone. */ -}}
+{{- define "fw-tip" -}}
+<button type="button" class="fw-mark" popovertarget="{{ .id }}" popovertargetaction="show">{{ .word }}<span class="fw-star" aria-hidden="true">*</span></button><div class="fw-tip" id="{{ .id }}" popover role="tooltip">{{ .text | markdownify }}</div>
+{{- end -}}
 {{- $lang := cond (eq site.Language.Lang "en") "en" "sv" -}}
 {{- $d := hugo.Data.firmware_compare -}}
 {{- $words := dict "yes" "Ja" "part" "Delvis" "no" "Nej" -}}
-{{- $caption := "Vad varje firmware klarar i en repeater" -}}{{- $more := "Mer om varje rad" -}}
+{{- $caption := "Vad varje firmware klarar i en repeater" -}}{{- $more := "Mer om varje rad" -}}{{- $key := "Svaret har en förklaring. Peka på det eller tryck." -}}
 {{- if eq $lang "en" -}}
   {{- $words = dict "yes" "Yes" "part" "Partly" "no" "No" -}}
-  {{- $caption = "What each firmware can do in a repeater" -}}{{- $more = "More about each row" -}}
+  {{- $caption = "What each firmware can do in a repeater" -}}{{- $more = "More about each row" -}}{{- $key = "The answer has an explanation. Point at it or tap it." -}}
 {{- end -}}
 <div class="table-wrap" tabindex="0" role="region" aria-label="{{ $caption }}">
 <table class="fw-compare">
   <caption class="visually-hidden">{{ $caption }}</caption>
   <thead><tr><td></td>
-    {{- range $d.firmware }}<th scope="col"{{ if .own }} class="own"{{ end }}>{{ .name }} <span>{{ .version }}</span></th>{{ end -}}
+    {{- range $f := $d.firmware }}<th scope="col"{{ if .own }} class="own"{{ else if .next }} class="next"{{ end }}>
+      {{- with index . $lang }}{{ template "fw-tip" (dict "id" (printf "fw-%s" $f.id) "word" $f.name "text" .) }}{{ else }}{{ .name }}{{ end }}{{ with .version }} <span>{{ . }}</span>{{ end }}</th>{{ end -}}
   </tr></thead>
   {{- range $d.group }}
   <tbody>
-    <tr class="fw-group"><th scope="rowgroup">{{ index . $lang }}</th>{{ range $d.firmware }}<td{{ if .own }} class="own"{{ end }}></td>{{ end }}</tr>
+    <tr class="fw-group"><th scope="rowgroup">{{ index . $lang }}</th>{{ range $d.firmware }}<td{{ if .own }} class="own"{{ else if .next }} class="next"{{ end }}></td>{{ end }}</tr>
     {{- range $row := .row }}
     {{- if or (not .sv) (not .en) (ne (not .note_sv) (not .note_en)) }}{{ errorf "firmware_compare: %s lacks a language" .id }}{{ end }}
     <tr><th scope="row">{{ index $row $lang | markdownify }}</th>
       {{- range $f := $d.firmware }}{{ $c := index $row $f.id }}
       {{- if or (not $c) (not (index $words ($c.mark | default "none"))) }}{{ errorf "firmware_compare: %s has no valid mark for %s" $row.id $f.id }}{{ $c = dict "mark" "no" }}{{ end -}}
       {{- if ne (not $c.sv) (not $c.en) }}{{ errorf "firmware_compare: %s says something about %s in one language only" $row.id $f.id }}{{ end -}}
-      <td class="fw-{{ $c.mark }}{{ if $f.own }} own{{ end }}"><b>{{ index $words $c.mark }}</b>{{ with index $c $lang }} <span>{{ . }}</span>{{ end }}</td>
+      {{- $word := index $words $c.mark }}
+      <td class="fw-{{ $c.mark }}{{ if $f.own }} own{{ else if $f.next }} next{{ end }}">
+        {{- with index $c $lang }}{{ template "fw-tip" (dict "id" (printf "fw-%s-%s" $row.id $f.id) "word" $word "text" .) }}{{ else }}<b class="fw-mark">{{ $word }}</b>{{ end }}</td>
       {{- end }}</tr>
     {{- end }}
   </tbody>
   {{- end }}
 </table>
 </div>
+<p class="fw-key">* {{ $key }}</p>
 <details class="fw-notes"><summary>{{ $more }}</summary>
 <dl>
 {{- range $d.group }}{{ range .row }}{{ $n := index . (printf "note_%s" $lang) }}{{ if $n }}
@@ -37,3 +46,4 @@
 {{- end }}{{ end }}{{ end }}
 </dl>
 </details>
+{{ with resources.Get "js/compare-tips.js" | js.Build (dict "minify" true "format" "esm" "target" "es2020") | fingerprint }}<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>{{ end }}
