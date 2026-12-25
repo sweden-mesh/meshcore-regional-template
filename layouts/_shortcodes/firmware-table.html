@@ -18,9 +18,11 @@
   <tbody>
     <tr class="fw-group"><th scope="rowgroup">{{ index . $lang }}</th>{{ range $d.firmware }}<td{{ if .own }} class="own"{{ end }}></td>{{ end }}</tr>
     {{- range $row := .row }}
+    {{- if or (not .sv) (not .en) (ne (not .note_sv) (not .note_en)) }}{{ errorf "firmware_compare: %s lacks a language" .id }}{{ end }}
     <tr><th scope="row">{{ index $row $lang | markdownify }}</th>
       {{- range $f := $d.firmware }}{{ $c := index $row $f.id }}
-      {{- if not (index $words $c.mark) }}{{ errorf "firmware_compare: %s has no valid mark for %s" $row.id $f.id }}{{ end -}}
+      {{- if or (not $c) (not (index $words ($c.mark | default "none"))) }}{{ errorf "firmware_compare: %s has no valid mark for %s" $row.id $f.id }}{{ $c = dict "mark" "no" }}{{ end -}}
+      {{- if ne (not $c.sv) (not $c.en) }}{{ errorf "firmware_compare: %s says something about %s in one language only" $row.id $f.id }}{{ end -}}
       <td class="fw-{{ $c.mark }}{{ if $f.own }} own{{ end }}"><b>{{ index $words $c.mark }}</b>{{ with index $c $lang }} <span>{{ . }}</span>{{ end }}</td>
       {{- end }}</tr>
     {{- end }}

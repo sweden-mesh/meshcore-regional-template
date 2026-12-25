@@ -406,7 +406,7 @@ div.hero-actions { overflow: clip; overflow-clip-margin: 4px; }
 .fw-compare .fw-no b { font-weight: 400; color: var(--muted); }
 .prose .fw-compare :is(th, td).own { background: color-mix(in srgb, var(--accent) 13%, var(--bg)); }
 .fw-compare thead .own { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
-@media (max-width: 48em) { /* room for our column and two more beside the row names */
+@media (max-width: 48em) { /* about two columns beside the row names, the rest by scrolling */
   .prose .fw-compare { min-width: 35rem; }
   .fw-compare td b { min-width: 3.4rem; padding-inline: .3rem; }
 }

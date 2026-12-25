@@ -174,7 +174,7 @@ en = "Your own filter rules"
 lou = { mark = "yes", sv = "upp till 8", en = "up to 8" }
 meshcore = { mark = "no" }
 observer = { mark = "no" }
-easyskymesh = { mark = "yes", sv = "två lägen", en = "two sets" }
+easyskymesh = { mark = "yes", sv = "två uppsättningar", en = "two sets" }
 zephcore = { mark = "part", sv = "ett färdigt", en = "one built in" }
 note_sv = "Alla fem kan begränsa med regioner och antal hopp. ZephCores filter stoppar frågor som aldrig får svar."
 note_en = "All five can limit by region and number of hops. ZephCore's filter stops requests that never get an answer."
