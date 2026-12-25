@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.114.0 # the firmware comparison table
+      COMPARE_BASE: v0.115.0 # the comparison table with tooltips and lou-24
     steps:
       - uses: actions/checkout@v4
         with:
