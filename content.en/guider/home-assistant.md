@@ -31,8 +31,9 @@ notification when a battery is low.
 
 1. Go to **Settings**, **Marketplace**. The first time, you have to accept a warning and connect a GitHub account.
 2. Choose **Add from link** (top right), paste `https://github.com/the-louie/meshcore-homeassistant` and select **Add**.
-3. Open the integration's page, open its three-dot menu, select **Include pre-releases** and then **Include**.
-   This is needed as long as only test versions exist. Then select **Install**, twice.
+3. Open the integration's page, open the three-dot menu on that page (not the one in the list), select
+   **Include pre-releases** and then **Include**. This is needed as long as only test versions exist. Then select
+   **Install**, check that the version starts with 0.3.0, and select **Install** again.
 4. Restart Home Assistant.
 
 **Home Assistant 2026.10 or older**, with [HACS](https://hacs.xyz):
