@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.113.1 # the solar guide and its method say what the start lock stops, and since when
+      COMPARE_BASE: v0.113.3 # the header is as wide as the map and the boxes
     steps:
       - uses: actions/checkout@v4
         with:
