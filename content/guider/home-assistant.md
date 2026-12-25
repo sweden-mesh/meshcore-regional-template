@@ -31,10 +31,12 @@ när batteriet är lågt.
 1. Gå till **Inställningar**, **Marketplace**. Första gången får du godkänna en varning och koppla ett GitHub-konto.
 2. Välj **Lägg till från länk** (uppe till höger), klistra in `https://github.com/the-louie/meshcore-homeassistant`
    och lägg till.
-3. Öppna integrationens sida, öppna menyn med tre prickar på den sidan (inte den i listan) och välj
-   **Inkludera förhandsversioner** och sedan **Inkludera**. Det behövs så länge integrationen bara finns som
-   testversion. Välj sedan **Installera**, kontrollera att versionen börjar med 0.3.0 och välj **Installera** igen.
-4. Starta om Home Assistant.
+3. Öppna integrationens sida: den ligger under fliken **Bläddra**, i gruppen **Ny**. Klicka på namnet.
+4. Öppna menyn med tre prickar på den sidan (inte den i listan) och välj **Inkludera förhandsversioner** och sedan
+   **Inkludera**. Det behövs så länge integrationen bara finns som testversion.
+5. Välj **Installera**, kontrollera att versionen börjar med v0.3.0 och välj **Installera** igen. Den gula rutan om
+   egen risk är normal för något som inte följer med Home Assistant.
+6. Starta om Home Assistant.
 
 **Home Assistant 2026.10 eller äldre**, med [HACS](https://hacs.xyz):
 
