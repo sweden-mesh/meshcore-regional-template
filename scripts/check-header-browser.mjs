@@ -5,8 +5,9 @@
 // And the opened ☰ menu from 320 px up (B-341): under the button, inside the viewport, focus in it.
 // National mode, nothing stored (B-343/B-344): no dialog opens by itself, and "Välj din region här!"
 // points at the county button from 245 px up, only at scroll position 0 and not while ☰ is open.
-// The menu rule (UX-SV-24) at 390, 768, 1024 and 1440 px, both languages, a long county name: ☰ only
-// when the unfolded row would not fit, unfolded at 1440, no sideways scroll; without script the 40em fold.
+// The menu rule (UX-SV-24) at 390, 768, 1024, 1440 and 1920 px, both languages, a long county name: ☰ only
+// when the unfolded row would not fit, unfolded at 1440 and 1920, no sideways scroll; without script the 40em fold.
+// From 768 px the header is as wide as the map and the boxes (UX-SV-33).
 // The sticky header (B-366) at 320, 390, 768, 1280 and 1600 px: at the top of the viewport after a
 // scroll, opaque and at least 24 px slimmer there with every item still shown and 36 px controls and clear at the top of the page, no sideways scroll, ☰ opens under its
 // button while scrolled, and a jump to a heading lands below the header.
@@ -156,6 +157,15 @@ const foldCase = () => {
   return { folded, out };
 };
 
+// The header as wide as the map and the boxes (UX-SV-33): its content starts and ends where theirs do.
+const edgeCase = () => {
+  const h = document.querySelector(".site-header"), box = document.querySelector(".map-section, .sections, .about");
+  if (!box) return ["no map or boxes to compare the header's width with"];
+  const edges = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return [r.left + parseFloat(cs.paddingLeft), r.right - parseFloat(cs.paddingRight)]; };
+  const [a, b] = [edges(h), edges(box)];
+  return a.every((x, i) => Math.abs(x - b[i]) <= 1) ? [] : [`the header is ${a.map(Math.round).join("–")}, the content ${b.map(Math.round).join("–")}`];
+};
+
 // The sticky header (B-366) at the current width, page scrolled: a list of findings.
 const stickyCase = async () => {
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -276,7 +286,7 @@ try {
       if (!existsSync(join(ROOT, path, "index.html"))) continue;
       for (const long of [false, true]) {
         let fbad = 0, folds = [];
-        for (const w of [390, 768, 1024, 1440]) {
+        for (const w of [390, 768, 1024, 1440, 1920]) {
           await page.setViewport({ width: w, height: 900 });
           await page.goto(base + path, { waitUntil: "networkidle0" });
           const hasLan = await page.evaluate((long) => {
@@ -289,7 +299,8 @@ try {
           await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
           const { folded, out } = await page.evaluate(foldCase);
           out.push(...(await page.evaluate(inspect)));
-          if (w === 1440 && folded) out.push("☰ at 1440 px");
+          if (w >= 768) out.push(...(await page.evaluate(edgeCase)));
+          if (w >= 1440 && folded) out.push(`☰ at ${w} px`);
           folds.push(`${w}:${folded ? "☰" : "row"}`);
           for (const f of out) { console.log(`FAIL ${site} ${path}${long ? " long county" : ""} ${w}px: ${f}`); fbad = 1; }
         }

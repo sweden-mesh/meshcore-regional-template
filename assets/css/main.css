@@ -212,8 +212,9 @@ div.hero-actions { overflow: clip; overflow-clip-margin: 4px; }
 .map-section { padding-top: 2rem; }
 /* The map breaks out of the content column: 80 % of the window, 10 % margin each side
    (operator 2026-11-13); phones keep the 16 px gutter. */
-/* The boxes and the map share one width, wider than the text column (operator 2026-11-13). */
-@media (min-width: 40em) { .map-section, .sections, .about { max-width: none; width: min(100rem, 94vw); padding-left: 0; padding-right: 0; } }
+/* The boxes and the map share one width, wider than the text column (operator 2026-11-13). The header has it
+   too, on every page, so the whole menu shows wherever there is room for it (operator 2026-12-25). */
+@media (min-width: 40em) { .site-header, .map-section, .sections, .about { max-width: none; width: min(100rem, 94vw); padding-left: 0; padding-right: 0; } }
 /* The text columns share the boxes' and the map's width (operator 2026-11-14). */
 .site-header { border-bottom: 0; padding-top: 1.25rem; padding-bottom: 1.25rem; min-height: calc(2.5rem + 44px); } /* the toggles' 44 px, reserved before JS shows them (SEO-T5) */
 /* The header's text 12.5 % smaller than the body's, so the menu, the search and the county fit (B-338). */
@@ -297,9 +298,8 @@ div.hero-actions { overflow: clip; overflow-clip-margin: 4px; }
 .maplibregl-popup-content { border-radius: var(--radius-sm); padding: .75rem 1rem; box-shadow: 0 8px 24px rgba(15, 29, 38, .2); font-family: var(--font-body); }
 .node-popup h3 { font-family: var(--font-head); }
 .packets { background: var(--surface); border-radius: var(--radius); padding: 1rem 1.25rem; }
-/* Pages share the header's 72rem column and keep a 56rem reading width inside it, so the text
-   starts where the logo starts (second design pass) without leaving a third of a wide screen
-   empty (operator 2026-11-13: 46rem looked like a bug). */
+/* A page is a 72rem column with a 56rem reading width inside it (operator 2026-11-13: 46rem looked like a
+   bug). On a wide screen the header is wider than the column. */
 .page { max-width: 72rem; padding-top: 2rem; padding-bottom: 3rem; }
 .page > :not(.guide-grid) { max-width: 56rem; }
 .page h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; letter-spacing: -.02em; margin: .25rem 0 .5rem; }
