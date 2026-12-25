@@ -3,7 +3,7 @@
        also opens it on hover and focus; without script a click or a tap does). The mark is a shape and a
        word, so it does not rest on colour alone. */ -}}
 {{- define "fw-tip" -}}
-<button type="button" class="fw-mark" popovertarget="{{ .id }}" popovertargetaction="show">{{ .word }}<span class="fw-star" aria-hidden="true">*</span></button><div class="fw-tip" id="{{ .id }}" popover role="tooltip">{{ .text | markdownify }}</div>
+<button type="button" class="fw-mark" popovertarget="{{ .id }}" popovertargetaction="show" aria-describedby="{{ .id }}">{{ .word }}<span class="fw-star" aria-hidden="true">*</span></button><div class="fw-tip" id="{{ .id }}" popover role="tooltip">{{ .text | markdownify }}</div>
 {{- end -}}
 {{- $lang := cond (eq site.Language.Lang "en") "en" "sv" -}}
 {{- $d := hugo.Data.firmware_compare -}}

@@ -3,20 +3,21 @@
 // and 1440 px, light and dark: every mark with an asterisk opens its text and no other mark has one. The text
 // opens for a pointer, a finger, the keyboard and without script, lies beside its mark inside the screen, one
 // at a time, and closes with Escape, a tap elsewhere or when the pointer has left both. Texts hold 4.5:1.
-// The same again as a browser without CSS anchor positioning (Firefox), where the script places the text.
+// The same again as a browser without CSS anchor positioning (Firefox), where the script places the text; at
+// 390 px also without the browser's own closing on a tap elsewhere (iOS 17 to 18.2).
 // Needs Puppeteer and Chrome: PUPPETEER=<path to puppeteer> CHROME=/usr/bin/google-chrome
 //   node scripts/check-compare-browser.mjs [built site dir]
-// Default: exampleSite/public, as scripts/check.sh leaves it.
+// Default: exampleNational/public (both languages), as scripts/check.sh leaves it.
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = process.argv[2] ? resolve(process.argv[2]) + "/" : fileURLToPath(new URL("../exampleSite/public/", import.meta.url));
+const ROOT = process.argv[2] ? resolve(process.argv[2]) + "/" : fileURLToPath(new URL("../exampleNational/public/", import.meta.url));
 const mod = await import(process.env.PUPPETEER || "puppeteer");
 const puppeteer = mod.default || mod;
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
-let oldBrowser = false;
+let oldBrowser = false, noDismiss = false;
 const server = createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (p.endsWith("/")) p += "index.html";
@@ -28,6 +29,7 @@ const server = createServer((req, res) => {
   // the page's integrity attribute no longer fits the style sheet, so it goes too.
   if (oldBrowser && f.endsWith(".css")) body = body.toString().replaceAll("position-area", "position-nowhere");
   if (oldBrowser && f.endsWith(".html")) body = body.toString().replace(/ integrity=("[^"]*"|[^ >]+)/g, "");
+  if (noDismiss && f.endsWith(".html")) body = body.toString().replace(/ popover(?==| role)/g, " popover=manual");
   res.end(body);
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -68,6 +70,7 @@ try {
     const what = `${lang} ${width} px${oldBrowser ? ", no anchor positioning" : ""}`;
     const page = await browser.newPage();
     const touch = width < 500;
+    noDismiss = oldBrowser && touch;
     if (oldBrowser) await page.evaluateOnNewDocument(() => { const s = CSS.supports.bind(CSS); CSS.supports = (p, v) => (p === "position-area" ? false : v === undefined ? s(p) : s(p, v)); });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -78,7 +81,8 @@ try {
       const marks = [...document.querySelectorAll(".fw-compare td .fw-mark")];
       return marks.length > 60 && document.querySelectorAll(".fw-tip:popover-open").length === 0
         && marks.every((m) => !!m.querySelector(".fw-star") === m.matches("button") && m.parentElement.innerText.replace("*", "").trim() === m.innerText.replace("*", "").trim())
-        && [...document.querySelectorAll(".fw-tip")].every((t) => t.textContent.trim().length > 3) && !document.querySelector(".fw-tip a");
+        && [...document.querySelectorAll(".fw-tip")].every((t) => t.textContent.trim().length > 3) && !document.querySelector(".fw-tip a")
+        && marks.every((m) => !m.matches("button") || m.getAttribute("aria-describedby") === m.getAttribute("popovertarget"));
     }));
     check(`${what}: lou-24 says ${soon}`, (await page.$eval("#fw-lou24", (t) => t.textContent.trim())) === soon);
     // Every text, by finger or by pointer.
@@ -99,6 +103,19 @@ try {
     if (touch) {
       await page.touchscreen.tap(195, 90); await wait(60);
       check(`${what}: a tap elsewhere closes it`, (await open()) === 0);
+      const over = await page.evaluate(async () => {
+        const w = document.querySelector(".fw-compare").closest(".table-wrap"), out = [];
+        for (const x of [40, 110, 180]) {
+          w.scrollTo({ left: x, behavior: "instant" });
+          for (const th of document.querySelectorAll(".fw-compare tbody tr:not(.fw-group) > th")) {
+            th.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+            const r = th.getBoundingClientRect();
+            for (let px = r.left + 4; px < r.right - 2; px += 12) if (document.elementFromPoint(px, r.top + 20)?.closest(".fw-mark")) { out.push(th.innerText); break; }
+          }
+        }
+        return out;
+      });
+      check(`${what}: no answer slides over a row's name`, !over.length, over.slice(0, 2).join("; "));
       check(`${what}: no link hides in the table's caption`, await page.evaluate(() => !document.querySelector(".fw-compare caption a")));
       check(`${what}: the page itself does not scroll sideways`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     } else {
@@ -131,7 +148,7 @@ try {
     check(`${what}: no script errors`, !errors.length, errors.join("; "));
     await page.close();
   }
-  oldBrowser = false;
+  oldBrowser = noDismiss = false;
   const page = await browser.newPage();
   await page.setJavaScriptEnabled(false);
   await page.setViewport({ width: 390, height: 800, hasTouch: true, isMobile: true });

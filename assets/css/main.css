@@ -388,7 +388,7 @@ div.hero-actions { overflow: clip; overflow-clip-margin: 4px; }
 .prose .table-wrap > table { margin: 0; }
 .wide-tables .prose .table-wrap > table { flex: 1; } /* front matter wideTables: tables as wide as the text (B-336i) */
 @media (max-width: 48em) { /* front matter stickyNames: the row names stay in view while the table scrolls sideways */
-  .sticky-names .prose .table-wrap :is(th, td):first-child { position: sticky; inset-inline-start: 0; background: var(--bg); min-width: 6.5rem; }
+  .sticky-names .prose .table-wrap :is(th, td):first-child { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--bg); min-width: 6.5rem; }
 }
 /* The firmware comparison (firmware-table.html). Yes, partly and no differ in fill as well as in
    word. Our own column is tinted from its heading to its last row; the coming version beside it has a

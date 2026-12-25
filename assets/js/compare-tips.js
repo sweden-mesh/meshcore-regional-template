@@ -40,6 +40,8 @@ for (const mark of document.querySelectorAll(".fw-mark[popovertarget]")) {
   }
   mark.addEventListener("focus", () => { if (mark.matches(":focus-visible")) show(); });
   mark.addEventListener("blur", hide);
+  // A tap elsewhere closes it on iOS 17 to 18.2 too, where the browser itself does not (WebKit 267688).
+  addEventListener("pointerdown", (e) => { if (!mark.contains(e.target) && !tip.contains(e.target)) hide(); });
   // Placed by the script, it has to follow when the table or the page scrolls, as moving the focus may do.
   addEventListener("scroll", () => { if (isOpen()) place(); }, { capture: true, passive: true });
 }
