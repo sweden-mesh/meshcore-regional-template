@@ -1,0 +1,37 @@
+{{- /* The firmware comparison (data/firmware_compare.toml): one mark per cell, the details under the
+       table. The mark is a shape and a word, so it does not rest on colour alone. */ -}}
+{{- $lang := cond (eq site.Language.Lang "en") "en" "sv" -}}
+{{- $d := hugo.Data.firmware_compare -}}
+{{- $words := dict "yes" "Ja" "part" "Delvis" "no" "Nej" -}}
+{{- $caption := "Vad varje firmware klarar i en repeater" -}}{{- $more := "Mer om varje rad" -}}
+{{- if eq $lang "en" -}}
+  {{- $words = dict "yes" "Yes" "part" "Partly" "no" "No" -}}
+  {{- $caption = "What each firmware can do in a repeater" -}}{{- $more = "More about each row" -}}
+{{- end -}}
+<div class="table-wrap" tabindex="0" role="region" aria-label="{{ $caption }}">
+<table class="fw-compare">
+  <caption class="visually-hidden">{{ $caption }}</caption>
+  <thead><tr><td></td>
+    {{- range $d.firmware }}<th scope="col"{{ if .own }} class="own"{{ end }}>{{ .name }} <span>{{ .version }}</span></th>{{ end -}}
+  </tr></thead>
+  {{- range $d.group }}
+  <tbody>
+    <tr class="fw-group"><th scope="rowgroup">{{ index . $lang }}</th>{{ range $d.firmware }}<td{{ if .own }} class="own"{{ end }}></td>{{ end }}</tr>
+    {{- range $row := .row }}
+    <tr><th scope="row">{{ index $row $lang | markdownify }}</th>
+      {{- range $f := $d.firmware }}{{ $c := index $row $f.id }}
+      {{- if not (index $words $c.mark) }}{{ errorf "firmware_compare: %s has no valid mark for %s" $row.id $f.id }}{{ end -}}
+      <td class="fw-{{ $c.mark }}{{ if $f.own }} own{{ end }}"><b>{{ index $words $c.mark }}</b>{{ with index $c $lang }} <span>{{ . }}</span>{{ end }}</td>
+      {{- end }}</tr>
+    {{- end }}
+  </tbody>
+  {{- end }}
+</table>
+</div>
+<details class="fw-notes"><summary>{{ $more }}</summary>
+<dl>
+{{- range $d.group }}{{ range .row }}{{ $n := index . (printf "note_%s" $lang) }}{{ if $n }}
+<dt>{{ index . $lang | markdownify }}</dt><dd>{{ $n | markdownify }}</dd>
+{{- end }}{{ end }}{{ end }}
+</dl>
+</details>
