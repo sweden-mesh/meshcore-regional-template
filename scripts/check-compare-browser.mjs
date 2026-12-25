@@ -72,6 +72,8 @@ try {
     const touch = width < 500;
     noDismiss = oldBrowser && touch;
     if (oldBrowser) await page.evaluateOnNewDocument(() => { const s = CSS.supports.bind(CSS); CSS.supports = (p, v) => (p === "position-area" ? false : v === undefined ? s(p) : s(p, v)); });
+    // iOS does not give a tapped button the focus either, so no blur closes the text.
+    if (noDismiss) await page.evaluateOnNewDocument(() => addEventListener("mousedown", (e) => e.preventDefault(), true));
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.setViewport({ width, height: 800, hasTouch: touch, isMobile: touch });
@@ -82,7 +84,7 @@ try {
       return marks.length > 60 && document.querySelectorAll(".fw-tip:popover-open").length === 0
         && marks.every((m) => !!m.querySelector(".fw-star") === m.matches("button") && m.parentElement.innerText.replace("*", "").trim() === m.innerText.replace("*", "").trim())
         && [...document.querySelectorAll(".fw-tip")].every((t) => t.textContent.trim().length > 3) && !document.querySelector(".fw-tip a")
-        && marks.every((m) => !m.matches("button") || m.getAttribute("aria-describedby") === m.getAttribute("popovertarget"));
+        && [...document.querySelectorAll("button.fw-mark")].every((m) => m.getAttribute("aria-describedby") === m.getAttribute("popovertarget"));
     }));
     check(`${what}: lou-24 says ${soon}`, (await page.$eval("#fw-lou24", (t) => t.textContent.trim())) === soon);
     // Every text, by finger or by pointer.
@@ -136,9 +138,14 @@ try {
       const s = await page.evaluate(state, "fw-lou24");
       check(`${what}: Tab opens the first`, !s.wrong && s.open.length === 1, s.wrong);
       check(`${what}: a screen reader hears that it is open`, (await page.accessibility.snapshot({ interestingOnly: false, root: await page.$('[popovertarget="fw-lou24"]') }))?.expanded === true);
+      await page.evaluate(() => scrollBy({ top: 40, behavior: "instant" })); await wait(80);
+      check(`${what}: it follows its mark when the page scrolls`, !(await page.evaluate(state, "fw-lou24")).wrong, (await page.evaluate(state, "fw-lou24")).wrong);
       await page.keyboard.press("Tab"); await wait(80);
       const n = await page.evaluate(state);
       check(`${what}: the next Tab moves on to the next`, n.open.length === 1 && n.open[0] !== "fw-lou24", n.open.join());
+      await page.focus('[popovertarget="fw-lou24"]'); await wait(80);
+      await page.keyboard.down("Shift"); await page.keyboard.press("Tab"); await page.keyboard.up("Shift"); await wait(80);
+      check(`${what}: it closes when the focus leaves the table's answers`, (await open()) === 0);
     }
     for (const scheme of ["light", "dark"]) {
       await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }]); await wait(400);
