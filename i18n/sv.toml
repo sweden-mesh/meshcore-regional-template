@@ -1506,6 +1506,26 @@ other = "Privat kanal"
 other = "Nyckel: slumpad, du delar den själv"
 [diagram_channels_private_who]
 other = "Läses av: bara de som har nyckeln"
+[diagram_wiring_antenna]
+other = "Antenn för 868 MHz, först"
+[diagram_wiring_xiao_title]
+other = "Så kopplas bygge 1"
+[diagram_wiring_xiao_caption]
+other = "Antennen sitter på radiomodulen, som sitter ovanpå XIAO-kortet. Batteriet löds till plattorna på kortets undersida, plus och minus enligt märkningen. Sol går genom en laddare till batteriet."
+[diagram_wiring_xiao_solder]
+other = "löds på undersidan"
+[diagram_wiring_xiao_battery]
+other = "Batteri 3,7 V"
+[diagram_wiring_xiao_sun]
+other = "Laddare + panel"
+[diagram_wiring_heltec_title]
+other = "Så kopplas bygge 2"
+[diagram_wiring_heltec_caption]
+other = "Antennen och en USB-strömadapter är allt som ansluts till Heltec V4."
+[diagram_wiring_heltec_power]
+other = "USB-ström"
+[diagram_wiring_heltec_note]
+other = "Inget att löda."
 [iata_county]
 other = "Län"
 [iata_region]

@@ -6,7 +6,7 @@ url: /en/guides/build-a-repeater/
 weight: 48
 group: repeater
 date: 2026-11-16
-lastmod: 2026-12-22
+lastmod: 2026-12-28
 wideTables: true
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
@@ -45,18 +45,22 @@ solar all year, if the panel and battery are chosen correctly.
 - **A sealed enclosure** (IP65 or better) with cable glands.
 - For solar: a panel and charger as described in [Solar nodes](../solnoder/), not just a simple charging module.
 
-### Build {#bygg}
+{{< diagram "wiring-xiao" >}}
 
-1. **Assemble the kit.** The radio module sits on top of the XIAO board. Connect the antenna to the
-   radio module.
-2. **Try it on USB first.** Flash and configure the board on USB power on the desk, before anything is
-   soldered.
-3. **Solder the battery** to the battery pads on the underside of the XIAO board, plus and minus as
-   marked. The board charges the battery from USB-C. Wrong polarity can destroy the board; measure before
-   you solder.
-4. **Solar:** follow [Solar nodes](../solnoder/). It says which panel, charger and
-   battery size a node needs to get through a Swedish winter. That differs from the
-   advice on many foreign sites, which assume more winter sun.
+{{< path label="Build in four steps" >}}
+{{< step icon="radio" title="Assemble the kit" >}}
+The radio module sits on top of the XIAO board. Connect the antenna to the radio module.
+{{< /step >}}
+{{< step icon="sliders" title="Try it on USB first" >}}
+Flash and configure the board on USB power on the desk, before anything is soldered.
+{{< /step >}}
+{{< step icon="battery" title="Solder the battery" >}}
+Solder the battery to the battery pads on the underside of the XIAO board, plus and minus as marked. The board charges the battery from USB-C. Wrong polarity can destroy the board; measure before you solder.
+{{< /step >}}
+{{< step icon="sun" title="If it runs on solar" >}}
+Follow [Solar nodes](../solnoder/). It says which panel, charger and battery size a node needs to get through a Swedish winter. That differs from the advice on many foreign sites, which assume more winter sun.
+{{< /step >}}
+{{< /path >}}
 
 ### Flash {#flasha}
 
@@ -94,6 +98,8 @@ USB. It draws too much to run long on battery: put it where there is power.
 - **An antenna for 868 MHz**, with the right connector for the board. See [Antennas](../skaffa-hardvara/antenn/#kontakter).
 - **A USB power adapter** and a cable long enough to reach.
 - **A sealed enclosure** if it will stand outdoors.
+
+{{< diagram "wiring-heltec" >}}
 
 ### Transmit power {#sändeffekten}
 

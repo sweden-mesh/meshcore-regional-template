@@ -1,4 +1,4 @@
-{{- /* {{< diagram "region" >}}, "fresnel", "observer", "test", "roles" or "channels" (CONTENT-SV-23, UX-SV-41, UX-SV-44, UX-SV-47): a drawing as inline SVG,
+{{- /* {{< diagram "region" >}}, "fresnel", "observer", "test", "roles", "channels", "wiring-xiao" or "wiring-heltec" (CONTENT-SV-23, UX-SV-41, UX-SV-44, UX-SV-47, UX-SV-48): a drawing as inline SVG,
   drawn 360 units wide so its text reads on a phone. Colours come from the theme's tokens (CSS
   .diagram), so it follows light and dark. role="img" with a title and description, and the same
   text as a visible caption. Texts in i18n (diagram_<name>_*). */ -}}
@@ -123,5 +123,41 @@
   {{- end }}
 </svg>
 <figcaption>{{ T "diagram_channels_caption" }}</figcaption>
+{{- else if eq $n "wiring-xiao" }}
+<svg role="img" viewBox="0 0 360 216" aria-labelledby="{{ $id }}-t {{ $id }}-d">
+  <title id="{{ $id }}-t">{{ T "diagram_wiring_xiao_title" }}</title>
+  <desc id="{{ $id }}-d">{{ T "diagram_wiring_xiao_caption" }}</desc>
+  <path class="dg-mast" d="M44 66V22M34 22H54"/>
+  <text class="dg-note" x="64" y="30">{{ T "diagram_wiring_antenna" }}</text>
+  <rect class="dg-box" x="20" y="66" width="150" height="34" rx="4"/>
+  <text class="dg-strong" x="32" y="88">Wio-SX1262</text>
+  <rect class="dg-box dg-ok" x="20" y="104" width="150" height="34" rx="4"/>
+  <text class="dg-strong" x="32" y="126">XIAO nRF52840</text>
+  <path class="dg-arrow dg-thin" d="M170 121H214"/>
+  <text class="dg-note" x="222" y="126">USB-C</text>
+  <path class="dg-arrow" d="M60 138V172M120 138V172"/>
+  <text class="dg-note" x="68" y="160">+</text><text class="dg-note" x="128" y="160">−</text>
+  <text class="dg-note" x="184" y="160">{{ T "diagram_wiring_xiao_solder" }}</text>
+  <rect class="dg-box" x="20" y="172" width="150" height="34" rx="4"/>
+  <text class="dg-strong" x="32" y="194">{{ T "diagram_wiring_xiao_battery" }}</text>
+  <path class="dg-arrow dg-thin" d="M170 189H214"/>
+  <rect class="dg-box" x="214" y="172" width="132" height="34" rx="4"/>
+  <text class="dg-note" x="226" y="194">{{ T "diagram_wiring_xiao_sun" }}</text>
+</svg>
+<figcaption>{{ T "diagram_wiring_xiao_caption" }}</figcaption>
+{{- else if eq $n "wiring-heltec" }}
+<svg role="img" viewBox="0 0 360 136" aria-labelledby="{{ $id }}-t {{ $id }}-d">
+  <title id="{{ $id }}-t">{{ T "diagram_wiring_heltec_title" }}</title>
+  <desc id="{{ $id }}-d">{{ T "diagram_wiring_heltec_caption" }}</desc>
+  <path class="dg-mast" d="M44 66V22M34 22H54"/>
+  <text class="dg-note" x="64" y="30">{{ T "diagram_wiring_antenna" }}</text>
+  <rect class="dg-box dg-ok" x="20" y="66" width="150" height="40" rx="4"/>
+  <text class="dg-strong" x="32" y="91">Heltec V4</text>
+  <path class="dg-arrow" d="M170 86H214"/>
+  <rect class="dg-box" x="214" y="66" width="132" height="40" rx="4"/>
+  <text class="dg-strong" x="226" y="91">{{ T "diagram_wiring_heltec_power" }}</text>
+  <text class="dg-note" x="20" y="128">{{ T "diagram_wiring_heltec_note" }}</text>
+</svg>
+<figcaption>{{ T "diagram_wiring_heltec_caption" }}</figcaption>
 {{- else }}{{ errorf "diagram: unknown drawing %q in %s" $n .Position }}{{ end }}
 </figure>

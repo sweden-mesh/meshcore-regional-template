@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.129.0 — 2026-12-28
+
+- "Build a repeater" has a wiring drawing per build (UX-SV-48): `{{< diagram "wiring-xiao" >}}` (antenna, radio module on the board, the battery's two poles soldered underneath, solar through a charger) and `{{< diagram "wiring-heltec" >}}` (antenna and USB power, nothing to solder). The first build's four steps are a `path` with a drawing each; a new icon `battery`. Every heading other pages link keeps its id.
+
 ## v0.128.0 — 2026-12-28
 
 - "Set up a repeater" is seven stations (UX-SV-46). The first has the line-of-sight drawing. In the settings station each setting keeps its advice and command, and the background (who can read the contact text, the path hash modes, the loop detection modes, which radios have receive gain, why the duty cycle limit protects the mesh) is folded. The checklist is folded behind a link to the config check. 1496 to 1015 visible words in Swedish. Every heading other pages link keeps its id and stays outside the folded blocks.

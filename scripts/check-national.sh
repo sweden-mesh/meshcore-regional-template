@@ -190,6 +190,37 @@ if tr '\n' ' ' < "$P/guider/repeater/index.html" | grep -q '<h3 id=duty-cycle>.*
 if tr '\n' ' ' < "$P/en/guides/repeater/index.html" | grep -q '<h3 id=duty-cycle>.*<strong>10 is the ceiling, not a target: never set it higher.</strong></p><details'; then echo "ok   repeater: English never above 10 is said outside the folded block"; else echo "FAIL repeater: the English advice never above 10 is not visible"; fail=1; fi
 check guider/repeater/index.html '<h2 id=7-checklista class=path-title>Checklista</h2><p><a href=https://meshcoresverige.se/wizard/konfigkoll/' "repeater: the last station opens with Konfigkollen"
 check en/guides/repeater/index.html '<h2 id=7-checklista class=path-title>Checklist</h2><p>The <a href=https://meshcoresverige.se/en/wizard/config-check/' "repeater: the English last station opens with the config check"
+# "Build a repeater" (UX-SV-48): each build has a wiring drawing; the first build is four steps on a line; the
+# headings other pages link keep their ids; the polarity warning stays in the soldering step.
+for q in guider/bygg-en-repeater en/guides/build-a-repeater; do
+  page=$(tr '\n' ' ' < "$P/$q/index.html")
+  # Every label and both captions, per language: a drawing with a box left unnamed is a wrong drawing.
+  case $q in
+    en/*) pol='Wrong polarity can destroy the board'; ant='Antenna for 868 MHz, first'; sol='>Nothing to solder.<'
+          lab1='>soldered underneath<|>Battery 3.7 V<|>Charger + panel<|<figcaption>The antenna sits on the radio module, which sits on top of the XIAO board. The battery is soldered to the pads on the underside of the board, plus and minus as marked. Solar goes through a charger to the battery.</figcaption>'
+          lab2='>USB power<|<figcaption>The antenna and a USB power adapter are all that connects to the Heltec V4.</figcaption>';;
+    *)    pol='Fel polaritet kan förstöra kortet'; ant='Antenn för 868 MHz, först'; sol='>Inget att löda.<'
+          lab1='>löds på undersidan<|>Batteri 3,7 V<|>Laddare + panel<|<figcaption>Antennen sitter på radiomodulen, som sitter ovanpå XIAO-kortet. Batteriet löds till plattorna på kortets undersida, plus och minus enligt märkningen. Sol går genom en laddare till batteriet.</figcaption>'
+          lab2='>USB-ström<|<figcaption>Antennen och en USB-strömadapter är allt som ansluts till Heltec V4.</figcaption>';;
+  esac
+  miss=""; for a in bygge-1-seeed-xiao-med-wio-sx1262 bygge-2-heltec-v4 spara-ström sändeffekten flasha flasha-1 när-den-är-byggd; do echo "$page" | grep -q "<h[23] id=$a[ >]" || miss="$miss $a"; done
+  if [ -z "$miss" ]; then echo "ok   build $q: the headings other pages link are there"; else echo "FAIL build $q: headings missing:$miss"; fail=1; fi
+  one=$(echo "$page" | grep -o '<h2 id=bygge-1-seeed-xiao-med-wio-sx1262.*<h3 id=flasha>' || true)
+  two=$(echo "$page" | grep -o '<h2 id=bygge-2-heltec-v4.*<h3 id=sändeffekten>' || true)
+  fig=$(echo "$one" | grep -o '<figure class="diagram diagram-wiring-xiao">.*</figure>' || true)
+  miss=""; old=$IFS; IFS='|'; for c in "$ant" '>Wio-SX1262<' '>XIAO nRF52840<' '>USB-C<' '>+<' '>−<' $lab1; do echo "$fig" | grep -qF "$c" || miss="$miss [$c]"; done; IFS=$old
+  if [ -n "$fig" ] && [ -z "$miss" ]; then echo "ok   build $q: build 1 has its wiring drawing, every label and its caption"; else echo "FAIL build $q: build 1's wiring drawing lacks:$miss"; fail=1; fi
+  if echo "$one" | grep -q '</figure><ol class="path path-steps" aria-label='; then echo "ok   build $q: the steps follow the drawing"; else echo "FAIL build $q: no steps right after build 1's drawing"; fail=1; fi
+  n=$(echo "$one" | grep -o '<li class=path-step><span class=path-icon><svg[^>]*><path d="[^"]*"/></svg></span><div class=path-body><h3 class=path-title id=[^ >]*>' | wc -l)
+  d=$(echo "$one" | grep -o '<span class=path-icon><svg[^>]*><path d="[^"]*"' | sort -u | wc -l)
+  if [ "$n" = 4 ] && [ "$d" = 4 ]; then echo "ok   build $q: four steps, each with its own drawing and heading"; else echo "FAIL build $q: $n steps with $d different drawings, expected 4 and 4"; fail=1; fi
+  if echo "$one" | grep -o '<h3 class=path-title id=[^ >]*>[^<]*</h3><p>[^<]*' | sed -n 3p | grep -qF "$pol"; then echo "ok   build $q: the polarity warning is in the soldering step"; else echo "FAIL build $q: no polarity warning in the third step"; fail=1; fi
+  fig=$(echo "$two" | grep -o '<figure class="diagram diagram-wiring-heltec">.*</figure>' || true)
+  miss=""; old=$IFS; IFS='|'; for c in "$ant" '>Heltec V4<' "$sol" $lab2; do echo "$fig" | grep -qF "$c" || miss="$miss [$c]"; done; IFS=$old
+  if [ -n "$fig" ] && [ -z "$miss" ]; then echo "ok   build $q: build 2 has its wiring drawing"; else echo "FAIL build $q: build 2's wiring drawing lacks:$miss"; fail=1; fi
+  n=$(echo "$page" | grep -o '<figure class="diagram diagram-wiring-[a-z]*">' | wc -l)
+  if [ "$n" = 2 ]; then echo "ok   build $q: two wiring drawings in all"; else echo "FAIL build $q: $n wiring drawings, expected 2"; fail=1; fi
+done
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.

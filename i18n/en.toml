@@ -1509,6 +1509,26 @@ other = "Private channel"
 other = "Key: random, you share it yourself"
 [diagram_channels_private_who]
 other = "Read by: only those who have the key"
+[diagram_wiring_antenna]
+other = "Antenna for 868 MHz, first"
+[diagram_wiring_xiao_title]
+other = "How build 1 is wired"
+[diagram_wiring_xiao_caption]
+other = "The antenna sits on the radio module, which sits on top of the XIAO board. The battery is soldered to the pads on the underside of the board, plus and minus as marked. Solar goes through a charger to the battery."
+[diagram_wiring_xiao_solder]
+other = "soldered underneath"
+[diagram_wiring_xiao_battery]
+other = "Battery 3.7 V"
+[diagram_wiring_xiao_sun]
+other = "Charger + panel"
+[diagram_wiring_heltec_title]
+other = "How build 2 is wired"
+[diagram_wiring_heltec_caption]
+other = "The antenna and a USB power adapter are all that connects to the Heltec V4."
+[diagram_wiring_heltec_power]
+other = "USB power"
+[diagram_wiring_heltec_note]
+other = "Nothing to solder."
 [iata_county]
 other = "County"
 [iata_region]
