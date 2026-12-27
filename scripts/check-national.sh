@@ -33,7 +33,7 @@ check kom-igang/index.html '<path d="M7 9h10a1 1 0 011 1v10a1 1 0 01-1 1H7a1 1 0
 n=$(grep -o 'class=path-step' "$P/en/get-started/index.html" | wc -l); if [ "$n" = 16 ]; then echo "ok   path: 16 stations in English"; else echo "FAIL path: $n stations in English, expected 16"; fail=1; fi
 if grep -q '&lt;ol\|&lt;ul\|&lt;li' "$P/kom-igang/index.html"; then echo "FAIL path: a list tag came out as text"; fail=1; else echo "ok   path: no list tag as text"; fi
 # The quick starts as drawn steps (UX-SV-40): path-open, step-open, step-close, path-close.
-for q in "guider/snabbstart-companion 4" "guider/snabbstart-forsta-meddelandet 4" "guider/snabbstart-repeater 5" "en/guides/quickstart-companion 4" "en/guides/quickstart-first-message 4" "en/guides/quickstart-repeater 5" "guider/forsta-meddelandet 5" "en/guides/first-message 5"; do
+for q in "guider/snabbstart-companion 4" "guider/snabbstart-forsta-meddelandet 4" "guider/snabbstart-repeater 5" "en/guides/quickstart-companion 4" "en/guides/quickstart-first-message 4" "en/guides/quickstart-repeater 5" "guider/forsta-meddelandet 5" "en/guides/first-message 5" "guider/companion 7" "en/guides/companion 7"; do
   set -- $q
   n=$(grep -o '<li class=path-step><span class=path-icon><svg[^>]*><path d="[^"]*"/></svg></span><div class=path-body><h2 id=[^ >]* class=path-title>' "$P/$1/index.html" | wc -l)
   if [ "$n" = "$2" ]; then echo "ok   quick start $1: $2 stations, each with a drawing and a main heading"; else echo "FAIL quick start $1: $n stations, expected $2"; fail=1; fi
@@ -79,6 +79,15 @@ done
 check en/guides/flash-firmware/index.html '<p class=path-go><a href=/en/guides/companion/>Set up a companion</a>' "flash: English choices link English guides"
 if tr '\n' ' ' < "$P/guider/flasha-firmware/index.html" | grep -q '<h2 id=3-flasha class=path-title>.*<details.*<table>.*<h2 id=4-efter-flashningen'; then echo "ok   flash: the two-file table is folded away inside the flashing station"; else echo "FAIL flash: no folded two-file table in the flashing station"; fail=1; fi
 if tr '\n' ' ' < "$P/guider/flasha-firmware/index.html" | grep -q '<h2 id=4-efter-flashningen class=path-title>.*<dl class=settings>.*</div></li></ol><h2 id=om-något-krånglar>'; then echo "ok   flash: the settings stand in the last station"; else echo "FAIL flash: the settings are not in the last station"; fail=1; fi
+# "Set up a companion" (UX-SV-42): seven stations; the anchors other pages link stay.
+for q in guider/companion en/guides/companion; do
+  check $q/index.html '<h2 id=2-anslut-appen class=path-title>' "companion $q: the anchor #2-anslut-appen, which 4 links use"
+  check $q/index.html '<h3 id=väg-id-3-byte>' "companion $q: the anchor #väg-id-3-byte, which 4 links use"
+  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=6-skicka-en-advert-och-testa class=path-title>.*<table class=channels-table>.*<h2 id=7-testa-med-två-radior'; then echo "ok   companion $q: the channel table stands in the station that tests"; else echo "FAIL companion $q: no channel table in the station that tests"; fail=1; fi
+  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=3-ställ-in-radion class=path-title>.*<dl class=settings>.*href=/[a-z/]*wizard/[a-z-]*/.*<h3 id=väg-id-3-byte>'; then echo "ok   companion $q: the settings and the wizard link stand in the station that sets the radio up"; else echo "FAIL companion $q: settings or wizard link missing in the station that sets the radio up"; fail=1; fi
+  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=4-ge-radion-ett-namn class=path-title>.*<div class=namecheck .*<h2 id=5-position-eller-inte'; then echo "ok   companion $q: the name checker stands in the station that names the radio"; else echo "FAIL companion $q: no name checker in the station that names the radio"; fail=1; fi
+  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=1-flasha-companion-firmware class=path-title>.*<details.*nytt-i-lou-22.*<h2 id=2-anslut-appen'; then echo "ok   companion $q: the lou companion is folded away in the first station"; else echo "FAIL companion $q: no folded lou note in the first station"; fail=1; fi
+done
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.

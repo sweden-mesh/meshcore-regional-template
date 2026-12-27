@@ -11,7 +11,7 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten and shortened; flashing moved to a guide of its own; the region's settings from the page parameters; privacy advice on position added."
 date: 2026-11-12
-lastmod: 2026-12-22
+lastmod: 2026-12-27
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -24,18 +24,24 @@ that.
 New to MeshCore? Read [What is MeshCore?](../vad-ar-meshcore/) first, and look up terms in the
 [glossary](../ordlista/).
 
-## 1. Flash companion firmware {#1-flasha-companion-firmware}
+{{< path-open label="Seven steps to a companion that is heard" >}}
+
+{{< step-open icon="download" title="Flash companion firmware" id="1-flasha-companion-firmware" >}}
 
 Companion firmware is in the MeshCore project's [web flasher]({{< param "firmware.flasher" >}}).
 If you will use your phone, choose **Bluetooth Companion**; if the radio will be plugged into a
 computer, choose **USB Companion**. Step by step: [Flash firmware](../flasha-firmware/#companion).
 
-From lou-22 there is also a lou companion in the [firmware picker]({{< param "firmware.picker" >}}):
-Bluetooth and USB in one file, and it learns the region from the repeaters around it. See
-[Special firmware lou](../firmware-lou/#nytt-i-lou-22).
 No radio yet? See [Get hardware](../skaffa-hardvara/).
 
-## 2. Connect the app {#2-anslut-appen}
+> [!NOTE]- A companion with lou
+> From lou-22 there is also a lou companion in the [firmware picker]({{< param "firmware.picker" >}}):
+> Bluetooth and USB in one file, and it learns the region from the repeaters around it. See
+> [Special firmware lou](../firmware-lou/#nytt-i-lou-22).
+
+{{< step-close >}}
+
+{{< step-open icon="phone" title="Connect the app" id="2-anslut-appen" >}}
 
 The MeshCore app is available for:
 
@@ -48,8 +54,6 @@ The MeshCore app is available for:
 2. Open the MeshCore app and choose the radio from the list.
 3. Enter the PIN if the app asks. If the radio has a screen, the code is shown there; otherwise it
    is often `123456`.
-
-The app shows contacts, channels and messages. The radio handles the transmitting.
 
 > [!NOTE]- Stafett, a simpler app for Android
 > [Stafett](https://github.com/sweden-mesh/stafett) is a chat app for people who have just got a
@@ -66,14 +70,17 @@ The app shows contacts, channels and messages. The radio handles the transmittin
 > wait time for administering a repeater or room server over the radio can be removed with an
 > in-app purchase; the app for Windows and Mac is completely free [^faq].
 
-## 3. Set up the radio {#3-ställ-in-radion}
+{{< step-close >}}
+
+{{< step-open icon="sliders" title="Set up the radio" id="3-ställ-in-radion" >}}
 
 Everyone who should hear each other must use the same frequency, bandwidth and spreading factor.
 In {{< region "name" >}} the settings are:
 
 {{< settings >}}
 
-Choose the preset in the app's radio settings and save. Pick the transmit power based on your
+Choose the preset in the app's radio settings and save, or let the wizard [Set up a
+companion](/wizard/companion/) take you through it step by step. Pick the transmit power based on your
 radio, antenna and what is allowed; many use 22 dBm, but check what your radio can handle.
 The values and the rules behind them: [MeshCore settings in Sweden](../radioinstallningar/).
 
@@ -91,7 +98,9 @@ you should use, and you should not leave it at 1 byte.
 This needs companion firmware 1.14 or later and app version 1.41.0 or later [^faq]. Repeaters with
 firmware older than 1.14 do not pass on messages with 2 or 3 bytes [^faq].
 
-## 4. Give the radio a name {#4-ge-radion-ett-namn}
+{{< step-close >}}
+
+{{< step-open icon="book" title="Give the radio a name" id="4-ge-radion-ett-namn" >}}
 
 Others see the name when your radio sends an *advert*, a short packet saying that it exists.
 You choose the name yourself; the region's naming suggestions are for repeaters. Keep it within
@@ -99,7 +108,9 @@ You choose the name yourself; the region's naming suggestions are for repeaters.
 
 {{< namecheck kind="companion" >}}
 
-## 5. Position, or not {#5-position-eller-inte}
+{{< step-close >}}
+
+{{< step-open icon="pin" title="Position, or not" id="5-position-eller-inte" >}}
 
 Position is optional. A companion goes where you go, so a shared position can show where you live.
 Only share it if you want to, and preferably rounded.
@@ -107,7 +118,9 @@ Only share it if you want to, and preferably rounded.
 > [!TIP] The map here doesn't show companions
 > The map on this site shows repeaters, not companions, precisely to protect where people live.
 
-## 6. Send an advert and test {#6-skicka-en-advert-och-testa}
+{{< step-close >}}
+
+{{< step-open icon="message" title="Send an advert and test" id="6-skicka-en-advert-och-testa" >}}
 
 1. Send an advert from the app so others can see you exist.
 2. Type `test` in the region's test channel {{< testchannel >}} if the region has repeaters with
@@ -116,7 +129,11 @@ Only share it if you want to, and preferably rounded.
 
 What the replies mean, and why silence is usually normal: [Your first message](../forsta-meddelandet/).
 
-## 7. Test with two radios {#7-testa-med-två-radior}
+{{< channels >}}
+
+{{< step-close >}}
+
+{{< step-open icon="radio" title="Test with two radios" id="7-testa-med-två-radior" >}}
 
 If no repeater answers on the test channel, you can try with two radios of your own, or with a friend.
 
@@ -127,7 +144,9 @@ If no repeater answers on the test channel, you can try with two radios of your 
 > 4. Send a direct message from one to the other and wait for the delivery receipt.
 > 5. Move apart, or put one of them higher up, and send again. That shows you how far they reach.
 
-{{< channels >}}
+{{< step-close >}}
+
+{{< path-close >}}
 
 ## If something goes wrong {#om-något-krånglar}
 

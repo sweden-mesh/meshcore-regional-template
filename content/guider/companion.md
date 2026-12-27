@@ -10,7 +10,7 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven och förkortad; flashningen i en egen guide; regionens inställningar från sidans parametrar; integritetsråd om position tillagt."
 date: 2026-11-12
-lastmod: 2026-12-22
+lastmod: 2026-12-27
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -22,18 +22,24 @@ radion skickar och tar emot över LoRa. Den för inte vidare andras trafik, det 
 Ny med MeshCore? Läs [Vad är MeshCore?](../vad-ar-meshcore/) först, och slå upp orden i
 [ordlistan](../ordlista/).
 
-## 1. Flasha companion-firmware
+{{< path-open label="Sju steg till en companion som hörs" >}}
+
+{{< step-open icon="download" title="Flasha companion-firmware" id="1-flasha-companion-firmware" >}}
 
 Companion-firmware finns i MeshCore-projektets [webbflasher]({{< param "firmware.flasher" >}}).
 Ska du använda telefonen, välj **Bluetooth Companion**; ska radion sitta i datorn, välj **USB
 Companion**. Steg för steg: [Flasha firmware](../flasha-firmware/#companion).
 
-Från lou-22 finns också en companion med lou i [firmwareväljaren]({{< param "firmware.picker" >}}):
-Bluetooth och USB i samma fil, och den lär sig regionen från repeatrarna runt omkring. Se
-[Specialfirmware lou](../firmware-lou/#nytt-i-lou-22).
 Har du ingen radio än: [Skaffa hårdvara](../skaffa-hardvara/).
 
-## 2. Anslut appen
+> [!NOTE]- Companion med lou
+> Från lou-22 finns också en companion med lou i [firmwareväljaren]({{< param "firmware.picker" >}}):
+> Bluetooth och USB i samma fil, och den lär sig regionen från repeatrarna runt omkring. Se
+> [Specialfirmware lou](../firmware-lou/#nytt-i-lou-22).
+
+{{< step-close >}}
+
+{{< step-open icon="phone" title="Anslut appen" id="2-anslut-appen" >}}
 
 MeshCore-appen finns för:
 
@@ -46,8 +52,6 @@ MeshCore-appen finns för:
 2. Öppna MeshCore-appen och välj radion i listan.
 3. Ange PIN-koden om appen frågar. Har radion en skärm visas koden där; annars är den ofta
    `123456`.
-
-Appen visar kontakter, kanaler och meddelanden. Radion sköter sändningen.
 
 > [!NOTE]- Stafett, en enklare app för Android
 > [Stafett](https://github.com/sweden-mesh/stafett) är en chattapp för dig som just har fått en
@@ -65,14 +69,17 @@ Appen visar kontakter, kanaler och meddelanden. Radion sköter sändningen.
 > väntetiden för att administrera en repeater eller room server över radio låsas upp med ett köp i
 > appen; appen för Windows och Mac är helt gratis [^faq].
 
-## 3. Ställ in radion
+{{< step-close >}}
+
+{{< step-open icon="sliders" title="Ställ in radion" id="3-ställ-in-radion" >}}
 
 Alla som ska höra varandra måste ha samma frekvens, bandbredd och spreading factor. I
 {{< region "name" >}} gäller:
 
 {{< settings >}}
 
-Välj förinställningen i appens radioinställningar och spara. Sändeffekten väljer du efter radio,
+Välj förinställningen i appens radioinställningar och spara, eller låt guiden [Ställ in en
+companion](/wizard/companion/) ta dig igenom det steg för steg. Sändeffekten väljer du efter radio,
 antenn och vad som är tillåtet; många använder 22 dBm, men kontrollera vad din radio klarar.
 Värdena och reglerna bakom dem: [MeshCore-inställningar i Sverige](../radioinstallningar/).
 
@@ -90,7 +97,9 @@ minsta du bör använda, och 1 byte ska du inte lämna kvar.
 Det kräver companion-firmware 1.14 eller senare och appen 1.41.0 eller senare [^faq]. Repeatrar
 med äldre firmware än 1.14 för inte vidare meddelanden med 2 eller 3 byte [^faq].
 
-## 4. Ge radion ett namn
+{{< step-close >}}
+
+{{< step-open icon="book" title="Ge radion ett namn" id="4-ge-radion-ett-namn" >}}
 
 Namnet syns för andra när din radio skickar en *advert*, ett kort paket som säger att den finns.
 Du väljer namnet själv; regionens namnförslag gäller repeatrar. Håll det inom 23 byte om
@@ -98,7 +107,9 @@ positionen ska få plats i samma advert. Mer om hur du ska [namnge noden](../nam
 
 {{< namecheck kind="companion" >}}
 
-## 5. Position, eller inte
+{{< step-close >}}
+
+{{< step-open icon="pin" title="Position, eller inte" id="5-position-eller-inte" >}}
 
 Position är frivillig. En companion följer med dig, så en delad position kan visa var du bor.
 Dela den bara om du vill, och gärna avrundad.
@@ -106,7 +117,9 @@ Dela den bara om du vill, och gärna avrundad.
 > [!TIP] Kartan här visar inte companions
 > Kartan på den här sidan visar repeatrar, inte companions, just för att skydda var folk bor.
 
-## 6. Skicka en advert och testa
+{{< step-close >}}
+
+{{< step-open icon="message" title="Skicka en advert och testa" id="6-skicka-en-advert-och-testa" >}}
 
 1. Skicka en advert från appen, så att andra ser att du finns.
 2. Skriv `test` i regionens testkanal {{< testchannel >}} om regionen har repeatrar med
@@ -115,7 +128,11 @@ Dela den bara om du vill, och gärna avrundad.
 
 Vad svaren betyder, och varför tystnad oftast är normalt: [Första meddelandet](../forsta-meddelandet/).
 
-## 7. Testa med två radior
+{{< channels >}}
+
+{{< step-close >}}
+
+{{< step-open icon="radio" title="Testa med två radior" id="7-testa-med-två-radior" >}}
 
 Svarar ingen repeater i testkanalen kan du prova med två egna radior, eller med en vän.
 
@@ -126,7 +143,9 @@ Svarar ingen repeater i testkanalen kan du prova med två egna radior, eller med
 > 4. Skicka ett direktmeddelande från den ena till den andra och vänta på kvittot.
 > 5. Gå isär, eller ställ den ena högre upp, och skicka igen. Så ser du hur långt de når.
 
-{{< channels >}}
+{{< step-close >}}
+
+{{< path-close >}}
 
 ## Om något krånglar
 
