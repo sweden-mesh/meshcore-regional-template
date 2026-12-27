@@ -17,8 +17,8 @@ MeshCore 1.19, as lou-22 was. There was no release of lou-23, only test versions
 - **The clock on boards with nRF52** jumped 28 hours ahead every 48.5 days. With lou-21 and lou-22 the
   repeater also restarted by itself then, and its clock had to be set. If you have one of those: update.
 - **A node that has lost its clock** could set its owner's other nodes up to an hour wrong.
-- **A power cut** in the middle of a change could cost the node lou's settings, such as the owner's key and the region.
-  They are now written beside the old ones and read back before they are used. The name and the radio settings are saved as in
+- **A power cut** in the middle of a change could cost the node lou's settings, such as the owner's key and auto-reply.
+  They are now written beside the old ones and read back before they are used. The name, the radio settings and the list of regions are saved as in
   ordinary MeshCore.
 - **A companion with a GPS** switched it off at every start.
 - **Wi-Fi names with å, ä and ö** work in both of the usual encodings.

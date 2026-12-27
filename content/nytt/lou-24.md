@@ -16,8 +16,9 @@ Den bygger på MeshCore 1.19, precis som lou-22. Någon lou-23 släpptes aldrig,
 - **Klockan på kort med nRF52** hoppade 28 timmar framåt var 48,5:e dag. Med lou-21 och lou-22 startade
   repeatern dessutom om sig själv då, och klockan måste ställas. Har du en sådan repeater: uppdatera.
 - **En nod som har tappat klockan** kunde ställa ägarens andra noder upp till en timme fel.
-- **Ett strömavbrott** mitt i en ändring kunde kosta noden lous inställningar, till exempel ägarens nyckel och regionen. Nu skrivs
-  de bredvid de gamla och läses tillbaka innan de tas i bruk. Namn och radioinställningar sparas som i vanlig MeshCore.
+- **Ett strömavbrott** mitt i en ändring kunde kosta noden lous inställningar, till exempel ägarens nyckel och auto-svaret. Nu skrivs
+  de bredvid de gamla och läses tillbaka innan de tas i bruk. Namn, radioinställningar och
+  regionlistan sparas som i vanlig MeshCore.
 - **En companion med GPS** stängde av GPS:en vid varje start.
 - **Wifi-namn med å, ä och ö** fungerar i båda de vanliga kodningarna.
 
