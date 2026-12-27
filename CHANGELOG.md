@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.118.0 — 2026-12-27
+
+- "Kom igång" is a drawn way from the first message to running a network (UX-SV-37), in Swedish and English. Three stages at the top, then five numbered steps to the first message, four ways to build the network and four to measure and manage it. Each station has a drawing, two sentences and a link to the tool or guide that does it: the quick setups, the solar calculator and Konfigkollen where the site has them. New shortcodes `path` (kind `steps`, `choices` or `overview`) and `step`, usable on any page; a step whose page the site lacks falls back to `else` or is left out. The old step anchors (`#1-förstå-grunderna` …) are gone; nothing in the template linked them.
+
 ## v0.117.0 — 2026-12-27
 
 - Troubleshooting offers the tools that can find the fault (UX-SV-36). The start page opens with them, Konfigkollen first as a button; a fault page shows the ones that fit it, before its list of causes. Which tool helps with which page stands in `data/ts_tools.toml`: a new tool is one entry there. A tool whose page a site lacks is left out, so a regional site without Konfigkollen shows the others. `scripts/check-ts-tools.mjs` (run by `check.sh`) compares the built national example with the list, in both languages.

@@ -976,6 +976,24 @@ body.style-console .theme-toggle { display: none; }
 body.style-console .theme-toggle ~ .nav-narrow { margin-left: auto; }
 
 /* Troubleshooting and FAQ lists (partial entries.html). */
+/* A way drawn as stations on a line: {{< path >}} and {{< step >}} (UX-SV-37). */
+.path { list-style: none; margin: 1.5rem 0 2rem; padding: 0; max-width: 40rem; counter-reset: path; }
+.path-step { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0 1rem; padding-bottom: 1.75rem; counter-increment: path; }
+.path-step:last-child { padding-bottom: 0; }
+/* The line from one station's circle to the next. */
+.path-step:not(:last-child)::before { content: ""; position: absolute; left: calc(1.5rem - 1px); top: 3rem; bottom: 0; width: 2px; background: var(--accent); opacity: .45; }
+.path-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border: 2px solid var(--accent); border-radius: 50%; color: var(--accent); background: var(--bg); }
+.path .path-title { margin: .6rem 0 .1rem; font-family: var(--font-head); font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+.path-steps .path-title::before { content: counter(path) ". "; }
+.path-meta { margin: 0; color: var(--muted); font-size: .9rem; }
+.path-body > p { margin: .4rem 0; }
+.path-go { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.path-go a:first-child { font-weight: 600; }
+@media (min-width: 48em) {
+  .path-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; max-width: none; }
+  .path-overview .path-step { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
+  .path-overview .path-step:not(:last-child)::before { left: 3rem; right: -1.5rem; top: calc(1.5rem - 1px); bottom: auto; width: auto; height: 2px; }
+}
 /* Tools that help find a fault (UX-SV-36): on the troubleshooting start page and on a fault page. */
 .ts-tools { margin: 1.5rem 0 2rem; padding: 1rem 1.25rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background-color: var(--bg); }
 .ts-tools h2 { margin: 0 0 .3rem; font-size: 1.15rem; }

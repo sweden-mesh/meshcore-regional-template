@@ -1,0 +1,19 @@
+{{- /* The line drawings of the {{< step >}} shortcode (UX-SV-37): 24 units, drawn with the text colour
+  of their circle, never read aloud (the step's title says it). Call with the name; an unknown name
+  stops the build, so a typo cannot leave an empty circle. */ -}}
+{{- $d := dict
+  "book" "M4 5.5C6.5 4 9.5 4 12 5.5v13C9.5 17 6.5 17 4 18.5zM12 5.5c2.5-1.5 5.5-1.5 8 0v13c-2.5-1.5-5.5-1.5-8 0"
+  "radio" "M7 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM9 9V3M9.5 12.5h5v3h-5z"
+  "download" "M12 3v10M8 9.5l4 4 4-4M5 15.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5"
+  "phone" "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"
+  "message" "M4 5h16v11H10l-4 4v-4H4z"
+  "mast" "M12 21V10M8 21l4-8 4 8M7.5 4a6 6 0 0 0 0 7.5M16.5 4a6 6 0 0 1 0 7.5M12 9.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z"
+  "sun" "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2 19 19M5 19l1.8-1.8M17.2 6.8 19 5"
+  "pin" "M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"
+  "sliders" "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"
+  "home" "M4 11l8-7 8 7M6.5 9.5V20h11V9.5M10 20v-5h4v5"
+  "checklist" "M10 6h10M10 12h10M10 18h10M4 6l1.2 1.2L7.5 5M4 12l1.2 1.2L7.5 11M4 18l1.2 1.2L7.5 17"
+-}}
+{{- with index $d . -}}
+<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ . }}"/></svg>
+{{- else }}{{ errorf "path-icon: no drawing named %q" . }}{{ end -}}

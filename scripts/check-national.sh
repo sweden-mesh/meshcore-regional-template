@@ -15,6 +15,23 @@ check guider/regioner/index.html "<title>MeshCore-regioner: så ställer du in r
 check lan/index.html ">MeshCore-regioner</a>" "/lan/ links the region guide by its search name (SEO-SV-40)"
 check guider/regioner/index.html "<span data-r=name>Sverige</span><br>Regionens scope: <code class=scope data-r=scope>se</code>" "strings: the footer holds the county spans, Sverige and se"
 check index.html '<li>Riksexemplet</li><li><a href=https://example.org/county-data class="ext footer-help" target=_blank rel=noopener>Vill du hjälpa?</a></li>' "footer: Vill du hjälpa? last under Med bidrag från (UX-SV-17)"
+# The drawn way on "Kom igång" (UX-SV-37): {{< path >}} and {{< step >}}.
+check kom-igang/index.html '<ol class="path path-overview" aria-label="Vägen från nybörjare till expert"><li class=path-step>' "path: the overview is an ordered list with its label"
+check kom-igang/index.html '<p class=path-title><a href=#bygg-natet>Bygg nätet</a></p>' "path: an overview station's title links its part of the page"
+check kom-igang/index.html '<h3 class=path-title id=skaffa-en-radio>Skaffa en radio</h3><p class=path-meta>Från några hundra kronor</p>' "path: a step has its heading, its id and its fact"
+check kom-igang/index.html '<ul class="path path-choices" aria-label="Sätt att bygga nätet">' "path: choices are an unordered list"
+check kom-igang/index.html '<p class=path-go><a href=/wizard/companion-snabb/>[^<]*</a> <a href=/guider/companion/>Sätt upp en MeshCore companion</a></p>' "path: a step links its tool first and a second way, each by the page's own title"
+check kom-igang/index.html '<p class=path-go><a href=/wizard/konfigkoll/>Konfigkoll</a></p>' "path: the step for Konfigkollen, which a national site has"
+check kom-igang/index.html '<a href=https://flasher.meshcore.io class=ext target=_blank rel=noopener>Öppna webbflashern</a>' "path: an outside address taken from the site's params"
+check kom-igang/index.html '<a href=/guider/firmware-lou/>Firmware lou med fjärrstyrning</a>' "path: a link with its own words"
+check en/get-started/index.html '<p class=path-go><a href=/en/wizard/config-check/>Config check</a></p>' "path: English steps link the English pages"
+n=$(grep -o 'class=path-step' "$P/kom-igang/index.html" | wc -l); if [ "$n" = 16 ]; then echo "ok   path: 16 stations"; else echo "FAIL path: $n stations, expected 16"; fail=1; fi
+# Each station has the drawing its step names: 11 different drawings on the page (the message, the pin,
+# the sliders, the mast and the house are used twice), and the radio's on the step that gets one.
+n=$(grep -o '<span class=path-icon><svg[^>]*><path d="[^"]*"' "$P/kom-igang/index.html" | sort -u | wc -l); if [ "$n" = 11 ]; then echo "ok   path: 11 different drawings"; else echo "FAIL path: $n different drawings, expected 11"; fail=1; fi
+check kom-igang/index.html '<path d="M7 9h10a1 1 0 011 1v10a1 1 0 01-1 1H7a1 1 0 01-1-1V10a1 1 0 011-1zM9 9V3m.5 9.5h5v3h-5z"/></svg></span><div class=path-body><h3 class=path-title id=skaffa-en-radio>' "path: the radio's drawing is on the step that gets a radio"
+n=$(grep -o 'class=path-step' "$P/en/get-started/index.html" | wc -l); if [ "$n" = 16 ]; then echo "ok   path: 16 stations in English"; else echo "FAIL path: $n stations in English, expected 16"; fail=1; fi
+if grep -q '&lt;ol\|&lt;ul\|&lt;li' "$P/kom-igang/index.html"; then echo "FAIL path: a list tag came out as text"; fail=1; else echo "ok   path: no list tag as text"; fi
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.
