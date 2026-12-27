@@ -1,0 +1,8 @@
+{{- /* One station of {{< path-open >}}: icon (a drawing of path-icon.html), title, and id for the
+  heading (without it, made from the title). The title is a main heading of the page (h2), so it
+  stands in "På sidan". Close it with {{< step-close >}}. */ -}}
+{{- $title := .Get "title" -}}
+<li class="path-step">
+  <span class="path-icon">{{ partial "path-icon.html" (.Get "icon") }}</span>
+  <div class="path-body">
+    <h2 id="{{ .Get "id" | default ($title | anchorize) }}" class="path-title">{{ $title }}</h2>

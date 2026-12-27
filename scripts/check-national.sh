@@ -32,6 +32,23 @@ n=$(grep -o '<span class=path-icon><svg[^>]*><path d="[^"]*"' "$P/kom-igang/inde
 check kom-igang/index.html '<path d="M7 9h10a1 1 0 011 1v10a1 1 0 01-1 1H7a1 1 0 01-1-1V10a1 1 0 011-1zM9 9V3m.5 9.5h5v3h-5z"/></svg></span><div class=path-body><h3 class=path-title id=skaffa-en-radio>' "path: the radio's drawing is on the step that gets a radio"
 n=$(grep -o 'class=path-step' "$P/en/get-started/index.html" | wc -l); if [ "$n" = 16 ]; then echo "ok   path: 16 stations in English"; else echo "FAIL path: $n stations in English, expected 16"; fail=1; fi
 if grep -q '&lt;ol\|&lt;ul\|&lt;li' "$P/kom-igang/index.html"; then echo "FAIL path: a list tag came out as text"; fail=1; else echo "ok   path: no list tag as text"; fi
+# The quick starts as drawn steps (UX-SV-40): path-open, step-open, step-close, path-close.
+for q in "guider/snabbstart-companion 4" "guider/snabbstart-forsta-meddelandet 4" "guider/snabbstart-repeater 5" "en/guides/quickstart-companion 4" "en/guides/quickstart-first-message 4" "en/guides/quickstart-repeater 5"; do
+  set -- $q
+  n=$(grep -o '<li class=path-step><span class=path-icon><svg[^>]*><path d="[^"]*"/></svg></span><div class=path-body><h2 id=[^ >]* class=path-title>' "$P/$1/index.html" | wc -l)
+  if [ "$n" = "$2" ]; then echo "ok   quick start $1: $2 stations, each with a drawing and a main heading"; else echo "FAIL quick start $1: $n stations, expected $2"; fail=1; fi
+  n=$(grep -o '<span class=path-icon><svg[^>]*><path d="[^"]*"' "$P/$1/index.html" | sort -u | wc -l)
+  if [ "$n" = "$2" ]; then echo "ok   quick start $1: no drawing is used twice"; else echo "FAIL quick start $1: $n different drawings, expected $2"; fail=1; fi
+  n=$(grep -o '</div></li>' "$P/$1/index.html" | wc -l)
+  if [ "$n" = "$2" ]; then echo "ok   quick start $1: every station is closed"; else echo "FAIL quick start $1: $n stations closed, expected $2"; fail=1; fi
+done
+check guider/snabbstart-companion/index.html '<ol class="path path-steps path-guide" aria-label="Fyra steg till en companion"><li class=path-step>' "quick start: the list opens with its label"
+check guider/snabbstart-companion/index.html '<h2 id=2-flasha-companion-firmware class=path-title>Flasha companion-firmware</h2>' "quick start: a station keeps the heading's old id"
+check guider/snabbstart-companion/index.html '<li><a href=#2-flasha-companion-firmware>Flasha companion-firmware</a></li>' "quick start: the stations stand in the page's contents list"
+# The page has line breaks inside it, so this one is read as one line.
+if tr '\n' ' ' < "$P/guider/snabbstart-companion/index.html" | grep -q '<h2 id=4-ställ-in-radion class=path-title>Ställ in radion</h2>.*<dl class=settings>.*</div></li></ol><h2 id=klart>'; then echo "ok   quick start: the settings table stands inside its station"; else echo "FAIL quick start: the settings table stands inside its station"; fail=1; fi
+check guider/snabbstart-repeater/index.html '</div></li></ol><h2 id=nästa-steg>' "quick start: the list is closed before the next heading"
+check guider/snabbstart-repeater/index.html '<path d="M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4"/></svg></span><div class=path-body><h2 id=3-ställ-in-den-med-guiden' "quick start: the sliders are on the step that sets the repeater up"
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.

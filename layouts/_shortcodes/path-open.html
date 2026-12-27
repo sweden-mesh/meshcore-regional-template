@@ -1,0 +1,5 @@
+{{- /* {{< path-open label="…" >}} … {{< path-close >}}: the numbered stations of {{< path >}} around a
+  whole guide, each between {{< step-open >}} and {{< step-close >}} (UX-SV-40). Use these four when the
+  text of a step holds lists or other shortcodes ({{< settings >}}): what stands between them is the
+  page's own Markdown, which the paired {{< step >}} cannot hold. */ -}}
+<ol class="path path-steps path-guide"{{ with .Get "label" }} aria-label="{{ . }}"{{ end }}>

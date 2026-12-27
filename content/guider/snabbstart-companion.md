@@ -13,7 +13,9 @@ checkedOn: 2026-11-18
 Kortaste vägen till en egen MeshCore-radio i fickan. Du behöver ingen lödkolv och ingen licens,
 bara en dator med Chrome eller Edge, en USB-kabel som klarar data och en telefon.
 
-## 1. Köp en färdig radio
+{{< path-open label="Fyra steg till en companion" >}}
+
+{{< step-open icon="radio" title="Köp en färdig radio" id="1-köp-en-färdig-radio" >}}
 
 Välj en enhet som redan har låda, batteri och antenn och som säljs för 868 MHz. Två som finns hos
 svenska butiker:
@@ -28,7 +30,9 @@ Bluetooth-kontakten med telefonen eftersom antennen på kortet är liten.
 Läs mer: [Välj en companion](../skaffa-hardvara/companion/), med fler enheter, batteritider och
 källorna till priserna.
 
-## 2. Flasha companion-firmware
+{{< step-close >}}
+
+{{< step-open icon="download" title="Flasha companion-firmware" id="2-flasha-companion-firmware" >}}
 
 De flesta enheter levereras med Meshtastic och behöver ny firmware först. Det görs i
 webbläsaren:
@@ -41,7 +45,9 @@ Hittar flashern ingen radio: prova en annan kabel eller port. Läs mer: [Flasha
 firmware](../flasha-firmware/#companion) och [Webbläsaren hittar ingen
 port](../../felsokning/ingen-port/).
 
-## 3. Installera appen och para radion
+{{< step-close >}}
+
+{{< step-open icon="phone" title="Installera appen och para radion" id="3-installera-appen-och-para-radion" >}}
 
 1. Installera **MeshCore** från Google Play eller App Store.
 2. Starta radion och slå på Bluetooth i telefonen.
@@ -50,7 +56,9 @@ port](../../felsokning/ingen-port/).
 
 Appen är gratis för att skicka och ta emot.
 
-## 4. Ställ in radion för {{< region "name" >}}
+{{< step-close >}}
+
+{{< step-open icon="sliders" title="Ställ in radion" id="4-ställ-in-radion" >}}
 
 Alla som ska höra varandra behöver samma värden. Välj förinställningen i appens
 radioinställningar och spara:
@@ -64,6 +72,10 @@ Ge radion ett namn du vill att andra ska se. Position är frivillig: en companio
 hem, så dela den bara om du vill.
 
 Läs mer: [Ställ in en companion](/wizard/companion/), steg för steg med länets värden.
+
+{{< step-close >}}
+
+{{< path-close >}}
 
 ## Klart
 

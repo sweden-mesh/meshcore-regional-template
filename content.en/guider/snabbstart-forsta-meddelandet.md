@@ -14,7 +14,9 @@ checkedOn: 2026-11-18
 Your radio is flashed and connected to the app (if not: [From zero to a companion in your
 hand](../snabbstart-companion/)). Here is how to get something on the air and see that it arrived.
 
-## 1. Is there a mesh where you are? {#1-finns-det-nät-där-du-är}
+{{< path-open label="Four steps to your first message" >}}
+
+{{< step-open icon="pin" title="Is there a mesh where you are?" id="1-finns-det-nät-där-du-är" >}}
 
 Look at the map on the [home page](/). If you see repeaters a few kilometers away, ideally with a
 clear line of sight to them, your chances are good. If there are none nearby, you may hear nothing
@@ -25,7 +27,9 @@ measurements are on [MeshMapper](https://swe.meshmapper.net/).
 
 Read more: [Check your location with MeshMapper](../kolla-platsen/).
 
-## 2. Send a flood advert {#2-skicka-en-flood-advert}
+{{< step-close >}}
+
+{{< step-open icon="mast" title="Send a flood advert" id="2-skicka-en-flood-advert" >}}
 
 An *advert* says that your radio exists. Send a **flood advert** from the app, so that the
 repeaters pass it on and others see you. Do it the first time, and when you change your name; not
@@ -33,7 +37,9 @@ often, because every flood takes airtime from everyone.
 
 After a while the contact list fills with the repeaters and radios you hear.
 
-## 3. Type test in the test channel {#3-skriv-test-i-testkanalen}
+{{< step-close >}}
+
+{{< step-open icon="message" title="Type test in the test channel" id="3-skriv-test-i-testkanalen" >}}
 
 1. Add your county's test channel {{< testchannel >}} in the app, with `#` first in the name.
 2. Type `test` and send it.
@@ -46,13 +52,19 @@ minutes. If your county has no repeaters with auto-reply, test in the common `#t
 Never test in Public or your county's chat channel. Other people read those, and a test interrupts
 the conversation.
 
-## 4. Read the reply {#4-läs-svaret}
+{{< step-close >}}
+
+{{< step-open icon="checklist" title="Read the reply" id="4-läs-svaret" >}}
 
 A reply from a repeater means it heard you, directly or through other repeaters. If several
 answer, you reach far. Then write a real message: in a channel, or directly to a contact. A direct
 message gets an acknowledgment when it has arrived; a channel message gets none.
 
 Read more: [Your first message](../forsta-meddelandet/), about contacts, acknowledgments and paths.
+
+{{< step-close >}}
+
+{{< path-close >}}
 
 ## If no one answers {#om-ingen-svarar}
 

@@ -14,7 +14,9 @@ En repeater för andras meddelanden vidare. En i ett fönster högt upp hjälper
 dig, och den behöver bara en USB-laddare. Du behöver också en companion för att kolla resultatet
 (se [Från noll till companion i handen](../snabbstart-companion/)).
 
-## 1. Radio och plats
+{{< path-open label="Fem steg till en repeater" >}}
+
+{{< step-open icon="pin" title="Radio och plats" id="1-radio-och-plats" >}}
 
 Ett kort som står inne och får ström från en USB-laddare räcker, till exempel:
 
@@ -28,7 +30,9 @@ lodrätt** och en bit från metall och elektronik. Skruva i antennen innan radio
 
 Läs mer: [Välj en repeater](../skaffa-hardvara/repeater/).
 
-## 2. Flasha repeater-firmware
+{{< step-close >}}
+
+{{< step-open icon="download" title="Flasha repeater-firmware" id="2-flasha-repeater-firmware" >}}
 
 1. Öppna [MeshCores webbflasher]({{< param "firmware.flasher" >}}) i Chrome eller Edge.
 2. Välj modellen och **Repeater**.
@@ -36,7 +40,9 @@ Läs mer: [Välj en repeater](../skaffa-hardvara/repeater/).
 
 Läs mer: [Flasha firmware](../flasha-firmware/).
 
-## 3. Ställ in den med guiden
+{{< step-close >}}
+
+{{< step-open icon="sliders" title="Ställ in den med guiden" id="3-ställ-in-den-med-guiden" >}}
 
 [Snabbkonfiguration av repeater](/wizard/repeater-snabb/) skickar alla inställningar till radion
 via USB, från samma webbläsare: radiovärdena, väg-id på 3 byte, slingskydd, mottagarförstärkning, länets regioner, namn, position, kontaktuppgift om du vill, nytt
@@ -51,7 +57,9 @@ kopplar ur kabeln.
 
 Läs mer: [Sätt upp en repeater](../repeater/), med varje kommando förklarat.
 
-## 4. Låt nätet höra den
+{{< step-close >}}
+
+{{< step-open icon="mast" title="Låt nätet höra den" id="4-låt-nätet-höra-den" >}}
 
 Sätt radion i fönstret med laddaren. Repeatern skickar själv en flood-advert bara med många
 timmars mellanrum, så hjälp den på traven från telefonen:
@@ -64,7 +72,9 @@ timmars mellanrum, så hjälp den på traven från telefonen:
 
 Läs mer: [Administrera repeatern från appen](../fjarradministration/).
 
-## 5. Har den grannar?
+{{< step-close >}}
+
+{{< step-open icon="checklist" title="Har den grannar?" id="5-har-den-grannar" >}}
 
 Fortfarande inloggad på repeatern: skriv `neighbors`. Svaret listar de repeatrar den har hört
 direkt, en per rad: början av nyckeln, hur många sekunder sedan och signal-brusförhållandet
@@ -75,6 +85,10 @@ till grannarna. Testa till sist med `test` i länets testkanal {{< testchannel >
 repeater är bland dem som hörde dig.
 
 Läs mer: [Repeatern syns inte på kartan](../../felsokning/repeater-syns-inte-pa-kartan/).
+
+{{< step-close >}}
+
+{{< path-close >}}
 
 ## Nästa steg
 

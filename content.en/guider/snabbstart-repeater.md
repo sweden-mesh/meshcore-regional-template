@@ -15,7 +15,9 @@ A repeater passes other people's messages on. One in a window high up already he
 you, and all it needs is a USB charger. You also need a companion to check the result
 (see [From zero to a companion in your hand](../snabbstart-companion/)).
 
-## 1. Radio and location {#1-radio-och-plats}
+{{< path-open label="Five steps to a repeater" >}}
+
+{{< step-open icon="pin" title="Radio and location" id="1-radio-och-plats" >}}
 
 A board that sits indoors and gets power from a USB charger is enough, for example:
 
@@ -30,7 +32,9 @@ radio gets power.
 
 Read more: [Choose a repeater](../skaffa-hardvara/repeater/).
 
-## 2. Flash repeater firmware {#2-flasha-repeater-firmware}
+{{< step-close >}}
+
+{{< step-open icon="download" title="Flash repeater firmware" id="2-flasha-repeater-firmware" >}}
 
 1. Open [MeshCore's web flasher]({{< param "firmware.flasher" >}}) in Chrome or Edge.
 2. Choose the model and **Repeater**.
@@ -38,7 +42,9 @@ Read more: [Choose a repeater](../skaffa-hardvara/repeater/).
 
 Read more: [Flash firmware](../flasha-firmware/).
 
-## 3. Set it up with the wizard {#3-ställ-in-den-med-guiden}
+{{< step-close >}}
+
+{{< step-open icon="sliders" title="Set it up with the wizard" id="3-ställ-in-den-med-guiden" >}}
 
 [Quick repeater setup](/wizard/repeater-snabb/) sends all the settings to the radio over USB, from
 the same browser: the radio values, a 3-byte path hash, loop detection, receive gain, your county's regions, name, position, a contact if you want, a new admin password and
@@ -53,7 +59,9 @@ before you unplug the cable.
 
 Read more: [Set up a repeater](../repeater/), with every command explained.
 
-## 4. Let the mesh hear it {#4-låt-nätet-höra-den}
+{{< step-close >}}
+
+{{< step-open icon="mast" title="Let the mesh hear it" id="4-låt-nätet-höra-den" >}}
 
 Put the radio in the window with the charger. The repeater sends a flood advert on its own only
 many hours apart, so give it a hand from your phone:
@@ -66,7 +74,9 @@ many hours apart, so give it a hand from your phone:
 
 Read more: [Manage the repeater from the app](../fjarradministration/).
 
-## 5. Does it have neighbors? {#5-har-den-grannar}
+{{< step-close >}}
+
+{{< step-open icon="checklist" title="Does it have neighbors?" id="5-har-den-grannar" >}}
 
 Still logged in to the repeater, type `neighbors`. The answer lists the repeaters it has heard
 directly, one per line: the start of the key, how many seconds ago, and the signal-to-noise ratio
@@ -78,6 +88,10 @@ with lines to its neighbors. Finally, test with `test` in your county's test cha
 {{< testchannel >}} and see if your repeater is among those that heard you.
 
 Read more: [The repeater doesn't show on the map](../../felsokning/repeater-syns-inte-pa-kartan/).
+
+{{< step-close >}}
+
+{{< path-close >}}
 
 ## Next steps {#nästa-steg}
 

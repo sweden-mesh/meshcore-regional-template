@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.119.0 — 2026-12-27
+
+- The three quick starts are drawn steps (UX-SV-40), Swedish and English: each numbered heading is a station with a drawing on the same line as on "Kom igång". The text is unchanged and the headings keep their ids, without the number in the text (the list numbers them). New shortcodes for a path around a whole guide, where a step holds lists or other shortcodes: `path-open`, `step-open`, `step-close`, `path-close`.
+
 ## v0.118.0 — 2026-12-27
 
 - "Kom igång" is a drawn way from the first message to running a network (UX-SV-37), in Swedish and English. Three stages at the top, then five numbered steps to the first message, four ways to build the network and four to measure and manage it. Each station has a drawing, two sentences and a link to the tool or guide that does it: the quick setups, the solar calculator and Konfigkollen where the site has them. New shortcodes `path` (kind `steps`, `choices` or `overview`) and `step`, usable on any page; a step whose page the site lacks falls back to `else` or is left out. The old step anchors (`#1-förstå-grunderna` …) are gone; nothing in the template linked them.
