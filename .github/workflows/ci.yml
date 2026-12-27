@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.120.0 # First message as drawn steps
+      COMPARE_BASE: v0.121.0 # Flash firmware as a choice and stations
     steps:
       - uses: actions/checkout@v4
         with:
