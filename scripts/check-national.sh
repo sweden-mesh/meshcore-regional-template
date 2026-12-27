@@ -60,6 +60,25 @@ n=$(grep -o '<circle class="dg-box dg-ok" cx="[0-9]*" cy="58"' "$P/guider/forsta
 if tr '\n' ' ' < "$P/guider/forsta-meddelandet/index.html" | grep -q '<h2 id=3-testa-i-testkanalen class=path-title>.*<table.*<h2 id=4-direktmeddelande-eller-kanal'; then echo "ok   first message: the channel table stands in the station that tests"; else echo "FAIL first message: no channel table in the station that tests"; fail=1; fi
 n=$(grep -o '<circle class="dg-dot" cx="[0-9]*" cy="164"' "$P/guider/forsta-meddelandet/index.html" | wc -l); if [ "$n" = 3 ]; then echo "ok   first message: three replies on the time line"; else echo "FAIL first message: $n replies on the time line, expected 3"; fail=1; fi
 check guider/forsta-meddelandet/index.html 'Inget av det: <a href=../../felsokning/>felsökningen</a>' "first message: no answer leads to troubleshooting"
+# "Flash firmware" (UX-SV-43): four choices of firmware, then three stations.
+for q in guider/flasha-firmware en/guides/flash-firmware; do
+  n=$(grep -o '<h3 class=path-title id=[^>]*>' "$P/$q/index.html" | wc -l); if [ "$n" = 4 ]; then echo "ok   flash $q: four choices of firmware"; else echo "FAIL flash $q: $n choices of firmware, expected 4"; fail=1; fi
+  n=$(grep -o '<h2 id=[^ >]* class=path-title>' "$P/$q/index.html" | wc -l); if [ "$n" = 3 ]; then echo "ok   flash $q: three stations"; else echo "FAIL flash $q: $n stations, expected 3"; fail=1; fi
+  n=$(grep -o '</div></li>' "$P/$q/index.html" | wc -l); if [ "$n" = 7 ]; then echo "ok   flash $q: every choice and station is closed"; else echo "FAIL flash $q: $n closed, expected 7"; fail=1; fi
+  n=$(grep -o '<span class=path-icon><svg[^>]*><path d="[^"]*"' "$P/$q/index.html" | sort -u | wc -l); if [ "$n" = 7 ]; then echo "ok   flash $q: no drawing is used twice"; else echo "FAIL flash $q: $n different drawings, expected 7"; fail=1; fi
+  check $q/index.html '<h3 class=path-title id=companion>Companion</h3>' "flash $q: the anchor #companion, which 8 links use"
+  check $q/index.html '<h3 class=path-title id=repeater>Repeater</h3>' "flash $q: the anchor #repeater, which 4 links use"
+  check $q/index.html '<h2 id=2-anslut-radion class=path-title>' "flash $q: the station to connect keeps its id"
+done
+check guider/flasha-firmware/index.html '<p class=path-go><a href=/guider/companion/>Sätt upp en companion</a> <a href=https://flasher.meshcore.io class=ext target=_blank rel=noopener>Öppna webbflashern</a></p>' "flash: the companion choice links its guide and the web flasher"
+check guider/flasha-firmware/index.html '<a href=https://observer.gessaman.com/ class=ext target=_blank rel=noopener>Öppna Observer-flashern</a>' "flash: the map choice links the Observer flasher"
+check guider/flasha-firmware/index.html '<a href="https://sweden-mesh.github.io/firmware/?lang=sv" class=ext target=_blank rel=noopener>Öppna lou-väljaren</a>' "flash: the lou choice links the lou picker from the site's params"
+for q in guider/flasha-firmware en/guides/flash-firmware; do
+  n=$(grep -o '<p class=path-go><a href=[^>]*>[^<]*</a> <a href=[^>]* class=ext target=_blank rel=noopener>' "$P/$q/index.html" | wc -l); if [ "$n" = 4 ]; then echo "ok   flash $q: every choice links a guide and a flasher"; else echo "FAIL flash $q: $n choices link a guide and a flasher, expected 4"; fail=1; fi
+done
+check en/guides/flash-firmware/index.html '<p class=path-go><a href=/en/guides/companion/>Set up a companion</a>' "flash: English choices link English guides"
+if tr '\n' ' ' < "$P/guider/flasha-firmware/index.html" | grep -q '<h2 id=3-flasha class=path-title>.*<details.*<table>.*<h2 id=4-efter-flashningen'; then echo "ok   flash: the two-file table is folded away inside the flashing station"; else echo "FAIL flash: no folded two-file table in the flashing station"; fail=1; fi
+if tr '\n' ' ' < "$P/guider/flasha-firmware/index.html" | grep -q '<h2 id=4-efter-flashningen class=path-title>.*<dl class=settings>.*</div></li></ol><h2 id=om-något-krånglar>'; then echo "ok   flash: the settings stand in the last station"; else echo "FAIL flash: the settings are not in the last station"; fail=1; fi
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.

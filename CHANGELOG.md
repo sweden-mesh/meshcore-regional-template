@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.121.0 — 2026-12-27
+
+- "Flash firmware" opens with a drawn choice of firmware and continues as three stations (UX-SV-43), Swedish and English. The choice has four ways: companion, repeater, a repeater that shows on the map, and lou, each with one or two sentences and links to its guide and its flasher. Connect, flash and "after flashing" are stations. The two-file table for other ESP32 flashers is folded away. The anchors `#companion`, `#repeater` and the stations' ids are kept. 857 to 714 words in Swedish, about 510 of them outside folded blocks.
+
 ## v0.120.0 — 2026-12-27
 
 - "First message" is five drawn steps with a new drawing of a test and its replies (UX-SV-41), Swedish and English: `{{< diagram "test" >}}` shows the test going out through three repeaters and the replies coming back one at a time. The guide went from 637 to 388 words in Swedish; the ids of its headings are kept. On a phone, a guide's stations (`path-open`) now give their text the full width, so a settings or channel table fits.
