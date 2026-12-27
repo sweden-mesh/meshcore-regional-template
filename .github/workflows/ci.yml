@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.116.2 # the Home Assistant guide, corrected in both languages
+      COMPARE_BASE: v0.117.0 # troubleshooting offers the tools
     steps:
       - uses: actions/checkout@v4
         with:
