@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.126.0 # the footer version line in light mode
+      COMPARE_BASE: v0.127.0 # Channels with a drawing of the three kinds
     steps:
       - uses: actions/checkout@v4
         with:
