@@ -976,6 +976,15 @@ body.style-console .theme-toggle { display: none; }
 body.style-console .theme-toggle ~ .nav-narrow { margin-left: auto; }
 
 /* Troubleshooting and FAQ lists (partial entries.html). */
+/* Tools that help find a fault (UX-SV-36): on the troubleshooting start page and on a fault page. */
+.ts-tools { margin: 1.5rem 0 2rem; padding: 1rem 1.25rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background-color: var(--bg); }
+.ts-tools h2 { margin: 0 0 .3rem; font-size: 1.15rem; }
+.ts-tools p { margin: 0 0 .8rem; color: var(--muted); }
+.ts-tools ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.ts-tools li { display: grid; gap: .15rem; }
+.ts-tools li a { justify-self: start; font-weight: 600; }
+.ts-tools li span { color: var(--muted); font-size: .95rem; }
+.ts-tools-start ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem 1.5rem; }
 .entries-filter { display: flex; flex-direction: column; gap: .3rem; max-width: 32rem; margin: 1.5rem 0 1rem; font-weight: 600; }
 .entries-filter input { font: inherit; font-weight: 400; padding: .55rem .75rem; border: 1px solid var(--field-border); border-radius: var(--radius); background: var(--bg); color: var(--fg); }
 .entries-group { margin-top: 2rem; }

@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.117.0 — 2026-12-27
+
+- Troubleshooting offers the tools that can find the fault (UX-SV-36). The start page opens with them, Konfigkollen first as a button; a fault page shows the ones that fit it, before its list of causes. Which tool helps with which page stands in `data/ts_tools.toml`: a new tool is one entry there. A tool whose page a site lacks is left out, so a regional site without Konfigkollen shows the others. `scripts/check-ts-tools.mjs` (run by `check.sh`) compares the built national example with the list, in both languages.
+
 ## v0.113.3 — 2026-12-25
 
 - The header is as wide as the map and the boxes from 40em, on every page, so the whole menu shows without ☰ wherever it fits (UX-SV-33). On the national site it shows at 1366 px and wider; before, it never did. The text column is as before.

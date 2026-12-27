@@ -529,6 +529,14 @@ other = "Commands for the region's MQTT broker"
 other = "Boards without PSRAM have only slots 1–3 and keep two of them up at once. If your repeater has such a board, use slot 2 or 3 instead, and choose which connection it replaces."
 [or]
 other = "or"
+[ts_tools_start]
+other = "Let a tool look first"
+[ts_tools_start_intro]
+other = "Many faults sit in one setting. The tools read your node and show what differs, so you don't have to search for it yourself."
+[ts_tools_page]
+other = "Tools that can find the fault"
+[ts_tools_page_intro]
+other = "Try this before you go through the list below by hand."
 [ts_filter]
 other = "Filter"
 [ts_filter_placeholder]

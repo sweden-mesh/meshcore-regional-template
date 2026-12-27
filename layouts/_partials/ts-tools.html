@@ -1,0 +1,24 @@
+{{- /* The tools that help find a fault (UX-SV-36), from data/ts_tools.toml.
+     On the troubleshooting start page (a section): every tool the site has, the one marked `first`
+     as a button. On a fault page: the tools whose `helps` names the page, or nothing.
+     A tool whose page the site lacks is left out, so a regional site without Konfigkollen shows
+     the others. Titles and descriptions are the tool pages' own, in the page's language. */ -}}
+{{- $page := . -}}
+{{- $tools := slice -}}
+{{- range (hugo.Data.ts_tools | default dict).tool -}}
+  {{- $t := . -}}
+  {{- if or $page.IsSection (in (.helps | default slice) $page.File.ContentBaseName) -}}
+    {{- with site.GetPage .page }}{{ $tools = $tools | append (dict "p" . "first" ($t.first | default false)) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- with $tools }}
+<aside class="ts-tools{{ if $page.IsSection }} ts-tools-start{{ end }}" aria-labelledby="ts-tools-h">
+  <h2 id="ts-tools-h">{{ T (cond $page.IsSection "ts_tools_start" "ts_tools_page") }}</h2>
+  <p>{{ T (cond $page.IsSection "ts_tools_start_intro" "ts_tools_page_intro") }}</p>
+  <ul>
+  {{- range . }}
+    <li><a href="{{ .p.RelPermalink }}"{{ if and .first $page.IsSection }} class="button"{{ end }}>{{ .p.Title }}</a><span>{{ .p.Description }}</span></li>
+  {{- end }}
+  </ul>
+</aside>
+{{- end -}}

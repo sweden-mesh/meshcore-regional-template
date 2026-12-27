@@ -526,6 +526,14 @@ other = "Kommandon för regionens MQTT-server"
 other = "Kort utan PSRAM har bara plats 1–3 och håller två av dem uppe samtidigt. Har din repeater ett sådant kort, välj plats 2 eller 3 i stället, och vilken anslutning den ska ersätta."
 [or]
 other = "eller"
+[ts_tools_start]
+other = "Låt ett verktyg leta först"
+[ts_tools_start_intro]
+other = "Många fel sitter i en inställning. Verktygen läser av din nod och visar vad som avviker, så slipper du leta själv."
+[ts_tools_page]
+other = "Verktyg som kan hitta felet"
+[ts_tools_page_intro]
+other = "Pröva det här innan du går igenom listan nedan för hand."
 [ts_filter]
 other = "Filtrera"
 [ts_filter_placeholder]

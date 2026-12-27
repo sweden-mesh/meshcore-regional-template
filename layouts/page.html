@@ -16,6 +16,8 @@
     {{- end }}
     {{- end }}{{ end }}
     {{ partial "toc.html" . }}
+    {{- /* A fault page offers the tools that can find its fault (UX-SV-36). */}}
+    {{ if eq .Section "felsokning" }}{{ partial "ts-tools.html" . }}{{ end }}
     <div class="prose">{{ partial "scopes.html" (partial "glossary.html" (dict "page" . "html" .Content)) }}</div>
     {{ partial "source.html" . }}
     {{- $pages := .CurrentSection.Pages.ByWeight -}}

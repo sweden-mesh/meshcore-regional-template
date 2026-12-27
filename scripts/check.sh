@@ -14,6 +14,7 @@ node scripts/check-glossary.mjs
 node scripts/translation-status.mjs .
 scripts/check-overrides.sh
 scripts/check-national.sh
+node scripts/check-ts-tools.mjs . exampleNational/public
 node scripts/check-breadcrumbs.mjs exampleSite/public exampleNational/public
 scripts/guide-titles.sh
 scripts/search-scopes.sh
