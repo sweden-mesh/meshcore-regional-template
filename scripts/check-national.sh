@@ -1,6 +1,14 @@
 #!/bin/sh
 # National mode (params.national), checked on the built exampleNational site: three counties, one
 # with its own site. Run by scripts/check.sh after the regional checks.
+#
+# Writing a check here (learned 2026-12-27, when six checks passed on a wrong page):
+# - Start the pattern at the element it is about (its heading id, its class), not at a word that
+#   also stands in the menu, the footer or the description.
+# - Check the Swedish and the English page; their ids and link forms differ.
+# - Inside $(...), end a grep that may find nothing with `|| true`, so the test after it prints FAIL
+#   instead of the script ending without a word.
+# - Plant a fault in the text itself, in each language, and see the check fail before trusting it.
 set -eu
 cd "$(dirname "$0")/../exampleNational"
 rm -rf public
