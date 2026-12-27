@@ -18,8 +18,8 @@ lastmod: 2026-12-23
 ## Check {#kontrollera}
 
 Compare the version the page selects with the latest one on the
-[releases page on GitHub](https://github.com/sweden-mesh/MeshCore-lou/releases). It holds
-the releases so far; the new repositories for each base firmware have no releases yet.
+[releases page on GitHub](https://github.com/sweden-mesh/MeshCore-lou-core/releases). That page is for
+boards without Wi-Fi and for companions. Observer has [its own](https://github.com/sweden-mesh/MeshCore-lou-observer/releases).
 
 ## Fix {#åtgärda}
 

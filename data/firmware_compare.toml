@@ -8,16 +8,8 @@
 [[firmware]]
 id = "lou"
 name = "lou"
-version = "lou-22"
+version = "lou-24"
 own = true
-# Not released yet: the marks are read in the test version lou-24rc95 (core 24104599, Observer bd122f46). When
-# lou-24 is out, this column becomes lou's own and lou-22's goes.
-[[firmware]]
-id = "lou24"
-name = "lou-24"
-next = true
-sv = "Kommer snart…"
-en = "Coming soon…"
 [[firmware]]
 id = "meshcore"
 name = "MeshCore"
@@ -44,7 +36,6 @@ id = "internet"
 sv = "Styra över internet"
 en = "Control over the internet"
 lou = { mark = "yes", sv = "Med kommandon som du signerar med din egen nyckel. Det kräver en fil med Observer, eller en egen Observer som skickar vidare.", en = "With commands you sign with your own key. It takes a file with Observer, or an Observer of your own that passes them on." }
-lou24 = { mark = "yes", sv = "Med kommandon som du signerar med din egen nyckel. Det kräver en fil med Observer, eller en egen Observer som skickar vidare.", en = "With commands you sign with your own key. It takes a file with Observer, or an Observer of your own that passes them on." }
 meshcore = { mark = "no" }
 observer = { mark = "part", sv = "Från en webbsida, bara på ditt eget nät.", en = "From a web page, only on your own network." }
 easyskymesh = { mark = "no" }
@@ -57,7 +48,6 @@ id = "test"
 sv = "Svarar på `test`"
 en = "Answers `test`"
 lou = { mark = "yes", sv = "Av från början. Du slår på det med `set autoreply on`.", en = "Off from the start. You switch it on with `set autoreply on`." }
-lou24 = { mark = "yes", sv = "Av från början. Du slår på det med `set autoreply on`.", en = "Off from the start. You switch it on with `set autoreply on`." }
 meshcore = { mark = "no" }
 observer = { mark = "no" }
 easyskymesh = { mark = "no" }
@@ -70,7 +60,6 @@ id = "region"
 sv = "Berättar för companions vilken region som gäller"
 en = "Tells companions which region to use"
 lou = { mark = "yes", sv = "När du har ställt in vilken region det är.", en = "Once you have set which region it is." }
-lou24 = { mark = "yes", sv = "När du har ställt in vilken region det är.", en = "Once you have set which region it is." }
 meshcore = { mark = "no" }
 observer = { mark = "no" }
 easyskymesh = { mark = "no" }
@@ -87,7 +76,6 @@ id = "karta"
 sv = "Rapporterar till kartan"
 en = "Reports to the map"
 lou = { mark = "yes", sv = "I filerna med Observer, på kort med wifi.", en = "In the files with Observer, on boards with Wi-Fi." }
-lou24 = { mark = "yes", sv = "I filerna med Observer, på kort med wifi.", en = "In the files with Observer, on boards with Wi-Fi." }
 meshcore = { mark = "no" }
 observer = { mark = "yes", sv = "På kort med wifi eller nätverkskabel.", en = "On boards with Wi-Fi or a network cable." }
 easyskymesh = { mark = "no" }
@@ -100,7 +88,6 @@ id = "ota"
 sv = "Uppdateras över internet"
 en = "Updates over the internet"
 lou = { mark = "yes", sv = "I filerna med Observer, på kort med wifi.", en = "In the files with Observer, on boards with Wi-Fi." }
-lou24 = { mark = "yes", sv = "I filerna med Observer, på kort med wifi.", en = "In the files with Observer, on boards with Wi-Fi." }
 meshcore = { mark = "no" }
 observer = { mark = "yes", sv = "På kort med wifi eller nätverkskabel.", en = "On boards with Wi-Fi or a network cable." }
 easyskymesh = { mark = "no" }
@@ -116,14 +103,13 @@ en = "Keeping it running"
 id = "tystradio"
 sv = "Startar om en radio som tystnat"
 en = "Restarts a radio that has gone silent"
-lou = { mark = "yes", sv = "På från början. På kort med nRF52 startar lou-22 om sig själv var 48,5:e dag. Saknas på fyra små STM32-kort.", en = "On from the start. On nRF52 boards lou-22 restarts by itself every 48.5 days. Missing on four small STM32 boards." }
-lou24 = { mark = "yes", sv = "På från början. Omstarten var 48,5:e dag på nRF52 är borta. Saknas i några av filerna för fyra små STM32-kort.", en = "On from the start. The restart every 48.5 days on nRF52 is gone. Missing in some of the files for four small STM32 boards." }
+lou = { mark = "yes", sv = "På från början. Saknas i några av filerna för fyra små STM32-kort.", en = "On from the start. Missing in some of the files for four small STM32 boards." }
 meshcore = { mark = "no" }
 observer = { mark = "yes", sv = "På från början.", en = "On from the start." }
 easyskymesh = { mark = "no" }
 zephcore = { mark = "part", sv = "Med de flesta radiokretsar.", en = "With most radio chips." }
-note_sv = "Med lou-22 saknar fyra små STM32-kort det, med lou-24 bara några av deras filer. I lou-22 har funktionen ett fel på kort med nRF52: repeatern startar om sig själv var 48,5:e dag, och klockan måste sedan ställas. Det rättas i lou-24. I MeshCore och EasySkyMesh kan du i stället låta radion nollställas med jämna mellanrum."
-note_en = "With lou-22 four small STM32 boards do not have it, with lou-24 only some of their files. In lou-22 it has a fault on nRF52 boards: the repeater restarts by itself every 48.5 days, and its clock must then be set. That is mended in lou-24. In MeshCore and EasySkyMesh you can have the radio reset at regular intervals instead."
+note_sv = "Har du lou-21 eller lou-22 på ett kort med nRF52, uppdatera: där startar repeatern om sig själv var 48,5:e dag, och klockan måste sedan ställas. I MeshCore och EasySkyMesh kan du i stället låta radion nollställas med jämna mellanrum."
+note_en = "If you have lou-21 or lou-22 on an nRF52 board, update: there the repeater restarts by itself every 48.5 days, and its clock must then be set. In MeshCore and EasySkyMesh you can have the radio reset at regular intervals instead."
 
 [[group]]
 sv = "Ström"
@@ -133,8 +119,7 @@ en = "Power"
 id = "batteri"
 sv = "Vilar vid lågt batteri"
 en = "Rests on low battery"
-lou = { mark = "yes", sv = "På från början. Stannar vid 3,40 V, börjar igen vid 3,70 V. Saknas på fyra små STM32-kort.", en = "On from the start. Stops at 3.40 V, starts again at 3.70 V. Missing on four small STM32 boards." }
-lou24 = { mark = "yes", sv = "På från början. Stannar vid 3,40 V, börjar igen vid 3,70 V. Saknas i några av filerna för fyra små STM32-kort.", en = "On from the start. Stops at 3.40 V, starts again at 3.70 V. Missing in some of the files for four small STM32 boards." }
+lou = { mark = "yes", sv = "På från början. Stannar vid 3,40 V, börjar igen vid 3,70 V. Saknas i några av filerna för fyra små STM32-kort.", en = "On from the start. Stops at 3.40 V, starts again at 3.70 V. Missing in some of the files for four small STM32 boards." }
 meshcore = { mark = "part", sv = "Bara på fyra kort, och bara innan de startar.", en = "Only on four boards, and only before they start." }
 observer = { mark = "no" }
 easyskymesh = { mark = "yes", sv = "Av från början. Du slår på det och väljer gränsen.", en = "Off from the start. You switch it on and choose the limit." }
@@ -147,7 +132,6 @@ id = "processor"
 sv = "Processorn sover mellan paketen"
 en = "The processor sleeps between packets"
 lou = { mark = "yes", sv = "Av från början. Du slår på det med `powersaving on`, på kort med nRF52 eller ESP32. Inte i filerna med Observer.", en = "Off from the start. You switch it on with `powersaving on`, on boards with nRF52 or ESP32. Not in the files with Observer." }
-lou24 = { mark = "yes", sv = "Av från början. Du slår på det med `powersaving on`, på kort med nRF52 eller ESP32. Inte i filerna med Observer.", en = "Off from the start. You switch it on with `powersaving on`, on boards with nRF52 or ESP32. Not in the files with Observer." }
 meshcore = { mark = "yes", sv = "Av från början. Du slår på det med `powersaving on`, på kort med nRF52 eller ESP32.", en = "Off from the start. You switch it on with `powersaving on`, on boards with nRF52 or ESP32." }
 observer = { mark = "no" }
 easyskymesh = { mark = "yes", sv = "På från början i en ny installation.", en = "On from the start in a new installation." }
@@ -160,7 +144,6 @@ id = "radio"
 sv = "Radion sover mellan lyssningarna"
 en = "The radio sleeps between listening windows"
 lou = { mark = "part", sv = "Med radiokretsen SX1262 eller LR1110, inte i filerna med Observer. Du slår på det med `set radio.rxps balanced`.", en = "With the radio chip SX1262 or LR1110, not in the files with Observer. You switch it on with `set radio.rxps balanced`." }
-lou24 = { mark = "part", sv = "Med radiokretsen SX1262 eller LR1110, inte i filerna med Observer. Du slår på det med `set radio.rxps balanced`.", en = "With the radio chip SX1262 or LR1110, not in the files with Observer. You switch it on with `set radio.rxps balanced`." }
 meshcore = { mark = "no" }
 observer = { mark = "no" }
 easyskymesh = { mark = "yes", sv = "På från början i en ny installation.", en = "On from the start in a new installation." }
@@ -173,7 +156,6 @@ id = "gps"
 sv = "GPS:en vilar mellan mätningarna"
 en = "The GPS rests between fixes"
 lou = { mark = "part", sv = "Bara när du har ställt in hur ofta, till exempel `gps period 1d`.", en = "Only once you have set how often, for example `gps period 1d`." }
-lou24 = { mark = "part", sv = "Bara när du har ställt in hur ofta, till exempel `gps period 1d`.", en = "Only once you have set how often, for example `gps period 1d`." }
 meshcore = { mark = "part", sv = "Bara när du har ställt in hur ofta, till exempel `gps period 1d`.", en = "Only once you have set how often, for example `gps period 1d`." }
 observer = { mark = "part", sv = "Bara när du har ställt in hur ofta, till exempel `gps period 1d`.", en = "Only once you have set how often, for example `gps period 1d`." }
 easyskymesh = { mark = "yes", sv = "Mäter en gång om dygnet.", en = "Takes a fix once a day." }
@@ -189,8 +171,7 @@ en = "Traffic and kinds of nodes"
 id = "filter"
 sv = "Egna filterregler"
 en = "Your own filter rules"
-lou = { mark = "yes", sv = "Upp till 8 regler. Saknas på fyra små STM32-kort.", en = "Up to 8 rules. Missing on four small STM32 boards." }
-lou24 = { mark = "yes", sv = "Upp till 8 regler. Saknas i de flesta filerna för fyra små STM32-kort.", en = "Up to 8 rules. Missing in most of the files for four small STM32 boards." }
+lou = { mark = "yes", sv = "Upp till 8 regler. Saknas i en del av filerna för sju små kort.", en = "Up to 8 rules. Missing in some of the files for seven small boards." }
 meshcore = { mark = "no" }
 observer = { mark = "no" }
 easyskymesh = { mark = "yes", sv = "Två uppsättningar regler.", en = "Two sets of rules." }
@@ -203,7 +184,6 @@ id = "companion"
 sv = "Finns för companion"
 en = "Exists for companions"
 lou = { mark = "yes" }
-lou24 = { mark = "yes" }
 meshcore = { mark = "yes" }
 observer = { mark = "part", sv = "Som testversion.", en = "As a test version." }
 easyskymesh = { mark = "yes" }
@@ -214,7 +194,6 @@ id = "roomserver"
 sv = "Finns för room server"
 en = "Exists for room servers"
 lou = { mark = "no" }
-lou24 = { mark = "no" }
 meshcore = { mark = "yes" }
 observer = { mark = "yes" }
 easyskymesh = { mark = "yes" }

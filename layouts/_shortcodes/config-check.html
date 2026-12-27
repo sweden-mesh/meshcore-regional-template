@@ -138,6 +138,7 @@
   <fieldset class="wz-step cc-remote" id="cc-remote-step" hidden>
     <legend><span class="wz-num">3</span> {{ T "cc_step_remote" }}</legend>
     <p>{{ T "cc_remoteslow" }}</p>
+    {{ with site.GetPage "/fragor/lou/snabbare-konfigkoll" }}<p>{{ T "cc_loufaster" }} <a href="{{ .Parent.RelPermalink }}#snabbare-konfigkoll">{{ T "cc_loufasterlink" }}</a></p>{{ end }}
     <div id="cc-remote-body" hidden>
       <label class="cc-remote-search">{{ T "cc_remotesearch" }} <input type="search" id="cc-remote-search" autocomplete="off" spellcheck="false"></label>
       <ul class="cc-remote-list" id="cc-remote-list"></ul>

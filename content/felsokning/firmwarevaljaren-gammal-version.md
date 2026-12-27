@@ -17,8 +17,8 @@ lastmod: 2026-12-23
 ## Kontrollera
 
 Jämför versionen som sidan väljer med den senaste på
-[versionssidan på GitHub](https://github.com/sweden-mesh/MeshCore-lou/releases). Där finns
-versionerna som släppts hittills; de nya repona för varje grundfirmware har inga versioner än.
+[versionssidan på GitHub](https://github.com/sweden-mesh/MeshCore-lou-core/releases). Det är sidan för
+kort utan wifi och för companions. Observer har [en egen](https://github.com/sweden-mesh/MeshCore-lou-observer/releases).
 
 ## Åtgärda
 

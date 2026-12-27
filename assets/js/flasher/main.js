@@ -15,24 +15,34 @@ export const familyOf = (mcu) => (/^esp32/.test(mcu) ? "esp32" : /^nrf52/.test(m
 // also lists the Observer-gdpr lineage, whose files carry the Observer names; it is not offered here.
 const offered = (index) => (index.images || []).filter((i) => i.lineage !== "gdpr");
 
-// The boards in the index: [{ hw, family, label }], ESP32 first, then nRF52, by label.
+const ORDER = ["core-asarrc", "core-ar", "core-asar", "core-arrc", "core-rc", "core-asrc", "core-as",
+  "observer-asarrc", "observer-ar", "observer-arrc", "observer-rc"];
+
+// The boards with an image this flasher offers: [{ hw, family, label }], ESP32 first, then nRF52, by
+// label. A board with only a companion image (hosted.json lists those from lou-22) is not one.
 export function boards(index) {
   const seen = new Map();
   for (const i of offered(index)) {
     const family = familyOf(i.mcu);
-    if (family && !seen.has(i.hw)) seen.set(i.hw, { hw: i.hw, family, label: i.hw.replace(/_/g, " ") });
+    if (family && ORDER.includes(`${i.base}-${i.features}`) && !seen.has(i.hw)) seen.set(i.hw, { hw: i.hw, family, label: i.hw.replace(/_/g, " ") });
   }
   return [...seen.values()].sort((a, b) => (a.family === b.family ? a.label.localeCompare(b.label, "sv") : a.family === "esp32" ? -1 : 1));
 }
 
-// The variants a board has: [{ key: "core-ar" | "observer-ar" | ..., base, features }], auto-reply
-// alone first (the default), then stock MeshCore with remote control over the mesh (lou-20), then
-// the Observer builds.
-const ORDER = ["core-ar", "core-arrc", "core-rc", "observer-ar", "observer-arrc", "observer-rc"];
+// The variants a board has: [{ key: "core-ar" | "observer-ar" | ..., base, features }], the first the
+// default: the full image (lou-22), else auto-reply alone, then the other core images, then the
+// Observer builds. A board where the full image does not fit has one image per combination that does
+// (lou-24), each a choice of its own; a code missing here would hide the image.
 export function variants(index, hw) {
   const keys = new Set(offered(index).filter((i) => i.hw === hw).map((i) => `${i.base}-${i.features}`));
   return ORDER.filter((k) => keys.has(k)).map((k) => { const [base, features] = k.split("-"); return { key: k, base, features }; });
 }
+
+// Other boards have the full image, this one does not: not everything fits on it.
+export const split = (index, hw) => {
+  const full = offered(index).filter((i) => i.base === "core" && i.features === "asarrc");
+  return full.length > 0 && !full.some((i) => i.hw === hw) && variants(index, hw).some((v) => v.base === "core");
+};
 
 // The image for a choice: ESP32 update → the app .bin, new install → -merged.bin; nRF52 → .zip.
 export function pick(index, hw, key, fresh) {
@@ -44,7 +54,7 @@ export function pick(index, hw, key, fresh) {
 }
 
 // Remote control without the Observer: the mesh is the node's only road, set up with two lines.
-export const meshOnly = (key) => key === "core-rc" || key === "core-arrc";
+export const meshOnly = (key) => /^core-.*rc$/.test(key);
 
 // An image's own `path` (fw/<lineage>/<tag>/ from the lou repositories, L24-57); a hosted.json
 // from before has only the release folder `base`.
@@ -98,9 +108,13 @@ function start(root) {
   const render = () => {
     const { hw } = current();
     const vs = hw ? variants(index, hw) : [];
-    if (![...variant.querySelectorAll("input")].some((i) => i.checked && vs.some((v) => v.key === i.value))) {
-      variant.innerHTML = vs.map((v, n) => `<label class="fl-choice"><input type="radio" name="fl-variant" value="${v.key}"${n === 0 ? " checked" : ""}> <span><strong>${t("fl_v_" + v.key)}</strong><br><small>${t("fl_v_" + v.key + "_d")}</small></span></label>`).join("");
+    // Rebuilt for another board's variants; the choice stays when this board has it, else its first.
+    const shown = [...variant.querySelectorAll("input")].map((i) => i.value).join(), chosen = current().key;
+    if (shown !== vs.map((v) => v.key).join()) {
+      const on = vs.some((v) => v.key === chosen) ? chosen : vs[0]?.key;
+      variant.innerHTML = vs.map((v) => `<label class="fl-choice"><input type="radio" name="fl-variant" value="${v.key}"${v.key === on ? " checked" : ""}> <span><strong>${t("fl_v_" + v.key)}</strong><br><small>${t("fl_v_" + v.key + "_d")}</small></span></label>`).join("");
     }
+    q("[data-split]").hidden = !(hw && split(index, hw));
     const fam = hw && boards(index).find((b) => b.hw === hw)?.family;
     modeBox.hidden = fam !== "esp32";
     q("[data-nrf]").hidden = fam !== "nrf52";

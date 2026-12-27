@@ -4,6 +4,15 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## Unreleased: ships with lou-24
+
+- The site flasher (`/flasha/`, off by default) offers the images of lou-22 and later: the full image `asarrc`, and on the boards where not everything fits (three ESP32-C3 boards) one choice per combination that does, with a line that says why there are several (FP-5). Before, it knew only `ar`, `rc` and `arrc`, so with lou-22 hosted no board had anything to choose. A board with only a companion image is no longer listed, and changing the board shows that board's own choices.
+- The lou guide and the lou questions (which variant, which boards, without Wi-Fi) say what the boards without room for everything get from lou-24, and that the firmware picker asks for the board before the features.
+- Konfigkollen over the mesh says that a repeater with lou-24 answers in one go, with a link to a new lou question that explains why (CFG-32g). Both show from 2026-12-29.
+- The firmware comparison: lou-24 is lou's own column, and the one for lou-22 is gone.
+- The lou pages say lou-24 and where its files are, and the guide has "New in lou-24".
+- A news page for lou-24.
+
 ## v0.113.3 — 2026-12-25
 
 - The header is as wide as the map and the boxes from 40em, on every page, so the whole menu shows without ☰ wherever it fits (UX-SV-33). On the national site it shows at 1366 px and wider; before, it never did. The text column is as before.

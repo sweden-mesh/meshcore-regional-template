@@ -1133,6 +1133,28 @@ other = "Choose your board"
 other = "Version {tag}."
 [fl_variant]
 other = "Firmware"
+[fl_split]
+other = "This board has no room for every feature at once. Each choice is a file of its own: to change features later you flash another one."
+[fl_v_core-asarrc]
+other = "Repeater with auto-scope, auto-reply and remote control"
+[fl_v_core-asarrc_d]
+other = "Everything in one file. Each part is off until you switch it on. Needs no Wi-Fi."
+[fl_v_core-asar]
+other = "Repeater with auto-scope and auto-reply"
+[fl_v_core-asar_d]
+other = "Tells companions which region to use, and replies to test. Without remote control."
+[fl_v_core-asrc]
+other = "Repeater with auto-scope and remote control"
+[fl_v_core-asrc_d]
+other = "Tells companions which region to use, and takes signed commands over the mesh. Without auto-reply."
+[fl_v_core-as]
+other = "Repeater with auto-scope"
+[fl_v_core-as_d]
+other = "Tells companions which region to use. Without auto-reply and remote control."
+[fl_v_observer-asarrc]
+other = "Observer with auto-scope, auto-reply and remote control"
+[fl_v_observer-asarrc_d]
+other = "Everything in one file, and reports what it hears to the map over Wi-Fi and MQTT. Each part is off until you switch it on."
 [fl_v_core-ar]
 other = "Repeater with auto-reply"
 [fl_v_core-ar_d]
@@ -1733,6 +1755,10 @@ other = "Read over the mesh: {n} settings. The rest are marked Not read over the
 [cc_remotepartialend]
 other = "Read over the mesh: {n} settings. The rest are marked Not read over the mesh. The page cannot read them now: its logins or its airtime are used up. Check them over USB."
 # CFG-32: the leaner read over the mesh.
+[cc_loufaster]
+other = "From lou-24 a repeater with lou sends everything in one answer, so the check is about three times as fast."
+[cc_loufasterlink]
+other = "Why, and how to get lou"
 [cc_remoteslow]
 other = "The check over the mesh is slow and sometimes unreliable. Each setting travels over the radio, and replies can get lost. Use it only when you cannot get to the repeater. If you can reach it, connect it with USB instead."
 [cc_loginquick]

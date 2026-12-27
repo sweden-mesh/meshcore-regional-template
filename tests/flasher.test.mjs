@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { boards, variants, pick, imageUrl, familyOf, meshOnly, errorKey } from "../assets/js/flasher/main.js";
+import { boards, variants, split, pick, imageUrl, familyOf, meshOnly, errorKey } from "../assets/js/flasher/main.js";
 
 // A slice of the hosted index (fw/hosted.json, lou-18).
 const index = {
@@ -36,15 +36,46 @@ test("variants: remote control on stock MeshCore (lou-20) sits between auto-repl
   assert.deepEqual(["core-ar", "core-arrc", "core-rc", "observer-ar", "observer-arrc", "observer-rc"].filter(meshOnly), ["core-arrc", "core-rc"]);
 });
 
+// Every variant in the flasher's ORDER, read from its source.
+const KEYS = [...readFileSync(new URL("../assets/js/flasher/main.js", import.meta.url), "utf8").match(/const ORDER = \[([^\]]+)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+
 test("every variant the page can offer has its label and description, in both languages", () => {
   const partial = readFileSync(new URL("../layouts/_partials/flasher.html", import.meta.url), "utf8");
   for (const lang of ["sv", "en"]) {
     const toml = readFileSync(new URL(`../i18n/${lang}.toml`, import.meta.url), "utf8");
-    for (const k of ["core-arrc", "core-rc"]) for (const key of [`fl_v_${k}`, `fl_v_${k}_d`]) {
+    for (const k of KEYS) for (const key of [`fl_v_${k}`, `fl_v_${k}_d`]) {
       assert.ok(toml.includes(`[${key}]\n`), `${lang}: ${key}`);
       assert.ok(partial.includes(`"${key}"`), `flasher.html passes ${key}`);
     }
   }
+});
+
+// lou-22 and later: one full image per board; from lou-24 every combination that fits on the boards
+// where it does not. hosted.json lists the companion images too, which this page does not offer.
+const row = (hw, base, features, mcu, form) => ({ hw, base, features, mcu, form, lineage: base === "observer" ? "observer" : "core", file: `${hw}-${base}-${features}-${form}`, path: `fw/${hw}-${base}-${features}-${form}`, sha256: "x" });
+const SPLIT = ["as", "ar", "rc", "asar", "asrc", "arrc"];
+const lou24 = { tag: "v1.19.0-lou-24", base: "fw/v1.19.0-lou-24/", images: ["bin", "merged"].flatMap((form) => [
+  row("Heltec_v3", "core", "asarrc", "esp32s3", form), row("Heltec_v3", "observer", "asarrc", "esp32s3", form), row("Heltec_v3", "companion", "co", "esp32s3", form),
+  row("Xiao_C3", "companion", "co", "esp32c3", form), ...SPLIT.map((f) => row("Xiao_C3", "core", f, "esp32c3", form)),
+  row("T_Deck", "companion", "co", "esp32s3", form)]).concat([row("RAK_4631", "core", "asarrc", "nrf52840", "zip")]) };
+
+test("the full image is offered, the default, and a companion-only board is not listed", () => {
+  assert.deepEqual(boards(lou24).map((b) => b.hw), ["Heltec_v3", "Xiao_C3", "RAK_4631"]);
+  assert.deepEqual(variants(lou24, "Heltec_v3").map((v) => v.key), ["core-asarrc", "observer-asarrc"]);
+  assert.equal(pick(lou24, "RAK_4631", "core-asarrc", false).form, "zip");
+});
+
+test("a board with split images: each combination once, each its own file, none chosen unseen", () => {
+  const vs = variants(lou24, "Xiao_C3");
+  assert.deepEqual(vs.map((v) => v.features), ["ar", "asar", "arrc", "rc", "asrc", "as"]);
+  for (const v of vs) for (const fresh of [false, true]) {
+    const img = pick(lou24, "Xiao_C3", v.key, fresh);
+    assert.equal(img.features, v.features); assert.equal(img.form, fresh ? "merged" : "bin"); assert.equal(img.base, "core");
+  }
+  assert.deepEqual(["Xiao_C3", "Heltec_v3", "RAK_4631"].map((hw) => split(lou24, hw)), [true, false, false]);
+  assert.equal(split(index, "RAK_4631"), false);   // a release without full images: nothing to explain
+  assert.deepEqual(vs.map((v) => v.key).filter(meshOnly), ["core-arrc", "core-rc", "core-asrc"]);
+  assert.deepEqual(["core-asarrc", "observer-asarrc", "core-asar"].map(meshOnly), [true, false, false]);
 });
 
 test("pick: update writes the app image, a new install the merged one, nRF52 the DFU package", () => {

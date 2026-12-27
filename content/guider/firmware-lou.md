@@ -5,7 +5,7 @@ description: "Vad sweden-mesh:s lou-firmware är, vilka varianter som finns (aut
 weight: 45
 group: repeater
 date: 2026-11-12
-lastmod: 2026-12-24
+lastmod: 2026-12-29
 ---
 
 Utöver MeshCore-projektets egen firmware finns lou: firmware för repeatrar och companions som byggs av
@@ -14,13 +14,14 @@ MeshCore och lägger till funktioner som hjälper nätet att mäta sig självt. 
 i vanlig MeshCore, och noder med och utan lou pratar med varandra som vanligt. Hur lou skiljer sig från
 andra firmware ser du i [Jämför firmware](../jamfor-firmware/).
 
-Den senaste släppta versionen är `v1.19.0-lou-22`, byggd på MeshCore 1.19.0.
+Den senaste släppta versionen är `v1.19.0-lou-24`, byggd på MeshCore 1.19.0.
 
 ## Varianterna
 
 Från lou-22 finns allt i en fil per kort, `asarrc`. Varje del är avstängd tills en inställning slår
-på den. Tre av STM32WLE5-korten (Wio-E5, RAK3172 och Tiny Relay) får `asar` och `asrc` i stället,
-eftersom allt inte får plats. Wio-E5 mini får bara `asar`.
+på den. På sju kort får allt inte plats: Xiao C3, Tenstar C3 (SX1262 och SX1268), Wio-E5, Wio-E5 mini,
+RAK3172 och Tiny Relay. Från lou-24 har de flera filer med olika kombinationer, och
+firmwareväljaren visar vilka det är.
 
 Auto-scope (`as`)
 : Repeatern talar om för companions i närheten vilken region de ska använda. Du ställer in den en
@@ -54,8 +55,9 @@ noder](https://mccontrol.meshcoresverige.se/?demo=1). Du behöver ingen nyckel, 
 
 ## Välj och installera
 
-Gå till [firmwareväljaren]({{< param "firmware.picker" >}}) och välj typ av nod, grundfirmware
-(Utan wifi, Observer eller Observer-gdpr), funktioner och ditt kort. Du får en fil och instruktioner för just den. Väljer du inga extra funktioner leder den
+Gå till [firmwareväljaren]({{< param "firmware.picker" >}}) och välj typ av nod, ditt kort,
+grundfirmware (Utan wifi, Observer eller Observer-gdpr) och funktioner. Väljaren visar bara det som finns för
+kortet och säger varför resten inte går. Du får en fil och instruktioner för just den. Väljer du inga extra funktioner leder den
 dig till MeshCores egen flasher. Själva flashningen beskrivs i
 [Flasha firmware](../flasha-firmware/).
 
@@ -78,7 +80,7 @@ Repeaterguiderna under [Wizard](../../wizard/) kan skicka dem åt dig.
 ## Fjärrstyrning utan wifi
 
 Filen `asarrc` för vanliga repeaterkort (nRF52, RP2040, STM32 och ESP32 utan Observer) tar emot
-signerade kommandon över meshen, och på STM32WLE5-korten gör `asrc` det. I lou-20 och lou-21 hette
+signerade kommandon över meshen, och på korten där allt inte får plats gör filerna med `rc` i namnet det. Wio-E5 mini har ingen sådan fil. I lou-20 och lou-21 hette
 filerna `rc` och `arrc`.
 
 Något måste föra kommandona vidare över radio. Det kan vara en Observer-repeater med fjärrstyrning
@@ -183,6 +185,21 @@ lou-22 kom den 16 december 2026 och bygger på MeshCore 1.19.0.
 
 En repeater med `ota.auto on` tar lou-22 själv. En companion flashas med kabel.
 
+## Nytt i lou-24
+
+lou-24 kom den 29 december 2026 och bygger på MeshCore 1.19.0.
+
+- **Klockan håller.** Kort med nRF52 hoppade 28 timmar fram var 48,5:e dag, och med lou-21 och lou-22 startade
+  repeatrarna dessutom om sig själva då. En nod som tappat klockan ställer inte längre ägarens andra noder fel.
+- **Ett strömavbrott kostar inte lous inställningar.** De skrivs bredvid de gamla och läses tillbaka innan de tas i bruk.
+- **Uppdatering över nätet går på mindre minne.** Noden är borta från nätet i ungefär en minut medan den hämtar.
+- **`get config`** svarar med alla huvudinställningar på en gång. Därför går
+  [Konfigkollen över meshen fortare](../../fragor/lou/#snabbare-konfigkoll).
+- **Flera filer på sju små kort,** så att du kan välja vilka funktioner som ska få plats.
+
+En repeater med wifi och `ota.auto on` tar lou-24 själv. Andra uppdaterar du med `ota update` eller flashar med kabel.
+Mer om versionen, och vad som kan gå fel på vägen, står i [Nytt: lou-24](../../nytt/lou-24/).
+
 ## Bra att veta
 
 Korta svar på det folk brukar undra finns i [Frågor om lou-firmwaren](../../fragor/lou/).
@@ -193,8 +210,8 @@ Korta svar på det folk brukar undra finns i [Frågor om lou-firmwaren](../../fr
   utan auto-svar svarar bara inte på `test`.
 - **Källkod och dokumentation** finns i ett repo per grundfirmware: [MeshCore-lou-core](https://github.com/sweden-mesh/MeshCore-lou-core) (utan wifi),
   [MeshCore-lou-observer](https://github.com/sweden-mesh/MeshCore-lou-observer) och [MeshCore-lou-gdpr](https://github.com/sweden-mesh/MeshCore-lou-gdpr). Koden de delar och dokumentationen finns i
-  [lou-lib](https://github.com/sweden-mesh/lou-lib/tree/main/docs). De nya repona har inga versioner än. Versionerna som släppts hittills, med en
-  lista över varje fil och vad den innehåller, finns på
+  [lou-lib](https://github.com/sweden-mesh/lou-lib/tree/main/docs). Versionerna, med en lista över varje fil och vad den innehåller,
+  finns i vart och ett av de två första. De till och med lou-22 finns på
   [github.com/sweden-mesh/MeshCore-lou](https://github.com/sweden-mesh/MeshCore-lou/releases). Filerna hämtar du
   i [firmwareväljaren]({{< param "firmware.picker" >}}), där du väljer grundfirmware: Utan wifi, Observer
   eller Observer-gdpr.

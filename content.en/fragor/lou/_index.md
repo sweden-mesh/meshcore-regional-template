@@ -7,10 +7,10 @@ url: /en/faq/lou/
 lead: false
 outputs: ["html"]
 date: 2026-11-21
-lastmod: 2026-12-17
+lastmod: 2026-12-29
 ---
 
 lou is firmware for repeaters and companions on the Swedish meshes: ordinary MeshCore with
-auto-scope, auto-reply, remote control and signed updates. The answers describe the released version, `v1.19.0-lou-22`, unless they say
+auto-scope, auto-reply, remote control and signed updates. The answers describe the released version, `v1.19.0-lou-24`, unless they say
 otherwise. General questions about MeshCore are under [Frequently asked questions](../), and the
 overview is in [Special firmware lou](../../guider/firmware-lou/).

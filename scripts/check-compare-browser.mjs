@@ -36,6 +36,17 @@ await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const frames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+// Beside every answer, text and link, under the page's bar: a tap there only closes what is open.
+const tapBeside = async (page) => {
+  const at = await page.evaluate(() => {
+    for (let y = 80; y < innerHeight; y += 10) for (let x = 5; x < innerWidth; x += 10) {
+      const e = document.elementFromPoint(x, y);
+      if (e && !e.closest("a, button, summary, header, .fw-tip")) return [x, y];
+    }
+  });
+  if (!at) throw new Error("nowhere to tap beside the answers");
+  await page.touchscreen.tap(...at);
+};
 let failed = 0;
 const check = (name, ok, detail = "") => { if (!ok) failed++; console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok || !detail ? "" : `: ${detail}`}`); };
 
@@ -66,7 +77,7 @@ const contrast = () => {
 
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: process.getuid?.() === 0 || process.env.CI ? ["--no-sandbox", "--disable-dev-shm-usage"] : ["--disable-dev-shm-usage"] });
 try {
-  for (oldBrowser of [false, true]) for (const [lang, url, soon] of [["sv", "/guider/jamfor-firmware/", "Kommer snart…"], ["en", "/en/guides/compare-firmware/", "Coming soon…"]]) for (const width of [1440, 390]) {
+  for (oldBrowser of [false, true]) for (const [lang, url] of [["sv", "/guider/jamfor-firmware/"], ["en", "/en/guides/compare-firmware/"]]) for (const width of [1440, 390]) {
     const what = `${lang} ${width} px${oldBrowser ? ", no anchor positioning" : ""}`;
     const page = await browser.newPage();
     const touch = width < 500;
@@ -86,7 +97,7 @@ try {
         && [...document.querySelectorAll(".fw-tip")].every((t) => t.textContent.trim().length > 3) && !document.querySelector(".fw-tip a")
         && [...document.querySelectorAll("button.fw-mark")].every((m) => m.getAttribute("aria-describedby") === m.getAttribute("popovertarget"));
     }));
-    check(`${what}: lou-24 says ${soon}`, (await page.$eval("#fw-lou24", (t) => t.textContent.trim())) === soon);
+    const first = ids[0];
     // Every text, by finger or by pointer.
     const wrong = [];
     for (const id of ids) {
@@ -94,7 +105,10 @@ try {
       await b.evaluate((e) => e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }));
       await frames(page);
       // The text before it may lie over this mark: a person then taps beside it first.
-      if (touch && !(await b.evaluate((e) => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }))) await page.touchscreen.tap(195, 90);
+      if (touch && await b.evaluate((e) => {
+        const m = e.getBoundingClientRect();
+        return [...document.querySelectorAll(".fw-tip:popover-open")].some((o) => { const t = o.getBoundingClientRect(); return t.left < m.right && t.right > m.left && t.top < m.bottom && t.bottom > m.top; });
+      })) await tapBeside(page);
       if (touch) await b.tap(); else await b.hover();
       await frames(page);
       const s = await page.evaluate(state, id);
@@ -103,7 +117,7 @@ try {
     check(`${what}: all ${ids.length} texts open one at a time, beside their mark, inside the screen`, ids.length > 30 && !wrong.length, wrong.slice(0, 4).join("; "));
     const open = async () => (await page.evaluate(state)).open.length;
     if (touch) {
-      await page.touchscreen.tap(195, 90); await wait(60);
+      await tapBeside(page); await wait(60);
       check(`${what}: a tap elsewhere closes it`, (await open()) === 0);
       const over = await page.evaluate(async () => {
         const w = document.querySelector(".fw-compare").closest(".table-wrap"), out = [];
@@ -135,15 +149,15 @@ try {
       check(`${what}: Escape closes it`, (await open()) === 0);
       await page.mouse.move(5, 400);
       await page.focus(".table-wrap"); await page.keyboard.press("Tab"); await wait(80);
-      const s = await page.evaluate(state, "fw-lou24");
+      const s = await page.evaluate(state, first);
       check(`${what}: Tab opens the first`, !s.wrong && s.open.length === 1, s.wrong);
-      check(`${what}: a screen reader hears that it is open`, (await page.accessibility.snapshot({ interestingOnly: false, root: await page.$('[popovertarget="fw-lou24"]') }))?.expanded === true);
+      check(`${what}: a screen reader hears that it is open`, (await page.accessibility.snapshot({ interestingOnly: false, root: await page.$(`[popovertarget="${first}"]`) }))?.expanded === true);
       await page.evaluate(() => scrollBy({ top: 40, behavior: "instant" })); await wait(80);
-      check(`${what}: it follows its mark when the page scrolls`, !(await page.evaluate(state, "fw-lou24")).wrong, (await page.evaluate(state, "fw-lou24")).wrong);
+      check(`${what}: it follows its mark when the page scrolls`, !(await page.evaluate(state, first)).wrong, (await page.evaluate(state, first)).wrong);
       await page.keyboard.press("Tab"); await wait(80);
       const n = await page.evaluate(state);
-      check(`${what}: the next Tab moves on to the next`, n.open.length === 1 && n.open[0] !== "fw-lou24", n.open.join());
-      await page.focus('[popovertarget="fw-lou24"]'); await wait(80);
+      check(`${what}: the next Tab moves on to the next`, n.open.length === 1 && n.open[0] !== first, n.open.join());
+      await page.focus(`[popovertarget="${first}"]`); await wait(80);
       await page.keyboard.down("Shift"); await page.keyboard.press("Tab"); await page.keyboard.up("Shift"); await wait(80);
       check(`${what}: it closes when the focus leaves the table's answers`, (await open()) === 0);
     }
