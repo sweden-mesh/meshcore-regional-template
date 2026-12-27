@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.118.0 # Kom igång as a drawn way
+      COMPARE_BASE: v0.119.0 # the quick starts as drawn steps
     steps:
       - uses: actions/checkout@v4
         with:
