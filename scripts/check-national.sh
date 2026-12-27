@@ -41,14 +41,16 @@ check kom-igang/index.html '<path d="M7 9h10a1 1 0 011 1v10a1 1 0 01-1 1H7a1 1 0
 n=$(grep -o 'class=path-step' "$P/en/get-started/index.html" | wc -l); if [ "$n" = 16 ]; then echo "ok   path: 16 stations in English"; else echo "FAIL path: $n stations in English, expected 16"; fail=1; fi
 if grep -q '&lt;ol\|&lt;ul\|&lt;li' "$P/kom-igang/index.html"; then echo "FAIL path: a list tag came out as text"; fail=1; else echo "ok   path: no list tag as text"; fi
 # The quick starts as drawn steps (UX-SV-40): path-open, step-open, step-close, path-close.
-for q in "guider/snabbstart-companion 4" "guider/snabbstart-forsta-meddelandet 4" "guider/snabbstart-repeater 5" "en/guides/quickstart-companion 4" "en/guides/quickstart-first-message 4" "en/guides/quickstart-repeater 5" "guider/forsta-meddelandet 5" "en/guides/first-message 5" "guider/companion 7" "en/guides/companion 7"; do
+for q in "guider/snabbstart-companion 4" "guider/snabbstart-forsta-meddelandet 4" "guider/snabbstart-repeater 5" "en/guides/quickstart-companion 4" "en/guides/quickstart-first-message 4" "en/guides/quickstart-repeater 5" "guider/forsta-meddelandet 5" "en/guides/first-message 5" "guider/repeater 7" "en/guides/repeater 7" "guider/companion 7" "en/guides/companion 7"; do
   set -- $q
   n=$(grep -o '<li class=path-step><span class=path-icon><svg[^>]*><path d="[^"]*"/></svg></span><div class=path-body><h2 id=[^ >]* class=path-title>' "$P/$1/index.html" | wc -l)
   if [ "$n" = "$2" ]; then echo "ok   quick start $1: $2 stations, each with a drawing and a main heading"; else echo "FAIL quick start $1: $n stations, expected $2"; fail=1; fi
   n=$(grep -o '<span class=path-icon><svg[^>]*><path d="[^"]*"' "$P/$1/index.html" | sort -u | wc -l)
   if [ "$n" = "$2" ]; then echo "ok   quick start $1: no drawing is used twice"; else echo "FAIL quick start $1: $n different drawings, expected $2"; fail=1; fi
-  n=$(grep -o '</div></li>' "$P/$1/index.html" | wc -l)
-  if [ "$n" = "$2" ]; then echo "ok   quick start $1: every station is closed"; else echo "FAIL quick start $1: $n stations closed, expected $2"; fail=1; fi
+  # A station ends right where the next begins. (A bare count of "</div></li>" also counts a command block
+  # that ends a list item inside a station; the last station's end is held by the open/close count below.)
+  n=$(grep -o '</div></li><li class=path-step>' "$P/$1/index.html" | wc -l)
+  if [ "$n" = "$(($2 - 1))" ]; then echo "ok   quick start $1: every station is closed before the next opens"; else echo "FAIL quick start $1: $n stations closed before the next, expected $(($2 - 1))"; fail=1; fi
 done
 check guider/snabbstart-companion/index.html '<ol class="path path-steps path-guide" aria-label="Fyra steg till en companion"><li class=path-step>' "quick start: the list opens with its label"
 check guider/snabbstart-companion/index.html '<h2 id=2-flasha-companion-firmware class=path-title>Flasha companion-firmware</h2>' "quick start: a station keeps the heading's old id"
@@ -165,6 +167,29 @@ for f in $(grep -rl 'path-open\|step-open' ../content ../content.en); do
   if [ "$a" = "$b" ] && [ "$c" = "$d" ] && [ "$a" -ge 1 ]; then :; else echo "FAIL stations $f: $a paths opened and $b closed, $c stations opened and $d closed"; fail=1; fi
 done
 echo "ok   stations: checked that every opened path and station is closed"
+# "Set up a repeater" (UX-SV-46): seven stations; the headings other pages link stay and stay outside the
+# folded blocks, so a link lands on something visible; each setting's command and advice stay visible.
+for q in guider/repeater en/guides/repeater; do
+  page=$(tr '\n' ' ' < "$P/$q/index.html")
+  miss=""; for a in 4-finjustera duty-cycle slingskydd väg-id mottagarförstärkning kontaktuppgift; do echo "$page" | grep -q "<h[23] id=$a[ >]" || miss="$miss $a"; done
+  if [ -z "$miss" ]; then echo "ok   repeater $q: the six headings other pages link are there"; else echo "FAIL repeater $q: linked headings missing:$miss"; fail=1; fi
+  if echo "$page" | sed 's#</details>#\n#g' | grep -q '<details class="alert.*<h[23] id='; then echo "FAIL repeater $q: a heading is inside a folded block"; fail=1; else echo "ok   repeater $q: no heading inside a folded block"; fi
+  if echo "$page" | grep -q '<h2 id=1-välj-plats class=path-title>.*<figure class="diagram diagram-fresnel">.*<h2 id=2-flasha-repeater-firmware'; then echo "ok   repeater $q: the line-of-sight drawing is in the first station"; else echo "FAIL repeater $q: no line-of-sight drawing in the first station"; fail=1; fi
+  # The settings station with its folded blocks cut away: what a reader sees without opening anything.
+  seen=$(echo "$page" | grep -o '<h2 id=3-ställ-in-med-kommandon.*<h2 id=4-finjustera' | sed 's#</details>#\n#g' | sed 's#<details class="alert.*##' || true)
+  miss=""; for c in 'set dutycycle 10' 'set path.hash.mode 2' 'set loop.detect moderate' 'set radio.rxgain on' 'password '; do echo "$seen" | grep -q "$c" || miss="$miss [$c]"; done
+  if [ -z "$miss" ]; then echo "ok   repeater $q: every setting's command is visible"; else echo "FAIL repeater $q: commands not visible:$miss"; fail=1; fi
+  case $q in en/*) adv='<strong>Use 3 bytes.</strong>|<strong>Use <code class=nobreak>moderate</code>.</strong>|<strong>Turn it on.</strong>';; *) adv='<strong>Använd 3 byte.</strong>|<strong>Använd <code class=nobreak>moderate</code>.</strong>|<strong>Slå på den.</strong>';; esac
+  miss=""; old=$IFS; IFS='|'; for c in $adv; do echo "$seen" | grep -qF "$c" || miss="$miss [$c]"; done; IFS=$old
+  if [ -z "$miss" ]; then echo "ok   repeater $q: the advice on path hash, loop detection and receive gain is visible"; else echo "FAIL repeater $q: advice not visible:$miss"; fail=1; fi
+  n=$(echo "$page" | grep -o '<h2 id=3-ställ-in-med-kommandon.*<h2 id=4-finjustera' | grep -o '<details class="alert' | wc -l)
+  if [ "$n" = 5 ]; then echo "ok   repeater $q: five folded backgrounds in the settings station"; else echo "FAIL repeater $q: $n folded blocks in the settings station, expected 5"; fail=1; fi
+  if echo "$page" | grep -o '<h2 id=7-checklista class=path-title>.*<h2 id=om-något-krånglar' | sed 's#</details>#\n#g' | grep -q '<details class="alert.*set dutycycle 10'; then echo "ok   repeater $q: the checklist is folded in the last station"; else echo "FAIL repeater $q: no folded checklist in the last station"; fail=1; fi
+done
+if tr '\n' ' ' < "$P/guider/repeater/index.html" | grep -q '<h3 id=duty-cycle>.*<strong>10 är taket, inte ett mål: sätt den aldrig högre.</strong></p><details'; then echo "ok   repeater: never above 10 is said outside the folded block"; else echo "FAIL repeater: the advice never above 10 is not visible"; fail=1; fi
+if tr '\n' ' ' < "$P/en/guides/repeater/index.html" | grep -q '<h3 id=duty-cycle>.*<strong>10 is the ceiling, not a target: never set it higher.</strong></p><details'; then echo "ok   repeater: English never above 10 is said outside the folded block"; else echo "FAIL repeater: the English advice never above 10 is not visible"; fail=1; fi
+check guider/repeater/index.html '<h2 id=7-checklista class=path-title>Checklista</h2><p><a href=https://meshcoresverige.se/wizard/konfigkoll/' "repeater: the last station opens with Konfigkollen"
+check en/guides/repeater/index.html '<h2 id=7-checklista class=path-title>Checklist</h2><p>The <a href=https://meshcoresverige.se/en/wizard/config-check/' "repeater: the English last station opens with the config check"
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.

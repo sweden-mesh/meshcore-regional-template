@@ -11,7 +11,7 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten and shortened; radio and region from the site's settings; the base values and the table of transmit delays reproduced with source; test and checklist rewritten."
 date: 2026-11-12
-lastmod: 2026-12-23
+lastmod: 2026-12-28
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -38,7 +38,9 @@ wizard](../../wizard/repeater-guidad/), which send the commands for you.
 - **Mounting:** a fixed place up high, weatherproof if it is outdoors: see [Enclosure and
   mounting](../skaffa-hardvara/repeater/#låda-och-montering).
 
-## 1. Choose a site {#1-välj-plats}
+{{< path-open label="Seven steps to a repeater that is heard" >}}
+
+{{< step-open icon="pin" title="Choose a site" id="1-välj-plats" >}}
 
 The site matters more than the transmit power. A good repeater site has:
 
@@ -52,6 +54,8 @@ repeater](../skaffa-hardvara/antenn/#antenn-till-en-repeater).
 A clear view is more than a line: radio waves need an area around the line that is free of
 obstacles, and it is wide over long distances. See [Antennas](../skaffa-hardvara/antenn/#fri-sikt-är-mer-än-en-linje).
 
+{{< diagram "fresnel" >}}
+
 To see roughly how far a site reaches before you climb, see [Check the site with MeshMapper](../kolla-platsen/).
 
 {{< region-photo "mount" >}}
@@ -63,13 +67,17 @@ car does more harm than good.
 > Set up and test the repeater where you can easily reach it. Mount it on the mast only once you
 > have seen messages get through.
 
-## 2. Flash repeater firmware {#2-flasha-repeater-firmware}
+{{< step-close >}}
+
+{{< step-open icon="download" title="Flash repeater firmware" id="2-flasha-repeater-firmware" >}}
 
 Follow [Choose and flash firmware](../flasha-firmware/#repeater) and choose **Repeater** in the
 official web flasher. If you also want the repeater to show up on the map and report traffic,
 choose an *Observer* firmware; it needs Wi-Fi. Building your own: [Build a repeater](../bygg-en-repeater/).
 
-## 3. Settings: radio, name, region and password {#3-ställ-in-med-kommandon}
+{{< step-close >}}
+
+{{< step-open icon="sliders" title="Settings: radio, name, region and password" id="3-ställ-in-med-kommandon" >}}
 
 Type the commands one at a time in a serial console, for example *Console* in
 [MeshCore Flasher]({{< param "firmware.flasher" >}}), with the radio connected over USB. Wait for
@@ -120,10 +128,11 @@ name on the [sweden-mesh Discord](https://discord.gg/RkfWGgFHG8). It is optional
 set owner.info Discord: your-name
 ```
 
-The text can be at most 119 bytes, and a `|` becomes a new line [^cli]. It is not sent in adverts.
-Anyone who reaches the repeater directly can ask for it without logging in, and then gets the
-repeater's name and the text [^own]. `get owner.info` shows the text. The command exists from
-firmware 1.12.
+> [!NOTE]- How long the text may be and who can read it
+> The text can be at most 119 bytes, and a `|` becomes a new line [^cli]. It is not sent in adverts.
+> Anyone who reaches the repeater directly can ask for it without logging in, and then gets the
+> repeater's name and the text [^own]. `get owner.info` shows the text. The command exists from
+> firmware 1.12.
 
 ### Region {#region}
 
@@ -151,12 +160,12 @@ Duty cycle limits how much of the time the radio may transmit. In the 869.4–86
 (listen before talk). This applies across the EU, and in Sweden through the Swedish Post and Telecom
 Authority's (PTS) regulation [PTSFS 2025:1](https://pts.se/contentassets/b05c8a7d01a64783aafc6a19e1b78590/ptsfs-2025-1-foreskrifter-om-undantag-fran-tillstandsplikt-for-anvandning-av-vissa-radiosandare.pdf) § 146.
 MeshCore assumes 10 percent.
-It applies to every transmitter, including a repeater.
+It applies to every transmitter, including a repeater. **10 is the ceiling, not a target: never set it higher.**
 
-The limit also protects the network. While a repeater transmits, the neighbors that hear it cannot
-transmit themselves, and if two transmit at once the packets collide. A repeater that transmits too
-much drowns out the repeaters around it, and their traffic does not get through. 10 is the ceiling,
-not a target: never set it higher.
+> [!NOTE]- Why the limit also protects the mesh
+> While a repeater transmits, the neighbors that hear it cannot transmit themselves, and if two
+> transmit at once the packets collide. A repeater that transmits too much drowns out the repeaters
+> around it, and their traffic does not get through.
 
 ```text {title="Duty cycle"}
 set dutycycle 10
@@ -173,9 +182,10 @@ set, and you should not leave it at 1 byte.
 set path.hash.mode 2
 ```
 
-`path.hash.mode` applies to the repeater's own adverts: 0 gives 1 byte, 1 gives 2 bytes and 2 gives
-3 bytes [^cli]. Longer ids allow fewer hops in a path, 64, 32 and 21 respectively, and in practice
-nobody reaches that limit [^faq]. Repeaters with firmware 1.14 or later pass on all sizes.
+> [!NOTE]- What the modes mean
+> `path.hash.mode` applies to the repeater's own adverts: 0 gives 1 byte, 1 gives 2 bytes and 2 gives
+> 3 bytes [^cli]. Longer ids allow fewer hops in a path, 64, 32 and 21 respectively, and in practice
+> nobody reaches that limit [^faq]. Repeaters with firmware 1.14 or later pass on all sizes.
 
 ### Loop detection {#slingskydd}
 
@@ -188,20 +198,21 @@ packet's path. **Use `moderate`.**
 set loop.detect moderate
 ```
 
-The modes are `off`, `minimal`, `moderate` and `strict`. How many times the repeater's id may be
-in the path before the packet is dropped depends on the path hash size [^cli]:
-
-| Mode | 1 byte | 2 bytes | 3 bytes |
-| --- | --- | --- | --- |
-| `minimal` | 4 | 2 | 1 |
-| `moderate` | 2 | 1 | 1 |
-| `strict` | 1 | 1 | 1 |
-
-`moderate` is a judgement, not a measured value. With 1-byte path hashes, `strict` can drop real
-packets when another repeater on the path has the same id, and `minimal` lets the packet go round
-four times. With 3 bytes all three modes do the same. The command exists from firmware 1.14, with
-`off` as the default. From 1.18 `minimal` is the default, but only on a new install [^src]: an
-upgraded repeater is often still at `off`. `get loop.detect` shows the mode.
+> [!NOTE]- The modes, and why moderate
+> The modes are `off`, `minimal`, `moderate` and `strict`. How many times the repeater's id may be
+> in the path before the packet is dropped depends on the path hash size [^cli]:
+>
+> | Mode | 1 byte | 2 bytes | 3 bytes |
+> | --- | --- | --- | --- |
+> | `minimal` | 4 | 2 | 1 |
+> | `moderate` | 2 | 1 | 1 |
+> | `strict` | 1 | 1 | 1 |
+>
+> `moderate` is a judgement, not a measured value. With 1-byte path hashes, `strict` can drop real
+> packets when another repeater on the path has the same id, and `minimal` lets the packet go round
+> four times. With 3 bytes all three modes do the same. The command exists from firmware 1.14, with
+> `off` as the default. From 1.18 `minimal` is the default, but only on a new install [^src]: an
+> upgraded repeater is often still at `off`. `get loop.detect` shows the mode.
 
 ### Receive gain {#mottagarförstärkning}
 
@@ -212,16 +223,17 @@ weaker signals. **Turn it on.**
 set radio.rxgain on
 ```
 
-The command exists from firmware 1.14.1, with `on` as the default [^cli]. In 1.14.1 the setting sat
-at a place in the settings file that older firmware left empty, so a repeater upgraded to 1.14.1
-without erasing the flash got it off. From 1.15 it is at the end of the file, and an upgraded
-repeater gets the default again [^rx]. If you turned it off yourself, it stays `off`.
-`get radio.rxgain` shows the state.
-
-The SX1262, SX1268 and LR1110 radio chips have the gain. A radio without it, for example with an
-SX1276, answers `Error: unsupported` or `unknown config`. That is not a fault: there is nothing to
-turn on. The Station G2 and G3 are the exception. There the maker wants it off, and the firmware
-is built with `off` [^g2].
+> [!NOTE]- Which radios and versions have it
+> The command exists from firmware 1.14.1, with `on` as the default [^cli]. In 1.14.1 the setting sat
+> at a place in the settings file that older firmware left empty, so a repeater upgraded to 1.14.1
+> without erasing the flash got it off. From 1.15 it is at the end of the file, and an upgraded
+> repeater gets the default again [^rx]. If you turned it off yourself, it stays `off`.
+> `get radio.rxgain` shows the state.
+>
+> The SX1262, SX1268 and LR1110 radio chips have the gain. A radio without it, for example with an
+> SX1276, answers `Error: unsupported` or `unknown config`. That is not a fault: there is nothing to
+> turn on. The Station G2 and G3 are the exception. There the maker wants it off, and the firmware
+> is built with `off` [^g2].
 
 ### Password {#lösenord}
 
@@ -238,7 +250,9 @@ Reboot once everything is set, or after the fine-tuning in the next step:
 reboot
 ```
 
-## 4. Fine-tune {#4-finjustera}
+{{< step-close >}}
+
+{{< step-open icon="radio" title="Fine-tune" id="4-finjustera" >}}
 
 This is optional, but it helps where there are many repeaters.
 
@@ -276,7 +290,9 @@ This is optional, but it helps where there are many repeaters.
 > `set flood.advert.interval <hours>` (3–168). The local zero-hop advert should be off,
 > `set advert.interval 0`, the firmware's default according to the CLI reference [^cli].
 
-## 5. Check that it is heard {#5-kontrollera-att-den-hörs}
+{{< step-close >}}
+
+{{< step-open icon="mast" title="Check that it is heard" id="5-kontrollera-att-den-hörs" >}}
 
 1. Wait a few minutes after the reboot. The repeater then sends an advert.
 2. List the repeaters it has heard:
@@ -288,7 +304,9 @@ This is optional, but it helps where there are many repeaters.
 3. Look at the map on [the home page](/). If an observer has heard the repeater, it shows up there
    within a while, with links to its neighbors.
 
-## 6. Test before you mount it {#6-testa-innan-du-monterar}
+{{< step-close >}}
+
+{{< step-open icon="message" title="Test before you mount it" id="6-testa-innan-du-monterar" >}}
 
 Do this with the repeater on the table, or wherever you can easily reach it.
 
@@ -301,21 +319,30 @@ Do this with the repeater on the table, or wherever you can easily reach it.
 6. Type `test` in the county's test channel {{< testchannel >}}, and check that your repeater is
    among those that heard it.
 
-## 7. Checklist {#7-checklista}
+{{< step-close >}}
 
-- The right firmware for the radio, and up to date
-- Antenna attached, before power
-- Radio settings with `set radio`
-- Name and position
-- `set owner.info`: contact, if you want
-- `set path.hash.mode 2`: 3-byte path hash
-- `set loop.detect moderate`: loop detection
-- `set radio.rxgain on`: receive gain
-- `set dutycycle 10`
-- New admin password
-- The regions, saved with `region save`
-- Power and enclosure suit the site and the winter
-- Tested, and visible on the map
+{{< step-open icon="checklist" title="Checklist" id="7-checklista" >}}
+
+The [config check](https://meshcoresverige.se/en/wizard/config-check/) reads the repeater's settings over USB and shows what differs from the guidelines. Otherwise go through the list by hand.
+
+> [!NOTE]- The checklist
+> - The right firmware for the radio, and up to date
+> - Antenna attached, before power
+> - Radio settings with `set radio`
+> - Name and position
+> - `set owner.info`: contact, if you want
+> - `set path.hash.mode 2`: 3-byte path hash
+> - `set loop.detect moderate`: loop detection
+> - `set radio.rxgain on`: receive gain
+> - `set dutycycle 10`
+> - New admin password
+> - The regions, saved with `region save`
+> - Power and enclosure suit the site and the winter
+> - Tested, and visible on the map
+
+{{< step-close >}}
+
+{{< path-close >}}
 
 ## If something goes wrong {#om-något-krånglar}
 

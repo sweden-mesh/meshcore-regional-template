@@ -4,6 +4,11 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.128.0 — 2026-12-28
+
+- "Set up a repeater" is seven stations (UX-SV-46). The first has the line-of-sight drawing. In the settings station each setting keeps its advice and command, and the background (who can read the contact text, the path hash modes, the loop detection modes, which radios have receive gain, why the duty cycle limit protects the mesh) is folded. The checklist is folded behind a link to the config check. 1496 to 1015 visible words in Swedish. Every heading other pages link keeps its id and stays outside the folded blocks.
+- `scripts/check-national.sh`: checks tightened after a review, rules for writing a check at the top, and every opened station must be closed. A station without a title stops the build.
+
 ## v0.127.0 — 2026-12-27
 
 - "Channels" has a drawing of the three kinds (UX-SV-47): `{{< diagram "channels" >}}` shows Public, a hashtag channel and a private channel, where each key comes from and who can read. The list that said the same is gone, and the part on testing is shorter. 610 to 504 words in Swedish. The headings other pages link to keep their ids.

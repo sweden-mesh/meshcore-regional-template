@@ -10,7 +10,7 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven och förkortad; radio och region från sidans inställningar; grundvärdena och tabellen över sändfördröjningar återgivna med källa; test och checklista omskrivna."
 date: 2026-11-12
-lastmod: 2026-12-23
+lastmod: 2026-12-28
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -36,7 +36,9 @@ wizarden](../../wizard/repeater-guidad/), som skickar kommandona åt dig.
 - **Montering:** en fast plats högt upp, väderskyddad om den står ute: se [Låda och
   montering](../skaffa-hardvara/repeater/#låda-och-montering).
 
-## 1. Välj plats
+{{< path-open label="Sju steg till en repeater som hörs" >}}
+
+{{< step-open icon="pin" title="Välj plats" id="1-välj-plats" >}}
 
 Platsen betyder mer än sändeffekten. En bra repeaterplats har:
 
@@ -50,6 +52,8 @@ repeatern](../skaffa-hardvara/antenn/#antenn-till-en-repeater).
 Fri sikt är mer än en linje: radiovågorna behöver ett område runt linjen som är fritt från hinder,
 och det är brett på långa avstånd. Se [Antenner](../skaffa-hardvara/antenn/#fri-sikt-är-mer-än-en-linje).
 
+{{< diagram "fresnel" >}}
+
 Vill du se ungefär hur långt en plats når innan du klättrar, se [Kolla platsen med MeshMapper](../kolla-platsen/).
 
 {{< region-photo "mount" >}}
@@ -61,13 +65,17 @@ repeater i en bil gör mer skada än nytta.
 > Ställ in och testa repeatern där du lätt når den. Montera den i masten först när du sett att
 > meddelanden kommer fram.
 
-## 2. Flasha repeater-firmware
+{{< step-close >}}
+
+{{< step-open icon="download" title="Flasha repeater-firmware" id="2-flasha-repeater-firmware" >}}
 
 Följ [Välj och flasha firmware](../flasha-firmware/#repeater) och välj **Repeater** i den officiella
 webbflashern. Vill du att repeatern också ska synas på kartan och rapportera trafik, välj en
 *Observer*-firmware; den behöver wifi. Bygger du själv: [Bygg en repeater](../bygg-en-repeater/).
 
-## 3. Inställningar: radio, namn, region och lösenord {#3-ställ-in-med-kommandon}
+{{< step-close >}}
+
+{{< step-open icon="sliders" title="Inställningar: radio, namn, region och lösenord" id="3-ställ-in-med-kommandon" >}}
 
 Kommandona skrivs ett i taget i en seriell konsol, till exempel *Console* i
 [MeshCore Flasher]({{< param "firmware.flasher" >}}), med radion ansluten via USB. Vänta på
@@ -118,9 +126,10 @@ Discord-namn på [sweden-mesh Discord](https://discord.gg/RkfWGgFHG8). Den är v
 set owner.info Discord: ditt-namn
 ```
 
-Texten får vara högst 119 byte, och ett `|` blir en ny rad [^cli]. Den skickas inte i adverts.
-Den som når repeatern direkt kan fråga efter den utan att logga in, och får då repeaterns namn och
-texten [^own]. `get owner.info` visar texten. Kommandot finns från firmware 1.12.
+> [!NOTE]- Hur lång texten får vara och vem som kan läsa den
+> Texten får vara högst 119 byte, och ett `|` blir en ny rad [^cli]. Den skickas inte i adverts.
+> Den som når repeatern direkt kan fråga efter den utan att logga in, och får då repeaterns namn och
+> texten [^own]. `get owner.info` visar texten. Kommandot finns från firmware 1.12.
 
 ### Region
 
@@ -147,12 +156,12 @@ Duty cycle begränsar hur stor del av tiden radion får sända. I bandet 869,4�
 869,618 MHz ligger, är kravet högst 10 procent av tiden, om radion inte använder LBT-teknik (lyssna
 innan den sänder). Det gäller i hela EU, i Sverige genom [PTSFS 2025:1](https://pts.se/contentassets/b05c8a7d01a64783aafc6a19e1b78590/ptsfs-2025-1-foreskrifter-om-undantag-fran-tillstandsplikt-for-anvandning-av-vissa-radiosandare.pdf) § 146.
 MeshCore räknar med 10 procent.
-Det gäller varje sändare, även en repeater.
+Det gäller varje sändare, även en repeater. **10 är taket, inte ett mål: sätt den aldrig högre.**
 
-Gränsen skyddar också nätet. Medan en repeater sänder kan grannarna som hör den inte sända
-själva, och sänder två samtidigt krockar paketen. En repeater som sänder för mycket dränker
-repeatrarna runt sig, och deras trafik når inte fram. 10 är taket, inte ett mål: sätt den aldrig
-högre.
+> [!NOTE]- Varför gränsen också skyddar nätet
+> Medan en repeater sänder kan grannarna som hör den inte sända själva, och sänder två samtidigt
+> krockar paketen. En repeater som sänder för mycket dränker repeatrarna runt sig, och deras trafik
+> når inte fram.
 
 ```text {title="Duty cycle"}
 set dutycycle 10
@@ -169,9 +178,10 @@ ska du inte lämna kvar.
 set path.hash.mode 2
 ```
 
-`path.hash.mode` gäller repeaterns egna adverts: 0 ger 1 byte, 1 ger 2 byte och 2 ger 3 byte
-[^cli]. Längre id ger färre hopp i en väg, 64, 32 respektive 21, och i praktiken når ingen den
-gränsen [^faq]. Repeatrar med firmware 1.14 eller senare skickar vidare alla storlekar.
+> [!NOTE]- Vad lägena betyder
+> `path.hash.mode` gäller repeaterns egna adverts: 0 ger 1 byte, 1 ger 2 byte och 2 ger 3 byte
+> [^cli]. Längre id ger färre hopp i en väg, 64, 32 respektive 21, och i praktiken når ingen den
+> gränsen [^faq]. Repeatrar med firmware 1.14 eller senare skickar vidare alla storlekar.
 
 ### Slingskydd
 
@@ -184,20 +194,21 @@ paketets väg. **Använd `moderate`.**
 set loop.detect moderate
 ```
 
-Lägena är `off`, `minimal`, `moderate` och `strict`. Hur många gånger repeaterns id får stå i
-vägen innan paketet slängs beror på väg-id:ts storlek [^cli]:
-
-| Läge | 1 byte | 2 byte | 3 byte |
-| --- | --- | --- | --- |
-| `minimal` | 4 | 2 | 1 |
-| `moderate` | 2 | 1 | 1 |
-| `strict` | 1 | 1 | 1 |
-
-`moderate` är en bedömning, inget uppmätt värde. Med väg-id på 1 byte kan `strict` slänga
-riktiga paket när en annan repeater på vägen har samma id, och `minimal` låter paketet gå fyra
-varv. Med 3 byte gör alla tre lägena samma sak. Kommandot finns från firmware 1.14, med `off` som
-standard. Från 1.18 är `minimal` standard, men bara på en ny installation [^src]: en uppgraderad
-repeater står ofta kvar på `off`. `get loop.detect` visar läget.
+> [!NOTE]- Lägena, och varför moderate
+> Lägena är `off`, `minimal`, `moderate` och `strict`. Hur många gånger repeaterns id får stå i
+> vägen innan paketet slängs beror på väg-id:ts storlek [^cli]:
+>
+> | Läge | 1 byte | 2 byte | 3 byte |
+> | --- | --- | --- | --- |
+> | `minimal` | 4 | 2 | 1 |
+> | `moderate` | 2 | 1 | 1 |
+> | `strict` | 1 | 1 | 1 |
+>
+> `moderate` är en bedömning, inget uppmätt värde. Med väg-id på 1 byte kan `strict` slänga
+> riktiga paket när en annan repeater på vägen har samma id, och `minimal` låter paketet gå fyra
+> varv. Med 3 byte gör alla tre lägena samma sak. Kommandot finns från firmware 1.14, med `off` som
+> standard. Från 1.18 är `minimal` standard, men bara på en ny installation [^src]: en uppgraderad
+> repeater står ofta kvar på `off`. `get loop.detect` visar läget.
 
 ### Mottagarförstärkning
 
@@ -208,16 +219,17 @@ signaler. **Slå på den.**
 set radio.rxgain on
 ```
 
-Kommandot finns från firmware 1.14.1, med `on` som standard [^cli]. I 1.14.1 låg inställningen på
-en plats i inställningsfilen som äldre firmware lämnade tom, så en repeater som uppgraderades till
-1.14.1 utan att flashminnet raderades fick den av. Från 1.15 ligger den sist i filen, och en
-uppgraderad repeater får standardvärdet igen [^rx]. Har du stängt av den själv står den kvar på
-`off`. `get radio.rxgain` visar läget.
-
-Radiochippen SX1262, SX1268 och LR1110 har förstärkningen. En radio utan den, till exempel med
-SX1276, svarar `Error: unsupported` eller `unknown config`. Det är inget fel: där finns inget att
-slå på. Station G2 och G3 är undantaget. Där vill tillverkaren ha den av, och firmwaren byggs
-med `off` [^g2].
+> [!NOTE]- Vilka radior och versioner som har den
+> Kommandot finns från firmware 1.14.1, med `on` som standard [^cli]. I 1.14.1 låg inställningen på
+> en plats i inställningsfilen som äldre firmware lämnade tom, så en repeater som uppgraderades till
+> 1.14.1 utan att flashminnet raderades fick den av. Från 1.15 ligger den sist i filen, och en
+> uppgraderad repeater får standardvärdet igen [^rx]. Har du stängt av den själv står den kvar på
+> `off`. `get radio.rxgain` visar läget.
+>
+> Radiochippen SX1262, SX1268 och LR1110 har förstärkningen. En radio utan den, till exempel med
+> SX1276, svarar `Error: unsupported` eller `unknown config`. Det är inget fel: där finns inget att
+> slå på. Station G2 och G3 är undantaget. Där vill tillverkaren ha den av, och firmwaren byggs
+> med `off` [^g2].
 
 ### Lösenord
 
@@ -234,7 +246,9 @@ Starta om när allt är inställt, eller efter finjusteringen i nästa steg:
 reboot
 ```
 
-## 4. Finjustera
+{{< step-close >}}
+
+{{< step-open icon="radio" title="Finjustera" id="4-finjustera" >}}
 
 Det här är frivilligt, men gör nytta där det finns många repeatrar.
 
@@ -272,7 +286,9 @@ Det här är frivilligt, men gör nytta där det finns många repeatrar.
 > `set flood.advert.interval <timmar>` (3–168). Den lokala adverten utan hopp ska vara av,
 > `set advert.interval 0`, som är firmwarens standard enligt CLI-referensen [^cli].
 
-## 5. Kontrollera att den hörs
+{{< step-close >}}
+
+{{< step-open icon="mast" title="Kontrollera att den hörs" id="5-kontrollera-att-den-hörs" >}}
 
 1. Vänta några minuter efter omstarten. Repeatern skickar då en advert.
 2. Lista de repeatrar den har hört:
@@ -284,7 +300,9 @@ Det här är frivilligt, men gör nytta där det finns många repeatrar.
 3. Titta på kartan på [startsidan](/). Har en observatör hört repeatern syns den där inom en
    stund, med länkar till grannarna.
 
-## 6. Testa innan du monterar
+{{< step-close >}}
+
+{{< step-open icon="message" title="Testa innan du monterar" id="6-testa-innan-du-monterar" >}}
 
 Gör det här med repeatern på bordet, eller där du lätt når den.
 
@@ -297,21 +315,30 @@ Gör det här med repeatern på bordet, eller där du lätt når den.
 6. Skriv `test` i länets testkanal {{< testchannel >}}, och se att din repeater finns bland dem
    som hörde det.
 
-## 7. Checklista
+{{< step-close >}}
 
-- Rätt firmware för radion, och uppdaterad
-- Antennen sitter i, innan ström
-- Radioinställningarna med `set radio`
-- Namn och position
-- `set owner.info`: kontaktuppgift, om du vill
-- `set path.hash.mode 2`: väg-id på 3 byte
-- `set loop.detect moderate`: slingskydd
-- `set radio.rxgain on`: mottagarförstärkning
-- `set dutycycle 10`
-- Nytt administratörslösenord
-- Regionerna, sparade med `region save`
-- Ström och låda klarar platsen och vintern
-- Testad, och syns på kartan
+{{< step-open icon="checklist" title="Checklista" id="7-checklista" >}}
+
+[Konfigkollen](https://meshcoresverige.se/wizard/konfigkoll/) läser repeaterns inställningar över USB och visar vad som avviker från riktlinjerna. Gå annars igenom listan för hand.
+
+> [!NOTE]- Checklistan
+> - Rätt firmware för radion, och uppdaterad
+> - Antennen sitter i, innan ström
+> - Radioinställningarna med `set radio`
+> - Namn och position
+> - `set owner.info`: kontaktuppgift, om du vill
+> - `set path.hash.mode 2`: väg-id på 3 byte
+> - `set loop.detect moderate`: slingskydd
+> - `set radio.rxgain on`: mottagarförstärkning
+> - `set dutycycle 10`
+> - Nytt administratörslösenord
+> - Regionerna, sparade med `region save`
+> - Ström och låda klarar platsen och vintern
+> - Testad, och syns på kartan
+
+{{< step-close >}}
+
+{{< path-close >}}
 
 ## Om något krånglar
 
