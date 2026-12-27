@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.122.0 # Set up a companion as seven stations
+      COMPARE_BASE: v0.123.0 # What is MeshCore with a drawing of the roles
     steps:
       - uses: actions/checkout@v4
         with:
