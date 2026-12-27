@@ -77,7 +77,7 @@ for q in guider/flasha-firmware en/guides/flash-firmware; do
   n=$(grep -o '<p class=path-go><a href=[^>]*>[^<]*</a> <a href=[^>]* class=ext target=_blank rel=noopener>' "$P/$q/index.html" | wc -l); if [ "$n" = 4 ]; then echo "ok   flash $q: every choice links a guide and a flasher"; else echo "FAIL flash $q: $n choices link a guide and a flasher, expected 4"; fail=1; fi
 done
 check en/guides/flash-firmware/index.html '<p class=path-go><a href=/en/guides/companion/>Set up a companion</a>' "flash: English choices link English guides"
-if tr '\n' ' ' < "$P/guider/flasha-firmware/index.html" | grep -q '<h2 id=3-flasha class=path-title>.*<details.*<table>.*<h2 id=4-efter-flashningen'; then echo "ok   flash: the two-file table is folded away inside the flashing station"; else echo "FAIL flash: no folded two-file table in the flashing station"; fail=1; fi
+if tr '\n' ' ' < "$P/guider/flasha-firmware/index.html" | grep -q '<h2 id=3-flasha class=path-title>.*<details.*<table>.*<h2 id=4-efter-flashningen' && tr '\n' ' ' < "$P/guider/flasha-firmware/index.html" | sed 's#</details>#\n#g' | grep -q '<details.*<table>'; then echo "ok   flash: the two-file table is folded away inside the flashing station"; else echo "FAIL flash: no folded two-file table in the flashing station"; fail=1; fi
 if tr '\n' ' ' < "$P/guider/flasha-firmware/index.html" | grep -q '<h2 id=4-efter-flashningen class=path-title>.*<dl class=settings>.*</div></li></ol><h2 id=om-något-krånglar>'; then echo "ok   flash: the settings stand in the last station"; else echo "FAIL flash: the settings are not in the last station"; fail=1; fi
 # "Set up a companion" (UX-SV-42): seven stations; the anchors other pages link stay.
 for q in guider/companion en/guides/companion; do
@@ -86,7 +86,7 @@ for q in guider/companion en/guides/companion; do
   if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=6-skicka-en-advert-och-testa class=path-title>.*<table class=channels-table>.*<h2 id=7-testa-med-två-radior'; then echo "ok   companion $q: the channel table stands in the station that tests"; else echo "FAIL companion $q: no channel table in the station that tests"; fail=1; fi
   if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=3-ställ-in-radion class=path-title>.*<dl class=settings>.*href=/[a-z/]*wizard/[a-z-]*/.*<h3 id=väg-id-3-byte>'; then echo "ok   companion $q: the settings and the wizard link stand in the station that sets the radio up"; else echo "FAIL companion $q: settings or wizard link missing in the station that sets the radio up"; fail=1; fi
   if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=4-ge-radion-ett-namn class=path-title>.*<div class=namecheck .*<h2 id=5-position-eller-inte'; then echo "ok   companion $q: the name checker stands in the station that names the radio"; else echo "FAIL companion $q: no name checker in the station that names the radio"; fail=1; fi
-  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=1-flasha-companion-firmware class=path-title>.*<details.*nytt-i-lou-22.*<h2 id=2-anslut-appen'; then echo "ok   companion $q: the lou companion is folded away in the first station"; else echo "FAIL companion $q: no folded lou note in the first station"; fail=1; fi
+  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=1-flasha-companion-firmware class=path-title>.*<details.*nytt-i-lou-22.*<h2 id=2-anslut-appen' && tr '\n' ' ' < "$P/$q/index.html" | sed 's#</details>#\n#g' | grep -q '<details.*nytt-i-lou-22'; then echo "ok   companion $q: the lou companion is folded away in the first station"; else echo "FAIL companion $q: no folded lou note in the first station"; fail=1; fi
 done
 # "What is MeshCore" (UX-SV-44): a drawing of the roles, and what you need as drawn choices.
 for q in guider/vad-ar-meshcore en/guides/what-is-meshcore; do
@@ -95,7 +95,7 @@ for q in guider/vad-ar-meshcore en/guides/what-is-meshcore; do
   if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=nodernas-roller>.*<figure class="diagram diagram-roles">.*<h2 id=så-tar-sig-ett-meddelande-fram>'; then echo "ok   what-is $q: the drawing of the roles stands under the roles"; else echo "FAIL what-is $q: no drawing of the roles under the roles"; fail=1; fi
   n=$(tr '\n' ' ' < "$P/$q/index.html" | grep -o '<figure class="diagram diagram-roles">.*</figure>' | grep -o '<text class="dg-strong"[^>]*>[^<]*' | sed 's/.*>//' | sort -u | wc -l); if [ "$n" = 5 ]; then echo "ok   what-is $q: the drawing names companion, repeater, observer, room server and the map"; else echo "FAIL what-is $q: the drawing names $n things, expected 5"; fail=1; fi
   n=$(tr '\n' ' ' < "$P/$q/index.html" | grep -o '<h2 id=det-här-behöver-du>.*<h2 id=källor>' | grep -o '<p class=path-go><a href=/[^>]*>' | sort -u | wc -l); if [ "$n" = 5 ]; then echo "ok   what-is $q: five choices under what you need, each to its own guide"; else echo "FAIL what-is $q: $n linked choices under what you need, expected 5"; fail=1; fi
-  d=$(tr '\n' ' ' < "$P/$q/index.html" | grep -o '<figure class="diagram diagram-roles">.*</figure>')
+  d=$(tr '\n' ' ' < "$P/$q/index.html" | grep -o '<figure class="diagram diagram-roles">.*</figure>' || true)
   n=$(echo "$d" | grep -o '<text class="dg-note"[^>]*>Bluetooth<' | wc -l); m=$(echo "$d" | grep -o '<text class="dg-note"[^>]*>LoRa<' | wc -l)
   if [ "$n" = 1 ] && [ "$m" = 2 ]; then echo "ok   what-is $q: one Bluetooth link and two LoRa links in the drawing"; else echo "FAIL what-is $q: $n Bluetooth and $m LoRa links in the drawing, expected 1 and 2"; fail=1; fi
   if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=nodernas-roller>.*href=[^ >#]*room-server/[ >].*href=[^ >#]*\(namnge-noden\|name-your-node\)/[ >].*href=[^ >#]*\(ordlista\|glossary\)/[ >].*<h2 id=så-tar-sig-ett-meddelande-fram>'; then echo "ok   what-is $q: the roles link the room server guide, naming and the glossary"; else echo "FAIL what-is $q: a link is missing under the roles"; fail=1; fi
@@ -106,7 +106,7 @@ check en/guides/what-is-meshcore/index.html '<title id="dg-roles-[0-9]*-t">The r
 check guider/vad-ar-meshcore/index.html '<figcaption>Appen pratar med din companion över Bluetooth\. Companion och repeatrar pratar LoRa' "what-is: the drawing's caption says who talks to whom"
 check en/guides/what-is-meshcore/index.html '<figcaption>The app talks to your companion over Bluetooth\. Companions and repeaters talk LoRa' "what-is: the English caption says who talks to whom"
 check guider/vad-ar-meshcore/index.html '<a href=/guider/skaffa-hardvara/>Skaffa hårdvara</a>' "what-is: the radio choice links the hardware guide"
-check en/guides/what-is-meshcore/index.html '<a href=/en/guides/regions/>' "what-is: English choices link English guides"
+check en/guides/what-is-meshcore/index.html '<p class=path-go><a href=/en/guides/regions/>' "what-is: English choices link English guides"
 # "Get hardware" (UX-SV-45): four drawn choices by where the radio will be; the tables stay.
 for q in guider/skaffa-hardvara en/guides/get-hardware; do
   n=$(grep -o '<h3 class=path-title id=[^>]*>' "$P/$q/index.html" | wc -l); if [ "$n" = 4 ]; then echo "ok   hardware $q: four choices"; else echo "FAIL hardware $q: $n choices, expected 4"; fail=1; fi
@@ -114,7 +114,7 @@ for q in guider/skaffa-hardvara en/guides/get-hardware; do
   n=$(grep -o '<p class=path-go><a href=/[^ >]*' "$P/$q/index.html" | sort -u | wc -l); if [ "$n" = 4 ]; then echo "ok   hardware $q: each choice leads to its own page"; else echo "FAIL hardware $q: $n different first links, expected 4"; fail=1; fi
   if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=var-ska-radion-vara>[^<]*</h2><ul class="path path-choices"'; then echo "ok   hardware $q: the choices stand under a main heading"; else echo "FAIL hardware $q: no main heading right above the choices"; fail=1; fi
   n=$(grep -o '<table>' "$P/$q/index.html" | wc -l); if [ "$n" = 2 ]; then echo "ok   hardware $q: both comparison tables stay"; else echo "FAIL hardware $q: $n tables, expected 2"; fail=1; fi
-  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '868 MHz.*<ul class="path path-choices".*<dl>'; then echo "ok   hardware $q: the 868 MHz warning comes before the choices, the shops after"; else echo "FAIL hardware $q: the order warning, choices, shops is broken"; fail=1; fi
+  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '</svg>868 MHz</p>.*<ul class="path path-choices".*<dl>'; then echo "ok   hardware $q: the 868 MHz warning comes before the choices, the shops after"; else echo "FAIL hardware $q: the order warning, choices, shops is broken"; fail=1; fi
 done
 check guider/skaffa-hardvara/index.html '<a href=/guider/skaffa-hardvara/companion/>Välj en companion</a>' "hardware: the pocket choice leads to the companions"
 check guider/skaffa-hardvara/index.html '<a href=/guider/solnoder/>[^<]*</a> <a href=/guider/skaffa-hardvara/repeater/>Välj en repeater</a>' "hardware: the roof choice leads to solar nodes and to the repeaters"
@@ -124,15 +124,15 @@ check guider/skaffa-hardvara/index.html '<p class=path-go><a href=/guider/skaffa
 check en/guides/get-hardware/index.html '<p class=path-go><a href=/en/guides/get-hardware/companion/>Choose a companion</a></p>' "hardware: the English pocket choice leads to the companions"
 # The footer's help link (UX-SV-39): the caution colour alone is 3.9:1 on the page background in
 # light mode, so neither the link nor its hover and focus state may use it unmixed.
-n=$(grep -c 'a\.footer-help[^{]*{ color: color-mix(in srgb, var(--caution) 70%, var(--fg));' ../assets/css/main.css)
-if [ "$n" = 2 ] && ! grep -q 'footer-help[^{]*{ color: var(--caution)' ../assets/css/main.css; then echo "ok   footer: the help link and its hover use the darker mixed colour"; else echo "FAIL footer: the help link uses the caution colour unmixed ($n of 2 rules mixed)"; fail=1; fi
+n=$(grep -c 'a\.footer-help[^{]*{ color: color-mix(in srgb, var(--caution) 70%, var(--fg));' ../assets/css/main.css || true)
+if [ "$n" = 2 ] && ! grep -q 'footer-help[^{]*{[^}]*color: var(--caution)' ../assets/css/main.css; then echo "ok   footer: the help link and its hover use the darker mixed colour"; else echo "FAIL footer: the help link uses the caution colour unmixed ($n of 2 rules mixed)"; fail=1; fi
 # The footer's version line (UX-SV-39): the muted colour thinned to 80 % was 3.6:1 at 12 px in light mode.
-if grep -q '^\.site-version {[^}]* color: var(--muted);' ../assets/css/main.css; then echo "ok   footer: the version line uses the full muted colour"; else echo "FAIL footer: the version line does not use the full muted colour"; fail=1; fi
+if grep -q '^\.site-version {[^}]* color: var(--muted);' ../assets/css/main.css && ! grep -q '^\.site-version {[^}]*opacity' ../assets/css/main.css; then echo "ok   footer: the version line uses the full muted colour"; else echo "FAIL footer: the version line does not use the full muted colour"; fail=1; fi
 # "Channels" (UX-SV-47): a drawing of the three kinds of channels; the anchors other pages link stay.
 for q in guider/kanaler en/guides/channels; do
   check $q/index.html '<h2 id=hur-långt-kan-ett-meddelande-vara>' "channels $q: the anchor on message length, which 4 links use"
   check $q/index.html '<h2 id=skapa-en-privat-kanal>' "channels $q: the anchor on a private channel, which 2 links use"
-  d=$(tr '\n' ' ' < "$P/$q/index.html" | grep -o '<h2 id=tre-sorters-kanaler>.*<h2 id=hur-långt-kan-ett-meddelande-vara>' | grep -o '<figure class="diagram diagram-channels">.*</figure>')
+  d=$(tr '\n' ' ' < "$P/$q/index.html" | grep -o '<h2 id=tre-sorters-kanaler>.*<h2 id=hur-långt-kan-ett-meddelande-vara>' | grep -o '<figure class="diagram diagram-channels">.*</figure>' || true)
   n=$(echo "$d" | grep -o '<rect class="dg-box[^"]*"' | wc -l); m=$(echo "$d" | grep -o '<rect class="dg-box dg-ok"' | wc -l); t=$(echo "$d" | grep -o '<text class="dg-note"[^>]*>[^<]*' | sed 's/.*>//' | sort -u | wc -l)
   if [ "$n" = 3 ] && [ "$m" = 1 ] && [ "$t" = 6 ]; then echo "ok   channels $q: three kinds under their heading, one marked, each with its key and its readers"; else echo "FAIL channels $q: $n kinds, $m marked, $t different lines; expected 3, 1 and 6"; fail=1; fi
   if echo "$d" | tr -d '\n' | grep -q '<rect class="dg-box" [^>]*y="8"[^>]*/>.*<rect class="dg-box" [^>]*y="88"[^>]*/>.*<rect class="dg-box dg-ok" [^>]*y="168"'; then echo "ok   channels $q: the private channel is the marked one, last"; else echo "FAIL channels $q: the marked channel is not the last one"; fail=1; fi
@@ -147,7 +147,16 @@ if tr '\n' ' ' < "$P/en/guides/channels/index.html" | grep -q 'otherwise in the 
 for q in guider/kanaler en/guides/channels; do
   if tr '\n' ' ' < "$P/$q/index.html" | grep -o '<h2 id=tre-sorters-kanaler>.*<h2 id=hur-långt-kan-ett-meddelande-vara>' | grep -q '</figure> *<p>[^<]*<code[^>]*>#</code>[^<]*<code data-r=chat[^>]*>#[^<]*</code>'; then echo "ok   channels $q: the region's chat channel is the example of a hashtag channel"; else echo "FAIL channels $q: no example of a hashtag channel under the drawing"; fail=1; fi
 done
+check en/guides/channels/index.html '<text class="dg-strong"[^>]*>Public</text><text class="dg-note"[^>]*>Key: known, in every radio</text><text class="dg-note"[^>]*>Read by: anyone</text>' "channels: English Public is read by anyone"
+check en/guides/channels/index.html '>Private channel</text><text class="dg-note"[^>]*>Key: random, you share it yourself</text><text class="dg-note"[^>]*>Read by: only those who have the key</text>' "channels: an English private channel is read only by those with the key"
 check en/guides/channels/index.html '<figcaption>Anyone can read Public, anyone who knows the name can read a hashtag channel' "channels: the English caption"
+# Whole-guide stations: every opened station and path is closed again (the shortcodes cannot see a
+# forgotten close themselves; the page would then keep the rest of its text inside the last station).
+for f in $(grep -rl 'path-open\|step-open' ../content ../content.en); do
+  a=$(grep -o '{{< path-open' "$f" | wc -l); b=$(grep -o '{{< path-close' "$f" | wc -l); c=$(grep -o '{{< step-open' "$f" | wc -l); d=$(grep -o '{{< step-close' "$f" | wc -l)
+  if [ "$a" = "$b" ] && [ "$c" = "$d" ] && [ "$a" -ge 1 ]; then :; else echo "FAIL stations $f: $a paths opened and $b closed, $c stations opened and $d closed"; fail=1; fi
+done
+echo "ok   stations: checked that every opened path and station is closed"
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.

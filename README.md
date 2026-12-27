@@ -320,7 +320,9 @@ Plain Markdown plus:
   print "Kontrollerad mot MeshCore 1.18 (november 2026)" beside the update date on guides and
   troubleshooting pages. Re-check them each quarter, with the prices on the hardware pages and the
   "Andra kartor" links, and grep the version to find stale pages.
-- Drawings: `{{</* diagram "region|fresnel|observer" */>}}`; IATA codes: `{{</* iata-table */>}}`.
+- A path of steps or choices with drawn icons: `{{</* path */>}}` with `{{</* step */>}}` inside; a whole guide
+  as stations: `{{</* path-open */>}}`, `{{</* step-open */>}}` … `{{</* step-close */>}}`, `{{</* path-close */>}}`.
+- Drawings: `{{</* diagram "region|fresnel|observer|test|roles|channels" */>}}`; IATA codes: `{{</* iata-table */>}}`.
 
 `exampleSite/content/om-regionen.md` shows every component.
 
