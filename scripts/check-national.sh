@@ -128,6 +128,26 @@ n=$(grep -c 'a\.footer-help[^{]*{ color: color-mix(in srgb, var(--caution) 70%, 
 if [ "$n" = 2 ] && ! grep -q 'footer-help[^{]*{ color: var(--caution)' ../assets/css/main.css; then echo "ok   footer: the help link and its hover use the darker mixed colour"; else echo "FAIL footer: the help link uses the caution colour unmixed ($n of 2 rules mixed)"; fail=1; fi
 # The footer's version line (UX-SV-39): the muted colour thinned to 80 % was 3.6:1 at 12 px in light mode.
 if grep -q '^\.site-version {[^}]* color: var(--muted);' ../assets/css/main.css; then echo "ok   footer: the version line uses the full muted colour"; else echo "FAIL footer: the version line does not use the full muted colour"; fail=1; fi
+# "Channels" (UX-SV-47): a drawing of the three kinds of channels; the anchors other pages link stay.
+for q in guider/kanaler en/guides/channels; do
+  check $q/index.html '<h2 id=hur-långt-kan-ett-meddelande-vara>' "channels $q: the anchor on message length, which 4 links use"
+  check $q/index.html '<h2 id=skapa-en-privat-kanal>' "channels $q: the anchor on a private channel, which 2 links use"
+  d=$(tr '\n' ' ' < "$P/$q/index.html" | grep -o '<h2 id=tre-sorters-kanaler>.*<h2 id=hur-långt-kan-ett-meddelande-vara>' | grep -o '<figure class="diagram diagram-channels">.*</figure>')
+  n=$(echo "$d" | grep -o '<rect class="dg-box[^"]*"' | wc -l); m=$(echo "$d" | grep -o '<rect class="dg-box dg-ok"' | wc -l); t=$(echo "$d" | grep -o '<text class="dg-note"[^>]*>[^<]*' | sed 's/.*>//' | sort -u | wc -l)
+  if [ "$n" = 3 ] && [ "$m" = 1 ] && [ "$t" = 6 ]; then echo "ok   channels $q: three kinds under their heading, one marked, each with its key and its readers"; else echo "FAIL channels $q: $n kinds, $m marked, $t different lines; expected 3, 1 and 6"; fail=1; fi
+  if echo "$d" | tr -d '\n' | grep -q '<rect class="dg-box" [^>]*y="8"[^>]*/>.*<rect class="dg-box" [^>]*y="88"[^>]*/>.*<rect class="dg-box dg-ok" [^>]*y="168"'; then echo "ok   channels $q: the private channel is the marked one, last"; else echo "FAIL channels $q: the marked channel is not the last one"; fail=1; fi
+done
+check guider/kanaler/index.html '<text class="dg-strong"[^>]*>Public</text><text class="dg-note"[^>]*>Nyckel: känd, finns i alla radior</text><text class="dg-note"[^>]*>Läses av: alla</text>' "channels: Public is read by all"
+check guider/kanaler/index.html '>Privat kanal</text><text class="dg-note"[^>]*>Nyckel: slumpad, du delar den själv</text><text class="dg-note"[^>]*>Läses av: bara de som har nyckeln</text>' "channels: a private channel is read only by those with the key"
+check en/guides/channels/index.html '>Hashtag channel, #name</text><text class="dg-note"[^>]*>Key: worked out from the name</text><text class="dg-note"[^>]*>Read by: anyone who knows the name</text>' "channels: an English hashtag channel is read by those who know the name"
+check guider/kanaler/index.html '>Hashtag-kanal, #namn</text><text class="dg-note"[^>]*>Nyckel: räknas fram ur namnet</text><text class="dg-note"[^>]*>Läses av: alla som vet namnet</text>' "channels: a hashtag channel's key comes from its name"
+check guider/kanaler/index.html '<figcaption>Public kan alla läsa, en hashtag-kanal kan den läsa som vet namnet, och en privat kanal bara de som har fått nyckeln' "channels: the Swedish caption"
+if tr '\n' ' ' < "$P/guider/kanaler/index.html" | grep -q 'annars i den vanliga <code class=nobreak>#test</code>, och inte i chatt'; then echo "ok   channels: tests go to a test channel, not to the chat channels"; else echo "FAIL channels: the page no longer says that tests stay out of the chat channels"; fail=1; fi
+if tr '\n' ' ' < "$P/en/guides/channels/index.html" | grep -q 'otherwise in the common <code class=nobreak>#test</code>, and not in the chat channels'; then echo "ok   channels: English tests go to a test channel, not to the chat channels"; else echo "FAIL channels: the English page no longer says that tests stay out of the chat channels"; fail=1; fi
+for q in guider/kanaler en/guides/channels; do
+  if tr '\n' ' ' < "$P/$q/index.html" | grep -o '<h2 id=tre-sorters-kanaler>.*<h2 id=hur-långt-kan-ett-meddelande-vara>' | grep -q '</figure> *<p>[^<]*<code[^>]*>#</code>[^<]*<code data-r=chat[^>]*>#[^<]*</code>'; then echo "ok   channels $q: the region's chat channel is the example of a hashtag channel"; else echo "FAIL channels $q: no example of a hashtag channel under the drawing"; fail=1; fi
+done
+check en/guides/channels/index.html '<figcaption>Anyone can read Public, anyone who knows the name can read a hashtag channel' "channels: the English caption"
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.

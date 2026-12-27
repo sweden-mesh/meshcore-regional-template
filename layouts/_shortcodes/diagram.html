@@ -1,4 +1,4 @@
-{{- /* {{< diagram "region" >}}, "fresnel", "observer", "test" or "roles" (CONTENT-SV-23, UX-SV-41, UX-SV-44): a drawing as inline SVG,
+{{- /* {{< diagram "region" >}}, "fresnel", "observer", "test", "roles" or "channels" (CONTENT-SV-23, UX-SV-41, UX-SV-44, UX-SV-47): a drawing as inline SVG,
   drawn 360 units wide so its text reads on a phone. Colours come from the theme's tokens (CSS
   .diagram), so it follows light and dark. role="img" with a title and description, and the same
   text as a visible caption. Texts in i18n (diagram_<name>_*). */ -}}
@@ -110,5 +110,18 @@
   <text class="dg-note" x="200" y="221">{{ T "diagram_roles_map_note" }}</text>
 </svg>
 <figcaption>{{ T "diagram_roles_caption" }}</figcaption>
+{{- else if eq $n "channels" }}
+<svg role="img" viewBox="0 0 360 248" aria-labelledby="{{ $id }}-t {{ $id }}-d">
+  <title id="{{ $id }}-t">{{ T "diagram_channels_title" }}</title>
+  <desc id="{{ $id }}-d">{{ T "diagram_channels_caption" }}</desc>
+  {{- range $i, $k := slice "public" "hashtag" "private" }}
+  {{- $y := add 8 (mul $i 80) }}
+  <rect class="dg-box{{ if eq $k "private" }} dg-ok{{ end }}" x="20" y="{{ $y }}" width="320" height="68" rx="6"/>
+  <text class="dg-strong" x="36" y="{{ add $y 22 }}">{{ T (print "diagram_channels_" $k) }}</text>
+  <text class="dg-note" x="36" y="{{ add $y 41 }}">{{ T (print "diagram_channels_" $k "_key") }}</text>
+  <text class="dg-note" x="36" y="{{ add $y 58 }}">{{ T (print "diagram_channels_" $k "_who") }}</text>
+  {{- end }}
+</svg>
+<figcaption>{{ T "diagram_channels_caption" }}</figcaption>
 {{- else }}{{ errorf "diagram: unknown drawing %q in %s" $n .Position }}{{ end }}
 </figure>

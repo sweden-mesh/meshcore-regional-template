@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.127.0 — 2026-12-27
+
+- "Channels" has a drawing of the three kinds (UX-SV-47): `{{< diagram "channels" >}}` shows Public, a hashtag channel and a private channel, where each key comes from and who can read. The list that said the same is gone, and the part on testing is shorter. 610 to 504 words in Swedish. The headings other pages link to keep their ids.
+
 ## v0.126.0 — 2026-12-27
 
 - The footer's version line is dark enough in light mode (UX-SV-39): it uses the muted colour in full, where the thinned colour was 3.6:1 at 12 px. Found on the live national site; the example sites show no version line.

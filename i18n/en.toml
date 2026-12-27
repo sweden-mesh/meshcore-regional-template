@@ -1487,6 +1487,28 @@ other = "stores posts"
 other = "The map"
 [diagram_roles_map_note]
 other = "over the internet"
+[diagram_channels_title]
+other = "The three kinds of channels"
+[diagram_channels_caption]
+other = "Anyone can read Public, anyone who knows the name can read a hashtag channel, and only those who were given the key can read a private channel."
+[diagram_channels_public]
+other = "Public"
+[diagram_channels_public_key]
+other = "Key: known, in every radio"
+[diagram_channels_public_who]
+other = "Read by: anyone"
+[diagram_channels_hashtag]
+other = "Hashtag channel, #name"
+[diagram_channels_hashtag_key]
+other = "Key: worked out from the name"
+[diagram_channels_hashtag_who]
+other = "Read by: anyone who knows the name"
+[diagram_channels_private]
+other = "Private channel"
+[diagram_channels_private_key]
+other = "Key: random, you share it yourself"
+[diagram_channels_private_who]
+other = "Read by: only those who have the key"
 [iata_county]
 other = "County"
 [iata_region]

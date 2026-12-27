@@ -1484,6 +1484,28 @@ other = "sparar inlägg"
 other = "Kartan"
 [diagram_roles_map_note]
 other = "över internet"
+[diagram_channels_title]
+other = "De tre sorternas kanaler"
+[diagram_channels_caption]
+other = "Public kan alla läsa, en hashtag-kanal kan den läsa som vet namnet, och en privat kanal bara de som har fått nyckeln."
+[diagram_channels_public]
+other = "Public"
+[diagram_channels_public_key]
+other = "Nyckel: känd, finns i alla radior"
+[diagram_channels_public_who]
+other = "Läses av: alla"
+[diagram_channels_hashtag]
+other = "Hashtag-kanal, #namn"
+[diagram_channels_hashtag_key]
+other = "Nyckel: räknas fram ur namnet"
+[diagram_channels_hashtag_who]
+other = "Läses av: alla som vet namnet"
+[diagram_channels_private]
+other = "Privat kanal"
+[diagram_channels_private_key]
+other = "Nyckel: slumpad, du delar den själv"
+[diagram_channels_private_who]
+other = "Läses av: bara de som har nyckeln"
 [iata_county]
 other = "Län"
 [iata_region]

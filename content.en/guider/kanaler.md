@@ -6,29 +6,21 @@ url: /en/guides/channels/
 weight: 80
 group: regioner
 date: 2026-11-12
-lastmod: 2026-11-18
+lastmod: 2026-12-27
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-MeshCore has three kinds of channels: **Public**, which anyone can read, **hashtag channels**, which
-anyone who knows the name can read, and **private channels**, which only those with the key can
-read. A channel is a shared room where everyone who has the channel's key can read and write.
-Besides channels, you can send direct messages to a contact.
+A channel is a shared room where everyone who has the channel's key can read and write. MeshCore
+has three kinds: **Public**, **hashtag channels** and **private channels**. Besides channels, you
+can send direct messages to a contact.
 
 ## Three kinds of channels {#tre-sorters-kanaler}
 
-Public
-: The channel every radio has from the start. It has a known key, so **anyone can read it**.
+{{< diagram "channels" >}}
 
-Hashtag channels
-: Channels whose names start with `#`, for example {{< chat-example >}}. The key is derived from the
-  name, so anyone who knows the name can join, and anyone who knows the name can also read. This is
-  how local and topic channels work.
-
-Private channels
-: Channels with a random secret key that you share with the people you choose. Only those who have
-  the key can read.
+A hashtag channel has a name that starts with `#`, for example {{< chat-example >}}. This is how
+local and topic channels work: anyone who knows the name can join.
 
 > [!NOTE]- Why anyone can read hashtag channels
 > The key to a hashtag channel is the first 16 bytes of the SHA-256 of the name, for example
@@ -84,11 +76,10 @@ area. Choose the smallest region that reaches the people the channel is for:
 
 ## Test in the right place {#testa-på-rätt-ställe}
 
-Test messages cost airtime for everyone in range. If your region has repeaters with
-[auto-reply](../firmware-lou/), test in the region's test channel {{< testchannel >}}, otherwise
-in the common `#test`. Try not to use the ordinary chat channels (Public and the region's chat
-channel) for test messages, and do not send more tests than you need. Repeaters with auto-reply
-answer `test` in the test channel, with a delay, so that the replies do not collide.
+Test messages cost airtime for everyone in range. Test in the region's test channel
+{{< testchannel >}} if your region has repeaters with [auto-reply](../firmware-lou/), otherwise in
+the common `#test`, and not in the chat channels. The repeaters answer `test` with a delay, so
+that the replies do not collide.
 
 No reply? See [Messages don't arrive](../../felsokning/meddelanden-kommer-inte-fram/) and [Auto-reply doesn't answer in the county's test channel](../../felsokning/auto-svar-legacy/).
 
