@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.126.0 — 2026-12-27
+
+- The footer's version line is dark enough in light mode (UX-SV-39): it uses the muted colour in full, where the thinned colour was 3.6:1 at 12 px. Found on the live national site; the example sites show no version line.
+
 ## v0.125.0 — 2026-12-27
 
 - The footer's link "Vill du hjälpa?" is darker in light mode (UX-SV-39): its colour is the caution colour mixed with the text colour, which is above 4.5:1 on the page background where the caution colour alone was 3.9:1. axe-core now reports nothing on the example pages in either mode.

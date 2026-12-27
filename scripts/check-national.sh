@@ -126,6 +126,8 @@ check en/guides/get-hardware/index.html '<p class=path-go><a href=/en/guides/get
 # light mode, so neither the link nor its hover and focus state may use it unmixed.
 n=$(grep -c 'a\.footer-help[^{]*{ color: color-mix(in srgb, var(--caution) 70%, var(--fg));' ../assets/css/main.css)
 if [ "$n" = 2 ] && ! grep -q 'footer-help[^{]*{ color: var(--caution)' ../assets/css/main.css; then echo "ok   footer: the help link and its hover use the darker mixed colour"; else echo "FAIL footer: the help link uses the caution colour unmixed ($n of 2 rules mixed)"; fail=1; fi
+# The footer's version line (UX-SV-39): the muted colour thinned to 80 % was 3.6:1 at 12 px in light mode.
+if grep -q '^\.site-version {[^}]* color: var(--muted);' ../assets/css/main.css; then echo "ok   footer: the version line uses the full muted colour"; else echo "FAIL footer: the version line does not use the full muted colour"; fail=1; fi
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.
