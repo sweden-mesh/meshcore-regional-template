@@ -1,4 +1,4 @@
-{{- /* {{< diagram "region" >}}, "fresnel", "observer" or "test" (CONTENT-SV-23, UX-SV-41): a drawing as inline SVG,
+{{- /* {{< diagram "region" >}}, "fresnel", "observer", "test" or "roles" (CONTENT-SV-23, UX-SV-41, UX-SV-44): a drawing as inline SVG,
   drawn 360 units wide so its text reads on a phone. Colours come from the theme's tokens (CSS
   .diagram), so it follows light and dark. role="img" with a title and description, and the same
   text as a visible caption. Texts in i18n (diagram_<name>_*). */ -}}
@@ -83,5 +83,32 @@
   <text class="dg-note" x="340" y="188" text-anchor="end">{{ T "diagram_test_later" }}</text>
 </svg>
 <figcaption>{{ T "diagram_test_caption" }}</figcaption>
+{{- else if eq $n "roles" }}
+<svg role="img" viewBox="0 0 360 236" aria-labelledby="{{ $id }}-t {{ $id }}-d">
+  <title id="{{ $id }}-t">{{ T "diagram_roles_title" }}</title>
+  <desc id="{{ $id }}-d">{{ T "diagram_roles_caption" }}</desc>
+  <rect class="dg-box" x="14" y="44" width="32" height="52" rx="5"/>
+  <text class="dg-note" x="30" y="34" text-anchor="middle">{{ T "diagram_roles_app" }}</text>
+  <path class="dg-arrow dg-thin" d="M46 70H106"/>
+  <text class="dg-note" x="80" y="90" text-anchor="middle">Bluetooth</text>
+  <circle class="dg-dot" cx="116" cy="70" r="8"/>
+  <text class="dg-strong" x="116" y="34" text-anchor="middle">{{ T "diagram_roles_companion" }}</text>
+  <path class="dg-arrow" d="M128 70H198"/><path class="dg-arrow" d="M226 70H294"/>
+  <text class="dg-note" x="163" y="90" text-anchor="middle">LoRa</text>
+  <text class="dg-note" x="260" y="90" text-anchor="middle">LoRa</text>
+  <circle class="dg-box dg-ok" cx="212" cy="70" r="10"/>
+  <text class="dg-strong" x="212" y="34" text-anchor="middle">{{ T "diagram_roles_repeater" }}</text>
+  <circle class="dg-box dg-ok" cx="308" cy="70" r="10"/>
+  <text class="dg-strong" x="308" y="34" text-anchor="middle">{{ T "diagram_roles_observer" }}</text>
+  <path class="dg-arrow" d="M212 82V122"/>
+  <rect class="dg-box" x="112" y="124" width="160" height="46" rx="6"/>
+  <text class="dg-strong" x="126" y="144">{{ T "diagram_roles_room" }}</text>
+  <text class="dg-note" x="126" y="161">{{ T "diagram_roles_room_note" }}</text>
+  <path class="dg-arrow dg-thin" d="M308 82V182"/>
+  <rect class="dg-box" x="186" y="184" width="160" height="46" rx="6"/>
+  <text class="dg-strong" x="200" y="204">{{ T "diagram_roles_map" }}</text>
+  <text class="dg-note" x="200" y="221">{{ T "diagram_roles_map_note" }}</text>
+</svg>
+<figcaption>{{ T "diagram_roles_caption" }}</figcaption>
 {{- else }}{{ errorf "diagram: unknown drawing %q in %s" $n .Position }}{{ end }}
 </figure>

@@ -10,7 +10,7 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven och förkortad för regionala sidor; observatörsrollen, flooding och vägar tillagda; kartlänkarna ersatta av kartan på startsidan."
 date: 2026-11-12
-lastmod: 2026-12-22
+lastmod: 2026-12-27
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -21,8 +21,8 @@ bildar de ett **meshnät**, och varje radio i nätet kallas en **nod**.
 
 ## Fungerar utan internet och mobilnät
 
-MeshCore behöver varken internet eller mobilnät. Meddelanden går från radio till radio och via
-repeatrar. Telefonen är bara skärm och tangentbord för din radio, över Bluetooth.
+MeshCore behöver varken internet eller mobilnät. Telefonen är bara skärm och tangentbord för din
+radio, över Bluetooth.
 
 Internet behövs bara för det som ligger utanför meshnätet: kartan på den här sidan, appens
 kartbilder och observatörer som skickar det de hör till en server med
@@ -36,58 +36,28 @@ kartbilder och observatörer som skickar det de hör till en server med
   ner](../nar-natet-gar-ner/).
 - Bygga nätet tillsammans med andra, med repeatrar på höga platser.
 
-## Fakta i korthet
-
-| Vad | Kort svar |
-| --- | --- |
-| Band | 868 MHz, [inställningarna för Sverige](../radioinstallningar/) |
-| Licens | behövs inte, se [frågorna](../../fragor/#licens) |
-| Hopp | upp till 64 repeatrar på vägen [^faq] |
-| Meddelande | högst 160 byte, se [Kanaler](../kanaler/#hur-långt-kan-ett-meddelande-vara) [^text] |
-| Kryptering | direktmeddelanden och privata kanaler, se [frågorna](../../fragor/#kryptering) |
-| Appar | Android, iOS, Windows, Mac och webben, se [Companion](../companion/) [^faq] |
-| Kostnad | radion; appen är gratis för meddelanden, se [Skaffa hårdvara](../skaffa-hardvara/) |
-
-> [!NOTE] Officiell information
-> MeshCore-projektets egen webbplats är [meshcore.io](https://meshcore.io), med
-> [dokumentation](https://docs.meshcore.io/) och nya versioner. `meshcore.co.uk` är inte
-> projektets officiella sida.
-
-## Det här behöver du
-
-- En LoRa-radio som MeshCore stöder, och en antenn för 868 MHz-bandet.
-- MeshCore-firmware på radion. Att installera den kallas att *flasha*.
-- MeshCore-appen i telefonen eller datorn.
-
-Det räcker för att skicka och ta emot. Allt annat i nätet, som repeatrar på höga platser, har
-andra satt upp, och det är så nätet växer.
-
 ## Nodernas roller
 
-Samma sorts radio kan få olika roller beroende på vilken firmware den har. Oavsett roll har noden
-ett namn som andra ser; se hur du ska [namnge noden](../namnge-noden/).
+Samma sorts radio får olika roller beroende på vilken firmware den har.
+
+{{< diagram "roles" >}}
 
 Companion
-: Din personliga radio. Den kopplas till appen via Bluetooth eller USB och skickar och tar emot
-  dina meddelanden. En companion för **inte** vidare andras trafik.
+: Din personliga radio, kopplad till appen. Den för **inte** vidare andras trafik.
 
 Repeater
-: Tar emot trafik och sänder den vidare, så att meddelanden når längre och tar sig förbi hinder.
-  En repeater gör mest nytta högt upp med fri sikt och en bra antenn, och står på samma plats
-  dygnet runt.
+: För trafiken vidare, så att meddelanden når längre. Gör mest nytta högt upp med fri sikt.
 
 Observatör
-: En repeater som också rapporterar vad den hör till en server via internet. Det påverkar inte
-  meshnätet, men det är så kartan på [startsidan](/) vet vilka noder som finns och vilka vägar
-  paketen tar.
+: En repeater som också rapporterar vad den hör över internet. Så vet kartan på
+  [startsidan](/) vilka noder som finns.
 
 Room server
-: En nod som sparar meddelanden i ett gemensamt rum, ungefär som en anslagstavla. Du loggar in
-  från appen, ofta med ett lösenord, och servern skickar det som skrivits medan du var borta. Det är
-  det bästa sättet MeshCore har i dag för att läsa ikapp, men det har kända begränsningar: över
-  många hopp kan inloggningen se misslyckad ut fast den lyckades, och servern sparar bara de 32
-  senaste inläggen. Den fungerar bäst för dem som når den direkt eller med få hopp. Se
+: Sparar inlägg i ett gemensamt rum, som en anslagstavla, så att du kan läsa ikapp. Se
   [Room server](../room-server/).
+
+Alla noder har ett namn som andra ser; se hur du ska [namnge noden](../namnge-noden/). Orden
+som används här, som *advert*, *flooda* och *väg*, förklaras i [ordlistan](../ordlista/).
 
 ## Så tar sig ett meddelande fram
 
@@ -121,40 +91,36 @@ lokal trafik lokal. Mer om det i [Regioner](../regioner/).
 - Alla delar på samma sändningstid. Ett långt samtal i en kanal tar tid från alla i regionen; se
   [God sed i nätet](../etikett/).
 
+## Fakta i korthet
+
+| Vad | Kort svar |
+| --- | --- |
+| Band | 868 MHz, [inställningarna för Sverige](../radioinstallningar/) |
+| Licens | behövs inte, se [frågorna](../../fragor/#licens) |
+| Hopp | upp till 64 repeatrar på vägen [^faq] |
+| Meddelande | högst 160 byte, se [Kanaler](../kanaler/#hur-långt-kan-ett-meddelande-vara) [^text] |
+| Kryptering | direktmeddelanden och privata kanaler, se [frågorna](../../fragor/#kryptering) |
+| Appar | Android, iOS, Windows, Mac och webben, se [Companion](../companion/) [^faq] |
+| Kostnad | radion; appen är gratis för meddelanden, se [Skaffa hårdvara](../skaffa-hardvara/) |
+
+> [!NOTE] Officiell information
+> MeshCore-projektets egen webbplats är [meshcore.io](https://meshcore.io), med
+> [dokumentation](https://docs.meshcore.io/) och nya versioner. `meshcore.co.uk` är inte
+> projektets officiella sida.
+
 ## MeshCore i Sverige
 
-Bandet
-: MeshCore använder 868 MHz-bandet. Nätet här kör förinställningen
-  *{{< param "radio.preset" >}}* i appen: {{< param "radio.freq" >}} MHz, bandbredd
-  {{< param "radio.bw" >}} kHz och spreading factor {{< param "radio.sf" >}}. Alla radior i nätet
-  måste ha samma värden för att höra varandra.
-
 Regler
-: Du behöver ingen licens. Bandet är fritt att använda, med gränser för sändeffekten (högst
-  500 mW ERP på 869,4–869,65 MHz) och för hur stor del av tiden en radio får sända (duty cycle).
-  Med regionens standardinställningar håller du dig inom dem.
+: Bandet är fritt att använda utan licens, med gränser för sändeffekten (högst 500 mW ERP på
+  869,4–869,65 MHz) och för sändningstiden (duty cycle). Med regionens standardinställningar
+  håller du dig inom dem.
 
 Kostnad
-: En radio kostar från ett par hundra kronor för ett enkelt kort med antenn, upp till ungefär
-  tusen kronor för en färdig enhet med skärm, tangentbord eller GPS. Firmwaren är gratis, och appen
-  är gratis att ladda ned och använda för meddelanden; i mobilappen kan väntetiden för att
-  administrera en repeater låsas upp med ett köp [^faq]. Nätet har inga abonnemang eller avgifter. En repeater för utomhusbruk kostar mer:
-  låda, bättre antenn och kanske sol och batteri. Se [Skaffa hårdvara](../skaffa-hardvara/).
-
-Vid strömavbrott
-: Radior och repeatrar på batteri eller sol fungerar utan el och mobilnät. Se [MeshCore när el och
-  mobilnät går ner](../nar-natet-gar-ner/).
+: En radio kostar från ett par hundra kronor till ungefär tusen för en färdig enhet med skärm.
+  Nätet har inga abonnemang eller avgifter.
 
 I nyheterna
 : TV4 har berättat om nätet i Västerbotten, i [Bygger eget radionät](https://www.tv4.se/artikel/5Frw4pRToGwrcn8m6vdOaU/bygger-eget-radionaet-naesta-steg-i-den-digitala-preppingen).
-
-Meshtastic
-: Ett annat system på samma radior, som inte pratar med MeshCore. Se
-  [MeshCore eller Meshtastic?](../meshcore-eller-meshtastic/).
-
-## Vanliga ord
-
-Orden som används här, som *advert*, *flooda* och *väg*, förklaras i [ordlistan](../ordlista/).
 
 ## Räckvidd
 
@@ -163,11 +129,27 @@ högt hus når en repeater långt; från en källare knappt grannen. Därför ä
 repeatrar värda mer än många lågt placerade. Hör din radio bara en repeater är det oftast
 normalt: se [Jag hör bara en repeater](../../felsokning/bara-en-repeater/).
 
-## Nästa steg
+## Det här behöver du
 
-- [Regioner](../regioner/): vilken region du ska använda här
-- [MeshCore eller Meshtastic?](../meshcore-eller-meshtastic/): skillnaden, och hur du väljer
-- Kartan på [startsidan](/): se vilka repeatrar som finns nära dig
+Det här räcker för att skicka och ta emot. Repeatrarna på höga platser har andra satt upp.
+
+{{< path kind="choices" label="Det du behöver, och vart du går sedan" >}}
+{{< step icon="radio" title="En radio" page="guider/skaffa-hardvara" >}}
+En LoRa-radio som MeshCore stöder, och en antenn för 868 MHz-bandet.
+{{< /step >}}
+{{< step icon="download" title="Firmware" page="guider/flasha-firmware" >}}
+MeshCore-firmware på radion. Att installera den kallas att *flasha*.
+{{< /step >}}
+{{< step icon="phone" title="Appen" page="guider/companion" >}}
+MeshCore-appen i telefonen eller datorn, kopplad till radion.
+{{< /step >}}
+{{< step icon="pin" title="Rätt region" page="guider/regioner" >}}
+Vilken region du ska använda här. Kartan på [startsidan](/) visar repeatrarna nära dig.
+{{< /step >}}
+{{< step icon="sliders" title="Eller Meshtastic?" page="guider/meshcore-eller-meshtastic" >}}
+Ett annat system på samma radior, som inte pratar med MeshCore.
+{{< /step >}}
+{{< /path >}}
 
 ## Källor
 

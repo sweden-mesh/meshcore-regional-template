@@ -88,6 +88,25 @@ for q in guider/companion en/guides/companion; do
   if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=4-ge-radion-ett-namn class=path-title>.*<div class=namecheck .*<h2 id=5-position-eller-inte'; then echo "ok   companion $q: the name checker stands in the station that names the radio"; else echo "FAIL companion $q: no name checker in the station that names the radio"; fail=1; fi
   if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=1-flasha-companion-firmware class=path-title>.*<details.*nytt-i-lou-22.*<h2 id=2-anslut-appen'; then echo "ok   companion $q: the lou companion is folded away in the first station"; else echo "FAIL companion $q: no folded lou note in the first station"; fail=1; fi
 done
+# "What is MeshCore" (UX-SV-44): a drawing of the roles, and what you need as drawn choices.
+for q in guider/vad-ar-meshcore en/guides/what-is-meshcore; do
+  check $q/index.html '<h2 id=fungerar-utan-internet-och-mobilnät>' "what-is $q: the anchor other pages link (no internet)"
+  check $q/index.html '<h2 id=så-tar-sig-ett-meddelande-fram>' "what-is $q: the anchor other pages link (how a message travels)"
+  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=nodernas-roller>.*<figure class="diagram diagram-roles">.*<h2 id=så-tar-sig-ett-meddelande-fram>'; then echo "ok   what-is $q: the drawing of the roles stands under the roles"; else echo "FAIL what-is $q: no drawing of the roles under the roles"; fail=1; fi
+  n=$(tr '\n' ' ' < "$P/$q/index.html" | grep -o '<figure class="diagram diagram-roles">.*</figure>' | grep -o '<text class="dg-strong"[^>]*>[^<]*' | sed 's/.*>//' | sort -u | wc -l); if [ "$n" = 5 ]; then echo "ok   what-is $q: the drawing names companion, repeater, observer, room server and the map"; else echo "FAIL what-is $q: the drawing names $n things, expected 5"; fail=1; fi
+  n=$(tr '\n' ' ' < "$P/$q/index.html" | grep -o '<h2 id=det-här-behöver-du>.*<h2 id=källor>' | grep -o '<p class=path-go><a href=/[^>]*>' | sort -u | wc -l); if [ "$n" = 5 ]; then echo "ok   what-is $q: five choices under what you need, each to its own guide"; else echo "FAIL what-is $q: $n linked choices under what you need, expected 5"; fail=1; fi
+  d=$(tr '\n' ' ' < "$P/$q/index.html" | grep -o '<figure class="diagram diagram-roles">.*</figure>')
+  n=$(echo "$d" | grep -o '<text class="dg-note"[^>]*>Bluetooth<' | wc -l); m=$(echo "$d" | grep -o '<text class="dg-note"[^>]*>LoRa<' | wc -l)
+  if [ "$n" = 1 ] && [ "$m" = 2 ]; then echo "ok   what-is $q: one Bluetooth link and two LoRa links in the drawing"; else echo "FAIL what-is $q: $n Bluetooth and $m LoRa links in the drawing, expected 1 and 2"; fail=1; fi
+  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=nodernas-roller>.*href=[^ >#]*room-server/[ >].*href=[^ >#]*\(namnge-noden\|name-your-node\)/[ >].*href=[^ >#]*\(ordlista\|glossary\)/[ >].*<h2 id=så-tar-sig-ett-meddelande-fram>'; then echo "ok   what-is $q: the roles link the room server guide, naming and the glossary"; else echo "FAIL what-is $q: a link is missing under the roles"; fail=1; fi
+  n=$(grep -o '<h2 id=[^>]*>' "$P/$q/index.html" | wc -l); if [ "$n" = 10 ]; then echo "ok   what-is $q: ten main headings"; else echo "FAIL what-is $q: $n main headings, expected 10"; fail=1; fi
+done
+check guider/vad-ar-meshcore/index.html '<title id="dg-roles-[0-9]*-t">Rollerna i ett MeshCore-nät</title>' "what-is: the drawing has its Swedish title"
+check en/guides/what-is-meshcore/index.html '<title id="dg-roles-[0-9]*-t">The roles in a MeshCore mesh</title>' "what-is: the drawing has its English title"
+check guider/vad-ar-meshcore/index.html '<figcaption>Appen pratar med din companion över Bluetooth\. Companion och repeatrar pratar LoRa' "what-is: the drawing's caption says who talks to whom"
+check en/guides/what-is-meshcore/index.html '<figcaption>The app talks to your companion over Bluetooth\. Companions and repeaters talk LoRa' "what-is: the English caption says who talks to whom"
+check guider/vad-ar-meshcore/index.html '<a href=/guider/skaffa-hardvara/>Skaffa hårdvara</a>' "what-is: the radio choice links the hardware guide"
+check en/guides/what-is-meshcore/index.html '<a href=/en/guides/regions/>' "what-is: English choices link English guides"
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.

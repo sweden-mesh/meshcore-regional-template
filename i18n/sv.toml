@@ -1464,6 +1464,26 @@ other = "Svaren kommer ett i taget"
 other = "du skickar"
 [diagram_test_later]
 other = "några minuter senare"
+[diagram_roles_title]
+other = "Rollerna i ett MeshCore-nät"
+[diagram_roles_caption]
+other = "Appen pratar med din companion över Bluetooth. Companion och repeatrar pratar LoRa med varandra. En room server sparar inlägg, och en observatör berättar för kartan vad den hör, över internet."
+[diagram_roles_app]
+other = "Appen"
+[diagram_roles_companion]
+other = "Companion"
+[diagram_roles_repeater]
+other = "Repeater"
+[diagram_roles_observer]
+other = "Observatör"
+[diagram_roles_room]
+other = "Room server"
+[diagram_roles_room_note]
+other = "sparar inlägg"
+[diagram_roles_map]
+other = "Kartan"
+[diagram_roles_map_note]
+other = "över internet"
 [iata_county]
 other = "Län"
 [iata_region]

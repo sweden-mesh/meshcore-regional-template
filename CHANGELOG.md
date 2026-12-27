@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.123.0 — 2026-12-27
+
+- "What is MeshCore" has a drawing of the roles (UX-SV-44): `{{< diagram "roles" >}}` shows the app, a companion, a repeater, an observer, a room server and the map, and who talks to whom. The four roles are one or two sentences each. "What you need" and "Next steps" are one row of five drawn choices at the end. "Common terms" is a sentence under the roles, and the text that the facts table already says is gone from "MeshCore in Sweden". 1194 to 893 words in Swedish. The headings other pages link to keep their ids.
+
 ## v0.122.0 — 2026-12-27
 
 - "Set up a companion" is seven drawn steps (UX-SV-42), Swedish and English. The headings keep their ids (`#2-anslut-appen` and `#väg-id-3-byte` are linked from other pages). The note on the lou companion is folded away, the channel table moved into the station that tests, and the station for the radio settings links the wizard that does it step by step. 664 to 601 words outside folded blocks in Swedish.

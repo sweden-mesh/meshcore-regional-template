@@ -1467,6 +1467,26 @@ other = "The replies come one at a time"
 other = "you send"
 [diagram_test_later]
 other = "a few minutes later"
+[diagram_roles_title]
+other = "The roles in a MeshCore mesh"
+[diagram_roles_caption]
+other = "The app talks to your companion over Bluetooth. Companions and repeaters talk LoRa to each other. A room server stores posts, and an observer tells the map what it hears, over the internet."
+[diagram_roles_app]
+other = "The app"
+[diagram_roles_companion]
+other = "Companion"
+[diagram_roles_repeater]
+other = "Repeater"
+[diagram_roles_observer]
+other = "Observer"
+[diagram_roles_room]
+other = "Room server"
+[diagram_roles_room_note]
+other = "stores posts"
+[diagram_roles_map]
+other = "The map"
+[diagram_roles_map_note]
+other = "over the internet"
 [iata_county]
 other = "County"
 [iata_region]
