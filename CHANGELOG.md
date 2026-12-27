@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.125.0 — 2026-12-27
+
+- The footer's link "Vill du hjälpa?" is darker in light mode (UX-SV-39): its colour is the caution colour mixed with the text colour, which is above 4.5:1 on the page background where the caution colour alone was 3.9:1. axe-core now reports nothing on the example pages in either mode.
+
 ## v0.124.0 — 2026-12-27
 
 - "Get hardware" opens with four drawn choices by where the radio will be (UX-SV-45): in the pocket, in the window, on the roof with a solar panel, and the antenna, each leading to its page. The section "The radio" is gone, because the choices and the tables say the same. Both tables stay. 880 to 765 words in Swedish, about 585 outside the folded note and the sources.

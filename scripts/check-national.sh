@@ -122,6 +122,10 @@ check guider/skaffa-hardvara/index.html '<a href=/guider/skaffa-hardvara/antenn/
 check en/guides/get-hardware/index.html '<p class=path-go><a href=/en/guides/get-hardware/repeater/>Choose a repeater</a></p>' "hardware: the English window choice leads to the repeaters"
 check guider/skaffa-hardvara/index.html '<p class=path-go><a href=/guider/skaffa-hardvara/repeater/>Välj en repeater</a></p>' "hardware: the window choice leads to the repeaters"
 check en/guides/get-hardware/index.html '<p class=path-go><a href=/en/guides/get-hardware/companion/>Choose a companion</a></p>' "hardware: the English pocket choice leads to the companions"
+# The footer's help link (UX-SV-39): the caution colour alone is 3.9:1 on the page background in
+# light mode, so neither the link nor its hover and focus state may use it unmixed.
+n=$(grep -c 'a\.footer-help[^{]*{ color: color-mix(in srgb, var(--caution) 70%, var(--fg));' ../assets/css/main.css)
+if [ "$n" = 2 ] && ! grep -q 'footer-help[^{]*{ color: var(--caution)' ../assets/css/main.css; then echo "ok   footer: the help link and its hover use the darker mixed colour"; else echo "FAIL footer: the help link uses the caution colour unmixed ($n of 2 rules mixed)"; fail=1; fi
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.
