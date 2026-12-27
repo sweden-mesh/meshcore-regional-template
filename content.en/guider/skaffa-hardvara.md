@@ -6,7 +6,7 @@ url: /en/guides/get-hardware/
 weight: 14
 group: start
 date: 2026-11-12
-lastmod: 2026-11-18
+lastmod: 2026-12-27
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -20,13 +20,24 @@ companion and a repeater are, and the [glossary](../ordlista/) covers the other 
 > Always buy the **868 MHz** (EU) version. The same model is sold for 433 and 915 MHz, and those
 > don't work on the mesh here. 915 MHz is also not allowed in the EU.
 
-Choose by what you want to do:
+## Where will the radio be? {#var-ska-radion-vara}
 
-- **[A companion](companion/)**: the radio you carry with you and pair with the app on your phone.
-  Start here if you just want to send messages.
-- **[A repeater](repeater/)**: a radio that stays in one place, high up, and passes traffic on so
-  the mesh reaches further.
-- **[An antenna](antenn/)**: the part that matters most for how far a repeater reaches.
+{{< path kind="choices" label="Choose by where the radio will be" >}}
+{{< step icon="phone" title="In your pocket" page="guider/hardvara-companion" cta="Choose a companion" >}}
+The radio you carry with you and pair with the app. Start here if you just want to send messages.
+Almost any board will do; a ready-made device has a case and a battery.
+{{< /step >}}
+{{< step icon="home" title="In the window" page="guider/hardvara-repeater" cta="Choose a repeater" >}}
+A repeater on mains power, which stays in one place and passes traffic on. An ESP32 board has
+Wi-Fi and can then also report to the map as an **observer**.
+{{< /step >}}
+{{< step icon="sun" title="On the roof with a solar panel" page="guider/solnoder" page2="guider/hardvara-repeater" cta2="Choose a repeater" >}}
+A repeater on battery and solar. Choose a low-power nRF52 board, because there every milliamp counts.
+{{< /step >}}
+{{< step icon="mast" title="The antenna" page="guider/hardvara-antenn" >}}
+The part that matters most for how far a repeater reaches.
+{{< /step >}}
+{{< /path >}}
 
 The prices on these pages are what Swedish shops charged in November 2026, and they change. If no
 price in kronor is given, we haven't seen the model in a Swedish shop. We take no commissions and
@@ -43,31 +54,11 @@ amazon.se
   The seller is often someone other than Amazon.
 
 AliExpress
-: Often cheapest, with longer delivery times. Choose 868 MHz in the variant, and check that the
-  picture and description say the same thing. VAT is charged at purchase or on delivery, and a
-  return is more hassle than from a Swedish shop.
+: Often cheapest, with longer delivery times. Choose 868 MHz in the variant. A return is more
+  hassle than from a Swedish shop.
 
 The manufacturers' own shops
 : Seeed Studio, RAK, Heltec and LilyGO sell direct, often shipping from Asia.
-
-## The radio {#radion}
-
-Every board has a LoRa radio. What sets them apart is the processor:
-
-ESP32 boards
-: For example Heltec V3/V4 and LilyGO T-Beam. Cheap, often with a screen, and with Wi-Fi, which an
-  **observer** needs. Use more power.
-
-nRF52 boards
-: For example RAK WisBlock (RAK4631), Seeed XIAO nRF52840 with Wio-SX1262, and ready-made devices
-  like the Seeed T1000-E. Very low power, good for battery and solar. No Wi-Fi.
-
-Ready-made devices
-: With a case and battery, good as a pocket companion. See [companions](companion/).
-
-> [!TIP] Companion or repeater?
-> Almost any board will do for a **companion**. For a **repeater** on battery or solar, choose
-> nRF52; for a repeater that should also report to the map, choose ESP32 with Wi-Fi.
 
 ## The models compared {#modellerna-i-jämförelse}
 

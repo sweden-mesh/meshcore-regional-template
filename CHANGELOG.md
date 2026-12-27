@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.124.0 — 2026-12-27
+
+- "Get hardware" opens with four drawn choices by where the radio will be (UX-SV-45): in the pocket, in the window, on the roof with a solar panel, and the antenna, each leading to its page. The section "The radio" is gone, because the choices and the tables say the same. Both tables stay. 880 to 765 words in Swedish, about 585 outside the folded note and the sources.
+
 ## v0.123.0 — 2026-12-27
 
 - "What is MeshCore" has a drawing of the roles (UX-SV-44): `{{< diagram "roles" >}}` shows the app, a companion, a repeater, an observer, a room server and the map, and who talks to whom. The four roles are one or two sentences each. "What you need" and "Next steps" are one row of five drawn choices at the end. "Common terms" is a sentence under the roles, and the text that the facts table already says is gone from "MeshCore in Sweden". 1194 to 893 words in Swedish. The headings other pages link to keep their ids.

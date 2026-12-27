@@ -107,6 +107,21 @@ check guider/vad-ar-meshcore/index.html '<figcaption>Appen pratar med din compan
 check en/guides/what-is-meshcore/index.html '<figcaption>The app talks to your companion over Bluetooth\. Companions and repeaters talk LoRa' "what-is: the English caption says who talks to whom"
 check guider/vad-ar-meshcore/index.html '<a href=/guider/skaffa-hardvara/>Skaffa hårdvara</a>' "what-is: the radio choice links the hardware guide"
 check en/guides/what-is-meshcore/index.html '<a href=/en/guides/regions/>' "what-is: English choices link English guides"
+# "Get hardware" (UX-SV-45): four drawn choices by where the radio will be; the tables stay.
+for q in guider/skaffa-hardvara en/guides/get-hardware; do
+  n=$(grep -o '<h3 class=path-title id=[^>]*>' "$P/$q/index.html" | wc -l); if [ "$n" = 4 ]; then echo "ok   hardware $q: four choices"; else echo "FAIL hardware $q: $n choices, expected 4"; fail=1; fi
+  n=$(grep -o '<span class=path-icon><svg[^>]*><path d="[^"]*"' "$P/$q/index.html" | sort -u | wc -l); if [ "$n" = 4 ]; then echo "ok   hardware $q: no drawing is used twice"; else echo "FAIL hardware $q: $n different drawings, expected 4"; fail=1; fi
+  n=$(grep -o '<p class=path-go><a href=/[^ >]*' "$P/$q/index.html" | sort -u | wc -l); if [ "$n" = 4 ]; then echo "ok   hardware $q: each choice leads to its own page"; else echo "FAIL hardware $q: $n different first links, expected 4"; fail=1; fi
+  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=var-ska-radion-vara>[^<]*</h2><ul class="path path-choices"'; then echo "ok   hardware $q: the choices stand under a main heading"; else echo "FAIL hardware $q: no main heading right above the choices"; fail=1; fi
+  n=$(grep -o '<table>' "$P/$q/index.html" | wc -l); if [ "$n" = 2 ]; then echo "ok   hardware $q: both comparison tables stay"; else echo "FAIL hardware $q: $n tables, expected 2"; fail=1; fi
+  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '868 MHz.*<ul class="path path-choices".*<dl>'; then echo "ok   hardware $q: the 868 MHz warning comes before the choices, the shops after"; else echo "FAIL hardware $q: the order warning, choices, shops is broken"; fail=1; fi
+done
+check guider/skaffa-hardvara/index.html '<a href=/guider/skaffa-hardvara/companion/>Välj en companion</a>' "hardware: the pocket choice leads to the companions"
+check guider/skaffa-hardvara/index.html '<a href=/guider/solnoder/>[^<]*</a> <a href=/guider/skaffa-hardvara/repeater/>Välj en repeater</a>' "hardware: the roof choice leads to solar nodes and to the repeaters"
+check guider/skaffa-hardvara/index.html '<a href=/guider/skaffa-hardvara/antenn/>' "hardware: the antenna choice leads to the antennas"
+check en/guides/get-hardware/index.html '<p class=path-go><a href=/en/guides/get-hardware/repeater/>Choose a repeater</a></p>' "hardware: the English window choice leads to the repeaters"
+check guider/skaffa-hardvara/index.html '<p class=path-go><a href=/guider/skaffa-hardvara/repeater/>Välj en repeater</a></p>' "hardware: the window choice leads to the repeaters"
+check en/guides/get-hardware/index.html '<p class=path-go><a href=/en/guides/get-hardware/companion/>Choose a companion</a></p>' "hardware: the English pocket choice leads to the companions"
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.
