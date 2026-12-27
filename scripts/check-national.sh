@@ -33,7 +33,7 @@ check kom-igang/index.html '<path d="M7 9h10a1 1 0 011 1v10a1 1 0 01-1 1H7a1 1 0
 n=$(grep -o 'class=path-step' "$P/en/get-started/index.html" | wc -l); if [ "$n" = 16 ]; then echo "ok   path: 16 stations in English"; else echo "FAIL path: $n stations in English, expected 16"; fail=1; fi
 if grep -q '&lt;ol\|&lt;ul\|&lt;li' "$P/kom-igang/index.html"; then echo "FAIL path: a list tag came out as text"; fail=1; else echo "ok   path: no list tag as text"; fi
 # The quick starts as drawn steps (UX-SV-40): path-open, step-open, step-close, path-close.
-for q in "guider/snabbstart-companion 4" "guider/snabbstart-forsta-meddelandet 4" "guider/snabbstart-repeater 5" "en/guides/quickstart-companion 4" "en/guides/quickstart-first-message 4" "en/guides/quickstart-repeater 5"; do
+for q in "guider/snabbstart-companion 4" "guider/snabbstart-forsta-meddelandet 4" "guider/snabbstart-repeater 5" "en/guides/quickstart-companion 4" "en/guides/quickstart-first-message 4" "en/guides/quickstart-repeater 5" "guider/forsta-meddelandet 5" "en/guides/first-message 5"; do
   set -- $q
   n=$(grep -o '<li class=path-step><span class=path-icon><svg[^>]*><path d="[^"]*"/></svg></span><div class=path-body><h2 id=[^ >]* class=path-title>' "$P/$1/index.html" | wc -l)
   if [ "$n" = "$2" ]; then echo "ok   quick start $1: $2 stations, each with a drawing and a main heading"; else echo "FAIL quick start $1: $n stations, expected $2"; fail=1; fi
@@ -49,6 +49,17 @@ check guider/snabbstart-companion/index.html '<li><a href=#2-flasha-companion-fi
 if tr '\n' ' ' < "$P/guider/snabbstart-companion/index.html" | grep -q '<h2 id=4-ställ-in-radion class=path-title>Ställ in radion</h2>.*<dl class=settings>.*</div></li></ol><h2 id=klart>'; then echo "ok   quick start: the settings table stands inside its station"; else echo "FAIL quick start: the settings table stands inside its station"; fail=1; fi
 check guider/snabbstart-repeater/index.html '</div></li></ol><h2 id=nästa-steg>' "quick start: the list is closed before the next heading"
 check guider/snabbstart-repeater/index.html '<path d="M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4"/></svg></span><div class=path-body><h2 id=3-ställ-in-den-med-guiden' "quick start: the sliders are on the step that sets the repeater up"
+# "First message" (UX-SV-41): the drawing of a test and its replies, inside the third station.
+check guider/forsta-meddelandet/index.html '<figure class="diagram diagram-test"><svg role="img" viewBox="0 0 360 214" aria-labelledby="dg-test-[0-9]*-t dg-test-[0-9]*-d"><title id="dg-test-[0-9]*-t">Ett test och svaren på det</title>' "first message: the drawing has its title for a screen reader"
+check guider/forsta-meddelandet/index.html '<figcaption>Du skriver test. Repeater A hör dig' "first message: the drawing has its caption"
+check en/guides/first-message/index.html '<figcaption>You type test. Repeater A hears you' "first message: the drawing's caption in English"
+if tr '\n' ' ' < "$P/guider/forsta-meddelandet/index.html" | grep -q '<h2 id=3-testa-i-testkanalen class=path-title>.*diagram-test.*<h2 id=4-direktmeddelande-eller-kanal'; then echo "ok   first message: the drawing stands in the station that tests"; else echo "FAIL first message: the drawing is not in the station that tests"; fail=1; fi
+check en/guides/first-message/index.html '<title id="dg-test-[0-9]*-t">A test and the replies to it</title>' "first message: the drawing's title in English"
+check en/guides/first-message/index.html '<h2 id=3-testa-i-testkanalen class=path-title>Test in the test channel</h2>' "first message: the English station keeps the shared id"
+n=$(grep -o '<circle class="dg-box dg-ok" cx="[0-9]*" cy="58"' "$P/guider/forsta-meddelandet/index.html" | wc -l); if [ "$n" = 3 ]; then echo "ok   first message: three repeaters in the drawing"; else echo "FAIL first message: $n repeaters in the drawing, expected 3"; fail=1; fi
+if tr '\n' ' ' < "$P/guider/forsta-meddelandet/index.html" | grep -q '<h2 id=3-testa-i-testkanalen class=path-title>.*<table.*<h2 id=4-direktmeddelande-eller-kanal'; then echo "ok   first message: the channel table stands in the station that tests"; else echo "FAIL first message: no channel table in the station that tests"; fail=1; fi
+n=$(grep -o '<circle class="dg-dot" cx="[0-9]*" cy="164"' "$P/guider/forsta-meddelandet/index.html" | wc -l); if [ "$n" = 3 ]; then echo "ok   first message: three replies on the time line"; else echo "FAIL first message: $n replies on the time line, expected 3"; fail=1; fi
+check guider/forsta-meddelandet/index.html 'Inget av det: <a href=../../felsokning/>felsökningen</a>' "first message: no answer leads to troubleshooting"
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.

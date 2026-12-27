@@ -1,4 +1,4 @@
-{{- /* {{< diagram "region" >}}, "fresnel" or "observer" (CONTENT-SV-23): a drawing as inline SVG,
+{{- /* {{< diagram "region" >}}, "fresnel", "observer" or "test" (CONTENT-SV-23, UX-SV-41): a drawing as inline SVG,
   drawn 360 units wide so its text reads on a phone. Colours come from the theme's tokens (CSS
   .diagram), so it follows light and dark. role="img" with a title and description, and the same
   text as a visible caption. Texts in i18n (diagram_<name>_*). */ -}}
@@ -60,5 +60,28 @@
   {{- end }}
 </svg>
 <figcaption>{{ T "diagram_observer_caption" }}</figcaption>
+{{- else if eq $n "test" }}
+<svg role="img" viewBox="0 0 360 214" aria-labelledby="{{ $id }}-t {{ $id }}-d">
+  <title id="{{ $id }}-t">{{ T "diagram_test_title" }}</title>
+  <desc id="{{ $id }}-d">{{ T "diagram_test_caption" }}</desc>
+  <text class="dg-strong" x="20" y="18">{{ T "diagram_test_send" }}</text>
+  <circle class="dg-dot" cx="40" cy="58" r="6"/>
+  <path class="dg-arrow" d="M52 58H156"/><path class="dg-head" d="M150 52l8 6-8 6"/>
+  <path class="dg-arrow dg-thin" d="M184 58h46M260 58h46"/>
+  {{- range $i, $k := slice "A" "B" "C" }}
+  <circle class="dg-box dg-ok" cx="{{ add 172 (mul $i 76) }}" cy="58" r="10"/>
+  <text class="dg-note" x="{{ add 172 (mul $i 76) }}" y="88" text-anchor="middle">{{ $k }}</text>
+  {{- end }}
+  <text class="dg-note" x="40" y="88" text-anchor="middle">{{ T "diagram_test_you" }}</text>
+  <text class="dg-strong" x="20" y="128">{{ T "diagram_test_replies" }}</text>
+  <path class="dg-ground" d="M20 164H340"/>
+  {{- range $i, $k := slice "A" "C" "B" }}
+  <circle class="dg-dot" cx="{{ index (slice 86 178 296) $i }}" cy="164" r="5"/>
+  <text class="dg-note" x="{{ index (slice 86 178 296) $i }}" y="152" text-anchor="middle">{{ $k }}</text>
+  {{- end }}
+  <text class="dg-note" x="20" y="188">{{ T "diagram_test_now" }}</text>
+  <text class="dg-note" x="340" y="188" text-anchor="end">{{ T "diagram_test_later" }}</text>
+</svg>
+<figcaption>{{ T "diagram_test_caption" }}</figcaption>
 {{- else }}{{ errorf "diagram: unknown drawing %q in %s" $n .Position }}{{ end }}
 </figure>

@@ -1453,6 +1453,20 @@ other = "Receives over the internet."
 other = "The map"
 [diagram_observer_map_note]
 other = "Shows nodes and paths."
+[diagram_test_title]
+other = "A test and the replies to it"
+[diagram_test_caption]
+other = "You type test. Repeater A hears you and passes it on to B and C. Each waits a different time before it answers, so that the replies do not collide: they come one at a time over a few minutes."
+[diagram_test_send]
+other = "You type test"
+[diagram_test_you]
+other = "you"
+[diagram_test_replies]
+other = "The replies come one at a time"
+[diagram_test_now]
+other = "you send"
+[diagram_test_later]
+other = "a few minutes later"
 [iata_county]
 other = "County"
 [iata_region]

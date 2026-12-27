@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.120.0 — 2026-12-27
+
+- "First message" is five drawn steps with a new drawing of a test and its replies (UX-SV-41), Swedish and English: `{{< diagram "test" >}}` shows the test going out through three repeaters and the replies coming back one at a time. The guide went from 637 to 388 words in Swedish; the ids of its headings are kept. On a phone, a guide's stations (`path-open`) now give their text the full width, so a settings or channel table fits.
+
 ## v0.119.0 — 2026-12-27
 
 - The three quick starts are drawn steps (UX-SV-40), Swedish and English: each numbered heading is a station with a drawing on the same line as on "Kom igång". The text is unchanged and the headings keep their ids, without the number in the text (the list numbers them). New shortcodes for a path around a whole guide, where a step holds lists or other shortcodes: `path-open`, `step-open`, `step-close`, `path-close`.

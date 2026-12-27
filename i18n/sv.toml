@@ -1450,6 +1450,20 @@ other = "Tar emot över internet."
 other = "Kartan"
 [diagram_observer_map_note]
 other = "Visar noder och vägar."
+[diagram_test_title]
+other = "Ett test och svaren på det"
+[diagram_test_caption]
+other = "Du skriver test. Repeater A hör dig och för det vidare till B och C. Var och en väntar olika länge innan den svarar, så att svaren inte krockar: de kommer ett i taget under några minuter."
+[diagram_test_send]
+other = "Du skriver test"
+[diagram_test_you]
+other = "du"
+[diagram_test_replies]
+other = "Svaren kommer ett i taget"
+[diagram_test_now]
+other = "du skickar"
+[diagram_test_later]
+other = "några minuter senare"
 [iata_county]
 other = "Län"
 [iata_region]
