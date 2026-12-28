@@ -4,7 +4,7 @@ description: "RAK4631, T1000-E och andra nRF52-kort: ingen enhet att dra firmwar
 category: flasha
 weight: 35
 date: 2026-11-13
-lastmod: 2026-11-13
+lastmod: 2026-12-28
 ---
 
 nRF52-kort uppdateras ofta genom att man drar en `.uf2`-fil till en enhet som radion visar när
@@ -25,6 +25,9 @@ den står i bootloader-läge.
    din modell.
 4. Ingen enhet alls: flasha med [webbflashern](../../guider/flasha-firmware/), som använder
    seriell port i stället.
+
+På enheten ligger också filen `CURRENT.UF2`. Dela den inte med någon: den är en kopia av radions minne och
+kan innehålla dina kontakter och kanalernas nycklar.
 
 ## Så vet du att det fungerar
 

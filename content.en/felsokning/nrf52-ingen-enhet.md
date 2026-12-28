@@ -5,7 +5,7 @@ url: /en/troubleshooting/nrf52-no-usb-drive/
 category: flasha
 weight: 35
 date: 2026-11-13
-lastmod: 2026-11-13
+lastmod: 2026-12-28
 ---
 
 nRF52 boards are often updated by dragging a `.uf2` file onto a drive that the radio shows when it
@@ -26,6 +26,9 @@ is in bootloader mode.
    your model.
 4. No drive at all: flash with the [web flasher](../../guider/flasha-firmware/), which uses the
    serial port instead.
+
+The drive also holds the file `CURRENT.UF2`. Don't share it with anyone: it is a copy of the radio's memory
+and can hold your contacts and the keys to your channels.
 
 ## How to tell it worked {#så-vet-du-att-det-fungerar}
 

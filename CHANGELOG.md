@@ -6,6 +6,7 @@ params with safe defaults. **Patch** = fixes and text.
 
 ## Unreleased: ships with lou-24
 
+- The guide for an nRF52 radio that doesn't show up as a drive says not to share the file `CURRENT.UF2`: it is a copy of the radio's memory and can hold contacts and channel keys.
 - The site flasher (`/flasha/`, off by default) offers the images of lou-22 and later: the full image `asarrc`, and on the boards where not everything fits (three ESP32-C3 boards) one choice per combination that does, with a line that says why there are several (FP-5). Before, it knew only `ar`, `rc` and `arrc`, so with lou-22 hosted no board had anything to choose. A board with only a companion image is no longer listed, and changing the board shows that board's own choices.
 - The lou guide and the lou questions (which variant, which boards, without Wi-Fi) say what the boards without room for everything get from lou-24, and that the firmware picker asks for the board before the features.
 - Konfigkollen over the mesh says that a repeater with lou-24 answers in one go, with a link to a new lou question that explains why (CFG-32g). Both show from 2026-12-29.
