@@ -4,6 +4,11 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## Unreleased
+
+- Map: a packet picked in the list of recent packets stays there until its path is closed; before, ten newer packets pushed it out.
+- The config check's browser test takes a clock warning of 300 to 309 seconds: a slow machine had reached 301.
+
 ## v0.131.1 — 2026-12-28
 
 - Map: a live node update changes the map again, and so does the refresh after a lost connection. Closing a packet's path brings the rest of the map back to full strength and unmarks the packet in the list. All three stopped on a name that didn't exist where it was used.

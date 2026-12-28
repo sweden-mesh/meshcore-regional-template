@@ -59,10 +59,11 @@ export function packetFacts(data) {
 
 // Recent packets from the live feed, newest first, at most `max`. Each keeps its observations (up
 // to 40) so a click can draw and fit without asking Beacon; `observerKeys` maps an observer's id to
-// its public key, as the live feed reports both and /packets/{hash} only the id.
+// its public key, as the live feed reports both and /packets/{hash} only the id. A full list drops its oldest
+// packet, but never `keep`, the one the visitor has picked.
 export class RecentPackets {
   constructor(max = 10) { this.max = max; this.items = []; this.observerKeys = new Map(); }
-  add(data) {
+  add(data, keep = null) {
     const hash = data.packetHash;
     const o = data.observation;
     if (o?.observerId && o.observerPublicKey) this.observerKeys.set(o.observerId, o.observerPublicKey);
@@ -75,7 +76,10 @@ export class RecentPackets {
     }
     this.items.unshift({ hash, type: data.packet?.payloadTypeName || "", summary: data.packet?.summary || "",
       count: 1, last: o?.heardAt || Date.now(), facts: packetFacts(data), obs: o ? [o] : [], source: o?.resolvedSource || null });
-    if (this.items.length > this.max) this.items.length = this.max;
+    if (this.items.length > this.max) {
+      const last = this.items.length - 1;
+      this.items.splice(this.items[last].hash === keep ? last - 1 : last, 1);
+    }
     return true;
   }
   get(hash) { return this.items.find((p) => p.hash === hash) || null; }

@@ -467,7 +467,7 @@ function startLive(map, ds, client, state, draw, opts, soft) {
           flows.transmit(p, ends.length ? ends : neighbourPoints(state.nodes, p.id, state.hidden), i * HOP_MS);
         });
       }
-      recent.add(data);
+      recent.add(data, state.pick);
       renderRecent();
   }
   const makeFeed = () => new LiveFeed(ds.beacon, {

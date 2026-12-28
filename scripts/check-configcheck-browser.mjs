@@ -1112,7 +1112,7 @@ async function runCompanion(road, en, variant = "") {
   const used = Number((meshRead.air.match(/(\d+(?:[.,]\d)?) s (av|of) 180 s/) || [])[1]?.replace(",", "."));
   ok(used > 60 && used < 130, `${tag}: the airtime used, a flooded login and 28 direct commands over 1 hop: ${meshRead.air}`);
   ok(meshRead.raw.includes("> get tx\n> 22") && meshRead.raw.includes("> get cmd.pubkey") && !meshRead.raw.toLowerCase().includes(meshRead.owner), `${tag}: the raw log has the commands as text, no owner key`);
-  ok(variant === "stock" ? /300 s/.test(after.clock) : after.clock === "", `${tag}: the clock warning ${variant === "stock" ? "for 300 s behind" : "absent"}: ${after.clock}`);
+  ok(variant === "stock" ? /\b30\d s\b/.test(after.clock) : after.clock === "", `${tag}: the clock warning ${variant === "stock" ? "for 300 s behind, and up to 9 s of a slow run" : "absent"}: ${after.clock}`);
   ok(after.field === "" && after.raw.includes("login → admin") && !after.raw.includes(PW) && !after.raw.includes(pwHex) && !/^> 1a/m.test(after.raw),
     `${tag}: the field emptied; the raw log says login → admin, no password, no 1A frame`);
   ok(![after.url, after.local, after.session].some((x) => x.includes(PW)), `${tag}: no password in the URL, localStorage or sessionStorage`);
