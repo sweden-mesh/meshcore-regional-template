@@ -267,7 +267,7 @@ async function start() {
   // Read at each event: isOutside comes later on county pages, and until it has, nothing outside
   // the county's own nodes draws (B-390).
   state.hidden = hiddenBy(state, outsideOf(state, !!ds.lanScb, () => el.isOutside));
-  if (live) startLive(map, ds, client, state, draw);
+  if (live) startLive(map, ds, client, state, draw, opts, soft);
   return { map, client, state };
 }
 
@@ -335,7 +335,7 @@ function applyFocus(map, state) {
   } else if (!on && map.getLayer("focus-dim")) map.removeLayer("focus-dim");
 }
 
-function startLive(map, ds, client, state, draw) {
+function startLive(map, ds, client, state, draw, opts, soft) {
   if (!state.iatas.length || !("WebSocket" in window)) { document.getElementById("packets")?.setAttribute("hidden", ""); return; }
   // "Senaste paket: 12 s sedan" under the map, and a notice once the live feed has been down for
   // 15 s (UX-SV-14). Paused (tab hidden) shows nothing new.
@@ -467,7 +467,7 @@ function startLive(map, ds, client, state, draw) {
           flows.transmit(p, ends.length ? ends : neighbourPoints(state.nodes, p.id, state.hidden), i * HOP_MS);
         });
       }
-      recent.add(data);
+      recent.add(data, state.pick);
       renderRecent();
   }
   const makeFeed = () => new LiveFeed(ds.beacon, {

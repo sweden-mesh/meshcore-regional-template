@@ -5,7 +5,7 @@ description: "Två repeaterbyggen för MeshCore: ett strömsnålt Seeed XIAO med
 weight: 48
 group: repeater
 date: 2026-11-16
-lastmod: 2026-12-22
+lastmod: 2026-12-28
 wideTables: true
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
@@ -44,18 +44,22 @@ sol året runt, om panel och batteri är rätt valda.
 - **En tät låda** (IP65 eller bättre) med kabelgenomföringar.
 - För sol: panel och laddare enligt [Solnoder](../solnoder/), inte bara en enkel laddmodul.
 
-### Bygg
+{{< diagram "wiring-xiao" >}}
 
-1. **Sätt ihop kitet.** Radiomodulen sitter ovanpå XIAO-kortet. Anslut antennen till
-   radiomodulen.
-2. **Prova med USB först.** Flasha och ställ in kortet med USB-ström på bordet, innan något
-   löds.
-3. **Löd batteriet** till batteriplattorna på XIAO-kortets undersida, plus och minus enligt
-   märkningen. Kortet laddar batteriet från USB-C. Fel polaritet kan förstöra kortet; mät innan
-   du löder.
-4. **Sol:** följ [Solnoder](../solnoder/). Där står vilken panel, laddare och
-   batteristorlek en nod behöver för att klara en svensk vinter. Det skiljer sig från
-   rådet på många utländska sidor, som räknar med mer vintersol.
+{{< path label="Bygg i fyra steg" >}}
+{{< step icon="radio" title="Sätt ihop kitet" >}}
+Radiomodulen sitter ovanpå XIAO-kortet. Anslut antennen till radiomodulen.
+{{< /step >}}
+{{< step icon="sliders" title="Prova med USB först" >}}
+Flasha och ställ in kortet med USB-ström på bordet, innan något löds.
+{{< /step >}}
+{{< step icon="battery" title="Löd batteriet" >}}
+Löd batteriet till batteriplattorna på XIAO-kortets undersida, plus och minus enligt märkningen. Kortet laddar batteriet från USB-C. Fel polaritet kan förstöra kortet; mät innan du löder.
+{{< /step >}}
+{{< step icon="sun" title="Om den ska gå på sol" >}}
+Följ [Solnoder](../solnoder/). Där står vilken panel, laddare och batteristorlek en nod behöver för att klara en svensk vinter. Det skiljer sig från rådet på många utländska sidor, som räknar med mer vintersol.
+{{< /step >}}
+{{< /path >}}
 
 ### Flasha
 
@@ -94,6 +98,8 @@ USB. Det drar för mycket för att gå länge på batteri: ställ det där det f
 - **En USB-strömadapter** och en kabel som räcker fram.
 - **En tät låda** om den ska stå ute.
 
+{{< diagram "wiring-heltec" >}}
+
 ### Sändeffekten
 
 Heltec V4 har ett effektsteg efter radiokretsen och sänder starkare än `set tx` säger. Uppmätt
@@ -110,8 +116,7 @@ set tx 16
 1. Öppna [webbflashern]({{< param "firmware.flasher" >}}) och välj radion **Heltec v4** eller
    **Heltec v4 R8**, efter vad som står på ditt kort, och sedan **Repeater**.
 2. Ska repeatern också visa på kartan vad den hör, flasha **Observer**-firmware i stället, från
-   [MeshCore Observer-projektets flasher](https://observer.gessaman.com/); se [Kartan och
-   observatörer](../visa-pa-kartan/).
+   [MeshCore Observer-projektets flasher](https://observer.gessaman.com/); se [MeshCore till MQTT och kartan](../visa-pa-kartan/).
 3. Anslut kortet med en USB-kabel som klarar data, starta flashningen och välj kortets port.
 
 Mer om varje steg, och vad du gör om något krånglar, står i [Välj och flasha firmware](../flasha-firmware/).

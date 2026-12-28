@@ -56,6 +56,18 @@ test("facts: a resolved source gives the origin's name and first 3 bytes; 0/0 is
   assert.equal(amb.origin, null, "an ambiguous source is never named");
 });
 
+test("RecentPackets: a picked packet stays while newer ones push the others out, and goes when it is let go", () => {
+  const r = new RecentPackets(3);
+  const say = (hash, keep) => r.add({ packetHash: hash, observation: { observerId: "o1" } }, keep);
+  const list = () => r.items.map((p) => p.hash).join("");
+  for (const h of "abc") say(h, null);
+  say("d", "a"); assert.equal(list(), "dca"); // b goes, the picked a stays, last
+  say("e", "a"); assert.equal(list(), "eda");
+  say("f", "e"); assert.equal(list(), "fed"); // picked in the middle: the oldest goes as usual
+  say("g", null); assert.equal(list(), "gfe");
+  say("h", "gone"); assert.equal(list(), "hgf"); // a pick that is no longer in the list changes nothing
+});
+
 test("RecentPackets keeps every observation and the observers' keys", () => {
   const r = new RecentPackets(5);
   for (const d of live) r.add({ ...d, observation: { ...d.observation, observerPublicKey: "k-" + d.observation.observerId } });

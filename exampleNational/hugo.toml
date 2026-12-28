@@ -54,6 +54,8 @@ enableRobotsTXT = true
   label = "English"
   title = "MeshCore Example Country"
   contentDir = "content.en"
+  [languages.en.params.firmware]
+    picker = "https://sweden-mesh.github.io/firmware/?lang=en"   # the lou picker in the page's language
   [languages.en.params.region]
     name = "Sweden"
     short = "Sweden"

@@ -10,7 +10,7 @@ source:
   license: "CC BY 4.0"
   changes: "Flashing section rewritten as a guide of its own; firmware choice via the firmware picker; files and addresses for ESP32; troubleshooting added."
 date: 2026-11-12
-lastmod: 2026-12-22
+lastmod: 2026-12-27
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -26,87 +26,84 @@ Which radio to pick is covered in [Get hardware](../skaffa-hardvara/).
 - A computer with **Chrome or Edge**, or **Firefox 151 or later**. Flashing uses Web Serial, which
   those browsers support. Safari doesn't, and support on phones varies.
 
-## 1. Choose firmware {#1-välj-firmware}
+## Choose firmware {#1-välj-firmware}
 
-Start with the MeshCore project's own firmware. It is in the official
-[web flasher]({{< param "firmware.flasher" >}}) for companion, repeater and room server, and it is
-enough for most people.
+Start with the MeshCore project's own firmware. It is enough for most people. Choose by what the
+radio will be:
 
-### Companion {#companion}
-
-Your own radio, the one you pair with the app:
-
-1. Open the [web flasher]({{< param "firmware.flasher" >}}) and choose your radio, with the exact
-   model and version.
-2. Choose companion firmware: **Bluetooth** if you will use your phone, **USB** if the radio will
-   be plugged into a computer.
-3. Continue with [Connect the radio](#2-anslut-radion) below.
-
-### Repeater {#repeater}
-
-1. In the [web flasher]({{< param "firmware.flasher" >}}): choose your radio and **Repeater**.
-2. If the repeater should also show on the map what it hears, flash **Observer** firmware instead,
-   from the [MeshCore Observer project's flasher](https://observer.gessaman.com/). It needs a board
-   with Wi-Fi; see [MeshCore MQTT](../visa-pa-kartan/).
-3. The web flasher has no separate low-power firmware. If the repeater will run on battery or solar,
-   turn on power saving after flashing; see [Build a repeater](../bygg-en-repeater/#spara-ström).
-
-### Special firmware, if you want more {#specialfirmware-om-du-vill-ha-mer}
-
-[Special firmware lou](../firmware-lou/) is repeater firmware built for the Swedish meshes. It adds
-auto-reply to tests and remote control, and it works alongside regular MeshCore. You don't need it
-to get started. It has its own picker, the [lou firmware picker]({{< param "firmware.picker" >}}),
-which only has lou firmware: choose the node type, features, new install or update, and your
-radio. For ESP32 radios it has a button, **Flash via USB**, that flashes straight from the browser.
-Choose *Update* to keep settings and identity; *New install* erases them.
+{{< path kind="choices" label="Firmware by what the radio will be" >}}
+{{< step icon="phone" title="Companion" page="guider/companion" cta="Set up a companion" href2="param:firmware.flasher" cta2="Open the web flasher" >}}
+Your own radio, the one you pair with the app. Choose your model and **Bluetooth** if you will use
+your phone, **USB** if the radio will be plugged into a computer.
+{{< /step >}}
+{{< step icon="mast" title="Repeater" page="guider/repeater" cta="Set up a repeater" href2="param:firmware.flasher" cta2="Open the web flasher" >}}
+Choose your model and **Repeater**. There is no separate low-power firmware: on battery or solar
+you turn on [power saving](../bygg-en-repeater/#spara-ström) afterwards.
+{{< /step >}}
+{{< step icon="pin" title="Repeater that shows on the map" page="guider/visa-pa-kartan" href2="https://observer.gessaman.com/" cta2="Open the Observer flasher" >}}
+**Observer** firmware also reports what the repeater hears. It needs a board with Wi-Fi.
+{{< /step >}}
+{{< step icon="sliders" title="Special firmware lou" page="guider/firmware-lou" href2="param:firmware.picker" cta2="Open the lou picker" >}}
+Repeater firmware for the Swedish meshes, with auto-reply to tests and remote control. You don't
+need it to get started. In the picker, *Update* keeps settings and identity; *New install* erases
+them.
+{{< /step >}}
+{{< /path >}}
 
 > [!WARNING] The right model
 > Firmware for the wrong model can leave the screen, radio or buttons not working. Check the
 > model and version before you flash.
 
-## 2. Connect the radio {#2-anslut-radion}
+{{< path-open label="Three steps: connect, flash, set up" >}}
+
+{{< step-open icon="radio" title="Connect the radio" id="2-anslut-radion" >}}
 
 1. Connect the radio to the computer with the USB cable.
 2. Click *Flash* or *Connect* in the flasher and choose the radio's port from the list.
-3. If the browser finds no port: try another cable or USB port, and follow the flasher's
-   instructions to start the radio in *bootloader mode* (DFU). How you do that differs between
-   models; often you hold down a button while plugging in the cable.
+3. If the browser finds no port: try another cable or USB port, and start the radio in
+   *bootloader mode* (DFU) as the flasher describes. Often you hold down a button while plugging
+   in the cable.
 
-## 3. Flash {#3-flasha}
+{{< step-close >}}
 
-Start flashing and wait until the flasher says it is done. While it runs:
+{{< step-open icon="download" title="Flash" id="3-flasha" >}}
 
-- leave the cable plugged in,
-- don't close the tab,
-- don't let the computer go to sleep.
+Start flashing and wait until the flasher says it is done. Leave the cable plugged in, don't close
+the tab and don't let the computer go to sleep.
 
 Many radios restart on their own. If it stays in bootloader mode: press reset or unplug and
 reconnect the power.
-
-### With another flasher (ESP32) {#med-en-annan-flasher-esp32}
-
-Each version comes as two files. They are written to different addresses:
-
-| File | Address | Contains |
-| --- | --- | --- |
-| `…-merged.bin` | `0x0` | the whole flash: boot code, partition table and firmware |
-| `….bin` (without *merged*) | `0x10000` | the firmware only |
-
-If you are unsure: take `-merged.bin` and write it to `0x0`, without erasing. The settings sit
-further into the flash and are not overwritten.
 
 > [!CAUTION] Don't erase unless you need to
 > *Erase flash* and *new install* erase the radio's settings and identity, so it becomes a new
 > node to everyone else. Only use them when you want to start over from scratch.
 
-## 4. After flashing {#4-efter-flashningen}
+> [!NOTE]- With another flasher (ESP32)
+> Each version comes as two files. They are written to different addresses:
+>
+> | File | Address | Contains |
+> | --- | --- | --- |
+> | `…-merged.bin` | `0x0` | the whole flash: boot code, partition table and firmware |
+> | `….bin` (without *merged*) | `0x10000` | the firmware only |
+>
+> If you are unsure: take `-merged.bin` and write it to `0x0`, without erasing. The settings sit
+> further into the flash and are not overwritten.
 
-- **Companion:** open the MeshCore app and connect to the radio over Bluetooth or USB; see
+{{< step-close >}}
+
+{{< step-open icon="checklist" title="After flashing" id="4-efter-flashningen" >}}
+
+- **Companion:** open the MeshCore app and connect to the radio; see
   [Get started with a companion](../companion/#2-anslut-appen).
-- **Repeater:** set its name, position and [region](../regioner/) before it goes up. The radio
-  settings for {{< region "name" >}} ([what they mean](../radioinstallningar/)):
+- **Repeater:** set its name, position and [region](../regioner/) before it goes up.
+
+The radio settings for {{< region "name" >}} ([what they mean](../radioinstallningar/)):
 
 {{< settings >}}
+
+{{< step-close >}}
+
+{{< path-close >}}
 
 ## If something goes wrong {#om-något-krånglar}
 

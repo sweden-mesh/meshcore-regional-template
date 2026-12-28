@@ -382,7 +382,7 @@ div.hero-actions { overflow: clip; overflow-clip-margin: 4px; }
 .photo figcaption { margin-top: .35rem; font-size: .85rem; color: var(--muted); }
 .prose table { border-collapse: collapse; margin: 1rem 0; font-size: .95rem; }
 /* Markdown tables scroll in a wrapper (render-table.html) that the keyboard can reach; tables from
-   shortcodes (channels, solar files, the wizard's diff) still scroll themselves. */
+   shortcodes (solar files, the wizard's diff) still scroll themselves; the channel table has the wrapper too. */
 .prose table:not(.table-wrap > table) { width: 100%; display: block; overflow-x: auto; }
 .prose .table-wrap { display: flex; overflow-x: auto; margin: 1rem 0; }
 .prose .table-wrap > table { margin: 0; }
@@ -584,10 +584,12 @@ header.site-header .brand-logo { width: var(--logo); height: var(--logo); }
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
 .site-footer a { color: var(--muted); }
 .site-footer a:hover { color: var(--fg); }
-.site-footer a.footer-help { color: var(--caution); font-weight: 600; }
-.site-footer a.footer-help:hover, .site-footer a.footer-help:focus-visible { color: var(--caution); text-decoration-thickness: 2px; }
-/* UX-SV-29: the version line, bottom right; faint but at least 3:1 on the page. */
-.site-version { margin: 1.5rem 0 0; text-align: end; font-size: .75rem; white-space: nowrap; color: color-mix(in srgb, var(--muted) 80%, transparent); font-variant-numeric: tabular-nums; }
+/* The caution colour alone is 3.9:1 on the tinted page background in light mode; mixed with the
+   text colour it is above 4.5:1 in both modes (UX-SV-39). */
+.site-footer a.footer-help { color: color-mix(in srgb, var(--caution) 70%, var(--fg)); font-weight: 600; }
+.site-footer a.footer-help:hover, .site-footer a.footer-help:focus-visible { color: color-mix(in srgb, var(--caution) 70%, var(--fg)); text-decoration-thickness: 2px; }
+/* UX-SV-29: the version line, bottom right, in the muted text colour (above 4.5:1 on the page). */
+.site-version { margin: 1.5rem 0 0; text-align: end; font-size: .75rem; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
 .motion-link { min-block-size: 24px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer; text-align: start; }
 .motion-link:hover { color: var(--fg); }
 .settings { margin: .75rem 0 0; padding-top: .75rem; border-top: 1px solid var(--line); display: grid; gap: .65rem; font-size: .92rem; }
@@ -976,6 +978,46 @@ body.style-console .theme-toggle { display: none; }
 body.style-console .theme-toggle ~ .nav-narrow { margin-left: auto; }
 
 /* Troubleshooting and FAQ lists (partial entries.html). */
+/* A way drawn as stations on a line: {{< path >}} and {{< step >}} (UX-SV-37). */
+.path { list-style: none; margin: 1.5rem 0 2rem; padding: 0; max-width: 40rem; counter-reset: path; }
+.path-step { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0 1rem; padding-bottom: 1.75rem; counter-increment: path; }
+.path-step:last-child { padding-bottom: 0; }
+/* The line from one station's circle to the next. */
+.path-step:not(:last-child)::before { content: ""; position: absolute; left: calc(1.5rem - 1px); top: 3rem; bottom: 0; width: 2px; background: var(--accent); opacity: .45; }
+.path-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border: 2px solid var(--accent); border-radius: 50%; color: var(--accent); background: var(--bg); }
+.path .path-title { margin: .6rem 0 .1rem; font-family: var(--font-head); font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+.path-steps .path-title::before { content: counter(path) ". "; }
+/* Around a whole guide (path-open): the stations hold lists, tables and notes, so they get the page's width. */
+.path-guide { max-width: none; }
+.path-guide .path-title { font-size: 1.35rem; margin-top: .45rem; }
+/* On a phone a guide's stations keep the drawing beside the title and give the text the full width:
+   a settings or channel table has no room beside a line. */
+@media (max-width: 40em) {
+  .path-guide .path-step { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 .75rem; align-items: center; }
+  .path-guide .path-step::before { display: none; }
+  .path-guide .path-icon { width: 2.5rem; height: 2.5rem; }
+  .path-guide .path-body { display: contents; }
+  .path-guide .path-body > * { grid-column: 1 / -1; }
+  .path-guide .path-body > .path-title { grid-column: 2; margin: 0; }
+}
+.path-meta { margin: 0; color: var(--muted); font-size: .9rem; }
+.path-body > p { margin: .4rem 0; }
+.path-go { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.path-go a:first-child { font-weight: 600; }
+@media (min-width: 48em) {
+  .path-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; max-width: none; }
+  .path-overview .path-step { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
+  .path-overview .path-step:not(:last-child)::before { left: 3rem; right: -1.5rem; top: calc(1.5rem - 1px); bottom: auto; width: auto; height: 2px; }
+}
+/* Tools that help find a fault (UX-SV-36): on the troubleshooting start page and on a fault page. */
+.ts-tools { margin: 1.5rem 0 2rem; padding: 1rem 1.25rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background-color: var(--bg); }
+.ts-tools h2 { margin: 0 0 .3rem; font-size: 1.15rem; }
+.ts-tools p { margin: 0 0 .8rem; color: var(--muted); }
+.ts-tools ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.ts-tools li { display: grid; gap: .15rem; }
+.ts-tools li a { justify-self: start; font-weight: 600; }
+.ts-tools li span { color: var(--muted); font-size: .95rem; }
+.ts-tools-start ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem 1.5rem; }
 .entries-filter { display: flex; flex-direction: column; gap: .3rem; max-width: 32rem; margin: 1.5rem 0 1rem; font-weight: 600; }
 .entries-filter input { font: inherit; font-weight: 400; padding: .55rem .75rem; border: 1px solid var(--field-border); border-radius: var(--radius); background: var(--bg); color: var(--fg); }
 .entries-group { margin-top: 2rem; }

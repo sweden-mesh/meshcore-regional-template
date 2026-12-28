@@ -1,0 +1,19 @@
+{{- /* {{< path >}} … {{< /path >}}: a way drawn as stations on a line, each a {{< step >}} (UX-SV-37).
+  kind="steps" (default): things done in order, numbered, an <ol>.
+  kind="choices": things to go on with in any order, not numbered, a <ul>.
+  kind="overview": the stages of a page side by side on a wide screen, each title a link (an <ol>).
+  label: what the list is, for a screen reader. A list and not a picture, so it is read in order,
+  wraps on a phone and its links work. */ -}}
+{{- $kind := .Get "kind" | default "steps" -}}
+{{- if not (in (slice "steps" "choices" "overview") $kind) }}{{ errorf "path: unknown kind %q in %s" $kind .Position }}{{ end -}}
+{{- $label := .Get "label" -}}
+{{- /* The two tags written out: a tag name from a variable is escaped into text. */ -}}
+{{- if eq $kind "choices" -}}
+<ul class="path path-choices"{{ with $label }} aria-label="{{ . }}"{{ end }}>
+{{ .Inner }}
+</ul>
+{{- else -}}
+<ol class="path path-{{ $kind }}"{{ with $label }} aria-label="{{ . }}"{{ end }}>
+{{ .Inner }}
+</ol>
+{{- end -}}

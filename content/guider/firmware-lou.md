@@ -35,7 +35,7 @@ Auto-svar (`ar`)
 
 Observer
 : Repeatern rapporterar vad den hör till kartan via wifi (se
-  [Kartan och observatörer](../visa-pa-kartan/)). Bygger på agessamans Observer-firmware och
+  [MeshCore till MQTT och kartan](../visa-pa-kartan/)). Bygger på agessamans Observer-firmware och
   kan uppdatera sig själv över nätet (OTA), med uppdateringar signerade av sweden-mesh.
 
 Fjärrstyrning (`rc`)

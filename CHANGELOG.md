@@ -13,6 +13,98 @@ params with safe defaults. **Patch** = fixes and text.
 - The lou pages say lou-24 and where its files are, and the guide has "New in lou-24".
 - A news page for lou-24.
 
+## v0.132.0 — 2026-12-28
+
+- Map: a packet picked in the list of recent packets stays there until its path is closed; before, ten newer packets pushed it out.
+- National mode: every county page links to the region guide by its name, "MeshCore-regioner" (SEO-SV-56).
+- "MeshCore till MQTT och kartan" says observer as well as observatör, in its title, description and lead, and the pages that link there call it by its name (SEO-SV-57).
+- `scripts/check-faults.sh` plants the 195 faults in `tests/planted-faults.json`, one at a time, and fails on one that no page check notices (UX-SV-55). Before a release, not in CI.
+- The config check's browser test takes a clock warning of 300 to 309 seconds: a slow machine had reached 301.
+
+## v0.131.1 — 2026-12-28
+
+- Map: a live node update changes the map again, and so does the refresh after a lost connection. Closing a packet's path brings the rest of the map back to full strength and unmarks the packet in the list. All three stopped on a name that didn't exist where it was used.
+- `scripts/check-names.sh`: every name used in our scripts must exist where it is used (TypeScript 5.9.3 reads them).
+
+## v0.131.0 — 2026-12-28
+
+- Optional error reports to Sentry, off by default (`params.errorReports`, README): the kind of error and its place in the site's own scripts, never the error's text or anything a visitor typed. One module of 1.6 kB compressed when on, nothing at all when off (B-398). The privacy page says so when they are on.
+
+## v0.130.4 — 2026-12-28
+
+- The companion drawing's description for a screen reader now also says that the phone needs neither mobile data nor Wi-Fi (it stood only as text inside the drawing).
+- Checks from the sprint's closing review: every command in "Set up a repeater" is matched as a command (the English password line passed on a sentence), the four guide drawings must have their name and description, the last station must close with the list, every picker link must name the page's language, six English counterparts, the two channel tables are told apart by their bodies.
+
+## v0.130.3 — 2026-12-28
+
+- "Set up a repeater": the duty cycle advice says it straight, "Never set it higher than 10." (the sprint's anti-AI-design review).
+
+## v0.130.2 — 2026-12-28
+
+- A step (`{{< step >}}`) whose fallback page (`else`) is the same as its second way (`page2`) links it once (UX-SV-52). Seen on a regional site's "Kom igång", where the companion guide was linked twice.
+- The lou picker opens in the page's language when the site says so per language: `[languages.en.params.firmware] picker = "…/firmware/?lang=en"` (README, the parameter table). **A national site with English pages adds that line**; without it nothing changes.
+
+## v0.130.1 — 2026-12-28
+
+- The channel table (`{{< channels >}}`) sits in the same wrapper as other tables: a named region in the tab order, so a keyboard can scroll it sideways on a phone (UX-SV-50). On a national site's shared pages the county table's name ends in "your county", so the two tables have different names. A regional site's channel table gets the wrapper too; its look is unchanged.
+
+## v0.130.0 — 2026-12-28
+
+- "Set up a companion" has a drawing in the station "Connect the app" (UX-SV-49): `{{< diagram "companion" >}}`, the phone talks Bluetooth to your radio, the radio talks LoRa to a repeater.
+
+## v0.129.0 — 2026-12-28
+
+- "Build a repeater" has a wiring drawing per build (UX-SV-48): `{{< diagram "wiring-xiao" >}}` (antenna, radio module on the board, the battery's two poles soldered underneath, solar through a charger) and `{{< diagram "wiring-heltec" >}}` (antenna and USB power, nothing to solder). The first build's four steps are a `path` with a drawing each; a new icon `battery`. Every heading other pages link keeps its id.
+
+## v0.128.0 — 2026-12-28
+
+- "Set up a repeater" is seven stations (UX-SV-46). The first has the line-of-sight drawing. In the settings station each setting keeps its advice and command, and the background (who can read the contact text, the path hash modes, the loop detection modes, which radios have receive gain, why the duty cycle limit protects the mesh) is folded. The checklist is folded behind a link to the config check. 1496 to 1015 visible words in Swedish. Every heading other pages link keeps its id and stays outside the folded blocks.
+- `scripts/check-national.sh`: checks tightened after a review, rules for writing a check at the top, and every opened station must be closed. A station without a title stops the build.
+
+## v0.127.0 — 2026-12-27
+
+- "Channels" has a drawing of the three kinds (UX-SV-47): `{{< diagram "channels" >}}` shows Public, a hashtag channel and a private channel, where each key comes from and who can read. The list that said the same is gone, and the part on testing is shorter. 610 to 504 words in Swedish. The headings other pages link to keep their ids.
+
+## v0.126.0 — 2026-12-27
+
+- The footer's version line is dark enough in light mode (UX-SV-39): it uses the muted colour in full, where the thinned colour was 3.6:1 at 12 px. Found on the live national site; the example sites show no version line.
+
+## v0.125.0 — 2026-12-27
+
+- The footer's link "Vill du hjälpa?" is darker in light mode (UX-SV-39): its colour is the caution colour mixed with the text colour, which is above 4.5:1 on the page background where the caution colour alone was 3.9:1. axe-core now reports nothing on the example pages in either mode.
+
+## v0.124.0 — 2026-12-27
+
+- "Get hardware" opens with four drawn choices by where the radio will be (UX-SV-45): in the pocket, in the window, on the roof with a solar panel, and the antenna, each leading to its page. The section "The radio" is gone, because the choices and the tables say the same. Both tables stay. 880 to 765 words in Swedish, about 585 outside the folded note and the sources.
+
+## v0.123.0 — 2026-12-27
+
+- "What is MeshCore" has a drawing of the roles (UX-SV-44): `{{< diagram "roles" >}}` shows the app, a companion, a repeater, an observer, a room server and the map, and who talks to whom. The four roles are one or two sentences each. "What you need" and "Next steps" are one row of five drawn choices at the end. "Common terms" is a sentence under the roles, and the text that the facts table already says is gone from "MeshCore in Sweden". 1194 to 893 words in Swedish. The headings other pages link to keep their ids.
+
+## v0.122.0 — 2026-12-27
+
+- "Set up a companion" is seven drawn steps (UX-SV-42), Swedish and English. The headings keep their ids (`#2-anslut-appen` and `#väg-id-3-byte` are linked from other pages). The note on the lou companion is folded away, the channel table moved into the station that tests, and the station for the radio settings links the wizard that does it step by step. 664 to 601 words outside folded blocks in Swedish.
+
+## v0.121.0 — 2026-12-27
+
+- "Flash firmware" opens with a drawn choice of firmware and continues as three stations (UX-SV-43), Swedish and English. The choice has four ways: companion, repeater, a repeater that shows on the map, and lou, each with one or two sentences and links to its guide and its flasher. Connect, flash and "after flashing" are stations. The two-file table for other ESP32 flashers is folded away. The anchors `#companion`, `#repeater` and the stations' ids are kept. 857 to 714 words in Swedish, about 510 of them outside folded blocks.
+
+## v0.120.0 — 2026-12-27
+
+- "First message" is five drawn steps with a new drawing of a test and its replies (UX-SV-41), Swedish and English: `{{< diagram "test" >}}` shows the test going out through three repeaters and the replies coming back one at a time. The guide went from 637 to 388 words in Swedish; the ids of its headings are kept. On a phone, a guide's stations (`path-open`) now give their text the full width, so a settings or channel table fits.
+
+## v0.119.0 — 2026-12-27
+
+- The three quick starts are drawn steps (UX-SV-40), Swedish and English: each numbered heading is a station with a drawing on the same line as on "Kom igång". The text is unchanged and the headings keep their ids, without the number in the text (the list numbers them). New shortcodes for a path around a whole guide, where a step holds lists or other shortcodes: `path-open`, `step-open`, `step-close`, `path-close`.
+
+## v0.118.0 — 2026-12-27
+
+- "Kom igång" is a drawn way from the first message to running a network (UX-SV-37), in Swedish and English. Three stages at the top, then five numbered steps to the first message, four ways to build the network and four to measure and manage it. Each station has a drawing, two sentences and a link to the tool or guide that does it: the quick setups, the solar calculator and Konfigkollen where the site has them. New shortcodes `path` (kind `steps`, `choices` or `overview`) and `step`, usable on any page; a step whose page the site lacks falls back to `else` or is left out. The old step anchors (`#1-förstå-grunderna` …) are gone; nothing in the template linked them.
+
+## v0.117.0 — 2026-12-27
+
+- Troubleshooting offers the tools that can find the fault (UX-SV-36). The start page opens with them, Konfigkollen first as a button; a fault page shows the ones that fit it, before its list of causes. Which tool helps with which page stands in `data/ts_tools.toml`: a new tool is one entry there. A tool whose page a site lacks is left out, so a regional site without Konfigkollen shows the others. `scripts/check-ts-tools.mjs` (run by `check.sh`) compares the built national example with the list, in both languages.
+
 ## v0.113.3 — 2026-12-25
 
 - The header is as wide as the map and the boxes from 40em, on every page, so the whole menu shows without ☰ wherever it fits (UX-SV-33). On the national site it shows at 1366 px and wider; before, it never did. The text column is as before.

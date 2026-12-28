@@ -103,4 +103,4 @@ till i dag. Där ser du var nätet redan är tätt och var det fortfarande är t
 
 När repeatern är uppe visar mätningar hur det blev. Kör MeshMappers app med din companion och åk
 eller gå runt i trakten (wardriving): varje lyckad ping blir en punkt på kartan. Se också
-på [kartan](/#karta) vilka repeatrar den nya hör, och läs [Kartan och observatörer](../visa-pa-kartan/).
+på [kartan](/#karta) vilka repeatrar den nya hör, och läs [MeshCore till MQTT och kartan](../visa-pa-kartan/).

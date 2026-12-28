@@ -529,6 +529,14 @@ other = "Commands for the region's MQTT broker"
 other = "Boards without PSRAM have only slots 1–3 and keep two of them up at once. If your repeater has such a board, use slot 2 or 3 instead, and choose which connection it replaces."
 [or]
 other = "or"
+[ts_tools_start]
+other = "Let a tool look first"
+[ts_tools_start_intro]
+other = "Many faults sit in one setting. The tools read your node and show what differs, so you don't have to search for it yourself."
+[ts_tools_page]
+other = "Tools that can find the fault"
+[ts_tools_page_intro]
+other = "Try this before you go through the list below by hand."
 [ts_filter]
 other = "Filter"
 [ts_filter_placeholder]
@@ -1467,6 +1475,94 @@ other = "Receives over the internet."
 other = "The map"
 [diagram_observer_map_note]
 other = "Shows nodes and paths."
+[diagram_test_title]
+other = "A test and the replies to it"
+[diagram_test_caption]
+other = "You type test. Repeater A hears you and passes it on to B and C. Each waits a different time before it answers, so that the replies do not collide: they come one at a time over a few minutes."
+[diagram_test_send]
+other = "You type test"
+[diagram_test_you]
+other = "you"
+[diagram_test_replies]
+other = "The replies come one at a time"
+[diagram_test_now]
+other = "you send"
+[diagram_test_later]
+other = "a few minutes later"
+[diagram_roles_title]
+other = "The roles in a MeshCore mesh"
+[diagram_roles_caption]
+other = "The app talks to your companion over Bluetooth. Companions and repeaters talk LoRa to each other. A room server stores posts, and an observer tells the map what it hears, over the internet."
+[diagram_roles_app]
+other = "The app"
+[diagram_roles_companion]
+other = "Companion"
+[diagram_roles_repeater]
+other = "Repeater"
+[diagram_roles_observer]
+other = "Observer"
+[diagram_roles_room]
+other = "Room server"
+[diagram_roles_room_note]
+other = "stores posts"
+[diagram_roles_map]
+other = "The map"
+[diagram_roles_map_note]
+other = "over the internet"
+[diagram_channels_title]
+other = "The three kinds of channels"
+[diagram_channels_caption]
+other = "Anyone can read Public, anyone who knows the name can read a hashtag channel, and only those who were given the key can read a private channel."
+[diagram_channels_public]
+other = "Public"
+[diagram_channels_public_key]
+other = "Key: known, in every radio"
+[diagram_channels_public_who]
+other = "Read by: anyone"
+[diagram_channels_hashtag]
+other = "Hashtag channel, #name"
+[diagram_channels_hashtag_key]
+other = "Key: worked out from the name"
+[diagram_channels_hashtag_who]
+other = "Read by: anyone who knows the name"
+[diagram_channels_private]
+other = "Private channel"
+[diagram_channels_private_key]
+other = "Key: random, you share it yourself"
+[diagram_channels_private_who]
+other = "Read by: only those who have the key"
+[diagram_companion_title]
+other = "How the phone, the radio and the mesh connect"
+[diagram_companion_caption]
+other = "The app on the phone talks to your radio over Bluetooth. The radio sends the message on over LoRa to a repeater, and from there out into the mesh."
+[diagram_companion_phone]
+other = "Phone"
+[diagram_companion_radio]
+other = "Your radio"
+[diagram_companion_repeater]
+other = "Repeater"
+[diagram_companion_note]
+other = "The phone needs neither mobile data nor Wi-Fi."
+[diagram_wiring_antenna]
+other = "Antenna for 868 MHz, first"
+[diagram_wiring_xiao_title]
+other = "How build 1 is wired"
+[diagram_wiring_xiao_caption]
+other = "The antenna sits on the radio module, which sits on top of the XIAO board. The battery is soldered to the pads on the underside of the board, plus and minus as marked. Solar goes through a charger to the battery."
+[diagram_wiring_xiao_solder]
+other = "soldered underneath"
+[diagram_wiring_xiao_battery]
+other = "Battery 3.7 V"
+[diagram_wiring_xiao_sun]
+other = "Charger + panel"
+[diagram_wiring_heltec_title]
+other = "How build 2 is wired"
+[diagram_wiring_heltec_caption]
+other = "The antenna and a USB power adapter are all that connects to the Heltec V4."
+[diagram_wiring_heltec_power]
+other = "USB power"
+[diagram_wiring_heltec_note]
+other = "Nothing to solder."
 [iata_county]
 other = "County"
 [iata_region]

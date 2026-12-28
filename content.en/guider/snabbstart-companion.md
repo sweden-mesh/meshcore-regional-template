@@ -14,7 +14,9 @@ checkedOn: 2026-11-18
 The shortest way to a MeshCore radio of your own in your pocket. You need no soldering iron and no
 license, just a computer with Chrome or Edge, a USB cable that carries data, and a phone.
 
-## 1. Buy a ready-made radio {#1-köp-en-färdig-radio}
+{{< path-open label="Four steps to a companion" >}}
+
+{{< step-open icon="radio" title="Buy a ready-made radio" id="1-köp-en-färdig-radio" >}}
 
 Choose a device that already has a case, battery and antenna and is sold for 868 MHz. Two that
 Swedish shops carry:
@@ -29,7 +31,9 @@ loses its Bluetooth connection to the phone because the antenna on the board is 
 Read more: [Choose a companion](../skaffa-hardvara/companion/), with more devices, battery life
 and the sources for the prices.
 
-## 2. Flash companion firmware {#2-flasha-companion-firmware}
+{{< step-close >}}
+
+{{< step-open icon="download" title="Flash companion firmware" id="2-flasha-companion-firmware" >}}
 
 Most devices ship with Meshtastic and need new firmware first. You do that in the browser:
 
@@ -41,7 +45,9 @@ If the flasher finds no radio, try another cable or port. Read more: [Flash
 firmware](../flasha-firmware/#companion) and [The browser finds no
 port](../../felsokning/ingen-port/).
 
-## 3. Install the app and pair the radio {#3-installera-appen-och-para-radion}
+{{< step-close >}}
+
+{{< step-open icon="phone" title="Install the app and pair the radio" id="3-installera-appen-och-para-radion" >}}
 
 1. Install **MeshCore** from Google Play or the App Store.
 2. Turn on the radio and turn on Bluetooth on your phone.
@@ -51,7 +57,9 @@ port](../../felsokning/ingen-port/).
 
 The app is free for sending and receiving.
 
-## 4. Set up the radio for {{< region "name" >}}
+{{< step-close >}}
+
+{{< step-open icon="sliders" title="Set up the radio" id="4-set-up-the-radio" >}}
 
 Everyone who needs to hear each other needs the same values. Choose the preset in the app's radio
 settings and save:
@@ -65,6 +73,10 @@ Give the radio a name you want others to see. Position is optional: a companion 
 so share it only if you want to.
 
 Read more: [Set up a companion](/wizard/companion/), step by step with your county's values.
+
+{{< step-close >}}
+
+{{< path-close >}}
 
 ## Done {#klart}
 

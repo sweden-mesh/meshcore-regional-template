@@ -5,29 +5,21 @@ description: "Public, hashtag-kanaler och privata kanaler i MeshCore: vem som ka
 weight: 80
 group: regioner
 date: 2026-11-12
-lastmod: 2026-11-18
+lastmod: 2026-12-27
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
 
-MeshCore har tre sorters kanaler: **Public**, som alla kan läsa, **hashtag-kanaler**, som alla som
-vet namnet kan läsa, och **privata kanaler**, som bara de med nyckeln kan läsa. En kanal är ett
-gemensamt rum där alla som har kanalens nyckel kan läsa och skriva. Utöver kanaler kan du skicka
+En kanal är ett gemensamt rum där alla som har kanalens nyckel kan läsa och skriva. MeshCore har
+tre sorter: **Public**, **hashtag-kanaler** och **privata kanaler**. Utöver kanaler kan du skicka
 direktmeddelanden till en kontakt.
 
 ## Tre sorters kanaler
 
-Public
-: Kanalen alla radior har från början. Den har en känd nyckel, så **alla kan läsa den**.
+{{< diagram "channels" >}}
 
-Hashtag-kanaler
-: Kanaler vars namn börjar med `#`, till exempel {{< chat-example >}}. Nyckeln räknas fram ur namnet,
-  så den som vet namnet kan gå med, och den som vet namnet kan också läsa. Det är så lokala och
-  ämnesvisa kanaler fungerar.
-
-Privata kanaler
-: Kanaler med en slumpad hemlig nyckel som du delar med dem du vill. Bara de som har nyckeln
-  kan läsa.
+En hashtag-kanal har ett namn som börjar med `#`, till exempel {{< chat-example >}}. Så fungerar
+lokala och ämnesvisa kanaler: den som vet namnet kan gå med.
 
 > [!NOTE]- Varför alla kan läsa hashtag-kanaler
 > Nyckeln till en hashtag-kanal är de första 16 byten av SHA-256 av namnet, till exempel
@@ -82,11 +74,10 @@ området. Välj den minsta region som når dem kanalen är till för:
 
 ## Testa på rätt ställe
 
-Testmeddelanden kostar sändningstid för alla inom räckhåll. Har regionen repeatrar med
-[auto-svar](../firmware-lou/), testa i regionens testkanal {{< testchannel >}}, annars
-i den vanliga `#test`. Använd helst inte de vanliga chattkanalerna (Public och regionens chattkanal) för
-testmeddelanden, och skicka inte fler test än du behöver. Repeatrar med auto-svar svarar på `test`
-i testkanalen, med en fördröjning, så att svaren inte krockar.
+Testmeddelanden kostar sändningstid för alla inom räckhåll. Testa i regionens testkanal
+{{< testchannel >}} om regionen har repeatrar med [auto-svar](../firmware-lou/), annars i den
+vanliga `#test`, och inte i chattkanalerna. Repeatrarna svarar på `test` med en fördröjning, så
+att svaren inte krockar.
 
 Kommer inget svar? Se [Meddelanden kommer inte fram](../../felsokning/meddelanden-kommer-inte-fram/) och [Auto-svaret svarar inte i länets testkanal](../../felsokning/auto-svar-legacy/).
 

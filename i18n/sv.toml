@@ -526,6 +526,14 @@ other = "Kommandon för regionens MQTT-server"
 other = "Kort utan PSRAM har bara plats 1–3 och håller två av dem uppe samtidigt. Har din repeater ett sådant kort, välj plats 2 eller 3 i stället, och vilken anslutning den ska ersätta."
 [or]
 other = "eller"
+[ts_tools_start]
+other = "Låt ett verktyg leta först"
+[ts_tools_start_intro]
+other = "Många fel sitter i en inställning. Verktygen läser av din nod och visar vad som avviker, så slipper du leta själv."
+[ts_tools_page]
+other = "Verktyg som kan hitta felet"
+[ts_tools_page_intro]
+other = "Pröva det här innan du går igenom listan nedan för hand."
 [ts_filter]
 other = "Filtrera"
 [ts_filter_placeholder]
@@ -1464,6 +1472,94 @@ other = "Tar emot över internet."
 other = "Kartan"
 [diagram_observer_map_note]
 other = "Visar noder och vägar."
+[diagram_test_title]
+other = "Ett test och svaren på det"
+[diagram_test_caption]
+other = "Du skriver test. Repeater A hör dig och för det vidare till B och C. Var och en väntar olika länge innan den svarar, så att svaren inte krockar: de kommer ett i taget under några minuter."
+[diagram_test_send]
+other = "Du skriver test"
+[diagram_test_you]
+other = "du"
+[diagram_test_replies]
+other = "Svaren kommer ett i taget"
+[diagram_test_now]
+other = "du skickar"
+[diagram_test_later]
+other = "några minuter senare"
+[diagram_roles_title]
+other = "Rollerna i ett MeshCore-nät"
+[diagram_roles_caption]
+other = "Appen pratar med din companion över Bluetooth. Companion och repeatrar pratar LoRa med varandra. En room server sparar inlägg, och en observatör berättar för kartan vad den hör, över internet."
+[diagram_roles_app]
+other = "Appen"
+[diagram_roles_companion]
+other = "Companion"
+[diagram_roles_repeater]
+other = "Repeater"
+[diagram_roles_observer]
+other = "Observatör"
+[diagram_roles_room]
+other = "Room server"
+[diagram_roles_room_note]
+other = "sparar inlägg"
+[diagram_roles_map]
+other = "Kartan"
+[diagram_roles_map_note]
+other = "över internet"
+[diagram_channels_title]
+other = "De tre sorternas kanaler"
+[diagram_channels_caption]
+other = "Public kan alla läsa, en hashtag-kanal kan den läsa som vet namnet, och en privat kanal bara de som har fått nyckeln."
+[diagram_channels_public]
+other = "Public"
+[diagram_channels_public_key]
+other = "Nyckel: känd, finns i alla radior"
+[diagram_channels_public_who]
+other = "Läses av: alla"
+[diagram_channels_hashtag]
+other = "Hashtag-kanal, #namn"
+[diagram_channels_hashtag_key]
+other = "Nyckel: räknas fram ur namnet"
+[diagram_channels_hashtag_who]
+other = "Läses av: alla som vet namnet"
+[diagram_channels_private]
+other = "Privat kanal"
+[diagram_channels_private_key]
+other = "Nyckel: slumpad, du delar den själv"
+[diagram_channels_private_who]
+other = "Läses av: bara de som har nyckeln"
+[diagram_companion_title]
+other = "Så hänger telefonen, radion och nätet ihop"
+[diagram_companion_caption]
+other = "Appen i telefonen talar med din radio över Bluetooth. Radion skickar meddelandet vidare över LoRa till en repeater, och därifrån ut i nätet."
+[diagram_companion_phone]
+other = "Telefon"
+[diagram_companion_radio]
+other = "Din radio"
+[diagram_companion_repeater]
+other = "Repeater"
+[diagram_companion_note]
+other = "Telefonen behöver varken mobilnät eller wifi."
+[diagram_wiring_antenna]
+other = "Antenn för 868 MHz, först"
+[diagram_wiring_xiao_title]
+other = "Så kopplas bygge 1"
+[diagram_wiring_xiao_caption]
+other = "Antennen sitter på radiomodulen, som sitter ovanpå XIAO-kortet. Batteriet löds till plattorna på kortets undersida, plus och minus enligt märkningen. Sol går genom en laddare till batteriet."
+[diagram_wiring_xiao_solder]
+other = "löds på undersidan"
+[diagram_wiring_xiao_battery]
+other = "Batteri 3,7 V"
+[diagram_wiring_xiao_sun]
+other = "Laddare + panel"
+[diagram_wiring_heltec_title]
+other = "Så kopplas bygge 2"
+[diagram_wiring_heltec_caption]
+other = "Antennen och en USB-strömadapter är allt som ansluts till Heltec V4."
+[diagram_wiring_heltec_power]
+other = "USB-ström"
+[diagram_wiring_heltec_note]
+other = "Inget att löda."
 [iata_county]
 other = "Län"
 [iata_region]

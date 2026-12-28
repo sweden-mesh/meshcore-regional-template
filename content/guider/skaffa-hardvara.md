@@ -5,7 +5,7 @@ description: "Vilken MeshCore-radio ska du köpa? Companion, repeater och antenn
 weight: 14
 group: start
 date: 2026-11-12
-lastmod: 2026-11-18
+lastmod: 2026-12-27
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -19,13 +19,24 @@ MeshCore?](../vad-ar-meshcore/), och [ordlistan](../ordlista/) de andra orden.
 > Köp alltid utförandet för **868 MHz** (EU). Samma modell säljs för 433 och 915 MHz, och de
 > fungerar inte i nätet här. 915 MHz är dessutom inte tillåtet i EU.
 
-Välj efter vad du ska göra:
+## Var ska radion vara?
 
-- **[En companion](companion/)**: radion du bär med dig och parar med appen i telefonen. Börja
-  här om du bara vill skicka meddelanden.
-- **[En repeater](repeater/)**: en radio som står still, högt upp, och för vidare trafiken så att
-  nätet når längre.
-- **[En antenn](antenn/)**: den del som betyder mest för hur långt en repeater når.
+{{< path kind="choices" label="Välj efter var radion ska vara" >}}
+{{< step icon="phone" title="I fickan" page="guider/hardvara-companion" cta="Välj en companion" >}}
+Radion du bär med dig och parar med appen. Börja här om du bara vill skicka meddelanden. Nästan
+vilket kort som helst duger; en färdig enhet har låda och batteri.
+{{< /step >}}
+{{< step icon="home" title="I fönstret" page="guider/hardvara-repeater" cta="Välj en repeater" >}}
+En repeater på nätström, som står still och för trafiken vidare. Ett ESP32-kort har wifi och kan
+då också rapportera till kartan som **observatör**.
+{{< /step >}}
+{{< step icon="sun" title="På taket med solpanel" page="guider/solnoder" page2="guider/hardvara-repeater" cta2="Välj en repeater" >}}
+En repeater på batteri och sol. Välj ett strömsnålt nRF52-kort, för där räknas varje milliampere.
+{{< /step >}}
+{{< step icon="mast" title="Antennen" page="guider/hardvara-antenn" >}}
+Den del som betyder mest för hur långt en repeater når.
+{{< /step >}}
+{{< /path >}}
 
 Priserna på sidorna är vad svenska butiker tog i november 2026, och de ändras. Står inget pris i
 kronor har vi inte sett modellen i en svensk butik. Vi tar inga provisioner och länkar till
@@ -42,31 +53,11 @@ amazon.se
   Säljaren är ofta en annan än Amazon.
 
 AliExpress
-: Ofta billigast, med längre leveranstid. Välj 868 MHz i varianten, och se att bilden och
-  beskrivningen säger samma sak. Moms tas ut vid köpet eller vid leveransen, och en retur är
-  krångligare än från en svensk butik.
+: Ofta billigast, med längre leveranstid. Välj 868 MHz i varianten. En retur är krångligare än
+  från en svensk butik.
 
 Tillverkarnas egna butiker
 : Seeed Studio, RAK, Heltec och LilyGO säljer direkt, ofta med frakt från Asien.
-
-## Radion
-
-Alla kort har en LoRa-radio. Det som skiljer dem är processorn:
-
-ESP32-kort
-: Till exempel Heltec V3/V4 och LilyGO T-Beam. Billiga, ofta med skärm, och med wifi, vilket behövs
-  för en **observatör**. Drar mer ström.
-
-nRF52-kort
-: Till exempel RAK WisBlock (RAK4631), Seeed XIAO nRF52840 med Wio-SX1262 och färdiga enheter som
-  Seeed T1000-E. Mycket strömsnåla, bra för batteri och sol. Inget wifi.
-
-Färdiga enheter
-: Med låda och batteri, bra som companion i fickan. Se [companions](companion/).
-
-> [!TIP] Companion eller repeater?
-> För en **companion** räcker nästan vilket kort som helst. För en **repeater** på batteri eller
-> sol, välj nRF52; för en repeater som också ska rapportera till kartan, välj ESP32 med wifi.
 
 ## Modellerna i jämförelse
 
@@ -98,7 +89,7 @@ kunnat läsa den.
 
 > [!NOTE]- ESP32 eller nRF52?
 > ESP32-korten har wifi, och det behövs för en observatör som skickar det den hör till kartan; se
-> [Kartan och observatörer](../visa-pa-kartan/). nRF52-korten saknar wifi men är byggda för låg
+> [MeshCore till MQTT och kartan](../visa-pa-kartan/). nRF52-korten saknar wifi men är byggda för låg
 > förbrukning, enligt tillverkarnas egna siffror: Heltec T114 drar cirka 11 µA i djupsömn och cirka
 > 9 mA aktiv med GPS och skärm avstängda [^t114], och RAK4631 2,0 µA i sömn [^rak]. Därför väljer
 > man nRF52 till en repeater på sol, där varje milliampere räknas; se [Solnoder](../solnoder/).

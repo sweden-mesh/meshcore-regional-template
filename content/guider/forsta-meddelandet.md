@@ -5,83 +5,83 @@ description: "Skicka ditt första meddelande i MeshCore: kontakter, direktmeddel
 weight: 22
 group: start
 date: 2026-11-16
-lastmod: 2026-11-18
+lastmod: 2026-12-27
 ---
 
-Skicka först en advert från appen, så att andra ser dig, och skriv sedan `test` i testkanalen eller
-ett direktmeddelande till en kontakt. Kommer inget svar är det oftast normalt, inte ett fel. Guiden
-förutsätter att radion är flashad, appen ansluten och radioinställningarna rätt (annars: [Kom igång
-med en companion](../companion/)).
+Skicka först en advert, så att andra ser dig. Skriv sedan `test` i testkanalen. Radion ska vara
+flashad, appen ansluten och radioinställningarna rätt (annars: [Kom igång med en
+companion](../companion/)).
 
-## 1. Skicka en advert
+{{< path-open label="Fem steg till ett meddelande som kommer fram" >}}
+
+{{< step-open icon="mast" title="Skicka en advert" id="1-skicka-en-advert" >}}
 
 En *advert* är ett kort paket där din radio säger att den finns, med namn och, om du vill,
-position. Andra ser dig först när de har hört din advert, och du ser dem först när du har hört
-deras. Skicka en från appen. Två sorter finns:
+position. Andra ser dig först när de har hört den.
 
 - **Nollhopp** (zero hop): hörs bara av dem som når din radio direkt.
-- **Flood**: förs vidare av repeatrarna och når hela nätet. Skicka den inte ofta: varje flood tar
-  sändningstid för alla.
+- **Flood**: förs vidare av repeatrarna och når hela nätet.
 
-Skicka en **flood-advert första gången radion startar, och varje gång du byter namn**. Andras
-kontaktlistor och kartan lär sig din radio, och dess nya namn, bara från en advert, och en
-nollhopps-advert når bara dem som hör dig direkt.
+Skicka en **flood-advert första gången radion startar, och varje gång du byter namn**. Inte
+oftare: varje flood tar sändningstid för alla.
 
-## 2. Kontakter
+{{< step-close >}}
 
-Noderna som din radio har hört hamnar i appens kontaktlista: repeatrar, room servers och andra
-companions. Listan växer av sig själv när fler adverts kommer in. Hörs ingen alls efter en
-stund: se [Jag hör inga repeatrar](../../felsokning/hor-inga-repeatrar/).
+{{< step-open icon="book" title="Se vilka du hör" id="2-kontakter" >}}
 
-## 3. Testa i testkanalen
+Noderna som din radio har hört hamnar i appens kontaktlista, och listan växer av sig själv. Hörs
+ingen alls efter en stund: [Jag hör inga repeatrar](../../felsokning/hor-inga-repeatrar/).
 
-Har regionen repeatrar med [auto-svar](../firmware-lou/), testa i regionens egen
-testkanal {{< testchannel >}}. Annars använder du den vanliga `#test`. Inte i chattkanalerna: där
-läser andra, och ett test avbryter samtalet som pågår där.
+{{< step-close >}}
 
-1. Lägg till kanalen i appen med namnet, inklusive `#`.
-2. Skriv `test` i testkanalen och skicka.
-3. Vänta. Repeatrar med [auto-svar](../firmware-lou/) svarar med vem som hörde dig och hur
-   starkt. Svaren kommer utspridda under några minuter, för att de inte ska krocka med varandra.
+{{< step-open icon="message" title="Testa i testkanalen" id="3-testa-i-testkanalen" >}}
 
-Skriv inte `test` igen medan du väntar. En repeater svarar samma avsändare högst en gång på några
-minuter, så ett nytt test direkt ger inga fler svar.
+1. Lägg till testkanalen {{< testchannel >}} i appen, med `#` först i namnet.
+2. Skriv `test` och skicka.
+3. Vänta några minuter, och skriv inte `test` igen under tiden.
+
+{{< diagram "test" >}}
+
+Repeatrar med [auto-svar](../firmware-lou/) svarar med vem som hörde dig och hur starkt. Har
+regionen inga sådana, använd den vanliga `#test`. Testa aldrig i chattkanalerna: där avbryter ett
+test samtalet.
 
 {{< channels >}}
 
-## 4. Direktmeddelande eller kanal
+{{< step-close >}}
+
+{{< step-open icon="phone" title="Skriv till någon" id="4-direktmeddelande-eller-kanal" >}}
 
 Direktmeddelande
-: Bara mottagaren kan läsa det. När mottagarens radio har tagit emot det skickar
-  den en kvittens, och appen visar att meddelandet kom fram. Kommer ingen kvittens försöker appen
-  igen, och kan till sist skicka det som flood.
+: Bara mottagaren kan läsa det. Appen visar en kvittens när det har kommit fram, och försöker
+  igen om ingen kommer.
 
 Kanal
-: Ingen kvittens: du vet inte vem som läste. Appen kan visa att en
-  repeater hörde ditt meddelande och sände det vidare, men inte hur långt det kom.
+: Ingen kvittens. Appen kan visa att en repeater sände ditt meddelande vidare, men inte hur långt
+  det kom.
 
-Det första svaret till en ny kontakt tar ofta längre tid. Radion vet inte vägen än, så
-meddelandet skickas som flood. När ett svar har kommit fram lär sig radiorna vägen, och nästa
-meddelande går direkt längs den.
+Det första meddelandet till en ny kontakt tar längre tid: radion vet inte vägen än och skickar det
+som flood. Efter första svaret går nästa direkt.
 
-## 5. När ingen svarar
+{{< step-close >}}
 
-Tystnad betyder sällan att något är fel. Oftast är det något av det här:
+{{< step-open icon="checklist" title="När ingen svarar" id="5-när-ingen-svarar" >}}
 
-- **Ingen var vaken.** Människor svarar inte i kanalen dygnet runt.
-- **Inget auto-svar inom räckhåll.** Bara repeatrar med auto-svar svarar på `test`, och alla
-  repeatrar har det inte. Har regionen inga, testa i den vanliga `#test`.
-- **Svaret kom inte tillbaka.** Du når kanske en repeater som inte når dig, eller tvärtom: se
-  [Jag hör andra, men de hör inte mig](../../felsokning/hor-andra-men-inte-mig/).
-- **Du skickade nyss.** Vänta några minuter innan du försöker igen.
+Tystnad betyder sällan att något är fel, och bevisar inte att meddelandet inte kom fram.
 
-Ett uteblivet svar bevisar inte att meddelandet inte kom fram. Det säger bara att inget svar har
-kommit tillbaka till dig.
+- Du skickade nyss: vänta några minuter.
+- Ingen repeater med auto-svar finns inom räckhåll: testa i den vanliga `#test`.
+- Du hör andra men får inga svar: [Jag hör andra, men de hör inte
+  mig](../../felsokning/hor-andra-men-inte-mig/).
+- Inget av det: [felsökningen](../../felsokning/) börjar med verktyg som letar felet åt dig.
+
+{{< step-close >}}
+
+{{< path-close >}}
 
 > [!TIP] Säg hej
 > När testet fungerar: skriv något i regionens chattkanal och berätta ungefär var du finns, en ort
-> eller ett område, aldrig en adress. Då ser andra att nätet når dit, och du hittar dem som bor
-> nära och de som vet var nätet behöver fler repeatrar.
+> eller ett område, aldrig en adress. Då ser andra att nätet når dit.
 
 ## Nästa steg
 

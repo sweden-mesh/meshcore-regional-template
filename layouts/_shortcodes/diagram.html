@@ -1,4 +1,4 @@
-{{- /* {{< diagram "region" >}}, "fresnel" or "observer" (CONTENT-SV-23): a drawing as inline SVG,
+{{- /* {{< diagram "region" >}}, "fresnel", "observer", "test", "roles", "channels", "wiring-xiao", "wiring-heltec" or "companion" (CONTENT-SV-23, UX-SV-41, UX-SV-44, UX-SV-47, UX-SV-48, UX-SV-49): a drawing as inline SVG,
   drawn 360 units wide so its text reads on a phone. Colours come from the theme's tokens (CSS
   .diagram), so it follows light and dark. role="img" with a title and description, and the same
   text as a visible caption. Texts in i18n (diagram_<name>_*). */ -}}
@@ -60,5 +60,122 @@
   {{- end }}
 </svg>
 <figcaption>{{ T "diagram_observer_caption" }}</figcaption>
+{{- else if eq $n "test" }}
+<svg role="img" viewBox="0 0 360 214" aria-labelledby="{{ $id }}-t {{ $id }}-d">
+  <title id="{{ $id }}-t">{{ T "diagram_test_title" }}</title>
+  <desc id="{{ $id }}-d">{{ T "diagram_test_caption" }}</desc>
+  <text class="dg-strong" x="20" y="18">{{ T "diagram_test_send" }}</text>
+  <circle class="dg-dot" cx="40" cy="58" r="6"/>
+  <path class="dg-arrow" d="M52 58H156"/><path class="dg-head" d="M150 52l8 6-8 6"/>
+  <path class="dg-arrow dg-thin" d="M184 58h46M260 58h46"/>
+  {{- range $i, $k := slice "A" "B" "C" }}
+  <circle class="dg-box dg-ok" cx="{{ add 172 (mul $i 76) }}" cy="58" r="10"/>
+  <text class="dg-note" x="{{ add 172 (mul $i 76) }}" y="88" text-anchor="middle">{{ $k }}</text>
+  {{- end }}
+  <text class="dg-note" x="40" y="88" text-anchor="middle">{{ T "diagram_test_you" }}</text>
+  <text class="dg-strong" x="20" y="128">{{ T "diagram_test_replies" }}</text>
+  <path class="dg-ground" d="M20 164H340"/>
+  {{- range $i, $k := slice "A" "C" "B" }}
+  <circle class="dg-dot" cx="{{ index (slice 86 178 296) $i }}" cy="164" r="5"/>
+  <text class="dg-note" x="{{ index (slice 86 178 296) $i }}" y="152" text-anchor="middle">{{ $k }}</text>
+  {{- end }}
+  <text class="dg-note" x="20" y="188">{{ T "diagram_test_now" }}</text>
+  <text class="dg-note" x="340" y="188" text-anchor="end">{{ T "diagram_test_later" }}</text>
+</svg>
+<figcaption>{{ T "diagram_test_caption" }}</figcaption>
+{{- else if eq $n "roles" }}
+<svg role="img" viewBox="0 0 360 236" aria-labelledby="{{ $id }}-t {{ $id }}-d">
+  <title id="{{ $id }}-t">{{ T "diagram_roles_title" }}</title>
+  <desc id="{{ $id }}-d">{{ T "diagram_roles_caption" }}</desc>
+  <rect class="dg-box" x="14" y="44" width="32" height="52" rx="5"/>
+  <text class="dg-note" x="30" y="34" text-anchor="middle">{{ T "diagram_roles_app" }}</text>
+  <path class="dg-arrow dg-thin" d="M46 70H106"/>
+  <text class="dg-note" x="80" y="90" text-anchor="middle">Bluetooth</text>
+  <circle class="dg-dot" cx="116" cy="70" r="8"/>
+  <text class="dg-strong" x="116" y="34" text-anchor="middle">{{ T "diagram_roles_companion" }}</text>
+  <path class="dg-arrow" d="M128 70H198"/><path class="dg-arrow" d="M226 70H294"/>
+  <text class="dg-note" x="163" y="90" text-anchor="middle">LoRa</text>
+  <text class="dg-note" x="260" y="90" text-anchor="middle">LoRa</text>
+  <circle class="dg-box dg-ok" cx="212" cy="70" r="10"/>
+  <text class="dg-strong" x="212" y="34" text-anchor="middle">{{ T "diagram_roles_repeater" }}</text>
+  <circle class="dg-box dg-ok" cx="308" cy="70" r="10"/>
+  <text class="dg-strong" x="308" y="34" text-anchor="middle">{{ T "diagram_roles_observer" }}</text>
+  <path class="dg-arrow" d="M212 82V122"/>
+  <rect class="dg-box" x="112" y="124" width="160" height="46" rx="6"/>
+  <text class="dg-strong" x="126" y="144">{{ T "diagram_roles_room" }}</text>
+  <text class="dg-note" x="126" y="161">{{ T "diagram_roles_room_note" }}</text>
+  <path class="dg-arrow dg-thin" d="M308 82V182"/>
+  <rect class="dg-box" x="186" y="184" width="160" height="46" rx="6"/>
+  <text class="dg-strong" x="200" y="204">{{ T "diagram_roles_map" }}</text>
+  <text class="dg-note" x="200" y="221">{{ T "diagram_roles_map_note" }}</text>
+</svg>
+<figcaption>{{ T "diagram_roles_caption" }}</figcaption>
+{{- else if eq $n "channels" }}
+<svg role="img" viewBox="0 0 360 248" aria-labelledby="{{ $id }}-t {{ $id }}-d">
+  <title id="{{ $id }}-t">{{ T "diagram_channels_title" }}</title>
+  <desc id="{{ $id }}-d">{{ T "diagram_channels_caption" }}</desc>
+  {{- range $i, $k := slice "public" "hashtag" "private" }}
+  {{- $y := add 8 (mul $i 80) }}
+  <rect class="dg-box{{ if eq $k "private" }} dg-ok{{ end }}" x="20" y="{{ $y }}" width="320" height="68" rx="6"/>
+  <text class="dg-strong" x="36" y="{{ add $y 22 }}">{{ T (print "diagram_channels_" $k) }}</text>
+  <text class="dg-note" x="36" y="{{ add $y 41 }}">{{ T (print "diagram_channels_" $k "_key") }}</text>
+  <text class="dg-note" x="36" y="{{ add $y 58 }}">{{ T (print "diagram_channels_" $k "_who") }}</text>
+  {{- end }}
+</svg>
+<figcaption>{{ T "diagram_channels_caption" }}</figcaption>
+{{- else if eq $n "companion" }}
+<svg role="img" viewBox="0 0 360 132" aria-labelledby="{{ $id }}-t {{ $id }}-d">
+  <title id="{{ $id }}-t">{{ T "diagram_companion_title" }}</title>
+  <desc id="{{ $id }}-d">{{ T "diagram_companion_caption" }} {{ T "diagram_companion_note" }}</desc>
+  <text class="dg-strong" x="40" y="30" text-anchor="middle">{{ T "diagram_companion_phone" }}</text>
+  <rect class="dg-box" x="26" y="44" width="28" height="50" rx="5"/>
+  <path class="dg-arrow dg-thin" d="M54 69H146"/>
+  <text class="dg-note" x="100" y="89" text-anchor="middle">Bluetooth</text>
+  <text class="dg-strong" x="176" y="30" text-anchor="middle">{{ T "diagram_companion_radio" }}</text>
+  <rect class="dg-box dg-ok" x="146" y="50" width="60" height="38" rx="5"/>
+  <path class="dg-mast" d="M176 50V40"/>
+  <path class="dg-arrow" d="M206 69H296"/>
+  <text class="dg-note" x="251" y="89" text-anchor="middle">LoRa</text>
+  <text class="dg-strong" x="312" y="30" text-anchor="middle">{{ T "diagram_companion_repeater" }}</text>
+  <circle class="dg-box dg-ok" cx="308" cy="69" r="11"/>
+  <text class="dg-note" x="20" y="122">{{ T "diagram_companion_note" }}</text>
+</svg>
+<figcaption>{{ T "diagram_companion_caption" }}</figcaption>
+{{- else if eq $n "wiring-xiao" }}
+<svg role="img" viewBox="0 0 360 216" aria-labelledby="{{ $id }}-t {{ $id }}-d">
+  <title id="{{ $id }}-t">{{ T "diagram_wiring_xiao_title" }}</title>
+  <desc id="{{ $id }}-d">{{ T "diagram_wiring_xiao_caption" }}</desc>
+  <path class="dg-mast" d="M44 66V22M34 22H54"/>
+  <text class="dg-note" x="64" y="30">{{ T "diagram_wiring_antenna" }}</text>
+  <rect class="dg-box" x="20" y="66" width="150" height="34" rx="4"/>
+  <text class="dg-strong" x="32" y="88">Wio-SX1262</text>
+  <rect class="dg-box dg-ok" x="20" y="104" width="150" height="34" rx="4"/>
+  <text class="dg-strong" x="32" y="126">XIAO nRF52840</text>
+  <path class="dg-arrow dg-thin" d="M170 121H214"/>
+  <text class="dg-note" x="222" y="126">USB-C</text>
+  <path class="dg-arrow" d="M60 138V172M120 138V172"/>
+  <text class="dg-note" x="68" y="160">+</text><text class="dg-note" x="128" y="160">−</text>
+  <text class="dg-note" x="184" y="160">{{ T "diagram_wiring_xiao_solder" }}</text>
+  <rect class="dg-box" x="20" y="172" width="150" height="34" rx="4"/>
+  <text class="dg-strong" x="32" y="194">{{ T "diagram_wiring_xiao_battery" }}</text>
+  <path class="dg-arrow dg-thin" d="M170 189H214"/>
+  <rect class="dg-box" x="214" y="172" width="132" height="34" rx="4"/>
+  <text class="dg-note" x="226" y="194">{{ T "diagram_wiring_xiao_sun" }}</text>
+</svg>
+<figcaption>{{ T "diagram_wiring_xiao_caption" }}</figcaption>
+{{- else if eq $n "wiring-heltec" }}
+<svg role="img" viewBox="0 0 360 136" aria-labelledby="{{ $id }}-t {{ $id }}-d">
+  <title id="{{ $id }}-t">{{ T "diagram_wiring_heltec_title" }}</title>
+  <desc id="{{ $id }}-d">{{ T "diagram_wiring_heltec_caption" }}</desc>
+  <path class="dg-mast" d="M44 66V22M34 22H54"/>
+  <text class="dg-note" x="64" y="30">{{ T "diagram_wiring_antenna" }}</text>
+  <rect class="dg-box dg-ok" x="20" y="66" width="150" height="40" rx="4"/>
+  <text class="dg-strong" x="32" y="91">Heltec V4</text>
+  <path class="dg-arrow" d="M170 86H214"/>
+  <rect class="dg-box" x="214" y="66" width="132" height="40" rx="4"/>
+  <text class="dg-strong" x="226" y="91">{{ T "diagram_wiring_heltec_power" }}</text>
+  <text class="dg-note" x="20" y="128">{{ T "diagram_wiring_heltec_note" }}</text>
+</svg>
+<figcaption>{{ T "diagram_wiring_heltec_caption" }}</figcaption>
 {{- else }}{{ errorf "diagram: unknown drawing %q in %s" $n .Position }}{{ end }}
 </figure>

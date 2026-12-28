@@ -69,7 +69,7 @@ this repository's `hugo.toml`.
 | `region.scope` | optional: overrides the scope from the list (`se` = take it from the list) |
 | `region.center`, `region.zoom` | where the map starts, `[lat, lng]` and zoom |
 | `region.borders` | optional, for a site without `beacon.url`: a Beacon base URL (e.g. `"https://beacon.meshat.se"`) from which the build fetches the borders of `region.iatas` and the repeaters' positions, for the wizards' maps (one small fingerprinted file, `region/pick.json`). A failed fetch warns once and the maps show no border. With `beacon.url` set, the wizards use the live Beacon and this is not used |
-| `firmware.picker`, `firmware.flasher` | where to get firmware (default the sweden-mesh firmware picker) and the web flasher (default meshcore.io/flasher); used by the landing page and the firmware guide |
+| `firmware.picker`, `firmware.flasher` | where to get firmware (default the sweden-mesh firmware picker) and the web flasher (default meshcore.io/flasher); used by the landing page and the firmware guide. A site with more than one language sets the picker's language per language, e.g. `[languages.en.params.firmware] picker = "https://sweden-mesh.github.io/firmware/?lang=en"`; without it every language opens the Swedish picker. |
 | `firmware.flash`, `firmware.flashIndex` | the site flasher (B-298), **off by default**: `flash = true` adds the page `/flasha/`, which flashes lou firmware over Web Serial (ESP32 with esptool-js, nRF52 by the bootloader's serial DFU), with the official-first box at the top, Update by default and New install behind a warning naming the identity key. Images and their sha256 come from `<flashIndex>fw/hosted.json` (the firmware page's workflow writes it; `flashIndex` default `https://fw.meshcoresverige.se/`, the R2 bucket). The firmware links on the landing page and under the channels then point to `/flasha/`. A site whose CSP has `connect-src` must list the `flashIndex` host there; neither site has one today. Turn it on only after the bench tests of both paths |
 | `naming.pattern`, `naming.example`, `naming.explain` | the region's suggested node names, shown in the naming guide; empty = general advice. The wizards take the name prefix from `pattern` (the part before `Plats`); without it, from the region's scope (`se-vgr` → `SE-VGR-`, `se05` → `SE05-`) |
 | `naming.place` | a well-known place in the region, the example in the wizards' place field ("en välkänd plats, till exempel Taberg"); empty = no example |
@@ -93,6 +93,7 @@ this repository's `hugo.toml`.
 | `contact.email` | optional: an e-mail address shown as "Kontakt" in the footer (a `mailto:` link) |
 | `channels` | a list of `{name, scope, purpose, note, autoreply}` (purpose and note take inline Markdown, e.g. `` `test` ``): the region's channels, shown on the landing page and by `{{</* channels */>}}`. `autoreply = true` adds a small line "Kräver auto-reply firmware" linking the firmware picker's auto-reply update (`params.firmware.picker`), for test channels in a region where few repeaters may run it yet. The old IATA test channel (`#test-<first iata>`) is named in the guides only when it is in this list |
 | `analytics.plausible`, `analytics.script`, `analytics.api` | optional cookieless Plausible: the site's `pa-<id>.js` script and the event endpoint, both served from the site's own origin through a proxy; never loaded on a `noindex` build |
+| `errorReports.on`, `errorReports.dsn`, `errorReports.release` | optional error reports to [Sentry](https://sentry.io): `on = true` and the project's public DSN. A report holds the kind of error, the script file with line and column, the page's address, the language and the release (default: the build's date), and never the error's text, what a visitor typed, the query or cookies (`assets/js/errors/report.js` says why). At most 3 per page view, only from the site's own https address, never on a `noindex` build. The `privacy` shortcode says it when it is on. Before you switch it on: turn off IP storage in the Sentry project, and add the Sentry host to `connect-src` if your site has one |
 
 ## Search engines
 
@@ -279,7 +280,10 @@ The criteria for 1.0 are in `V1.md`.
 
 Tags `vX.Y.Z` on `main`, described in `CHANGELOG.md`; the version rules are at the top of that
 file. To release: run `node scripts/lastmod.mjs` (the pages' dates, see [Search engines](#search-engines))
-and `node scripts/translation-status.mjs . --strict` (no outdated translation, see [Languages](#languages)),
+and `node scripts/translation-status.mjs . --strict` (no outdated translation, see [Languages](#languages)).
+When a page check, a template or a text it guards has changed, also run `scripts/check-faults.sh` (about 80 minutes for the
+whole list on two cores, or a part of it): it plants each fault in `tests/planted-faults.json` in a copy and names every one
+that no check notices. A new page check gets its fault there, in Swedish and in English where the page has both. Then
 update `CHANGELOG.md`, commit, `git tag -a vX.Y.Z -m "…"`, push the tag.
 
 ## Develop the template
@@ -320,7 +324,9 @@ Plain Markdown plus:
   print "Kontrollerad mot MeshCore 1.18 (november 2026)" beside the update date on guides and
   troubleshooting pages. Re-check them each quarter, with the prices on the hardware pages and the
   "Andra kartor" links, and grep the version to find stale pages.
-- Drawings: `{{</* diagram "region|fresnel|observer" */>}}`; IATA codes: `{{</* iata-table */>}}`.
+- A path of steps or choices with drawn icons: `{{</* path */>}}` with `{{</* step */>}}` inside; a whole guide
+  as stations: `{{</* path-open */>}}`, `{{</* step-open */>}}` … `{{</* step-close */>}}`, `{{</* path-close */>}}`.
+- Drawings: `{{</* diagram "region|fresnel|observer|test|roles|channels|wiring-xiao|wiring-heltec|companion" */>}}`; IATA codes: `{{</* iata-table */>}}`.
 
 `exampleSite/content/om-regionen.md` shows every component.
 

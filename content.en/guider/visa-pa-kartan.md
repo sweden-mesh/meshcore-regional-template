@@ -11,7 +11,7 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten; three ways with their own steps; the region's IATA and preset from the page parameters; the IATA table from the county files."
 date: 2026-11-12
-lastmod: 2026-12-22
+lastmod: 2026-12-28
 checkedFirmware: "1.19"
 checkedOn: 2026-12-22
 ---

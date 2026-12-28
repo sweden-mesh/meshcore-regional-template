@@ -1,0 +1,30 @@
+# Tools that help find a fault (UX-SV-36). One [[tool]] per tool, in the order they are shown.
+#   page   the tool's page on the site. A site that lacks the page (Konfigkollen exists on national
+#          sites only) shows nothing for that tool. Its title and description are the page's own.
+#   first  true for the one tool the troubleshooting start page puts first, as a button.
+#   helps  the fault pages (file names under content/felsokning/) on which the tool is offered.
+# A new tool needs one entry here and nothing else: layouts/_partials/ts-tools.html reads this file,
+# and scripts/check-ts-tools.mjs fails the build check when an entry names a fault page that
+# does not exist.
+
+[[tool]]
+page = "/wizard/konfigkoll"
+first = true
+helps = [
+  "adverts-nar-inte-langt", "bara-en-repeater", "cr-fel", "fel-tid", "hor-andra-men-inte-mig",
+  "hor-inga-repeatrar", "installningar-borta", "kort-rackvidd", "meddelanden-kommer-inte-fram",
+  "namnet-klipps", "observer-syns-inte", "region-home-forsvinner", "repeatern-sander-for-mycket",
+  "repeater-syns-inte-pa-kartan", "trafik-gar-inte-over-lansgransen",
+]
+
+[[tool]]
+page = "/wizard/solcell"
+helps = ["batteriet-tar-slut", "sol-dor-pa-vintern"]
+
+[[tool]]
+page = "/wizard/repeater-snabb"
+helps = ["installningar-borta"]
+
+[[tool]]
+page = "/wizard/companion-snabb"
+helps = ["installningar-borta"]
