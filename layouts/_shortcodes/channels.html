@@ -1,5 +1,9 @@
-{{- /* {{< channels >}}: the region's channels (params.channels; in national mode the county's) as a table. */ -}}
+{{- /* {{< channels >}}: the region's channels (params.channels; in national mode the county's) as a table.
+     Each table sits in the same wrapper as a Markdown table (render-table.html): a named region in the tab order,
+     so a keyboard can scroll it sideways on a phone (UX-SV-50). The county table's name ends in "your county":
+     a shared page of a national site shows both, and two regions may not share a name. */ -}}
 {{- with partial "channels-of.html" .Page -}}
+<div class="table-wrap" tabindex="0" role="region" aria-label="{{ T "table" }}: {{ T "ch_name" }}, {{ T "ch_scope" }}, {{ T "ch_purpose" }}">
 <table class="channels-table">
   <thead><tr><th>{{ T "ch_name" }}</th><th>{{ T "ch_scope" }}</th><th>{{ T "ch_purpose" }}</th></tr></thead>
   <tbody>
@@ -12,11 +16,13 @@
     {{- end }}
   </tbody>
 </table>
+</div>
 {{ partial "channel-autoreply.html" . }}
 {{- end -}}
 {{- /* National mode, shared pages: the chosen county's channels, filled by script (apply.js): its
      chat channels go before the test channel's row. */ -}}
 {{- if and site.Params.national (not (partial "lan-page.html" .Page)) }}
+<div class="table-wrap" tabindex="0" role="region" aria-label="{{ T "table" }}: {{ T "ch_name" }}, {{ T "ch_scope" }}, {{ T "ch_purpose" }}, {{ T "lan_n_name" }}">
 <table class="channels-table">
   <thead><tr><th>{{ T "ch_name" }}</th><th>{{ T "ch_scope" }}</th><th>{{ T "ch_purpose" }}</th></tr></thead>
   <tbody data-r-channels>
@@ -27,5 +33,6 @@
     </tr>
   </tbody>
 </table>
+</div>
 {{ partial "channel-autoreply.html" (slice (dict "autoreply" true)) }}
 {{- end -}}

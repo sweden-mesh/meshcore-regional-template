@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.130.1 — 2026-12-28
+
+- The channel table (`{{< channels >}}`) sits in the same wrapper as other tables: a named region in the tab order, so a keyboard can scroll it sideways on a phone (UX-SV-50). On a national site's shared pages the county table's name ends in "your county", so the two tables have different names. A regional site's channel table gets the wrapper too; its look is unchanged.
+
 ## v0.130.0 — 2026-12-28
 
 - "Set up a companion" has a drawing in the station "Connect the app" (UX-SV-49): `{{< diagram "companion" >}}`, the phone talks Bluetooth to your radio, the radio talks LoRa to a repeater.

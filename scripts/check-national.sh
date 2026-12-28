@@ -236,6 +236,16 @@ for q in guider/companion en/guides/companion; do
   n=$(echo "$page" | grep -o '<figure class="diagram diagram-companion">' | wc -l)
   if [ "$n" = 1 ]; then echo "ok   companion $q: the drawing is there once"; else echo "FAIL companion $q: $n companion drawings, expected 1"; fail=1; fi
 done
+# The channel tables (UX-SV-50): each sits in a named region in the tab order, so a keyboard can scroll it on a
+# phone, and the two on a shared page have different names (axe: scrollable-region-focusable, landmark-unique).
+for q in guider/kanaler en/guides/channels guider/companion en/guides/companion; do
+  page=$(tr '\n' ' ' < "$P/$q/index.html")
+  case $q in en/*) n1='Table: Channel, Region, Used for'; n2='Table: Channel, Region, Used for, your county';; *) n1='Tabell: Kanal, Region, Används till'; n2='Tabell: Kanal, Region, Används till, ditt län';; esac
+  t=$(echo "$page" | grep -o '<table class=channels-table>' | wc -l)
+  w1=$(echo "$page" | grep -o "<div class=table-wrap tabindex=0 role=region aria-label=\"$n1\"><table class=channels-table><thead><tr><th>[^<]*</th><th>[^<]*</th><th>[^<]*</th></tr></thead><tbody><tr>" | wc -l)
+  w2=$(echo "$page" | grep -o "<div class=table-wrap tabindex=0 role=region aria-label=\"$n2\"><table class=channels-table><thead><tr><th>[^<]*</th><th>[^<]*</th><th>[^<]*</th></tr></thead><tbody data-r-channels>" | wc -l)
+  if [ "$t" = 2 ] && [ "$w1" = 1 ] && [ "$w2" = 1 ]; then echo "ok   channel tables $q: both in a named, focusable region, with different names"; else echo "FAIL channel tables $q: $t tables, $w1 general and $w2 county in a named focusable region, expected 2, 1 and 1"; fail=1; fi
+done
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.
