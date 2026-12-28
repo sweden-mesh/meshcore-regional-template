@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.130.1 # the channel table in a focusable wrapper
+      COMPARE_BASE: v0.130.2 # one link, not two, in the companion step of Kom igang
     steps:
       - uses: actions/checkout@v4
         with:
