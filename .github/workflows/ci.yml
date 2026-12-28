@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.130.4 # the companion drawing description
+      COMPARE_BASE: v0.131.0 # the privacy page has a new date
     steps:
       - uses: actions/checkout@v4
         with:
