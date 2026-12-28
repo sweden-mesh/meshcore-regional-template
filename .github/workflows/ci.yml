@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.132.0 # the MQTT guide and the map script changed
+      COMPARE_BASE: v0.132.1 # the map script changed
     steps:
       - uses: actions/checkout@v4
         with:
