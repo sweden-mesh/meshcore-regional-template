@@ -136,3 +136,21 @@ test("the soft overview: stronger on the light basemap, the dark one unchanged (
   applyPick(map, ["a"], "light"); // a picked packet dims as before, whatever the theme
   assert.equal(paints["node-points.circle-opacity"][3], 0.12);
 });
+
+test("putBack: a packet pushed out of a full list takes the oldest one's place, and is never there twice", () => {
+  const r = new RecentPackets(3);
+  const add = (h, keep) => r.add({ packetHash: h, observation: { observerId: "o", heardAt: 1 } }, keep);
+  add("a"); const a = r.get("a");
+  for (const h of ["b", "c", "d"]) add(h);
+  assert.equal(r.get("a"), null);
+  r.putBack(a);
+  assert.deepEqual(r.items.map((p) => p.hash), ["d", "c", "a"]);
+  r.putBack(r.get("d")); // still in the list, and not the oldest: nothing moves
+  assert.deepEqual(r.items.map((p) => p.hash), ["d", "c", "a"]);
+  add("e", "a");
+  assert.deepEqual(r.items.map((p) => p.hash), ["e", "d", "a"]); // picked: the next one doesn't push it out again
+  const few = new RecentPackets(3);
+  few.add({ packetHash: "z" });
+  few.putBack(a);
+  assert.deepEqual(few.items.map((p) => p.hash), ["z", "a"]); // room left: nothing is dropped
+});

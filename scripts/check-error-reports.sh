@@ -9,9 +9,13 @@ build() { d=$1; shift; (cd exampleSite && env HUGO_PARAMS_ERRORREPORTS_ON=true H
 build on & A=$!
 build noindex HUGO_PARAMS_NOINDEX=true & B=$!
 wait "$A"; wait "$B"
-build off HUGO_PARAMS_ERRORREPORTS_ON= # a DSN alone switches nothing on
+build off HUGO_PARAMS_ERRORREPORTS_ON=false & A=$! # a DSN alone switches nothing on
+build nodsn HUGO_PARAMS_ERRORREPORTS_DSN= & B=$!
+wait "$A"; wait "$B"
+if build baddsn HUGO_PARAMS_ERRORREPORTS_DSN=https://abc@example.org/1 >/dev/null 2>&1; then echo "FAIL a DSN that can't be used is built without a word"; exit 1; fi
+(cd exampleNational && env HUGO_PARAMS_ERRORREPORTS_ON=true HUGO_PARAMS_ERRORREPORTS_DSN="$DSN" hugo --minify --panicOnWarning --quiet -d "$OUT/national")
 bad=0
-for d in exampleSite/public exampleNational/public "$OUT/noindex" "$OUT/off"; do
+for d in exampleSite/public exampleNational/public "$OUT/noindex" "$OUT/off" "$OUT/nodsn"; do
   m=$(grep -rl "<main" "$d" --include=*.html | wc -l)
   [ "$m" -gt 50 ] || { echo "FAIL $d has only $m pages"; bad=1; continue; }
   if grep -rlE 'data-error-reports|/js/errors/' "$d" --include=*.html | head -3 | grep .; then echo "FAIL error reports on a page in $d, and they are off there"; bad=1; fi
@@ -29,7 +33,10 @@ for f in $(find "$OUT/on" -name '*.html'); do
 done
 # the privacy page says it exactly when it is so, in the site's own language
 if ! grep -q 'id="\{0,1\}felrapporter' "$OUT/on/integritet/index.html"; then echo "FAIL reports are on and the privacy page doesn't say so"; bad=1; fi
-for d in exampleSite/public "$OUT/noindex" "$OUT/off"; do
+for p in integritet:felrapporter en/privacy:error-reports; do
+  if ! grep -q "id=\"\{0,1\}${p#*:}" "$OUT/national/${p%:*}/index.html"; then echo "FAIL reports are on and /${p%:*}/ on the national site doesn't say so"; bad=1; fi
+done
+for d in exampleSite/public "$OUT/noindex" "$OUT/off" "$OUT/nodsn"; do
   if grep -q 'sentry.io' "$d/integritet/index.html"; then echo "FAIL $d: the privacy page speaks of error reports, and they are off"; bad=1; fi
 done
 [ "$n" -gt 50 ] || { echo "FAIL only $n pages looked at"; bad=1; }

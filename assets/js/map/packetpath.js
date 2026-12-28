@@ -83,6 +83,13 @@ export class RecentPackets {
     return true;
   }
   get(hash) { return this.items.find((p) => p.hash === hash) || null; }
+  /** Puts back a packet that newer ones have pushed out, in the oldest one's place: its button may still be on the page,
+   *  since the list isn't redrawn under the visitor's pointer or focus. */
+  putBack(item) {
+    if (this.get(item.hash)) return;
+    if (this.items.length >= this.max) this.items.pop();
+    this.items.push(item);
+  }
 }
 
 const typeLabel = (type) => { const s = t(`pk_${type}`); return s === `pk_${type}` ? type : s; };

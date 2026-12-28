@@ -14,6 +14,12 @@ params with safe defaults. **Patch** = fixes and text.
 - A news page for lou-24.
 - A new guide, "MeshCore i Home Assistant", for MeshCore's own integration, in Swedish and English; the guide for lou repeaters has a new search title, and the two link to each other (CONTENT-SV-44b).
 
+## v0.132.1 — 2026-12-28
+
+- Map: every button in the list of recent packets works, also when newer packets have pushed its packet out while the list had focus. A packet's path that was closed while its channel was being looked up stays closed. A node that first came from another Beacon is no longer shown twice when ours hears it.
+- `errorReports.on = "false"` (text) no longer means on, and a DSN that can't be used stops the build. A `step` whose first link leads nowhere stops the build when it has a second one.
+- The checks for names, error reports and planted faults: a tsc that breaks is a failure, the English privacy page is read too.
+
 ## v0.132.0 — 2026-12-28
 
 - Map: a packet picked in the list of recent packets stays there until its path is closed; before, ten newer packets pushed it out.
