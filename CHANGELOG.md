@@ -4,6 +4,11 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.131.1 — 2026-12-28
+
+- Map: a live node update changes the map again, and so does the refresh after a lost connection. Closing a packet's path brings the rest of the map back to full strength and unmarks the packet in the list. All three stopped on a name that didn't exist where it was used.
+- `scripts/check-names.sh`: every name used in our scripts must exist where it is used (TypeScript 5.9.3 reads them).
+
 ## v0.131.0 — 2026-12-28
 
 - Optional error reports to Sentry, off by default (`params.errorReports`, README): the kind of error and its place in the site's own scripts, never the error's text or anything a visitor typed. One module of 1.6 kB compressed when on, nothing at all when off (B-398). The privacy page says so when they are on.

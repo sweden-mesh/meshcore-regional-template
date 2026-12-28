@@ -4,6 +4,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 node --test tests/*.test.mjs
+scripts/check-names.sh
 cd exampleSite
 rm -rf public
 hugo --gc --minify --panicOnWarning
