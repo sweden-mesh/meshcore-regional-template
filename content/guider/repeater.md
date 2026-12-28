@@ -156,7 +156,7 @@ Duty cycle begränsar hur stor del av tiden radion får sända. I bandet 869,4�
 869,618 MHz ligger, är kravet högst 10 procent av tiden, om radion inte använder LBT-teknik (lyssna
 innan den sänder). Det gäller i hela EU, i Sverige genom [PTSFS 2025:1](https://pts.se/contentassets/b05c8a7d01a64783aafc6a19e1b78590/ptsfs-2025-1-foreskrifter-om-undantag-fran-tillstandsplikt-for-anvandning-av-vissa-radiosandare.pdf) § 146.
 MeshCore räknar med 10 procent.
-Det gäller varje sändare, även en repeater. **10 är taket, inte ett mål: sätt den aldrig högre.**
+Det gäller varje sändare, även en repeater. **Sätt den aldrig högre än 10.**
 
 > [!NOTE]- Varför gränsen också skyddar nätet
 > Medan en repeater sänder kan grannarna som hör den inte sända själva, och sänder två samtidigt

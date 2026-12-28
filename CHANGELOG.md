@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.130.3 — 2026-12-28
+
+- "Set up a repeater": the duty cycle advice says it straight, "Never set it higher than 10." (the sprint's anti-AI-design review).
+
 ## v0.130.2 — 2026-12-28
 
 - A step (`{{< step >}}`) whose fallback page (`else`) is the same as its second way (`page2`) links it once (UX-SV-52). Seen on a regional site's "Kom igång", where the companion guide was linked twice.

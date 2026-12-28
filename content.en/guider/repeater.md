@@ -160,7 +160,7 @@ Duty cycle limits how much of the time the radio may transmit. In the 869.4–86
 (listen before talk). This applies across the EU, and in Sweden through the Swedish Post and Telecom
 Authority's (PTS) regulation [PTSFS 2025:1](https://pts.se/contentassets/b05c8a7d01a64783aafc6a19e1b78590/ptsfs-2025-1-foreskrifter-om-undantag-fran-tillstandsplikt-for-anvandning-av-vissa-radiosandare.pdf) § 146.
 MeshCore assumes 10 percent.
-It applies to every transmitter, including a repeater. **10 is the ceiling, not a target: never set it higher.**
+It applies to every transmitter, including a repeater. **Never set it higher than 10.**
 
 > [!NOTE]- Why the limit also protects the mesh
 > While a repeater transmits, the neighbors that hear it cannot transmit themselves, and if two
