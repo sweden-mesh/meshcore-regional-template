@@ -1,16 +1,19 @@
 ---
 title: "Se dina noders batteri i Home Assistant"
-seoTitle: "MeshCore-repeater i Home Assistant"
+seoTitle: "Lou-repeatrar i Home Assistant: batteri och drifttid"
 description: "Så får du batteri och status för dina egna repeatrar med lou-firmware in i Home Assistant, med integrationen meshcore-homeassistant."
 weight: 62
 group: repeater
 date: 2026-12-25
-lastmod: 2026-12-25
+lastmod: 2026-12-29
 ---
 
 Har du egna repeatrar med [lou-firmware](../firmware-lou/) kan Home Assistant visa batterispänning,
 drifttid och när de senast hördes. Varje nod blir en egen enhet, så du kan rita grafer och få en avisering
 när batteriet är lågt.
+
+Har repeatrarna vanlig firmware, eller vill du skicka meddelanden från Home Assistant? Då behöver du en egen radio:
+[MeshCore i Home Assistant](../meshcore-home-assistant/).
 
 ## Det här behöver du
 

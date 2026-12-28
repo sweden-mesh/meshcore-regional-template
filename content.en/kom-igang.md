@@ -86,7 +86,7 @@ An observer reports what it hears, so that the network shows on the map.
 {{< step icon="sliders" title="Look after the nodes from a distance" page="guider/firmware-lou" cta="Firmware lou with remote control" page2="guider/fjarradministration" >}}
 Change settings without climbing up to the repeater.
 {{< /step >}}
-{{< step icon="home" title="The battery in Home Assistant" page="guider/home-assistant" cta="Guide for Home Assistant" >}}
+{{< step icon="home" title="The battery in Home Assistant" page="guider/home-assistant" cta="Guide for Home Assistant" page2="guider/meshcore-home-assistant" >}}
 Get a warning before a node runs out.
 {{< /step >}}
 {{< /path >}}

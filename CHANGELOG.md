@@ -12,6 +12,7 @@ params with safe defaults. **Patch** = fixes and text.
 - The firmware comparison: lou-24 is lou's own column, and the one for lou-22 is gone.
 - The lou pages say lou-24 and where its files are, and the guide has "New in lou-24".
 - A news page for lou-24.
+- A new guide, "MeshCore i Home Assistant", for MeshCore's own integration, in Swedish and English; the guide for lou repeaters has a new search title, and the two link to each other (CONTENT-SV-44b).
 
 ## v0.132.0 — 2026-12-28
 

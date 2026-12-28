@@ -1,17 +1,20 @@
 ---
 title: "See your nodes' battery in Home Assistant"
-seoTitle: "MeshCore repeater in Home Assistant"
+seoTitle: "Lou repeaters in Home Assistant: battery and uptime"
 description: "How to get the battery and state of your own repeaters with lou firmware into Home Assistant, with the meshcore-homeassistant integration."
 url: /en/guides/home-assistant/
 weight: 62
 group: repeater
 date: 2026-12-25
-lastmod: 2026-12-25
+lastmod: 2026-12-29
 ---
 
 If you have repeaters of your own with [lou firmware](../firmware-lou/), Home Assistant can show their battery
 voltage, uptime and when they were last heard. Each node becomes a device, so you can draw graphs and get a
 notification when a battery is low.
+
+Do your repeaters run standard firmware, or do you want to send messages from Home Assistant? Then you need a radio of
+your own: [MeshCore in Home Assistant](../meshcore-home-assistant/).
 
 ## What you need
 

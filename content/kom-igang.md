@@ -85,7 +85,7 @@ En observatör rapporterar vad den hör, så att nätet syns på kartan.
 {{< step icon="sliders" title="Sköt noderna på distans" page="guider/firmware-lou" cta="Firmware lou med fjärrstyrning" page2="guider/fjarradministration" >}}
 Ändra inställningar utan att klättra upp till repeatern.
 {{< /step >}}
-{{< step icon="home" title="Batteriet i Home Assistant" page="guider/home-assistant" cta="Guide för Home Assistant" >}}
+{{< step icon="home" title="Batteriet i Home Assistant" page="guider/home-assistant" cta="Guide för Home Assistant" page2="guider/meshcore-home-assistant" >}}
 Få en varning innan en nod tar slut.
 {{< /step >}}
 {{< /path >}}
