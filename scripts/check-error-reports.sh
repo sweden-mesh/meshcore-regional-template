@@ -27,6 +27,11 @@ for f in $(find "$OUT/on" -name '*.html'); do
     echo "FAIL $f: error reports with its own address are not its first module"; bad=1
   fi
 done
+# the privacy page says it exactly when it is so, in the site's own language
+if ! grep -q 'id="\{0,1\}felrapporter' "$OUT/on/integritet/index.html"; then echo "FAIL reports are on and the privacy page doesn't say so"; bad=1; fi
+for d in exampleSite/public "$OUT/noindex" "$OUT/off"; do
+  if grep -q 'sentry.io' "$d/integritet/index.html"; then echo "FAIL $d: the privacy page speaks of error reports, and they are off"; bad=1; fi
+done
 [ "$n" -gt 50 ] || { echo "FAIL only $n pages looked at"; bad=1; }
 [ "$bad" = 0 ] && echo "ok   error reports: off by default, without on = true and on noindex, first module, with the page's own address, on $n pages when on"
 exit "$bad"

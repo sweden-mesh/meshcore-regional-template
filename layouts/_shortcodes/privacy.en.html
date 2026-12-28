@@ -14,6 +14,9 @@
   {{- else }}
   <li>We collect <strong>no visitor statistics</strong>.</li>
   {{- end }}
+  {{- with site.Params.errorReports }}{{ if and .on .dsn (not site.Params.noindex) }}
+  <li id="error-reports">If something goes wrong in the site's software, your browser sends an error report to <a href="https://sentry.io/privacy/" class="ext" target="_blank" rel="noopener">Sentry</a>, a service in the USA. It says what kind of error it was, where in our software it happened, which page you were on, the page's language, the day the site was built and when the error came. <strong>What you type or paste is never sent</strong>, nor are settings, passwords or keys. No cookies are used. Sentry sees your IP address when the report arrives, as with all web traffic, but is set not to store it. If nothing goes wrong, nothing is sent.</li>
+  {{- end }}{{ end }}
   <li>Fonts and the map's software are served by the site itself; nothing is loaded from Google or similar.</li>
 </ul>
 
