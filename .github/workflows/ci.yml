@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.130.3 # the duty cycle advice in Set up a repeater
+      COMPARE_BASE: v0.130.4 # the companion drawing description
     steps:
       - uses: actions/checkout@v4
         with:
