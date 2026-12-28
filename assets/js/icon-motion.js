@@ -10,7 +10,7 @@
 // Let go, every icon goes back to rest at twice the speed, by the shorter way. Focus counts only when
 // it is the keyboard's (:focus-visible): a click must not keep an icon moving.
 // Every movement eases in and out (main.css, "Header icons in motion").
-import { HOVER_ACTIONS, HOVER_PAUSE_MS, IDLE_ACTIONS, IDLE_MS, mayMove, nextDelay, pickAction } from "./icon-motion-core.js";
+import { HOVER_ACTIONS, HOVER_PAUSE_MS, IDLE_ACTIONS, IDLE_MS, mayMove, nextDelay, pickAction, settle } from "./icon-motion-core.js";
 
 const root = document.documentElement;
 const allowed = () => mayMove(root.dataset.motion, document.visibilityState);
@@ -25,18 +25,6 @@ function holding(el, on) {
   el.addEventListener("focusout", () => { focus = false; tell(); });
 }
 
-// Back to rest at twice the speed: each animation runs back to its start, or on to the end of the
-// round it is in, whichever is nearer (both are the resting pose); then `done`.
-function settle(anims, done) {
-  if (!anims.length) return done();
-  Promise.all(anims.map((a) => {
-    const d = a.effect.getComputedTiming().duration, t = (a.currentTime ?? 0) % d;
-    if (t < d / 2) { a.currentTime = t; a.playbackRate = -2; }
-    else { a.effect.updateTiming({ iterations: Math.floor((a.currentTime ?? 0) / d) + 1 }); a.playbackRate = 2; }
-    a.play();
-    return a.finished;
-  })).then(done, done);
-}
 // Held again while settling: carry on forward from where it is.
 function resume(anims, iterations) {
   for (const a of anims) { a.effect.updateTiming({ iterations }); a.playbackRate = 1; a.play(); }

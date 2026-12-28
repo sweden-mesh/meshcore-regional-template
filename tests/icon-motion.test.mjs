@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HOVER_ACTIONS, HOVER_PAUSE_MS, IDLE_ACTIONS, IDLE_MS, mayMove, nextDelay, pickAction } from '../assets/js/icon-motion-core.js';
+import { HOVER_ACTIONS, HOVER_PAUSE_MS, IDLE_ACTIONS, IDLE_MS, mayMove, nextDelay, pickAction, settle } from '../assets/js/icon-motion-core.js';
 
 test('the eye left alone moves once every 2 to 5 minutes; hovered every 3 to 6 seconds', () => {
   assert.equal(nextDelay(IDLE_MS, 0), 120000);
@@ -27,4 +27,35 @@ test('nothing moves with the page motion off (reduced motion or the stop button)
   assert.equal(mayMove('off', 'visible'), false);
   assert.equal(mayMove(undefined, 'visible'), false, 'no motion state yet: still');
   assert.equal(mayMove('on', 'hidden'), false);
+});
+
+// An animation as the browser has it: play() refuses to send an endless one backwards from its start.
+const moving = (currentTime, iterations = Infinity) => {
+  const did = [];
+  return {
+    did, currentTime, playbackRate: 1, finished: Promise.resolve(),
+    effect: { getComputedTiming: () => ({ duration: 1000 }), updateTiming: (t) => { iterations = t.iterations; did.push(`rounds ${iterations}`); } },
+    play() {
+      if (this.playbackRate < 0 && !(this.currentTime > 0) && iterations === Infinity) throw new Error('InvalidStateError');
+      did.push(`play ${this.playbackRate}`);
+    },
+    pause() { did.push('pause'); },
+  };
+};
+
+test('let go, an icon comes to rest: from its start at once, else back or on, whichever is nearer', async () => {
+  for (const [at, did] of [[0, ['pause']], [null, ['pause']], [3000, ['pause']], [300, ['play -2']], [2300, ['play -2']], [700, ['rounds 1', 'play 2']], [2700, ['rounds 3', 'play 2']]]) {
+    const a = moving(at);
+    await new Promise((done) => settle([a], done));
+    assert.deepEqual(a.did, did, `from ${at} ms`);
+  }
+});
+
+test('one icon at its start does not keep the others from coming to rest', async () => {
+  const [still, other] = [moving(0), moving(300)];
+  await new Promise((done) => settle([still, other], done));
+  assert.deepEqual([still.did, other.did], [['pause'], ['play -2']]);
+  let ended = 0;
+  settle([], () => ended++);
+  assert.equal(ended, 1, 'nothing moves: done at once');
 });
