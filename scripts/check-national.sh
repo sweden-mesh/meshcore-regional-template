@@ -92,7 +92,7 @@ for q in guider/flasha-firmware en/guides/flash-firmware; do
   n=$(grep -o '<p class=path-go><a href=[^>]*>[^<]*</a> <a href=[^>]* class=ext target=_blank rel=noopener>' "$P/$q/index.html" | wc -l); if [ "$n" = 4 ]; then echo "ok   flash $q: every choice links a guide and a flasher"; else echo "FAIL flash $q: $n choices link a guide and a flasher, expected 4"; fail=1; fi
 done
 check en/guides/flash-firmware/index.html '<p class=path-go><a href=/en/guides/companion/>Set up a companion</a>' "flash: English choices link English guides"
-if tr '\n' ' ' < "$P/guider/flasha-firmware/index.html" | grep -q '<h2 id=3-flasha class=path-title>.*<details.*<table>.*<h2 id=4-efter-flashningen' && tr '\n' ' ' < "$P/guider/flasha-firmware/index.html" | sed 's#</details>#\n#g' | grep -q '<details.*<table>'; then echo "ok   flash: the two-file table is folded away inside the flashing station"; else echo "FAIL flash: no folded two-file table in the flashing station"; fail=1; fi
+if tr '\n' ' ' < "$P/guider/flasha-firmware/index.html" | grep -o '<h2 id=3-flasha class=path-title>.*<h2 id=4-efter-flashningen' | sed 's#</details>#\n#g' | grep -q '<details.*<table>'; then echo "ok   flash: the two-file table is folded away inside the flashing station"; else echo "FAIL flash: no folded two-file table in the flashing station"; fail=1; fi
 if tr '\n' ' ' < "$P/guider/flasha-firmware/index.html" | grep -q '<h2 id=4-efter-flashningen class=path-title>.*<dl class=settings>.*</div></li></ol><h2 id=om-något-krånglar>'; then echo "ok   flash: the settings stand in the last station"; else echo "FAIL flash: the settings are not in the last station"; fail=1; fi
 # "Set up a companion" (UX-SV-42): seven stations; the anchors other pages link stay.
 for q in guider/companion en/guides/companion; do
@@ -101,7 +101,7 @@ for q in guider/companion en/guides/companion; do
   if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=6-skicka-en-advert-och-testa class=path-title>.*<table class=channels-table>.*<h2 id=7-testa-med-två-radior'; then echo "ok   companion $q: the channel table stands in the station that tests"; else echo "FAIL companion $q: no channel table in the station that tests"; fail=1; fi
   if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=3-ställ-in-radion class=path-title>.*<dl class=settings>.*href=/[a-z/]*wizard/[a-z-]*/.*<h3 id=väg-id-3-byte>'; then echo "ok   companion $q: the settings and the wizard link stand in the station that sets the radio up"; else echo "FAIL companion $q: settings or wizard link missing in the station that sets the radio up"; fail=1; fi
   if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=4-ge-radion-ett-namn class=path-title>.*<div class=namecheck .*<h2 id=5-position-eller-inte'; then echo "ok   companion $q: the name checker stands in the station that names the radio"; else echo "FAIL companion $q: no name checker in the station that names the radio"; fail=1; fi
-  if tr '\n' ' ' < "$P/$q/index.html" | grep -q '<h2 id=1-flasha-companion-firmware class=path-title>.*<details.*nytt-i-lou-22.*<h2 id=2-anslut-appen' && tr '\n' ' ' < "$P/$q/index.html" | sed 's#</details>#\n#g' | grep -q '<details.*nytt-i-lou-22'; then echo "ok   companion $q: the lou companion is folded away in the first station"; else echo "FAIL companion $q: no folded lou note in the first station"; fail=1; fi
+  if tr '\n' ' ' < "$P/$q/index.html" | grep -o '<h2 id=1-flasha-companion-firmware class=path-title>.*<h2 id=2-anslut-appen' | sed 's#</details>#\n#g' | grep -q '<details.*nytt-i-lou-22'; then echo "ok   companion $q: the lou companion is folded away in the first station"; else echo "FAIL companion $q: no folded lou note in the first station"; fail=1; fi
 done
 # "What is MeshCore" (UX-SV-44): a drawing of the roles, and what you need as drawn choices.
 for q in guider/vad-ar-meshcore en/guides/what-is-meshcore; do
@@ -307,7 +307,7 @@ for l in en sv; do
   m=$(echo "$all" | grep -c "^sweden-mesh.github.io/firmware/?lang=$l" || true); bad=$(echo "$all" | grep -vc "^sweden-mesh.github.io/firmware/?lang=$l" || true)
   if [ "$m" -ge 20 ] && [ "$bad" = 0 ]; then echo "ok   picker: all $m picker links on the $l pages name $l"; else echo "FAIL picker: $m picker links on the $l pages name $l (expected at least 20), $bad do not"; fail=1; fi
 done
-if tr '\n' ' ' < "$P/$E" | grep -q '<h2 id=3-flasha class=path-title>.*<details.*<table>.*<h2 id=4-efter-flashningen' && tr '\n' ' ' < "$P/$E" | sed 's#</details>#\n#g' | grep -q '<details.*<table>'; then echo "ok   English flash: the two-file table is folded away inside the station that flashes"; else echo "FAIL English flash: the two-file table is not folded away in the station that flashes"; fail=1; fi
+if tr '\n' ' ' < "$P/$E" | grep -o '<h2 id=3-flasha class=path-title>.*<h2 id=4-efter-flashningen' | sed 's#</details>#\n#g' | grep -q '<details.*<table>'; then echo "ok   English flash: the two-file table is folded away inside the station that flashes"; else echo "FAIL English flash: the two-file table is not folded away in the station that flashes"; fail=1; fi
 if tr '\n' ' ' < "$P/$E" | grep -q '<h2 id=4-efter-flashningen class=path-title>.*<dl class=settings>.*</div></li></ol><h2 id=om-något-krånglar>'; then echo "ok   English flash: the settings stand in the last station"; else echo "FAIL English flash: the settings are not in the last station"; fail=1; fi
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
@@ -488,4 +488,9 @@ if sed -n '/<footer/,/<\/footer>/p' "$P/index.html" | grep -q 'egen-regional-sid
 # Privacy (P8): the stored county is named; "inga kakor" is gone.
 check integritet/index.html 'Sidan använder <strong>en kaka</strong>, <code class=nobreak>lan</code>' "privacy: the county cookie and storage are named"
 if grep -q 'inga kakor</strong>' "$P/integritet/index.html"; then echo "FAIL privacy: still says no cookies"; fail=1; else echo "ok   privacy: no claim of no cookies"; fi
+# Every channel table on the site, whatever page it is on (county pages, the wizard, the card), sits in its named
+# region in the tab order, and there are tables in both languages.
+all=$(grep -rho '<table class=channels-table>' "$P" | wc -l); en=$(grep -rho '<table class=channels-table>' "$P/en" | wc -l)
+ok=$(grep -rho '<div class=table-wrap tabindex=0 role=region aria-label="[^"][^"]*"><table class=channels-table>' "$P" | wc -l)
+if [ "$all" = "$ok" ] && [ "$en" -ge 5 ] && [ "$all" -ge $((en + 5)) ]; then echo "ok   channel tables: all $all on the site ($en English) are in a named region a keyboard reaches"; else echo "FAIL channel tables: $ok of $all on the site are in a named focusable region ($en English)"; fail=1; fi
 exit $fail
