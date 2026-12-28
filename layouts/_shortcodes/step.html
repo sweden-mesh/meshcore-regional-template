@@ -7,6 +7,7 @@
   else   another page, used when the site lacks `page` (a tool only national sites have).
   page2, cta2  a second way, shown smaller. href2, cta2: the same for an outside address;
          href2="param:firmware.flasher" takes it from the site's params.
+  When `else` is used and is the same page as `page2`, the second link is left out: one page, one link.
   A step whose `page` and `else` the site both lacks is left out whole, with its text: it would lead
   nowhere. The text between the tags is Markdown. */ -}}
 {{- if not .Parent }}{{ errorf "step: used outside a path in %s" .Position }}{{ end -}}
@@ -29,7 +30,7 @@
     {{ .Inner | .Page.RenderString (dict "display" "block") }}
     {{- if $go }}
     <p class="path-go"><a href="{{ $go.RelPermalink }}">{{ .Get "cta" | default $go.LinkTitle }}</a>
-      {{- with .Get "page2" }}{{ with site.GetPage . }} <a href="{{ .RelPermalink }}">{{ $.Get "cta2" | default .LinkTitle }}</a>{{ end }}{{ end }}
+      {{- with .Get "page2" }}{{ with site.GetPage . }}{{ if ne .RelPermalink $go.RelPermalink }} <a href="{{ .RelPermalink }}">{{ $.Get "cta2" | default .LinkTitle }}</a>{{ end }}{{ end }}{{ end }}
       {{- with .Get "href2" }}{{ $h := . }}{{ if hasPrefix . "param:" }}{{ $k := split (strings.TrimPrefix "param:" .) "." }}{{ $h = index site.Params (index $k 0) (index $k 1) }}{{ end }} <a href="{{ $h }}" class="ext" target="_blank" rel="noopener">{{ $.Get "cta2" }}</a>{{ end }}</p>
     {{- end }}
   </div>

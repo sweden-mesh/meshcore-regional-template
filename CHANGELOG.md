@@ -4,6 +4,11 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.130.2 — 2026-12-28
+
+- A step (`{{< step >}}`) whose fallback page (`else`) is the same as its second way (`page2`) links it once (UX-SV-52). Seen on a regional site's "Kom igång", where the companion guide was linked twice.
+- The lou picker opens in the page's language when the site says so per language: `[languages.en.params.firmware] picker = "…/firmware/?lang=en"` (README, the parameter table). **A national site with English pages adds that line**; without it nothing changes.
+
 ## v0.130.1 — 2026-12-28
 
 - The channel table (`{{< channels >}}`) sits in the same wrapper as other tables: a named region in the tab order, so a keyboard can scroll it sideways on a phone (UX-SV-50). On a national site's shared pages the county table's name ends in "your county", so the two tables have different names. A regional site's channel table gets the wrapper too; its look is unchanged.
