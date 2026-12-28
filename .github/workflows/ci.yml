@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.130.0 # a drawing in Set up a companion
+      COMPARE_BASE: v0.130.1 # the channel table in a focusable wrapper
     steps:
       - uses: actions/checkout@v4
         with:
