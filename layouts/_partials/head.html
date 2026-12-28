@@ -71,6 +71,7 @@
        or a cascade, SEO-T2) keeps it out of the index but lets its links count. layouts/sitemap.xml
        leaves both out. */}}
 {{ if site.Params.noindex }}<meta name="robots" content="noindex, nofollow">{{ else if .Params.noindex }}<meta name="robots" content="noindex, follow">{{ end }}
+{{ partial "error-reports.html" . }}
 {{ partial "analytics.html" . }}
 {{ partial "hooks/head-end.html" . }}
 {{ partial "jsonld.html" . }}

@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## Unreleased
+
+- Optional error reports to Sentry, off by default (`params.errorReports`, README): the kind of error and its place in the site's own scripts, never the error's text or anything a visitor typed. One module of 1.6 kB compressed when on, nothing at all when off (B-398).
+
 ## v0.130.4 — 2026-12-28
 
 - The companion drawing's description for a screen reader now also says that the phone needs neither mobile data nor Wi-Fi (it stood only as text inside the drawing).

@@ -1,0 +1,32 @@
+#!/bin/sh
+# Error reports to Sentry (params.errorReports): off means no trace of them on any page, on means the first module on
+# every page, and never on a noindex build. Run after check.sh has built exampleSite and exampleNational.
+set -eu
+cd "$(dirname "$0")/.."
+OUT=$(mktemp -d); trap 'rm -rf "$OUT"' EXIT
+DSN="https://0123456789abcdef0123456789abcdef@o1.ingest.example.sentry.io/1"
+build() { d=$1; shift; (cd exampleSite && env HUGO_PARAMS_ERRORREPORTS_ON=true HUGO_PARAMS_ERRORREPORTS_DSN="$DSN" "$@" hugo --minify --panicOnWarning --quiet -d "$OUT/$d"); }
+build on & A=$!
+build noindex HUGO_PARAMS_NOINDEX=true & B=$!
+wait "$A"; wait "$B"
+build off HUGO_PARAMS_ERRORREPORTS_ON= # a DSN alone switches nothing on
+bad=0
+for d in exampleSite/public exampleNational/public "$OUT/noindex" "$OUT/off"; do
+  m=$(grep -rl "<main" "$d" --include=*.html | wc -l)
+  [ "$m" -gt 50 ] || { echo "FAIL $d has only $m pages"; bad=1; continue; }
+  if grep -rlE 'data-error-reports|/js/errors/' "$d" --include=*.html | head -3 | grep .; then echo "FAIL error reports on a page in $d, and they are off there"; bad=1; fi
+done
+n=0
+for f in $(find "$OUT/on" -name '*.html'); do
+  grep -q '<main' "$f" || continue   # a redirect has no page
+  n=$((n + 1))
+  first=$(grep -oE '<script[^>]*type="?module[^>]*>' "$f" | head -1)
+  page=$(grep -oE '<link rel="?canonical"? href="?[^"> ]+' "$f" | sed -E 's/.*href="?//')
+  case "$f" in */404.html) page=$(printf '%s' "$first" | grep -oE 'https?://[^/]*/404\.html');; esac   # it has no canonical
+  if [ -z "$page" ] || ! printf '%s' "$first" | tr -d '"' | grep -qF "data-error-reports=$DSN data-page=$page data-lang="; then
+    echo "FAIL $f: error reports with its own address are not its first module"; bad=1
+  fi
+done
+[ "$n" -gt 50 ] || { echo "FAIL only $n pages looked at"; bad=1; }
+[ "$bad" = 0 ] && echo "ok   error reports: off by default, without on = true and on noindex, first module, with the page's own address, on $n pages when on"
+exit "$bad"

@@ -1,0 +1,13 @@
+{{- /*
+  Optional error reports to Sentry (params.errorReports): the kind of error and the place in our own scripts, never the
+  error's text or anything a visitor typed (assets/js/errors/report.js says what and why). Off unless on = true and a
+  DSN is set, and never on a noindex (staging) build. The DSN is public by design. It is the first module on the page,
+  so that it hears faults in the ones after it.
+*/ -}}
+{{- with site.Params.errorReports -}}
+{{- if and .on .dsn (not site.Params.noindex) -}}
+{{- with resources.Get "js/errors/main.js" | js.Build (dict "minify" true "format" "esm" "target" "es2020") | fingerprint }}
+<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" data-error-reports="{{ site.Params.errorReports.dsn }}" data-page="{{ $.Permalink }}" data-lang="{{ site.Language.Name }}" data-release="{{ site.Params.errorReports.release | default (now.UTC.Format "2006-01-02") }}"></script>
+{{- end }}
+{{- end -}}
+{{- end -}}
