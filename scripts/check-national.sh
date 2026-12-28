@@ -484,6 +484,8 @@ check kalmar/fragor/index.html '"item":"https://national.example.org/kalmar/","n
 # Plausible (G23, Q6.5): the chosen county travels as the custom property lan.
 check kalmar/index.html '<a href=/guider/regioner/>MeshCore-regioner</a>' "county page: links to the region guide by its name"
 check en/kalmar/index.html '<a href=/en/guides/regions/>MeshCore regions</a>' "county page: the same in English"
+check guider/regioner/index.html '<li>Länens sidor: .*<a href=[^>]*/kalmar/>Kalmar</a>' "region guide: names the counties, linked (SEO-SV-58)"
+check en/guides/regions/index.html '<li>County pages: .*<a href=[^>]*/en/kalmar/>Kalmar</a>' "region guide: the same in English"
 check index.html 'plausible.init({endpoint:"/p/event",customProperties:function(){return{lan:document.documentElement.getAttribute("data-lan")||"se"}}})' "analytics: every event carries the county as lan"
 # The footer's link (G25): the county-data guide instead of "start a site for your region".
 check index.html '<a href=https://example.org/county-data class=ext target=_blank rel=noopener>Bidra med uppgifter om ditt län</a>' "footer: the county-data guide is linked"

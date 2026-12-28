@@ -12,7 +12,7 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten for the Swedish two-level model (se + the county's name, no municipal codes); region values from the site's settings; the tool replaced by ready-made commands."
 date: 2026-11-12
-lastmod: 2026-12-22
+lastmod: 2026-12-28
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -48,6 +48,8 @@ Each county decides its own name; where there is no decision, a measured or prop
 All the counties' names are in [meshcore-se-regioner](https://github.com/zombiefredrik/meshcore-se-regioner).
 We suggest the county's region as the base; some groups add a municipal region, such as `se0880` in
 Kalmar. See [Municipalities and offgrid](#kommuner-och-offgrid).
+
+{{< lan-links >}}
 
 > [!WARNING] `*` does not mean "everything"
 > `*` is traffic that has no region label, not a wildcard for all regions.

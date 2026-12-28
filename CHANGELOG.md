@@ -4,6 +4,11 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.133.0 — 2026-12-28
+
+- National mode: the region guide names every county and every area page, each linked to its page
+  (shortcode `lan-links`; prints nothing on a regional site).
+
 ## v0.132.2 — 2026-12-28
 
 - A header icon that the pointer only brushed comes to rest again; before, it went on moving (found by
