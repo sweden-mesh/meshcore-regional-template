@@ -1,4 +1,4 @@
-{{- /* {{< diagram "region" >}}, "fresnel", "observer", "test", "roles", "channels", "wiring-xiao" or "wiring-heltec" (CONTENT-SV-23, UX-SV-41, UX-SV-44, UX-SV-47, UX-SV-48): a drawing as inline SVG,
+{{- /* {{< diagram "region" >}}, "fresnel", "observer", "test", "roles", "channels", "wiring-xiao", "wiring-heltec" or "companion" (CONTENT-SV-23, UX-SV-41, UX-SV-44, UX-SV-47, UX-SV-48, UX-SV-49): a drawing as inline SVG,
   drawn 360 units wide so its text reads on a phone. Colours come from the theme's tokens (CSS
   .diagram), so it follows light and dark. role="img" with a title and description, and the same
   text as a visible caption. Texts in i18n (diagram_<name>_*). */ -}}
@@ -123,6 +123,24 @@
   {{- end }}
 </svg>
 <figcaption>{{ T "diagram_channels_caption" }}</figcaption>
+{{- else if eq $n "companion" }}
+<svg role="img" viewBox="0 0 360 132" aria-labelledby="{{ $id }}-t {{ $id }}-d">
+  <title id="{{ $id }}-t">{{ T "diagram_companion_title" }}</title>
+  <desc id="{{ $id }}-d">{{ T "diagram_companion_caption" }}</desc>
+  <text class="dg-strong" x="40" y="30" text-anchor="middle">{{ T "diagram_companion_phone" }}</text>
+  <rect class="dg-box" x="26" y="44" width="28" height="50" rx="5"/>
+  <path class="dg-arrow dg-thin" d="M54 69H146"/>
+  <text class="dg-note" x="100" y="89" text-anchor="middle">Bluetooth</text>
+  <text class="dg-strong" x="176" y="30" text-anchor="middle">{{ T "diagram_companion_radio" }}</text>
+  <rect class="dg-box dg-ok" x="146" y="50" width="60" height="38" rx="5"/>
+  <path class="dg-mast" d="M176 50V40"/>
+  <path class="dg-arrow" d="M206 69H296"/>
+  <text class="dg-note" x="251" y="89" text-anchor="middle">LoRa</text>
+  <text class="dg-strong" x="312" y="30" text-anchor="middle">{{ T "diagram_companion_repeater" }}</text>
+  <circle class="dg-box dg-ok" cx="308" cy="69" r="11"/>
+  <text class="dg-note" x="20" y="122">{{ T "diagram_companion_note" }}</text>
+</svg>
+<figcaption>{{ T "diagram_companion_caption" }}</figcaption>
 {{- else if eq $n "wiring-xiao" }}
 <svg role="img" viewBox="0 0 360 216" aria-labelledby="{{ $id }}-t {{ $id }}-d">
   <title id="{{ $id }}-t">{{ T "diagram_wiring_xiao_title" }}</title>

@@ -11,7 +11,7 @@ source:
   license: "CC BY 4.0"
   changes: "Rewritten and shortened; flashing moved to a guide of its own; the region's settings from the page parameters; privacy advice on position added."
 date: 2026-11-12
-lastmod: 2026-12-27
+lastmod: 2026-12-28
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -42,6 +42,8 @@ No radio yet? See [Get hardware](../skaffa-hardvara/).
 {{< step-close >}}
 
 {{< step-open icon="phone" title="Connect the app" id="2-anslut-appen" >}}
+
+{{< diagram "companion" >}}
 
 The MeshCore app is available for:
 

@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.130.0 — 2026-12-28
+
+- "Set up a companion" has a drawing in the station "Connect the app" (UX-SV-49): `{{< diagram "companion" >}}`, the phone talks Bluetooth to your radio, the radio talks LoRa to a repeater.
+
 ## v0.129.0 — 2026-12-28
 
 - "Build a repeater" has a wiring drawing per build (UX-SV-48): `{{< diagram "wiring-xiao" >}}` (antenna, radio module on the board, the battery's two poles soldered underneath, solar through a charger) and `{{< diagram "wiring-heltec" >}}` (antenna and USB power, nothing to solder). The first build's four steps are a `path` with a drawing each; a new icon `battery`. Every heading other pages link keeps its id.

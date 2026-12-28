@@ -1509,6 +1509,18 @@ other = "Private channel"
 other = "Key: random, you share it yourself"
 [diagram_channels_private_who]
 other = "Read by: only those who have the key"
+[diagram_companion_title]
+other = "How the phone, the radio and the mesh connect"
+[diagram_companion_caption]
+other = "The app on the phone talks to your radio over Bluetooth. The radio sends the message on over LoRa to a repeater, and from there out into the mesh."
+[diagram_companion_phone]
+other = "Phone"
+[diagram_companion_radio]
+other = "Your radio"
+[diagram_companion_repeater]
+other = "Repeater"
+[diagram_companion_note]
+other = "The phone needs neither mobile data nor Wi-Fi."
 [diagram_wiring_antenna]
 other = "Antenna for 868 MHz, first"
 [diagram_wiring_xiao_title]

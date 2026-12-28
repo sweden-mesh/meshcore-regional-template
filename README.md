@@ -322,7 +322,7 @@ Plain Markdown plus:
   "Andra kartor" links, and grep the version to find stale pages.
 - A path of steps or choices with drawn icons: `{{</* path */>}}` with `{{</* step */>}}` inside; a whole guide
   as stations: `{{</* path-open */>}}`, `{{</* step-open */>}}` … `{{</* step-close */>}}`, `{{</* path-close */>}}`.
-- Drawings: `{{</* diagram "region|fresnel|observer|test|roles|channels|wiring-xiao|wiring-heltec" */>}}`; IATA codes: `{{</* iata-table */>}}`.
+- Drawings: `{{</* diagram "region|fresnel|observer|test|roles|channels|wiring-xiao|wiring-heltec|companion" */>}}`; IATA codes: `{{</* iata-table */>}}`.
 
 `exampleSite/content/om-regionen.md` shows every component.
 

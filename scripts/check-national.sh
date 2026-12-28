@@ -221,6 +221,21 @@ for q in guider/bygg-en-repeater en/guides/build-a-repeater; do
   n=$(echo "$page" | grep -o '<figure class="diagram diagram-wiring-[a-z]*">' | wc -l)
   if [ "$n" = 2 ]; then echo "ok   build $q: two wiring drawings in all"; else echo "FAIL build $q: $n wiring drawings, expected 2"; fail=1; fi
 done
+# "Set up a companion" (UX-SV-49): the station "Connect the app" opens with the drawing of phone, radio and
+# repeater, with every label and its caption in the page's language.
+for q in guider/companion en/guides/companion; do
+  # The site puts soft hyphens in long Swedish words ("mobil-nät"); they are taken out before comparing.
+  page=$(tr '\n' ' ' < "$P/$q/index.html" | sed 's/\xc2\xad//g')
+  case $q in
+    en/*) lab='>Phone<|>Your radio<|>Repeater<|>Bluetooth<|>LoRa<|>The phone needs neither mobile data nor Wi-Fi.<|<figcaption>The app on the phone talks to your radio over Bluetooth. The radio sends the message on over LoRa to a repeater, and from there out into the mesh.</figcaption>';;
+    *)    lab='>Telefon<|>Din radio<|>Repeater<|>Bluetooth<|>LoRa<|>Telefonen behöver varken mobilnät eller wifi.<|<figcaption>Appen i telefonen talar med din radio över Bluetooth. Radion skickar meddelandet vidare över LoRa till en repeater, och därifrån ut i nätet.</figcaption>';;
+  esac
+  fig=$(echo "$page" | grep -o '<h2 id=2-anslut-appen class=path-title>[^<]*</h2><figure class="diagram diagram-companion">.*<h2 id=3-ställ-in-radion' | grep -o '<figure class="diagram diagram-companion">.*</figure>' || true)
+  miss=""; old=$IFS; IFS='|'; for c in $lab; do echo "$fig" | grep -qF "$c" || miss="$miss [$c]"; done; IFS=$old
+  if [ -n "$fig" ] && [ -z "$miss" ]; then echo "ok   companion $q: the station Connect the app opens with the drawing, every label and its caption"; else echo "FAIL companion $q: the drawing is not first in the station Connect the app, or lacks:$miss"; fail=1; fi
+  n=$(echo "$page" | grep -o '<figure class="diagram diagram-companion">' | wc -l)
+  if [ "$n" = 1 ]; then echo "ok   companion $q: the drawing is there once"; else echo "FAIL companion $q: $n companion drawings, expected 1"; fail=1; fi
+done
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
 check kalmar/index.html "<title>MeshCore i Kalmar – karta" "county page: its own title"
 # B-360: a page for an area that is not its own region, its aliases and params.redirects as 301s.

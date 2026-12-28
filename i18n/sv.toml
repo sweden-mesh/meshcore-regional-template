@@ -1506,6 +1506,18 @@ other = "Privat kanal"
 other = "Nyckel: slumpad, du delar den själv"
 [diagram_channels_private_who]
 other = "Läses av: bara de som har nyckeln"
+[diagram_companion_title]
+other = "Så hänger telefonen, radion och nätet ihop"
+[diagram_companion_caption]
+other = "Appen i telefonen talar med din radio över Bluetooth. Radion skickar meddelandet vidare över LoRa till en repeater, och därifrån ut i nätet."
+[diagram_companion_phone]
+other = "Telefon"
+[diagram_companion_radio]
+other = "Din radio"
+[diagram_companion_repeater]
+other = "Repeater"
+[diagram_companion_note]
+other = "Telefonen behöver varken mobilnät eller wifi."
 [diagram_wiring_antenna]
 other = "Antenn för 868 MHz, först"
 [diagram_wiring_xiao_title]
