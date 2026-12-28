@@ -382,7 +382,7 @@ div.hero-actions { overflow: clip; overflow-clip-margin: 4px; }
 .photo figcaption { margin-top: .35rem; font-size: .85rem; color: var(--muted); }
 .prose table { border-collapse: collapse; margin: 1rem 0; font-size: .95rem; }
 /* Markdown tables scroll in a wrapper (render-table.html) that the keyboard can reach; tables from
-   shortcodes (channels, solar files, the wizard's diff) still scroll themselves. */
+   shortcodes (solar files, the wizard's diff) still scroll themselves; the channel table has the wrapper too. */
 .prose table:not(.table-wrap > table) { width: 100%; display: block; overflow-x: auto; }
 .prose .table-wrap { display: flex; overflow-x: auto; margin: 1rem 0; }
 .prose .table-wrap > table { margin: 0; }

@@ -4,6 +4,11 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.130.4 — 2026-12-28
+
+- The companion drawing's description for a screen reader now also says that the phone needs neither mobile data nor Wi-Fi (it stood only as text inside the drawing).
+- Checks from the sprint's closing review: every command in "Set up a repeater" is matched as a command (the English password line passed on a sentence), the four guide drawings must have their name and description, the last station must close with the list, every picker link must name the page's language, six English counterparts, the two channel tables are told apart by their bodies.
+
 ## v0.130.3 — 2026-12-28
 
 - "Set up a repeater": the duty cycle advice says it straight, "Never set it higher than 10." (the sprint's anti-AI-design review).

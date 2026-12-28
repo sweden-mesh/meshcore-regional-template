@@ -126,7 +126,7 @@
 {{- else if eq $n "companion" }}
 <svg role="img" viewBox="0 0 360 132" aria-labelledby="{{ $id }}-t {{ $id }}-d">
   <title id="{{ $id }}-t">{{ T "diagram_companion_title" }}</title>
-  <desc id="{{ $id }}-d">{{ T "diagram_companion_caption" }}</desc>
+  <desc id="{{ $id }}-d">{{ T "diagram_companion_caption" }} {{ T "diagram_companion_note" }}</desc>
   <text class="dg-strong" x="40" y="30" text-anchor="middle">{{ T "diagram_companion_phone" }}</text>
   <rect class="dg-box" x="26" y="44" width="28" height="50" rx="5"/>
   <path class="dg-arrow dg-thin" d="M54 69H146"/>

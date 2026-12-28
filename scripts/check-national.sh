@@ -16,6 +16,8 @@ hugo --gc --minify --panicOnWarning >/dev/null
 P=public
 fail=0
 check() { if grep -q "$2" "$P/$1"; then echo "ok   $3"; else echo "FAIL $3"; fail=1; fi; }
+# named PAGE-AS-ONE-LINE NAME TITLE: the drawing NAME is there with TITLE as its name for a screen reader and a description.
+named() { echo "$1" | grep -q "<figure class=\"diagram diagram-$2\"><svg role=\"img\" viewBox=\"[^\"]*\" aria-labelledby=\"dg-$2-[0-9]*-t dg-$2-[0-9]*-d\"><title id=\"dg-$2-[0-9]*-t\">$3</title><desc id=\"dg-$2-[0-9]*-d\">[^<]"; }
 check index.html "<title>MeshCore i Sverige – karta" "strings: the front page's title names Sverige"
 check index.html "<h1>MeshCore i Sverige</h1>" "strings: the hero names Sverige"
 check guider/etikett/index.html "<title>Sändningstid är gemensam – MeshCore Sverige</title>" "strings: a guide's title ends in MeshCore Sverige"
@@ -51,6 +53,9 @@ for q in "guider/snabbstart-companion 4" "guider/snabbstart-forsta-meddelandet 4
   # that ends a list item inside a station; the last station's end is held by the open/close count below.)
   n=$(grep -o '</div></li><li class=path-step>' "$P/$1/index.html" | wc -l)
   if [ "$n" = "$(($2 - 1))" ]; then echo "ok   quick start $1: every station is closed before the next opens"; else echo "FAIL quick start $1: $n stations closed before the next, expected $(($2 - 1))"; fail=1; fi
+  # The last station and the list end together, right before what follows the list (a heading, or the tip on "First message").
+  n=$(tr '\n' ' ' < "$P/$1/index.html" | grep -o '</div></li></ol><\(h2 id=\|div class="alert alert-tip"\)' | wc -l)
+  if [ "$n" = 1 ]; then echo "ok   quick start $1: the last station closes with the list"; else echo "FAIL quick start $1: the last station and the list do not close together ($n places)"; fail=1; fi
 done
 check guider/snabbstart-companion/index.html '<ol class="path path-steps path-guide" aria-label="Fyra steg till en companion"><li class=path-step>' "quick start: the list opens with its label"
 check guider/snabbstart-companion/index.html '<h2 id=2-flasha-companion-firmware class=path-title>Flasha companion-firmware</h2>' "quick start: a station keeps the heading's old id"
@@ -67,7 +72,7 @@ if tr '\n' ' ' < "$P/guider/forsta-meddelandet/index.html" | grep -q '<h2 id=3-t
 check en/guides/first-message/index.html '<title id="dg-test-[0-9]*-t">A test and the replies to it</title>' "first message: the drawing's title in English"
 check en/guides/first-message/index.html '<h2 id=3-testa-i-testkanalen class=path-title>Test in the test channel</h2>' "first message: the English station keeps the shared id"
 n=$(grep -o '<circle class="dg-box dg-ok" cx="[0-9]*" cy="58"' "$P/guider/forsta-meddelandet/index.html" | wc -l); if [ "$n" = 3 ]; then echo "ok   first message: three repeaters in the drawing"; else echo "FAIL first message: $n repeaters in the drawing, expected 3"; fail=1; fi
-if tr '\n' ' ' < "$P/guider/forsta-meddelandet/index.html" | grep -q '<h2 id=3-testa-i-testkanalen class=path-title>.*<table.*<h2 id=4-direktmeddelande-eller-kanal'; then echo "ok   first message: the channel table stands in the station that tests"; else echo "FAIL first message: no channel table in the station that tests"; fail=1; fi
+if tr '\n' ' ' < "$P/guider/forsta-meddelandet/index.html" | grep -q '<h2 id=3-testa-i-testkanalen class=path-title>.*<table class=channels-table>.*<h2 id=4-direktmeddelande-eller-kanal'; then echo "ok   first message: the channel table stands in the station that tests"; else echo "FAIL first message: no channel table in the station that tests"; fail=1; fi
 n=$(grep -o '<circle class="dg-dot" cx="[0-9]*" cy="164"' "$P/guider/forsta-meddelandet/index.html" | wc -l); if [ "$n" = 3 ]; then echo "ok   first message: three replies on the time line"; else echo "FAIL first message: $n replies on the time line, expected 3"; fail=1; fi
 check guider/forsta-meddelandet/index.html 'Inget av det: <a href=../../felsokning/>felsökningen</a>' "first message: no answer leads to troubleshooting"
 # "Flash firmware" (UX-SV-43): four choices of firmware, then three stations.
@@ -167,11 +172,13 @@ check en/guides/channels/index.html '>Private channel</text><text class="dg-note
 check en/guides/channels/index.html '<figcaption>Anyone can read Public, anyone who knows the name can read a hashtag channel' "channels: the English caption"
 # Whole-guide stations: every opened station and path is closed again (the shortcodes cannot see a
 # forgotten close themselves; the page would then keep the rest of its text inside the last station).
+files=0; open=0
 for f in $(grep -rl 'path-open\|step-open' ../content ../content.en); do
+  files=$((files + 1))
   a=$(grep -o '{{< path-open' "$f" | wc -l); b=$(grep -o '{{< path-close' "$f" | wc -l); c=$(grep -o '{{< step-open' "$f" | wc -l); d=$(grep -o '{{< step-close' "$f" | wc -l)
-  if [ "$a" = "$b" ] && [ "$c" = "$d" ] && [ "$a" -ge 1 ]; then :; else echo "FAIL stations $f: $a paths opened and $b closed, $c stations opened and $d closed"; fail=1; fi
+  if [ "$a" = "$b" ] && [ "$c" = "$d" ] && [ "$a" -ge 1 ]; then :; else echo "FAIL stations $f: $a paths opened and $b closed, $c stations opened and $d closed"; fail=1; open=1; fi
 done
-echo "ok   stations: checked that every opened path and station is closed"
+if [ "$files" -ge 6 ] && [ "$open" = 0 ]; then echo "ok   stations: every opened path and station is closed in $files files"; else echo "FAIL stations: $files files with stations (expected at least 6), or one left open"; fail=1; fi
 # "Set up a repeater" (UX-SV-46): seven stations; the headings other pages link stay and stay outside the
 # folded blocks, so a link lands on something visible; each setting's command and advice stay visible.
 for q in guider/repeater en/guides/repeater; do
@@ -180,9 +187,11 @@ for q in guider/repeater en/guides/repeater; do
   if [ -z "$miss" ]; then echo "ok   repeater $q: the six headings other pages link are there"; else echo "FAIL repeater $q: linked headings missing:$miss"; fail=1; fi
   if echo "$page" | sed 's#</details>#\n#g' | grep -q '<details class="alert.*<h[23] id='; then echo "FAIL repeater $q: a heading is inside a folded block"; fail=1; else echo "ok   repeater $q: no heading inside a folded block"; fi
   if echo "$page" | grep -q '<h2 id=1-välj-plats class=path-title>.*<figure class="diagram diagram-fresnel">.*<h2 id=2-flasha-repeater-firmware'; then echo "ok   repeater $q: the line-of-sight drawing is in the first station"; else echo "FAIL repeater $q: no line-of-sight drawing in the first station"; fail=1; fi
+  case $q in en/*) t='The Fresnel zone between two antennas';; *) t='Fresnelzonen mellan två antenner';; esac
+  if named "$page" fresnel "$t"; then echo "ok   repeater $q: the line-of-sight drawing has its name for a screen reader"; else echo "FAIL repeater $q: the line-of-sight drawing has no name for a screen reader"; fail=1; fi
   # The settings station with its folded blocks cut away: what a reader sees without opening anything.
   seen=$(echo "$page" | grep -o '<h2 id=3-ställ-in-med-kommandon.*<h2 id=4-finjustera' | sed 's#</details>#\n#g' | sed 's#<details class="alert.*##' || true)
-  miss=""; for c in 'set dutycycle 10' 'set path.hash.mode 2' 'set loop.detect moderate' 'set radio.rxgain on' 'password '; do echo "$seen" | grep -q "$c" || miss="$miss [$c]"; done
+  miss=""; for c in 'set radio ' 'set tx ' 'set name ' 'set lat ' 'set lon ' 'set owner.info ' 'password ' 'region save' 'set dutycycle 10' 'set path.hash.mode 2' 'set loop.detect moderate' 'set radio.rxgain on'; do echo "$seen" | grep -qF "<span class=cl>$c" || miss="$miss [$c]"; done
   if [ -z "$miss" ]; then echo "ok   repeater $q: every setting's command is visible"; else echo "FAIL repeater $q: commands not visible:$miss"; fail=1; fi
   case $q in en/*) adv='<strong>Use 3 bytes.</strong>|<strong>Use <code class=nobreak>moderate</code>.</strong>|<strong>Turn it on.</strong>';; *) adv='<strong>Använd 3 byte.</strong>|<strong>Använd <code class=nobreak>moderate</code>.</strong>|<strong>Slå på den.</strong>';; esac
   miss=""; old=$IFS; IFS='|'; for c in $adv; do echo "$seen" | grep -qF "$c" || miss="$miss [$c]"; done; IFS=$old
@@ -215,7 +224,9 @@ for q in guider/bygg-en-repeater en/guides/build-a-repeater; do
   fig=$(echo "$one" | grep -o '<figure class="diagram diagram-wiring-xiao">.*</figure>' || true)
   miss=""; old=$IFS; IFS='|'; for c in "$ant" '>Wio-SX1262<' '>XIAO nRF52840<' '>USB-C<' '>+<' '>−<' $lab1; do echo "$fig" | grep -qF "$c" || miss="$miss [$c]"; done; IFS=$old
   if [ -n "$fig" ] && [ -z "$miss" ]; then echo "ok   build $q: build 1 has its wiring drawing, every label and its caption"; else echo "FAIL build $q: build 1's wiring drawing lacks:$miss"; fail=1; fi
-  if echo "$one" | grep -q '</figure><ol class="path path-steps" aria-label='; then echo "ok   build $q: the steps follow the drawing"; else echo "FAIL build $q: no steps right after build 1's drawing"; fail=1; fi
+  case $q in en/*) t1='How build 1 is wired'; t2='How build 2 is wired'; steps='Build in four steps';; *) t1='Så kopplas bygge 1'; t2='Så kopplas bygge 2'; steps='Bygg i fyra steg';; esac
+  if named "$one" wiring-xiao "$t1" && named "$two" wiring-heltec "$t2"; then echo "ok   build $q: both wiring drawings have their names for a screen reader"; else echo "FAIL build $q: a wiring drawing has no name for a screen reader"; fail=1; fi
+  if echo "$one" | grep -q "</figure><ol class=\"path path-steps\" aria-label=\"$steps\"><li class=path-step>"; then echo "ok   build $q: the steps follow the drawing"; else echo "FAIL build $q: no steps right after build 1's drawing"; fail=1; fi
   n=$(echo "$one" | grep -o '<li class=path-step><span class=path-icon><svg[^>]*><path d="[^"]*"/></svg></span><div class=path-body><h3 class=path-title id=[^ >]*>' | wc -l)
   d=$(echo "$one" | grep -o '<span class=path-icon><svg[^>]*><path d="[^"]*"' | sort -u | wc -l)
   if [ "$n" = 4 ] && [ "$d" = 4 ]; then echo "ok   build $q: four steps, each with its own drawing and heading"; else echo "FAIL build $q: $n steps with $d different drawings, expected 4 and 4"; fail=1; fi
@@ -238,6 +249,8 @@ for q in guider/companion en/guides/companion; do
   fig=$(echo "$page" | grep -o '<h2 id=2-anslut-appen class=path-title>[^<]*</h2><figure class="diagram diagram-companion">.*<h2 id=3-ställ-in-radion' | grep -o '<figure class="diagram diagram-companion">.*</figure>' || true)
   miss=""; old=$IFS; IFS='|'; for c in $lab; do echo "$fig" | grep -qF "$c" || miss="$miss [$c]"; done; IFS=$old
   if [ -n "$fig" ] && [ -z "$miss" ]; then echo "ok   companion $q: the station Connect the app opens with the drawing, every label and its caption"; else echo "FAIL companion $q: the drawing is not first in the station Connect the app, or lacks:$miss"; fail=1; fi
+  case $q in en/*) t='How the phone, the radio and the mesh connect';; *) t='Så hänger telefonen, radion och nätet ihop';; esac
+  if named "$page" companion "$t"; then echo "ok   companion $q: the drawing has its name for a screen reader"; else echo "FAIL companion $q: the drawing has no name for a screen reader"; fail=1; fi
   n=$(echo "$page" | grep -o '<figure class="diagram diagram-companion">' | wc -l)
   if [ "$n" = 1 ]; then echo "ok   companion $q: the drawing is there once"; else echo "FAIL companion $q: $n companion drawings, expected 1"; fail=1; fi
 done
@@ -247,13 +260,19 @@ for q in guider/kanaler en/guides/channels guider/companion en/guides/companion 
   page=$(tr '\n' ' ' < "$P/$q/index.html")
   case $q in en/*) n1='Table: Channel, Region, Used for'; n2='Table: Channel, Region, Used for, your county';; *) n1='Tabell: Kanal, Region, Används till'; n2='Tabell: Kanal, Region, Används till, ditt län';; esac
   t=$(echo "$page" | grep -o '<table class=channels-table>' | wc -l)
-  w1=$(echo "$page" | grep -o "<div class=table-wrap tabindex=0 role=region aria-label=\"$n1\"><table class=channels-table><thead><tr><th>" | wc -l)
-  w2=$(echo "$page" | grep -o "<div class=table-wrap tabindex=0 role=region aria-label=\"$n2\"><table class=channels-table><thead><tr><th>" | wc -l)
+  w1=$(echo "$page" | grep -o "<div class=table-wrap tabindex=0 role=region aria-label=\"$n1\"><table class=channels-table><thead><tr>\(<th>\(<a class=gloss [^>]*>\)\?[^<]*\(</a>\)\?</th>\)*</tr></thead><tbody>" | wc -l)
+  w2=$(echo "$page" | grep -o "<div class=table-wrap tabindex=0 role=region aria-label=\"$n2\"><table class=channels-table><thead><tr>\(<th>\(<a class=gloss [^>]*>\)\?[^<]*\(</a>\)\?</th>\)*</tr></thead><tbody data-r-channels>" | wc -l)
   if [ "$t" = 2 ] && [ "$w1" = 1 ] && [ "$w2" = 1 ]; then echo "ok   channel tables $q: both in a named, focusable region, with different names"; else echo "FAIL channel tables $q: $t tables, $w1 general and $w2 county in a named focusable region, expected 2, 1 and 1"; fail=1; fi
 done
 # The English counterparts of checks above that look at the Swedish page only (UX-SV-51). The ids are the same in
 # both languages unless a page sets its own; the words are the English page's.
 E=en/get-started/index.html
+check $E '<ol class="path path-overview" aria-label="The way from beginner to expert"><li class=path-step>' "English path: the overview is an ordered list with its label"
+check $E '<p class=path-title><a href=#bygg-natet>Build the network</a></p>' "English path: an overview station's title links its part of the page"
+check $E '<h3 class=path-title id=get-a-radio>Get a radio</h3><p class=path-meta>From a few hundred kronor</p>' "English path: a step has its heading, its id and its fact"
+check en/guides/get-hardware/index.html '<a href=/en/guides/solar-nodes/>[^<]*</a> <a href=/en/guides/get-hardware/repeater/>Choose a repeater</a>' "English hardware: the roof choice leads to solar nodes and to the repeaters"
+check en/guides/get-hardware/index.html '<a href=/en/guides/get-hardware/antenna/>' "English hardware: the antenna choice leads to the antennas"
+check en/guides/what-is-meshcore/index.html '<a href=/en/guides/get-hardware/>Get hardware</a>' "English what-is: the radio choice links the hardware guide"
 check $E '<ul class="path path-choices" aria-label="Ways to build the network">' "English path: choices are an unordered list"
 check $E '<p class=path-go><a href=/en/wizard/companion-snabb/>[^<]*</a> <a href=/en/guides/companion/>Set up a MeshCore companion</a></p>' "English path: a step links its tool first and a second way"
 check $E '<a href=https://flasher.meshcore.io class=ext target=_blank rel=noopener>Open the web flasher</a>' "English path: an outside address taken from the site's params"
@@ -272,7 +291,7 @@ check $E '<path d="M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4"/></svg></span><div c
 E=en/guides/first-message/index.html
 if tr '\n' ' ' < "$P/$E" | grep -q '<h2 id=3-testa-i-testkanalen class=path-title>.*diagram-test.*<h2 id=4-direktmeddelande-eller-kanal'; then echo "ok   English first message: the drawing stands in the station that tests"; else echo "FAIL English first message: the drawing is not in the station that tests"; fail=1; fi
 n=$(grep -o '<circle class="dg-box dg-ok" cx="[0-9]*" cy="58"' "$P/$E" | wc -l); if [ "$n" = 3 ]; then echo "ok   English first message: three repeaters in the drawing"; else echo "FAIL English first message: $n repeaters in the drawing, expected 3"; fail=1; fi
-if tr '\n' ' ' < "$P/$E" | grep -q '<h2 id=3-testa-i-testkanalen class=path-title>.*<table.*<h2 id=4-direktmeddelande-eller-kanal'; then echo "ok   English first message: the channel table stands in the station that tests"; else echo "FAIL English first message: no channel table in the station that tests"; fail=1; fi
+if tr '\n' ' ' < "$P/$E" | grep -q '<h2 id=3-testa-i-testkanalen class=path-title>.*<table class=channels-table>.*<h2 id=4-direktmeddelande-eller-kanal'; then echo "ok   English first message: the channel table stands in the station that tests"; else echo "FAIL English first message: no channel table in the station that tests"; fail=1; fi
 n=$(grep -o '<circle class="dg-dot" cx="[0-9]*" cy="164"' "$P/$E" | wc -l); if [ "$n" = 3 ]; then echo "ok   English first message: three replies on the time line"; else echo "FAIL English first message: $n replies on the time line, expected 3"; fail=1; fi
 check $E 'None of these: <a href=/en/troubleshooting/>troubleshooting</a>' "English first message: no answer leads to troubleshooting"
 E=en/guides/flash-firmware/index.html
@@ -282,7 +301,12 @@ check $E '<a href=https://observer.gessaman.com/ class=ext target=_blank rel=noo
 check $E '<a href="https://sweden-mesh.github.io/firmware/?lang=en" class=ext target=_blank rel=noopener>Open the lou picker</a>' "English flash: the lou choice links the lou picker in English"
 n=$(grep -rl 'sweden-mesh.github.io/firmware/?lang=sv' "$P/en" | wc -l); if [ "$n" = 0 ]; then echo "ok   picker: no English page links the Swedish picker"; else echo "FAIL picker: $n English pages link the Swedish picker"; fail=1; fi
 n=$(grep -rl 'sweden-mesh.github.io/firmware/?lang=en' "$P" | grep -v "^$P/en/" | wc -l); if [ "$n" = 0 ]; then echo "ok   picker: no Swedish page links the English picker"; else echo "FAIL picker: $n Swedish pages link the English picker"; fail=1; fi
-m=$(grep -rl 'sweden-mesh.github.io/firmware/?lang=en' "$P/en" | wc -l); if [ "$m" -ge 5 ]; then echo "ok   picker: $m English pages link the English picker"; else echo "FAIL picker: only $m English pages link the English picker, expected at least 5"; fail=1; fi
+# Every link to the picker, whatever follows the address, names the page's language; one without ?lang= fails too.
+for l in en sv; do
+  if [ $l = en ]; then all=$(grep -rho 'sweden-mesh.github.io/firmware/[^ ">]*' "$P/en" || true); else all=$(grep -rho --exclude-dir=en 'sweden-mesh.github.io/firmware/[^ ">]*' "$P" || true); fi
+  m=$(echo "$all" | grep -c "^sweden-mesh.github.io/firmware/?lang=$l" || true); bad=$(echo "$all" | grep -vc "^sweden-mesh.github.io/firmware/?lang=$l" || true)
+  if [ "$m" -ge 20 ] && [ "$bad" = 0 ]; then echo "ok   picker: all $m picker links on the $l pages name $l"; else echo "FAIL picker: $m picker links on the $l pages name $l (expected at least 20), $bad do not"; fail=1; fi
+done
 if tr '\n' ' ' < "$P/$E" | grep -q '<h2 id=3-flasha class=path-title>.*<details.*<table>.*<h2 id=4-efter-flashningen' && tr '\n' ' ' < "$P/$E" | sed 's#</details>#\n#g' | grep -q '<details.*<table>'; then echo "ok   English flash: the two-file table is folded away inside the station that flashes"; else echo "FAIL English flash: the two-file table is not folded away in the station that flashes"; fail=1; fi
 if tr '\n' ' ' < "$P/$E" | grep -q '<h2 id=4-efter-flashningen class=path-title>.*<dl class=settings>.*</div></li></ol><h2 id=om-något-krånglar>'; then echo "ok   English flash: the settings stand in the last station"; else echo "FAIL English flash: the settings are not in the last station"; fail=1; fi
 # County front pages (§6.2.2): one per county without its own site, with its values at build time.
