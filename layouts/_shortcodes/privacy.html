@@ -14,9 +14,9 @@
   {{- else }}
   <li>Vi samlar <strong>ingen besöksstatistik</strong>.</li>
   {{- end }}
-  {{- with site.Params.errorReports }}{{ if and .on .dsn (not site.Params.noindex) }}
+  {{- if partial "error-reports-on.html" . }}
   <li id="felrapporter">Om något går fel i sidans program skickar din webbläsare en felrapport till <a href="https://sentry.io/privacy/" class="ext" target="_blank" rel="noopener">Sentry</a>, en tjänst i USA. I den står vilken sorts fel det var, var i vårt program det hände, vilken sida du var på, sidans språk, vilken dag sidan byggdes och när felet kom. <strong>Det du skriver eller klistrar in skickas aldrig</strong>, inte heller inställningar, lösenord eller nycklar. Inga kakor används. Sentry ser din IP-adress när rapporten kommer, som vid all webbtrafik, men är inställt på att inte spara den. Går inget fel skickas inget.</li>
-  {{- end }}{{ end }}
+  {{- end }}
   <li>Typsnitt och kartans program ligger på sidan själv; inget hämtas från Google eller liknande.</li>
 </ul>
 

@@ -7,10 +7,12 @@ set -eu
 cd "$(dirname "$0")/.."
 TSC=${TSC:-npx -y -p typescript@5.9.3 tsc}
 OUT=$(mktemp -d); trap 'rm -rf "${OUT:?}"' EXIT
-names() { # files... → the lines about names; tsc ends with an error for types too, so its exit code says nothing
+names() { # files... → the lines about names, or that tsc itself broke. It ends 1 or 2 for types too, so those codes say nothing
+  rc=0
   $TSC --noEmit --allowJs --checkJs --skipLibCheck --target es2022 --lib es2023,dom,dom.iterable,webworker \
-    --module esnext --moduleResolution bundler --pretty false "$@" > "$OUT/all" 2>&1 || true
-  grep -E 'error TS(2304|2552|2305|2307|2448|2454|18004):' "$OUT/all" || true
+    --module esnext --moduleResolution bundler --pretty false "$@" > "$OUT/all" 2>&1 || rc=$?
+  if [ "$rc" -gt 2 ] || { [ "$rc" -ne 0 ] && ! grep -q "error TS" "$OUT/all"; }; then echo "tsc broke: exit code $rc"; fi
+  grep -E 'Cannot find name|error TS(2304|2552|2305|2307|2448|2454|18004):' "$OUT/all" || true
 }
 printf 'export function a() { const inside = 1; return inside; }\nexport const b = () => inside;\n' > "$OUT/planted.js"
 names "$OUT/planted.js" | grep -q "planted.js(2,.*'inside'" || { echo "FAIL names: the check doesn't see a planted fault"; head -5 "$OUT/all"; exit 1; }

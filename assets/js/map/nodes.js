@@ -10,11 +10,13 @@ export const NODE_TYPES = { 1: "companion", 2: "repeater", 3: "room", 4: "sensor
 // A live nodeUpdate (Beacon WebSocket) merged into the node list. Per the API
 // contract: lat/lng omitted = keep the old position, null = cleared; iatas
 // holds only the IATA that heard this advert, so it is merged, not replaced.
+// A seeded node came from another Beacon, under that one's id: the same key is the same node, which is ours from now on.
 export function mergeNodeUpdate(nodes, u) {
   const list = nodes.slice();
-  const i = list.findIndex((n) => n.id === u.nodeId);
+  const byId = list.findIndex((n) => n.id === u.nodeId);
+  const i = byId >= 0 || !u.publicKey ? byId : list.findIndex((n) => n.seeded && n.publicKey === u.publicKey);
   const old = i >= 0 ? list[i] : { id: u.nodeId, iatas: [] };
-  const next = { ...old, publicKey: u.publicKey ?? old.publicKey, name: u.name ?? old.name,
+  const next = { ...old, id: u.nodeId, seeded: false, publicKey: u.publicKey ?? old.publicKey, name: u.name ?? old.name,
     nodeType: u.nodeType ?? old.nodeType, isObserver: u.isObserver ?? old.isObserver,
     radio: u.radio ?? old.radio, stale: false, lastSeen: Date.now() };
   if ("possiblyForeign" in u) next.possiblyForeign = u.possiblyForeign;

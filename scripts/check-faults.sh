@@ -7,7 +7,7 @@
 #
 # break-check.py is the tool that makes the copy, plants one fault, runs a command and restores; it is not
 # part of this repository. It takes [["path", "text that stands once in the file", "replacement"], ...].
-# Exit code: 0 every fault was noticed, 1 one was missed, 2 no result (the unbroken site is red, the tool is
+# Exit code: 0 every fault was noticed, 1 one was missed (or the tool itself broke: read its last lines), 2 no result (the unbroken site is red, the tool is
 # missing, a fault's text no longer stands once in its file: correct the file then).
 # A run builds both sites for every fault, up to 40 seconds each on two cores: before a release, not in CI. A long list can
 # be run in parts: every part starts and ends with the unbroken site.
@@ -27,7 +27,7 @@ ANSWERS=$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/hugo-faults-XXXXXX")
 HUGO_CACHES_GETRESOURCE_DIR="$ANSWERS/:project"
 export CHECK_CLOCK HUGO_CACHES_GETRESOURCE_DIR
 trap 'chmod -R u+w "${ANSWERS:?}"; rm -rf "${ANSWERS:?}"' EXIT
-trap 'exit 2' INT TERM
+trap 'exit 2' HUP INT TERM
 checks='
   cd exampleSite && rm -rf public && hugo --gc --minify --panicOnWarning --clock "$CHECK_CLOCK" >/dev/null 2>&1 &&
   cd .. && scripts/check-regional.sh >/dev/null 2>&1 && scripts/check-national.sh >/dev/null 2>&1 &&

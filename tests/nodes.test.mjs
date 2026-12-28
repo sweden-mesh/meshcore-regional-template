@@ -53,6 +53,16 @@ test("nodeUpdate: omitted position kept, null cleared, iatas merged, new node ad
   assert.equal(nodes[0].name, "A");
 });
 
+test("nodeUpdate: a seeded node heard by our own Beacon is the same node, not a second one", () => {
+  const nodes = [{ id: "theirs", publicKey: "aa", name: "A", seeded: true, lat: 57.7, lng: 14.1 }];
+  const out = mergeNodeUpdate(nodes, { nodeId: "ours", publicKey: "aa", name: "A" });
+  assert.deepEqual(out.map((n) => [n.id, n.seeded, n.lat]), [["ours", false, 57.7]]);
+  assert.equal(mergeNodeUpdate(out, { nodeId: "ours", name: "A3" }).length, 1); // and found by its new id
+  assert.equal(mergeNodeUpdate(nodes, { nodeId: "b", publicKey: "bb" }).length, 2);
+  // two nodes without a key are not the same node
+  assert.equal(mergeNodeUpdate([{ id: "x", seeded: true }], { nodeId: "y" }).length, 2);
+});
+
 test("nodesToGeoJSON: traffic is known neighbours plus relays seen since load", () => {
   const nodes = [
     { id: "a", lat: 57.7, lng: 14.1, knownNeighborCount: 3 },

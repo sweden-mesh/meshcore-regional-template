@@ -360,14 +360,15 @@ function startLive(map, ds, client, state, draw, opts, soft) {
   const panel = document.getElementById("packets");
   const list = document.getElementById("recent-packets");
   const pathBox = document.getElementById("packet-path");
-  let pending = 0;
+  let pending = 0, drawn = []; // drawn: the packets whose buttons are on the page now
+  const drawList = () => { drawn = recent.items.slice(); list.innerHTML = recentListHtml(drawn, { selected: state.pick }); };
   const renderRecent = () => {
     if (pending || !list) return;
     pending = requestAnimationFrame(() => {
       pending = 0; panel.hidden = false;
       // Not under the visitor's focus or pointer: a redraw would drop the button they are on.
       if (list.contains(document.activeElement) || list.matches(":hover") || !recent.items.length) return; // keeps "Väntar …"
-      list.innerHTML = recentListHtml(recent.items, { selected: state.pick });
+      drawList();
     });
   };
   list?.addEventListener("focusout", (e) => { if (!list.contains(e.relatedTarget)) renderRecent(); });
@@ -407,13 +408,14 @@ function startLive(map, ds, client, state, draw, opts, soft) {
     applyPick(map, null, soft());
     forceRender();
   };
-  const forceRender = () => { if (list) list.innerHTML = recentListHtml(recent.items, { selected: state.pick }); };
+  const forceRender = () => { if (list) drawList(); };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.pick) clearPick(); });
   list?.addEventListener("click", async (e) => {
     const hash = e.target.closest("button")?.dataset.hash;
-    const item = hash && recent.get(hash);
+    const item = hash && (recent.get(hash) || drawn.find((p) => p.hash === hash));
     if (!item) return;
     if (state.pick === hash) { clearPick(); return; }
+    recent.putBack(item);
     state.pick = hash;
     forceRender();
     list.querySelector(`button[data-hash="${CSS.escape(hash)}"]`)?.focus();
@@ -426,6 +428,7 @@ function startLive(map, ds, client, state, draw, opts, soft) {
       if (sender && !item.facts.origin) item.sender = sender;
       const ch = detail?.channelHash ?? detail?.parsedPayload?.channelHash;
       if (ch) item.channel = (await channelName(ch, state.iatas)) || t("channel", { n: String(ch).toUpperCase() });
+      if (state.pick !== hash) return; // the name took a moment too
       const all = show(item, detail);
       // Only move again when the fetched observers reach outside the first framing.
       if (all && (!first || needsWiden(first, all))) fitTo(map, all);

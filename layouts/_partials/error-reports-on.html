@@ -1,0 +1,13 @@
+{{- /*
+  Are error reports on? The script and the privacy page both ask here, so that they can't say different things.
+  Only on = true counts (a setting from the environment is the text "true"), never a noindex (staging) build, and a
+  DSN is needed. One the script can't use stops the build: the page would say that reports are sent, and none are.
+*/ -}}
+{{- $on := false -}}
+{{- with site.Params.errorReports -}}
+{{- if and (eq (printf "%v" .on) "true") .dsn (not site.Params.noindex) -}}
+{{- if not (findRE `^https://[0-9a-f]{32}@[a-z0-9.-]+\.sentry\.io/\d+$` .dsn) }}{{ errorf "params.errorReports.dsn is not a Sentry DSN (https://KEY@….sentry.io/NUMBER)" }}{{ end -}}
+{{- $on = true -}}
+{{- end -}}
+{{- end -}}
+{{- return $on -}}

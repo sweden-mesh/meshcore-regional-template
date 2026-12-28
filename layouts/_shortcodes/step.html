@@ -8,7 +8,7 @@
   page2, cta2  a second way, shown smaller. href2, cta2: the same for an outside address;
          href2="param:firmware.flasher" takes it from the site's params.
   When `page2` is the same page as the first link, it is left out: one page, one link.
-  A second link with neither `page` nor `else` stops the build: it would be dropped without a word.
+  A second link without `page`, and with no `else` that exists, stops the build: it would be dropped without a word.
   A step whose `page` and `else` the site both lacks is left out whole, with its text: it would lead
   nowhere. The text between the tags is Markdown. */ -}}
 {{- if not .Parent }}{{ errorf "step: used outside a path in %s" .Position }}{{ end -}}
@@ -18,7 +18,7 @@
 {{- $wants := .Get "page" -}}
 {{- with .Get "page" }}{{ $go = site.GetPage . }}{{ end -}}
 {{- if not $go }}{{ with .Get "else" }}{{ $go = site.GetPage . }}{{ end }}{{ end -}}
-{{- if and (or (.Get "page2") (.Get "href2")) (not $wants) (not (.Get "else")) }}{{ errorf "step: a second link (page2 or href2) needs a first one (page or else) in %s" .Position }}{{ end -}}
+{{- if and (or (.Get "page2") (.Get "href2")) (not $wants) (not $go) }}{{ errorf "step: a second link (page2 or href2) needs a first one that exists (page or else) in %s" .Position }}{{ end -}}
 {{- if or $go (not $wants) -}}
 <li class="path-step">
   <span class="path-icon">{{ partial "path-icon.html" (.Get "icon") }}</span>
