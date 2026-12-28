@@ -8,6 +8,8 @@
 # - Check the Swedish and the English page; their ids and link forms differ.
 # - Inside $(...), end a grep that may find nothing with `|| true`, so the test after it prints FAIL
 #   instead of the script ending without a word.
+# - Never `|| true` after a tool that does the checking (tsc, hugo, node): a crash then looks like "nothing found".
+#   Keep its exit code and say which ones are fine (check-names.sh, 2026-12-28).
 # - Plant a fault in the text itself, in each language, and see the check fail before trusting it.
 set -eu
 cd "$(dirname "$0")/../exampleNational"
