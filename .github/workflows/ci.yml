@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.129.0 # Build a repeater with a wiring drawing per build
+      COMPARE_BASE: v0.130.0 # a drawing in Set up a companion
     steps:
       - uses: actions/checkout@v4
         with:
