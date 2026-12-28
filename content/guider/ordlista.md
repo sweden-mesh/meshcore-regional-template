@@ -137,7 +137,7 @@ Radiotekniken: lång räckvidd, låg datahastighet, låg strömförbrukning.
 
 ## MQTT {#mqtt}
 
-Ett sätt att skicka meddelanden till en server över internet. Observatörer använder det för att rapportera till kartan. Se [Kartan och observatörer](../visa-pa-kartan/).
+Ett sätt att skicka meddelanden till en server över internet. Observatörer använder det för att rapportera till kartan. Se [MeshCore till MQTT och kartan](../visa-pa-kartan/).
 
 ## Nod {#nod}
 
@@ -145,7 +145,7 @@ En radio i nätet: companion, repeater, room server eller sensor.
 
 ## Observatör {#observator}
 
-En nod, eller en dator vid en radio, som rapporterar vad den hör till en server, så att det syns på kartan. Se [Kartan och observatörer](../visa-pa-kartan/).
+En nod, eller en dator vid en radio, som rapporterar vad den hör till en server, så att det syns på kartan. Se [MeshCore till MQTT och kartan](../visa-pa-kartan/).
 
 ## Path hash (väg-id) {#path-hash}
 

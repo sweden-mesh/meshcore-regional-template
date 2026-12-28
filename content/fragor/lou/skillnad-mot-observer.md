@@ -15,4 +15,4 @@ kartan. lou finns i två grunder:
 - **På vanlig MeshCore:** för kort utan wifi. Där finns auto-svar och fjärrstyrning över meshen, men ingen
   rapportering till kartan.
 
-Se [Kartan och observatörer](../../guider/visa-pa-kartan/).
+Se [MeshCore till MQTT och kartan](../../guider/visa-pa-kartan/).

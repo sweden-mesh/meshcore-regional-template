@@ -280,7 +280,10 @@ The criteria for 1.0 are in `V1.md`.
 
 Tags `vX.Y.Z` on `main`, described in `CHANGELOG.md`; the version rules are at the top of that
 file. To release: run `node scripts/lastmod.mjs` (the pages' dates, see [Search engines](#search-engines))
-and `node scripts/translation-status.mjs . --strict` (no outdated translation, see [Languages](#languages)),
+and `node scripts/translation-status.mjs . --strict` (no outdated translation, see [Languages](#languages)).
+When a page check, a template or a text it guards has changed, also run `scripts/check-faults.sh` (about 80 minutes for the
+whole list on two cores, or a part of it): it plants each fault in `tests/planted-faults.json` in a copy and names every one
+that no check notices. A new page check gets its fault there, in Swedish and in English where the page has both. Then
 update `CHANGELOG.md`, commit, `git tag -a vX.Y.Z -m "…"`, push the tag.
 
 ## Develop the template

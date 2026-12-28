@@ -89,7 +89,7 @@ kunnat läsa den.
 
 > [!NOTE]- ESP32 eller nRF52?
 > ESP32-korten har wifi, och det behövs för en observatör som skickar det den hör till kartan; se
-> [Kartan och observatörer](../visa-pa-kartan/). nRF52-korten saknar wifi men är byggda för låg
+> [MeshCore till MQTT och kartan](../visa-pa-kartan/). nRF52-korten saknar wifi men är byggda för låg
 > förbrukning, enligt tillverkarnas egna siffror: Heltec T114 drar cirka 11 µA i djupsömn och cirka
 > 9 mA aktiv med GPS och skärm avstängda [^t114], och RAK4631 2,0 µA i sömn [^rak]. Därför väljer
 > man nRF52 till en repeater på sol, där varje milliampere räknas; se [Solnoder](../solnoder/).

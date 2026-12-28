@@ -1,7 +1,8 @@
 ---
-title: "MeshCore till MQTT och kartan"
-seoTitle: "MeshCore till MQTT: observatör och kartan"
-description: "Så skickar en MeshCore-nod det den hör till MQTT och kartan: vad en observatör skickar, tre sätt att bli observatör och IATA-koden för ditt län."
+title: "MeshCore till MQTT och kartan, med en observer"
+linkTitle: "MeshCore till MQTT och kartan"
+seoTitle: "MeshCore till MQTT: så blir din nod en observer"
+description: "Gör din nod till en MeshCore-observer: vad en observer (observatör) skickar till MQTT och kartan, tre sätt att göra det och IATA-koden för ditt län."
 weight: 100
 group: repeater
 source:
@@ -10,13 +11,13 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven; tre sätt med egna steg; regionens IATA och förinställning från sidans parametrar; IATA-tabellen ur länsfilerna."
 date: 2026-11-12
-lastmod: 2026-12-22
+lastmod: 2026-12-28
 checkedFirmware: "1.19"
 checkedOn: 2026-12-22
 ---
 
 Med **MQTT** skickar en MeshCore-nod det den hör vidare till en server över internet, och därifrån
-får kartan sin data. En nod som gör det kallas **observatör**: en repeater med Observer-firmware,
+får kartan sin data. En nod som gör det kallas **observer**, på svenska **observatör**: en repeater med Observer-firmware,
 eller en dator vid en radio. Meshnätet fungerar likadant utan observatörer. **Din repeater
 behöver inte vara observatör för att synas på kartan:** det räcker att en observatör hör dess
 advert.

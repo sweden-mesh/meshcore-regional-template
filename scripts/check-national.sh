@@ -12,7 +12,8 @@
 set -eu
 cd "$(dirname "$0")/../exampleNational"
 rm -rf public
-hugo --gc --minify --panicOnWarning >/dev/null
+# CHECK_CLOCK (RFC 3339) holds Hugo's clock still: the saved Beacon answers are keyed by the hour (check-faults.sh).
+hugo --gc --minify --panicOnWarning ${CHECK_CLOCK:+--clock "$CHECK_CLOCK"} >/dev/null
 P=public
 fail=0
 check() { if grep -q "$2" "$P/$1"; then echo "ok   $3"; else echo "FAIL $3"; fail=1; fi; }
@@ -481,6 +482,8 @@ check index.html '"@type":"Organization"[^}]*"name":"MeshCore Exempellandet"' "s
 check kalmar/fragor/index.html '"position":2},{"@type":"ListItem","item":"https://national.example.org/kalmar/fragor/"' "seo: a local page's BreadcrumbList passes through its county (SEO-SV-31)"
 check kalmar/fragor/index.html '"item":"https://national.example.org/kalmar/","name":"MeshCore i Kalmar län","position":2' "seo: the county is the local page's second crumb (SEO-SV-31)"
 # Plausible (G23, Q6.5): the chosen county travels as the custom property lan.
+check kalmar/index.html '<a href=/guider/regioner/>MeshCore-regioner</a>' "county page: links to the region guide by its name"
+check en/kalmar/index.html '<a href=/en/guides/regions/>MeshCore regions</a>' "county page: the same in English"
 check index.html 'plausible.init({endpoint:"/p/event",customProperties:function(){return{lan:document.documentElement.getAttribute("data-lan")||"se"}}})' "analytics: every event carries the county as lan"
 # The footer's link (G25): the county-data guide instead of "start a site for your region".
 check index.html '<a href=https://example.org/county-data class=ext target=_blank rel=noopener>Bidra med uppgifter om ditt län</a>' "footer: the county-data guide is linked"

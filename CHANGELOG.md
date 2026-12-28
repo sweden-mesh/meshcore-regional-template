@@ -4,9 +4,12 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
-## Unreleased
+## v0.132.0 — 2026-12-28
 
 - Map: a packet picked in the list of recent packets stays there until its path is closed; before, ten newer packets pushed it out.
+- National mode: every county page links to the region guide by its name, "MeshCore-regioner" (SEO-SV-56).
+- "MeshCore till MQTT och kartan" says observer as well as observatör, in its title, description and lead, and the pages that link there call it by its name (SEO-SV-57).
+- `scripts/check-faults.sh` plants the 195 faults in `tests/planted-faults.json`, one at a time, and fails on one that no page check notices (UX-SV-55). Before a release, not in CI.
 - The config check's browser test takes a clock warning of 300 to 309 seconds: a slow machine had reached 301.
 
 ## v0.131.1 — 2026-12-28

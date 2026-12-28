@@ -17,7 +17,7 @@ själva MeshCore står i [MeshCore 1.18](../meshcore-1-18/).
 
 - **Upp till sex MQTT-servrar samtidigt**, med färdiga val för bland annat MeshMapper och flera
   amerikanska nät [^rel]. Kartan i Sverige har inget eget färdigval där; hur din observer kommer med
-  på kartan står i [Kartan och observatörer](../../guider/visa-pa-kartan/).
+  på kartan står i [MeshCore till MQTT och kartan](../../guider/visa-pa-kartan/).
 - **Inloggning** med användarnamn och lösenord, eller med en signerad nyckel (JWT, Ed25519) [^rel].
 - **En inställningssida i noden själv** som du når med webbläsaren, och USB-konsolen som förut
   (115200 baud) [^rel].
