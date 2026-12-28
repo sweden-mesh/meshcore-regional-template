@@ -84,8 +84,10 @@ actions:
 ## Command the node
 
 A node with Wi-Fi also gets buttons to restart it, send an advert and read the battery at once. The integration never
-sends a command on its own, only when you press a button or when an automation you wrote does. Nodes without Wi-Fi can
-only be read.
+sends a command on its own, only when you press a button or when an automation you wrote does.
+
+A node without Wi-Fi gets buttons too. The command then goes through one of your nodes with Wi-Fi that has **Relay**
+set to own or any, and each press is one transmission on the mesh.
 
 ## If a node does not appear
 

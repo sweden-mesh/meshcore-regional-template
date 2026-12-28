@@ -86,7 +86,10 @@ actions:
 
 En nod med wifi får också knappar för att starta om, skicka en advert och läsa av batteriet direkt. Integrationen
 skickar aldrig ett kommando av sig själv, bara när du trycker på en knapp eller när en automation du har skrivit
-gör det. Noder utan wifi går bara att läsa av.
+gör det.
+
+En nod utan wifi får också knappar. Kommandot går då genom en av dina noder med wifi som har **Relay** på own
+eller any, och varje tryck är en sändning på meshen.
 
 ## Om noden inte syns
 
