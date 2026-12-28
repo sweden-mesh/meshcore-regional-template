@@ -27,3 +27,17 @@ export function pickAction(actions, r, last = null) {
 export function mayMove(motion, visibility) {
   return motion === "on" && visibility === "visible";
 }
+
+// Back to rest at twice the speed: each animation runs back to its start, or on to the end of the
+// round it is in, whichever is nearer (both are the resting pose); then `done`.
+export function settle(anims, done) {
+  if (!anims.length) return done();
+  Promise.all(anims.map((a) => {
+    const d = a.effect.getComputedTiming().duration, t = (a.currentTime ?? 0) % d;
+    if (!t) { a.pause(); return null; } // at rest already; play() throws for an endless one sent backwards from there
+    if (t < d / 2) { a.currentTime = t; a.playbackRate = -2; }
+    else { a.effect.updateTiming({ iterations: Math.floor((a.currentTime ?? 0) / d) + 1 }); a.playbackRate = 2; }
+    a.play();
+    return a.finished;
+  })).then(done, done);
+}

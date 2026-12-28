@@ -14,6 +14,11 @@ params with safe defaults. **Patch** = fixes and text.
 - A news page for lou-24.
 - A new guide, "MeshCore i Home Assistant", for MeshCore's own integration, in Swedish and English; the guide for lou repeaters has a new search title, and the two link to each other (CONTENT-SV-44b).
 
+## v0.132.2 — 2026-12-28
+
+- A header icon that the pointer only brushed comes to rest again; before, it went on moving (found by
+  an error report).
+
 ## v0.132.1 — 2026-12-28
 
 - Map: every button in the list of recent packets works, also when newer packets have pushed its packet out while the list had focus. A packet's path that was closed while its channel was being looked up stays closed. A node that first came from another Beacon is no longer shown twice when ours hears it.
