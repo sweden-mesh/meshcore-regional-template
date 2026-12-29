@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.134.1 # the lou pages changed
+      COMPARE_BASE: v0.134.2 # the lou pages changed
     steps:
       - uses: actions/checkout@v4
         with:
