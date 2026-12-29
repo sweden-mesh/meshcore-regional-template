@@ -4,7 +4,7 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
-## Unreleased: ships with lou-24
+## v0.134.0 — 2026-12-29
 
 - The guide for an nRF52 radio that doesn't show up as a drive says not to share the file `CURRENT.UF2`: it is a copy of the radio's memory and can hold contacts and channel keys.
 - The site flasher (`/flasha/`, off by default) offers the images of lou-22 and later: the full image `asarrc`, and on the boards where not everything fits (three ESP32-C3 boards) one choice per combination that does, with a line that says why there are several (FP-5). Before, it knew only `ar`, `rc` and `arrc`, so with lou-22 hosted no board had anything to choose. A board with only a companion image is no longer listed, and changing the board shows that board's own choices.
