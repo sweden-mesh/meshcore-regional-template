@@ -193,7 +193,9 @@ lou-24 came out on 29 December 2026 and is built on MeshCore 1.19.0.
 
 - **The clock holds.** Boards with nRF52 jumped 28 hours ahead every 48.5 days, and with lou-21 and lou-22 the
   repeaters also restarted by themselves then. A node that has lost its clock no longer sets its owner's other nodes wrong.
-- **A power cut does not cost lou's settings.** They are written beside the old ones and read back before they are used.
+- **lou's settings are saved more safely.** They are written beside the old ones and read back before they are used. On radios
+  with nRF52 a power cut in the middle of a save can still, in rare cases, erase the settings and the key, as in ordinary
+  MeshCore. lou-25 mends that.
 - **Updating over the internet takes less memory.** The node is off the mesh for about a minute while it downloads.
 - **`get config`** answers with all the main settings at once. That is why
   [the config check over the mesh is faster](../../fragor/lou/#snabbare-konfigkoll).

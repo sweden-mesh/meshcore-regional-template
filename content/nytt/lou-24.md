@@ -1,6 +1,6 @@
 ---
 title: "lou-24"
-description: "lou-24 (29 december 2026) på svenska: klockan håller efter 48 dagar, lous inställningar klarar ett strömavbrott och Konfigkollen går fortare över meshen."
+description: "lou-24 (29 december 2026) på svenska: klockan håller efter 48 dagar, lous inställningar sparas säkrare och Konfigkollen går fortare över meshen."
 group: lou
 date: 2026-12-29
 lastmod: 2026-12-29
@@ -14,11 +14,13 @@ Den bygger på MeshCore 1.19, precis som lou-22. Någon lou-23 släpptes aldrig,
 ## Fel som är rättade
 
 - **Klockan på kort med nRF52** hoppade 28 timmar framåt var 48,5:e dag. Med lou-21 och lou-22 startade
-  repeatern dessutom om sig själv då, och klockan måste ställas. Har du en sådan repeater: uppdatera.
+  repeatern dessutom om sig själv då, och klockan måste ställas. Har du en sådan repeater som du når lätt: uppdatera.
 - **En nod som har tappat klockan** kunde ställa ägarens andra noder upp till en timme fel.
 - **Ett strömavbrott** mitt i en ändring kunde kosta noden lous inställningar, till exempel ägarens nyckel och auto-svaret. Nu skrivs
   de bredvid de gamla och läses tillbaka innan de tas i bruk. Namn, radioinställningar och
   regionlistan sparas som i vanlig MeshCore.
+  **På radior med nRF52 finns ett fel kvar,** samma som i vanlig MeshCore: ett strömavbrott mitt i en sparning kan i sällsynta
+  fall radera både inställningarna och nyckeln. Det rättas i lou-25, som är planerad till början av januari. En sådan radio som är svår att nå kan vänta på den.
 - **En companion med GPS** stängde av GPS:en vid varje start.
 - **Wifi-namn med å, ä och ö** fungerar i båda de vanliga kodningarna.
 

@@ -1,6 +1,6 @@
 ---
 title: "lou-24"
-description: "lou-24 (29 December 2026): the clock holds after 48 days, lou's settings survive a power cut and the config check over the mesh is faster."
+description: "lou-24 (29 December 2026): the clock holds after 48 days, lou's settings are saved more safely and the config check over the mesh is faster."
 url: /en/news/lou-24/
 group: lou
 date: 2026-12-29
@@ -15,11 +15,13 @@ MeshCore 1.19, as lou-22 was. There was no release of lou-23, only test versions
 ## Faults that are mended
 
 - **The clock on boards with nRF52** jumped 28 hours ahead every 48.5 days. With lou-21 and lou-22 the
-  repeater also restarted by itself then, and its clock had to be set. If you have one of those: update.
+  repeater also restarted by itself then, and its clock had to be set. If you have one of those within easy reach: update.
 - **A node that has lost its clock** could set its owner's other nodes up to an hour wrong.
 - **A power cut** in the middle of a change could cost the node lou's settings, such as the owner's key and auto-reply.
   They are now written beside the old ones and read back before they are used. The name, the radio settings and the list of regions are saved as in
   ordinary MeshCore.
+  **One fault remains on radios with nRF52,** the same as in ordinary MeshCore: a power cut in the middle of a save can in rare
+  cases erase both the settings and the key. lou-25, planned for early January, mends it. Such a radio that is hard to reach can wait for that.
 - **A companion with a GPS** switched it off at every start.
 - **Wi-Fi names with å, ä and ö** work in both of the usual encodings.
 

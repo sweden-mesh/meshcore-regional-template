@@ -191,7 +191,9 @@ lou-24 kom den 29 december 2026 och bygger på MeshCore 1.19.0.
 
 - **Klockan håller.** Kort med nRF52 hoppade 28 timmar fram var 48,5:e dag, och med lou-21 och lou-22 startade
   repeatrarna dessutom om sig själva då. En nod som tappat klockan ställer inte längre ägarens andra noder fel.
-- **Ett strömavbrott kostar inte lous inställningar.** De skrivs bredvid de gamla och läses tillbaka innan de tas i bruk.
+- **Lous inställningar sparas säkrare.** De skrivs bredvid de gamla och läses tillbaka innan de tas i bruk. På radior med
+  nRF52 kan ett strömavbrott mitt i en sparning ändå i sällsynta fall radera inställningarna och nyckeln, som i vanlig
+  MeshCore. Det rättas i lou-25.
 - **Uppdatering över nätet går på mindre minne.** Noden är borta från nätet i ungefär en minut medan den hämtar.
 - **`get config`** svarar med alla huvudinställningar på en gång. Därför går
   [Konfigkollen över meshen fortare](../../fragor/lou/#snabbare-konfigkoll).
