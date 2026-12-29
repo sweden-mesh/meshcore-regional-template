@@ -9,7 +9,7 @@ source:
   license: "CC BY 4.0"
   changes: "Flashningsdelen omskriven som egen guide; val av firmware via firmwareväljaren; filer och adresser för ESP32; felsökning tillagd."
 date: 2026-11-12
-lastmod: 2026-12-27
+lastmod: 2026-12-29
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -86,6 +86,25 @@ koppla ur och in strömmen.
 >
 > Är du osäker: ta `-merged.bin` och skriv den till `0x0`, utan att radera. Inställningarna ligger
 > längre in i flashen och skrivs inte över.
+
+> [!NOTE]- Utan webbläsare, på en dator utan skärm (ESP32)
+> Det går också från kommandoraden, till exempel på en Raspberry Pi. Ladda ner filen som slutar på
+> `-merged.bin` på en annan dator och kopiera över den. Installera sedan Espressifs eget verktyg i en
+> egen mapp:
+>
+> ```
+> python3 -m venv flasha
+> flasha/bin/pip install esptool
+> ```
+>
+> Anslut bara en radio och skriv filen. Porten heter oftast `/dev/ttyUSB0` eller `/dev/ttyACM0`:
+>
+> ```
+> flasha/bin/esptool --port /dev/ttyUSB0 write-flash 0x0 filen-merged.bin
+> ```
+>
+> Kommandot gäller esptool 5. I äldre versioner heter det `write_flash`. Saknas `venv` på datorn: kör
+> `sudo apt install python3-venv` först.
 
 {{< step-close >}}
 

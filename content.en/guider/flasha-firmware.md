@@ -10,7 +10,7 @@ source:
   license: "CC BY 4.0"
   changes: "Flashing section rewritten as a guide of its own; firmware choice via the firmware picker; files and addresses for ESP32; troubleshooting added."
 date: 2026-11-12
-lastmod: 2026-12-27
+lastmod: 2026-12-29
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -88,6 +88,25 @@ reconnect the power.
 >
 > If you are unsure: take `-merged.bin` and write it to `0x0`, without erasing. The settings sit
 > further into the flash and are not overwritten.
+
+> [!NOTE]- Without a browser, on a computer without a screen (ESP32)
+> You can also flash from the command line, for example on a Raspberry Pi. Download the file that ends
+> in `-merged.bin` on another computer and copy it over. Then install Espressif's own tool in a folder
+> of its own:
+>
+> ```
+> python3 -m venv flash
+> flash/bin/pip install esptool
+> ```
+>
+> Connect only one radio and write the file. The port is usually `/dev/ttyUSB0` or `/dev/ttyACM0`:
+>
+> ```
+> flash/bin/esptool --port /dev/ttyUSB0 write-flash 0x0 the-file-merged.bin
+> ```
+>
+> The command is for esptool 5. In older versions it is called `write_flash`. If `venv` is missing on the
+> computer: run `sudo apt install python3-venv` first.
 
 {{< step-close >}}
 

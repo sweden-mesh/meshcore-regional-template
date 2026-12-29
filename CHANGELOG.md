@@ -4,6 +4,11 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.134.1 — 2026-12-29
+
+- The firmware comparison says that lou was read again on 29 December, against the final lou-24. No mark changed.
+- The flashing guide tells how to flash an ESP32 radio from the command line, for a computer without a screen or browser.
+
 ## v0.134.0 — 2026-12-29
 
 - The guide for an nRF52 radio that doesn't show up as a drive says not to share the file `CURRENT.UF2`: it is a copy of the radio's memory and can hold contacts and channel keys.

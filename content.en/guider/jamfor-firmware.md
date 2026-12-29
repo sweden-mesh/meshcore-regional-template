@@ -21,7 +21,7 @@ Choose another one when you need exactly this:
 - **Controlling the repeater remotely with your own key, or answering `test`:** lou.
 
 The table is about repeaters unless it says otherwise. It is based on the projects' own
-documentation and source code, read on 24 and 25 December 2026. We have not run all of them. We who write
+documentation and source code, read on 24 and 25 December 2026, and for lou on 29 December. We have not run all of them. We who write
 this also make lou.
 
 {{< firmware-table >}}

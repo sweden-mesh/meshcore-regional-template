@@ -20,7 +20,7 @@ Välj något annat när du behöver just det:
 - **Styra repeatern på distans med egen nyckel, eller svara på `test`:** lou.
 
 Tabellen gäller repeatrar om inget annat står. Den bygger på projektens egen dokumentation och
-källkod, läst den 24 och 25 december 2026. Vi har inte provkört alla. Vi som skriver här gör också lou.
+källkod, läst den 24 och 25 december 2026, för lou den 29 december. Vi har inte provkört alla. Vi som skriver här gör också lou.
 
 {{< firmware-table >}}
 
