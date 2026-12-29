@@ -24,6 +24,13 @@ Den bygger på MeshCore 1.19, precis som lou-22. Någon lou-23 släpptes aldrig,
 - **En companion med GPS** stängde av GPS:en vid varje start.
 - **Wifi-namn med å, ä och ö** fungerar i båda de vanliga kodningarna.
 
+## Känt fel i lou-24
+
+- **En gammal advert som skickas igen kan ställa tillbaka en repeaters klocka.** Felet är nytt i lou-24. Det händer om någon delar
+  din Observer-repeater från en app, och repeatern har en tidsserver. Dina repeatrar utan wifi som hör den, och som har fjärrstyrning med samma
+  nyckel, tar då den gamla tiden. Klockan blir rätt vid en senare ny advert från en sådan Observer-repeater, vilket kan ta några dagar. Med
+  `set clock.mesh off` på repeatrarna utan wifi händer det inte, men då får de inte heller rätt tid på det sättet. Det rättas i lou-25.
+
 ## Nytt
 
 - **`get config`** svarar med alla huvudinställningar på en gång, aldrig med lösenord. Därför går

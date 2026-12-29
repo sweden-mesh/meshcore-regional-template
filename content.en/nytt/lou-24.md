@@ -25,6 +25,13 @@ MeshCore 1.19, as lou-22 was. There was no release of lou-23, only test versions
 - **A companion with a GPS** switched it off at every start.
 - **Wi-Fi names with å, ä and ö** work in both of the usual encodings.
 
+## Known fault in lou-24
+
+- **An old advert that is sent again can set a repeater's clock back.** This is new in lou-24. It happens when somebody shares
+  your Observer repeater from an app, and that repeater has a time server. Your repeaters without Wi-Fi that hear it, and have remote control with the
+  same command key, then take the old time. The clock comes right at a later live advert from such an Observer repeater, which can take some days.
+  `set clock.mesh off` on the repeaters without Wi-Fi prevents it, but they then don't get the right time this way either. lou-25 mends it.
+
 ## New
 
 - **`get config`** answers with all the main settings at once, never a password. That is why
