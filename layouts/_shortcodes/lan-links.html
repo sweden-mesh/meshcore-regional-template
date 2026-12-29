@@ -1,0 +1,11 @@
+{{- /* {{< lan-links >}}: national mode, every county and every area page (front matter `area`) by name,
+  each linked to its page (SEO-SV-58, operator 2026-12-28). The names come from the county data and
+  the pages, so nothing is typed twice. Prints nothing on a regional site. */ -}}
+{{- with partialCached "lan.html" .Page "lan" -}}
+<ul>
+<li>{{ T "lan_links_counties" }} {{ range $i, $c := . }}{{ if $i }}, {{ end }}<a href="{{ with $c.site }}{{ . }}{{ else }}{{ (site.GetPage (printf "/%s" $c.slug)).RelPermalink }}{{ end }}">{{ $c.short }}</a>{{ end }}.</li>
+{{- with sort (where site.RegularPages "Params.area" "!=" nil) "Params.areaName" }}
+<li>{{ T "lan_links_areas" }} {{ range $i, $p := . }}{{ if $i }}, {{ end }}<a href="{{ $p.RelPermalink }}">{{ $p.Params.areaName | default $p.Title }}</a>{{ end }}.</li>
+{{- end }}
+</ul>
+{{- end -}}

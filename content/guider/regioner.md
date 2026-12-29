@@ -11,7 +11,7 @@ source:
   license: "CC BY 4.0"
   changes: "Omskriven efter den svenska tvånivåmodellen (se + länets namn, inga kommunkoder); regionsvärden från sidans inställningar; verktyget ersatt av färdiga kommandon."
 date: 2026-11-12
-lastmod: 2026-12-22
+lastmod: 2026-12-28
 checkedFirmware: "1.18"
 checkedOn: 2026-11-18
 ---
@@ -47,6 +47,8 @@ Länets namn bestäms av länet självt; finns inget beslut används ett uppmät
 namn. Alla läns namn finns i [meshcore-se-regioner](https://github.com/zombiefredrik/meshcore-se-regioner).
 Vi föreslår länets region som grund; vissa grupper lägger till en kommunregion, som `se0880` i
 Kalmar. Se [Kommuner och offgrid](#kommuner-och-offgrid).
+
+{{< lan-links >}}
 
 > [!WARNING] `*` betyder inte "allt"
 > `*` är trafik som saknar regionetikett, inte ett jokertecken för alla regioner.

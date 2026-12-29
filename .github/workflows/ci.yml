@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.169.0
-      COMPARE_BASE: v0.132.2 # the icon script changed
+      COMPARE_BASE: v0.133.0 # the region guide changed
     steps:
       - uses: actions/checkout@v4
         with:
