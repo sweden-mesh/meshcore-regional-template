@@ -23,6 +23,7 @@ your own: [MeshCore in Home Assistant](../meshcore-home-assistant/).
   included from lou-21.
 - **The key file from mccontrol** and its passphrase. You get it in
   [mccontrol](https://mccontrol.meshcoresverige.se/) under **Key and backup**, **Save backup file**.
+  [How mccontrol came about](https://louie.se/projects/mccontrol/).
 
 > [!WARNING] Your backups contain your key
 > Home Assistant keeps the opened key in its settings. Anyone who gets hold of a Home Assistant backup of yours can

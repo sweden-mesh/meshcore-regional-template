@@ -21,7 +21,8 @@ Har repeatrarna vanlig firmware, eller vill du skicka meddelanden från Home Ass
 - **Minst en egen nod med lou** och fjärrstyrning påslagen, med din kommandonyckel. Batteriet kommer med
   från lou-21.
 - **Nyckelfilen från mccontrol** och dess lösenfras. Du får den i [mccontrol](https://mccontrol.meshcoresverige.se/)
-  under **Nyckel och backup**, **Spara säkerhetskopia**.
+  under **Nyckel och backup**, **Spara säkerhetskopia**. [Så kom mccontrol till](https://louie.se/projects/mccontrol/)
+  (på engelska).
 
 > [!WARNING] Säkerhetskopiorna innehåller din nyckel
 > Home Assistant sparar nyckeln öppnad i sina inställningar. Den som får tag i en säkerhetskopia av din Home

@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.134.2 — 2026-12-29
+
+- The guide for lou repeaters in Home Assistant links to the post on louie.se about how mccontrol came about.
+
 ## v0.134.1 — 2026-12-29
 
 - The firmware comparison says that lou was read again on 29 December, against the final lou-24. No mark changed.
