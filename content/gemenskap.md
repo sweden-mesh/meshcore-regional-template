@@ -3,7 +3,7 @@ title: "Gemenskap"
 seoTitle: "MeshCore i Sverige: grupper, forum och Discord"
 description: "Var du hittar andra som använder MeshCore: Discord och forum för hela Sverige, grupperna i varje län, och hur du hjälper till utan egen radio."
 date: 2026-11-18
-lastmod: 2026-11-18
+lastmod: 2026-12-31
 ---
 
 Fråga i Sweden Mesh Discord, i forumet eller i ditt läns grupp. Där finns de som bygger nätet, och

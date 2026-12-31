@@ -432,6 +432,11 @@ if grep -q 'class=lan-note' "$P/guider/skaffa-hardvara/antenn/index.html"; then 
 check guider/namnge-noden/index.html '<code><span data-r=prefix data-pagefind-ignore>SE-&lt;LÄN></span>-Plats</code>' "spans: the naming tip from the county's prefix"
 check guider/companion/index.html '<code class=scope><span data-r=scope data-pagefind-ignore>se-&lt;län></span></code></dd></div><div><dt>IATA för observatörer</dt><dd><code><span data-r=iata data-pagefind-ignore>XXX</span></code>' "spans: the settings box's scope and map code"
 check kalmar/index.html '<code class=scope>se08</code></dd></div><div><dt>IATA för observatörer</dt><dd><code>KLR</code>' "spans: a county page's settings box has its values in the HTML"
+# A group's own Discord server stands after its name on the community page, and only where the group has one (CONTENT-SV-50).
+check gemenskap/index.html 'rel=noopener>Exempelgruppen</a> (<a href=https://discord.example/exempelgruppen class=ext target=_blank rel=noopener aria-label="Discord, Exempelgruppen">Discord</a>)' "gemenskap: the Discord of the group after its name"
+n=$(grep -o 'aria-label="Discord, ' "$P/gemenskap/index.html" | wc -l); if [ "$n" = 1 ]; then echo "ok   gemenskap: no Discord for a group without one"; else echo "FAIL gemenskap: $n group Discord links, expected 1"; fail=1; fi
+check en/community/index.html 'rel=noopener>Exempelgruppen</a> (<a href=https://discord.example/exempelgruppen class=ext target=_blank rel=noopener aria-label="Discord, Exempelgruppen">Discord</a>)' "en/community: the Discord of the group after its name"
+n=$(grep -o 'aria-label="Discord, ' "$P/en/community/index.html" | wc -l); if [ "$n" = 1 ]; then echo "ok   en/community: no Discord for a group without one"; else echo "FAIL en/community: $n group Discord links, expected 1"; fail=1; fi
 # Channels, groups and contact from the county (G13, G14).
 check guider/kanaler/index.html '<tbody data-r-channels><tr><td><code data-r=test data-pagefind-ignore>#test-se-&lt;län></code>' "channels: a guide's table holds the county's test channel row"
 check index.html '<ul data-r-groups=list><li><a href=https://example.org/chat' "groups: the footer list takes the county's groups, national chats after"

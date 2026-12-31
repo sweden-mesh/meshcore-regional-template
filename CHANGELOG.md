@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.135.0 — 2026-12-31
+
+- The community page shows a group's own Discord server after the group's name, when the county file gives it: `discord = "https://discord.gg/…"` under `[[groups]]` (CONTENT-SV-50). Without the key nothing changes, and a regional site is untouched.
+
 ## v0.134.2 — 2026-12-29
 
 - The guide for lou repeaters in Home Assistant links to the post on louie.se about how mccontrol came about.

@@ -23,6 +23,7 @@ naming  = { format = "SE-{kommun}-{plats}", example = "SE-KAM-Exempelberget", so
 [[groups]]
   name = "Exempelgruppen"
   url  = "https://example.org/grupp"
+  discord = "https://discord.example/exempelgruppen"   # the group's own server: beside its name on the community page
 
 [[groups]]
   name = "Rikschatten"         # the same address as params.chats: the footer lists it once (B-317)

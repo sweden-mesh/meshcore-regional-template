@@ -4,7 +4,7 @@ seoTitle: "MeshCore in Sweden: groups, forums and Discord"
 description: "Where to find other MeshCore users: Discord and forums for all of Sweden, the groups in each county, and how to help without a radio of your own."
 url: /en/community/
 date: 2026-11-18
-lastmod: 2026-11-18
+lastmod: 2026-12-31
 ---
 
 Ask in the Sweden Mesh Discord, in the forum or in your county's group. That is where the people building the network are, and

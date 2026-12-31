@@ -1,7 +1,8 @@
 {{- /* {{< gemenskap "sverige" >}} / "lan" / "lagg-till" (CONTENT-SV-15): the community page's lists,
   from the same params and county files as the footer, so no link is typed twice. "sverige": the
   site's chats and links; "lan": national mode, every county with its [[groups]] (a county's own
-  regional site is not repeated as a group), a regional site: params.community; "lagg-till": the
+  regional site is not repeated as a group; a group's own Discord server, its `discord`, stands after
+  its name), a regional site: params.community; "lagg-till": the
   steps to add a group, only when params.lanData points to the county files' instructions. */ -}}
 {{- $what := .Get 0 -}}
 {{- if eq $what "sverige" -}}
@@ -26,7 +27,8 @@
   {{- with .community }}{{ if and .url (not (in $urls .url)) (not (in $own .url)) }}{{ $gs = $gs | append (dict "name" (.name | default .url) "url" .url) }}{{ end }}{{ end }}
   <dt>{{ .name }}</dt>
   <dd>{{ with .site }}<a href="{{ . }}" class="ext" target="_blank" rel="noopener">{{ T "gem_own_site" }}</a>{{ if $gs }} · {{ end }}{{ end }}
-    {{- range $i, $g := $gs }}{{ if $i }} · {{ end }}<a href="{{ $g.url }}" class="ext" target="_blank" rel="noopener">{{ $g.name }}</a>{{ end }}
+    {{- range $i, $g := $gs }}{{ if $i }} · {{ end }}<a href="{{ $g.url }}" class="ext" target="_blank" rel="noopener">{{ $g.name }}</a>
+      {{- with $g.discord }} (<a href="{{ . }}" class="ext" target="_blank" rel="noopener" aria-label="Discord, {{ $g.name }}">Discord</a>){{ end }}{{ end }}
     {{- if and (not $gs) (not .site) }}<span class="muted">{{ T "gem_none" }}</span>{{ end }}</dd>
   {{- end }}
 </dl>

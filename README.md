@@ -158,7 +158,7 @@ visitor's region (on the national site the chosen county; Sverige: common + nati
   `zoom`, `place`, `meshmapper`, `text`, `text_by` and `community = {name, url}` (the county's
   central community site, a button beside "Se kartan"), `[[communities]]` (more community sites, v0.80.0), `naming = {format, example, source, group}`
   (the county group's own node-name format, shown on Kom igång before the national `SE<NN>-Plats`),
-  and the lists `[[channels]]`, `[[groups]]`, `[[wanted]]` and `[[regions_extra]]` (`scope`, `note`,
+  and the lists `[[channels]]`, `[[groups]]` (`name`, `url`, optional `short` and `discord`, the group's own server), `[[wanted]]` and `[[regions_extra]]` (`scope`, `note`,
   `source`, `group`: a local region a group adds beside the county's, noted on Kom igång). Name, scope and its decision, neighbours and the county's shape come from the region
   list and `se-lan.geojson` (`layouts/_partials/lan.html`).
 - `params.region` for the "Sverige" state (name and short "Sverige", scope `se`, every map area in
