@@ -2509,3 +2509,11 @@ other = "Quick companion setup"
 other = "Give the companion a name, and the page sets the radio and the region straight over Bluetooth or USB."
 [wz_cquick_intro]
 other = "Connect the companion with Bluetooth or USB, and the page reads it and fills in the rest. If you would rather enter the values in the app, see [Set up a companion](../companion/)."
+[infoblad_lead]
+other = "Want to tell others?"
+[infoblad_link]
+other = "Information sheet about MeshCore"
+[infoblad_text]
+other = "One page in Swedish, to print, put up or hand over."
+[infoblad_thanks]
+other = "Thanks to {{ . }}, who made it."

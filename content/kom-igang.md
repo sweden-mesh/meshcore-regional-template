@@ -73,6 +73,8 @@ Låt någon annans repeater sitta hos dig.
 {{< /step >}}
 {{< /path >}}
 
+{{< infoblad >}}
+
 ## Mät och styr {#mat-och-styr}
 
 {{< path kind="choices" label="Sätt att mäta och styra" >}}

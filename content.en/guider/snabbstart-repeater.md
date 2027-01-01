@@ -98,3 +98,5 @@ Read more: [The repeater doesn't show on the map](../../felsokning/repeater-syns
 - [The map and observers](../visa-pa-kartan/): make it an observer, so it reports what it hears
   to the map.
 - [Solar nodes](../solnoder/): when it is going outdoors, without mains power.
+
+{{< infoblad >}}

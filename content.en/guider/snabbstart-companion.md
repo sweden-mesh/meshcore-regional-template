@@ -82,3 +82,5 @@ Read more: [Set up a companion](/wizard/companion/), step by step with your coun
 
 The radio is ready. Next quick start: [Write your first message](../snabbstart-forsta-meddelandet/).
 The long guide with everything about companions: [Get started with a companion](../companion/).
+
+{{< infoblad >}}

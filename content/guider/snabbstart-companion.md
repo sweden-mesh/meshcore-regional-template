@@ -81,3 +81,5 @@ Läs mer: [Ställ in en companion](/wizard/companion/), steg för steg med läne
 
 Radion är redo. Nästa snabbstart: [Skriv ditt första meddelande](../snabbstart-forsta-meddelandet/).
 Den långa guiden med allt om companions: [Kom igång med en companion](../companion/).
+
+{{< infoblad >}}

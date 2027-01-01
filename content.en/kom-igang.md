@@ -74,6 +74,8 @@ Let somebody else's repeater sit at your place.
 {{< /step >}}
 {{< /path >}}
 
+{{< infoblad >}}
+
 ## Measure and manage {#mat-och-styr}
 
 {{< path kind="choices" label="Ways to measure and manage" >}}

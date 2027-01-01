@@ -446,6 +446,9 @@ Third-party code, fonts, map data and services: `THIRD-PARTY.md`.
 
 ## Region photos
 
+`params.infoblad = { url = "/infoblad/<file>.pdf", by = "<who made it>" }` puts a link to a one-page poster, kept under the
+site's `static/`, on the beginner pages, Bli nodvärd and the page for site owners. Without it nothing is printed.
+
 Template pages have photo spots, `{{< region-photo "key" >}}`, that print nothing until the region
 supplies a photo: `host` on Bli nodvärd and `mount` in the repeater guide. A region can use any
 key on its own pages too. Put the source under the site's `assets/`; it is served only as WebP

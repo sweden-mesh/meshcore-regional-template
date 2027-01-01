@@ -48,6 +48,8 @@ når den om något behöver ses över. Repeatern kan tas bort när du vill.
 äger platsen](/markagare/) går igenom ström, radio, ansvar och borttagning på ett A4 som du kan
 skriva ut och lämna över.
 
+{{< infoblad >}}
+
 ## Hör av dig
 
 Berätta var platsen är och ungefär hur högt den ligger: {{< contact >}}.

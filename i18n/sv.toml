@@ -2507,3 +2507,11 @@ other = "Snabbkonfiguration av companion"
 other = "Ge companionen ett namn, så ställer sidan in radio och region direkt via Bluetooth eller USB."
 [wz_cquick_intro]
 other = "Anslut companionen med Bluetooth eller USB, så läser sidan av den och fyller i resten. Vill du hellre fylla i värdena i appen, se [Ställ in en companion](../companion/)."
+[infoblad_lead]
+other = "Vill du berätta för andra?"
+[infoblad_link]
+other = "Infoblad om MeshCore"
+[infoblad_text]
+other = "En sida att skriva ut, sätta upp eller lämna över."
+[infoblad_thanks]
+other = "Tack till {{ . }}, som har gjort det."

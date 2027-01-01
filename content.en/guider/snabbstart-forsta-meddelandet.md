@@ -80,3 +80,5 @@ arrive](../../felsokning/meddelanden-kommer-inte-fram/).
 ## Next steps {#nästa-steg}
 
 If you want to make the mesh bigger where you live: [A simple repeater in the window](../snabbstart-repeater/).
+
+{{< infoblad >}}

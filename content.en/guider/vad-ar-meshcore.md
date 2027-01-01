@@ -151,6 +151,8 @@ Another system on the same radios, which does not talk to MeshCore.
 {{< /step >}}
 {{< /path >}}
 
+{{< infoblad >}}
+
 ## Sources {#källor}
 
 [^faq]: MeshCore, [FAQ](https://github.com/meshcore-dev/MeshCore/blob/main/docs/faq.md): hops and path ids, flood and direct, channels, apps and in-app purchases.

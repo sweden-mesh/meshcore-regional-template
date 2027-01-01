@@ -95,3 +95,5 @@ Läs mer: [Repeatern syns inte på kartan](../../felsokning/repeater-syns-inte-p
 - [MeshCore till MQTT och kartan](../visa-pa-kartan/): gör den till observatör, så rapporterar den vad
   den hör till kartan.
 - [Solnoder](../solnoder/): när den ska ut, utan nätström.
+
+{{< infoblad >}}

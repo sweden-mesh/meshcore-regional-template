@@ -1,0 +1,6 @@
+{{- /* {{< infoblad >}}: a one-page poster to print or hand over, from params.infoblad (url of the PDF under static/,
+  by: who made it). Its size is read from the file. Prints nothing when the region has none (CONTENT-SV-52). */ -}}
+{{- with site.Params.infoblad -}}
+{{- $size := "" }}{{ $f := path.Join "static" .url }}{{ if os.FileExists $f }}{{ $size = printf "%d kB" (int (math.Round (div (float (os.Stat $f).Size) 1000))) }}{{ else }}{{ errorf "infoblad: %s is not there" $f }}{{ end -}}
+<p class="infoblad">{{ T "infoblad_lead" }} <a href="{{ .url }}" hreflang="sv" type="application/pdf">{{ T "infoblad_link" }}</a> (PDF{{ with $size }}, {{ . }}{{ end }}). {{ T "infoblad_text" }}{{ with .by }} {{ T "infoblad_thanks" . }}{{ end }}</p>
+{{- end -}}

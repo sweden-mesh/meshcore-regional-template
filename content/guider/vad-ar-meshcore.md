@@ -151,6 +151,8 @@ Ett annat system på samma radior, som inte pratar med MeshCore.
 {{< /step >}}
 {{< /path >}}
 
+{{< infoblad >}}
+
 ## Källor
 
 [^faq]: MeshCore, [FAQ](https://github.com/meshcore-dev/MeshCore/blob/main/docs/faq.md): hopp och väg-id, flood och direkt, kanaler, appar och köp i appen.

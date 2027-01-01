@@ -78,3 +78,5 @@ inte fram](../../felsokning/meddelanden-kommer-inte-fram/).
 ## Nästa steg
 
 Vill du göra nätet större där du bor: [En enkel repeater i fönstret](../snabbstart-repeater/).
+
+{{< infoblad >}}

@@ -16,6 +16,7 @@ enableRobotsTXT = true
   redirects = [["/kalmar-län/", "/kalmar/"]]   # B-360: other addresses that answer 301
   national = true
   lanData = "https://example.org/county-data"
+  infoblad = { url = "/infoblad/exempel.pdf", by = "SH1ZLA" }
 
 [params.region]
   scb = ""

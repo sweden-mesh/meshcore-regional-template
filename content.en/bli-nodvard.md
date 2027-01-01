@@ -49,6 +49,8 @@ Does someone else own the site, for example an association, a neighbor or a land
 of the site](/markagare/) covers power, radio, responsibility and removal on one A4 page that you can
 print and hand over.
 
+{{< infoblad >}}
+
 ## Get in touch {#hör-av-dig}
 
 Tell us where the site is and roughly how high it is: {{< contact >}}.

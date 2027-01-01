@@ -63,6 +63,8 @@ The repeater only passes on what it hears and stores nothing. It needs no intern
 cannot get into your network. If the owner wants it to also show on the map it needs Wi-Fi, but only if you
 agree to that.
 
+{{< infoblad >}}
+
 ## Contact {#kontakt}
 
 Questions about the network in {{< region "name" >}}: {{< contact >}}.

@@ -62,6 +62,8 @@ Repeatern skickar bara vidare det den hör och sparar ingenting. Den behöver in
 kommer inte åt ditt nätverk. Vill ägaren att den också syns på kartan behövs wifi, men bara om du
 går med på det.
 
+{{< infoblad >}}
+
 ## Kontakt
 
 Frågor om nätet i {{< region "name" >}}: {{< contact >}}.

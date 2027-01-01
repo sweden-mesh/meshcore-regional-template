@@ -505,4 +505,12 @@ if grep -q 'inga kakor</strong>' "$P/integritet/index.html"; then echo "FAIL pri
 all=$(grep -rho '<table class=channels-table>' "$P" | wc -l); en=$(grep -rho '<table class=channels-table>' "$P/en" | wc -l)
 ok=$(grep -rho '<div class=table-wrap tabindex=0 role=region aria-label="[^"][^"]*"><table class=channels-table>' "$P" | wc -l)
 if [ "$all" = "$ok" ] && [ "$en" -ge 5 ] && [ "$all" -ge $((en + 5)) ]; then echo "ok   channel tables: all $all on the site ($en English) are in a named region a keyboard reaches"; else echo "FAIL channel tables: $ok of $all on the site are in a named focusable region ($en English)"; fail=1; fi
+# The poster (CONTENT-SV-52): on all seven pages in each language, with its size, language and who made it.
+for l in "kom-igang bli-nodvard markagare guider/vad-ar-meshcore guider/snabbstart-companion guider/snabbstart-forsta-meddelandet guider/snabbstart-repeater|Infoblad om MeshCore</a> (PDF, 2 kB).*Tack till SH1ZLA" \
+         "EN|Information sheet about MeshCore</a> (PDF, 2 kB).*in Swedish.*Thanks to SH1ZLA"; do
+  want=${l#*|}; pages=${l%%|*}
+  [ "$pages" != EN ] || pages=$(cd "$P" && grep -rl 'class=infoblad' en --include=index.html | sed 's|/index.html||')
+  n=0; for p in $pages; do if grep -q "<p class=infoblad>.*<a href=/infoblad/exempel.pdf hreflang=sv type=application/pdf>$want" "$P/$p/index.html"; then n=$((n + 1)); else echo "     not on $p"; fi; done
+  if [ "$n" = 7 ]; then echo "ok   poster: linked from 7 pages (${want%%</a>*})"; else echo "FAIL poster: $n of 7 pages (${want%%</a>*})"; fail=1; fi
+done
 exit $fail

@@ -4,6 +4,10 @@ Semantic versioning: a region pins a tag in its `go.mod`. **Major** = a region h
 something (a param renamed or removed, a layout path moved). **Minor** = new features and
 params with safe defaults. **Patch** = fixes and text.
 
+## v0.136.0 — 2027-01-01
+
+- A site can offer a one-page poster to print: `params.infoblad` (the PDF's address and who made it) links it, with its size and a thank you, from the beginner pages, Bli nodvärd and the page for site owners, in both languages (CONTENT-SV-52). The link is not printed. Without the param the text of a regional site is untouched; only the style sheet's print rule is new.
+
 ## v0.135.0 — 2026-12-31
 
 - The community page shows a group's own Discord server after the group's name, when the county file gives it: `discord = "https://discord.gg/…"` under `[[groups]]` (CONTENT-SV-50). Without the key nothing changes, and a regional site is untouched.
